@@ -202,7 +202,10 @@ actor EntitiesFakeItems: ItemsRepository {
     func listByContainer(_ containerId: String) async throws -> [ItemWithContext] { [] }
     func listRecent(limit: Int) async throws -> [ItemWithContext] { [] }
     func countUnsorted() async throws -> Int { 0 }
-    func getPhotos(_ itemId: String) async throws -> [ItemPhoto] { [] }
+    /// What ``getPhotos(_:)`` answers.
+    var storedPhotos: [ItemPhoto] = []
+    func setStoredPhotos(_ photos: [ItemPhoto]) { storedPhotos = photos }
+    func getPhotos(_ itemId: String) async throws -> [ItemPhoto] { storedPhotos }
     func countAll() async throws -> Int { 0 }
 
     /// Suspends the caller until `count` updates are held (bounded, so a bug fails instead of hanging).

@@ -357,7 +357,7 @@ export function createItemsRepository(db: SqlDatabase) {
               `INSERT INTO item_photos (id, item_id, uri, thumb_uri, width, height, byte_size, created_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
               [
-                newId(),
+                input.photo.id ?? newId(),
                 id,
                 input.photo.uri,
                 input.photo.thumbUri ?? null,

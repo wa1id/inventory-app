@@ -374,6 +374,12 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "item.alreadyDeletedUnnamed": return L10n.Item.alreadyDeletedUnnamed
     case "item.deleteFailed": return L10n.Item.deleteFailed(offline: try args.bool(0))
     case "item.progress": return L10n.Item.progress(waiting: try args.int(0))
+    case "item.photoChange.replace": return L10n.Item.PhotoChange.replace
+    case "item.photoChange.add": return L10n.Item.PhotoChange.add
+    case "item.photoChange.replaced": return L10n.Item.PhotoChange.replaced
+    case "item.photoChange.added": return L10n.Item.PhotoChange.added
+    case "item.photoChange.failedOffline": return L10n.Item.PhotoChange.failedOffline
+    case "item.photoChange.failed": return L10n.Item.PhotoChange.failed
     case "editItem.title": return L10n.EditItem.title
     case "editItem.nameLabel": return L10n.EditItem.nameLabel
     case "editItem.save": return L10n.EditItem.save

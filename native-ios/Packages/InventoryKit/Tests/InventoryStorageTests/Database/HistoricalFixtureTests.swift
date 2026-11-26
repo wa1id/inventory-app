@@ -99,7 +99,7 @@ struct HistoricalFixtureTests {
         #expect(try count(store, "item_photos") == photosBefore)
         #expect(try count(store, "item_tags") == tagLinksBefore)
         #expect(try pragma(store, "foreign_keys") == "1")
-        #expect(try store.queue.read { db in try Row.fetchAll(db, sql: "PRAGMA foreign_key_check") }.isEmpty)
+        #expect(try await store.queue.read { db in try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").isEmpty })
 
         let drill = try #require(try await repositories(store).items.getById("it-drill"))
         #expect(drill.photoId == "ph-drill")

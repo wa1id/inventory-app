@@ -5122,6 +5122,78 @@
         }
       }
     },
+    "item.photoChange.add" : {
+      "comment" : "The same row for an item without a photo. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add photo"
+          }
+        }
+      }
+    },
+    "item.photoChange.added" : {
+      "comment" : "Toast once a photo is saved on an item that had none. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo added."
+          }
+        }
+      }
+    },
+    "item.photoChange.failed" : {
+      "comment" : "Error toast: the new photo was not saved for another reason. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo was not saved. Try again."
+          }
+        }
+      }
+    },
+    "item.photoChange.failedOffline" : {
+      "comment" : "Error toast: the new photo was not saved because the phone is offline. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo was not saved. Check the connection and try again."
+          }
+        }
+      }
+    },
+    "item.photoChange.replace" : {
+      "comment" : "The item screen's row that opens the camera for a new photo of an item that has one. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace photo"
+          }
+        }
+      }
+    },
+    "item.photoChange.replaced" : {
+      "comment" : "Toast once the new photo is saved over the old one. Native only (native/item.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo replaced."
+          }
+        }
+      }
+    },
     "item.progress" : {
       "comment" : "How many wait in a filing run, this item included; it counts down as the run goes. Arguments: waiting (count).",
       "extractionState" : "manual",

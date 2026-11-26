@@ -1,5 +1,6 @@
 import Foundation
 import InventoryCore
+import InventoryServices
 import InventoryStrings
 import InventoryTestSupport
 import Testing
@@ -22,6 +23,9 @@ struct ItemScreensDetailModelTests {
         let telemetry = RecordingTelemetry()
         var paired = false
         var focused = true
+        /// What the camera brings back, and the containers it was opened for.
+        var takenPhoto: StoredImage?
+        private(set) var cameraOpenings: [String] = []
         /// What the Move sheet answers, and the `filing` flags it was opened with.
         var moveAnswer: MoveResult?
         private(set) var moveOpenings: [Bool] = []
@@ -52,7 +56,11 @@ struct ItemScreensDetailModelTests {
                     openPhoto: { log.entries.append("photo") },
                     isFocused: { [unowned self] in focused },
                     openNext: { log.entries.append("next \($0)") },
-                    close: { log.entries.append("close") }
+                    close: { log.entries.append("close") },
+                    takePhoto: { [unowned self] containerId in
+                        cameraOpenings.append(containerId)
+                        return takenPhoto
+                    }
                 )
             )
         }
@@ -510,6 +518,101 @@ struct ItemScreensDetailModelTests {
         await harness.settle()
         #expect(harness.model.quantity === stepper)
         #expect(stepper?.quantity == 5)
+    }
+
+    // MARK: Replace photo (native only)
+
+    private static let shot = StoredImage(uri: "file:///new.webp", thumbUri: "file:///new-thumb.webp", width: 646, height: 1400, byteSize: 900)
+
+    private static func withPhoto(_ item: ItemWithContext) -> ItemWithContext {
+        var item = item
+        item.photoId = "photo-old"
+        item.photoUri = "file:///old.webp"
+        item.photoThumbUri = "file:///old-thumb.webp"
+        return item
+    }
+
+    @Test("Replace photo saves the new photo, deletes the old files and says so")
+    func replacesPhoto() async {
+        let items = EntitiesFakeItems(updates: [.value(EntitiesFixtures.item())], lastRead: .value(Self.withPhoto(EntitiesFixtures.context())))
+        await items.setStoredPhotos([ItemPhoto(
+            id: "photo-old", itemId: "item-1", uri: "file:///old.webp", thumbUri: "file:///old-thumb.webp",
+            width: nil, height: nil, byteSize: nil, createdAt: 1
+        )])
+        let harness = Harness(items: items)
+        harness.takenPhoto = Self.shot
+        await harness.load()
+        #expect(harness.model.photoChangeLabel == L10n.Item.PhotoChange.replace)
+
+        await harness.model.replacePhoto()
+
+        #expect(harness.cameraOpenings == ["box-a"])
+        let updates = await items.updates
+        #expect(updates.count == 1)
+        #expect(updates.first?.input.photo == .set(ItemPhotoInput(
+            uri: "file:///new.webp", thumbUri: "file:///new-thumb.webp", width: 646, height: 1400, byteSize: 900
+        )))
+        #expect(updates.first?.input.expectedUpdatedAt == nil)
+        #expect(harness.photos.deleted == [["file:///old.webp", "file:///old-thumb.webp"]])
+        #expect(harness.toasts.messages == [L10n.Item.PhotoChange.replaced])
+        #expect(harness.telemetry.names == ["item_photo_replaced"])
+        #expect(!harness.model.savingPhoto)
+    }
+
+    @Test("Add photo on an item without one; paired, the new local files go once saved")
+    func addsPhotoPaired() async {
+        let items = EntitiesFakeItems(updates: [.value(EntitiesFixtures.item())], lastRead: .value(EntitiesFixtures.context()))
+        let harness = Harness(items: items)
+        harness.paired = true
+        harness.takenPhoto = Self.shot
+        await harness.load()
+        #expect(harness.model.photoChangeLabel == L10n.Item.PhotoChange.add)
+
+        await harness.model.replacePhoto()
+
+        #expect(harness.photos.deleted == [["file:///new.webp", "file:///new-thumb.webp"]])
+        #expect(harness.toasts.messages == [L10n.Item.PhotoChange.added])
+    }
+
+    @Test("closing the camera without a photo changes nothing")
+    func cameraClosed() async {
+        let items = EntitiesFakeItems(lastRead: .value(Self.withPhoto(EntitiesFixtures.context())))
+        let harness = Harness(items: items)
+        await harness.load()
+
+        await harness.model.replacePhoto()
+
+        #expect(harness.cameraOpenings == ["box-a"])
+        #expect(await items.updates.isEmpty)
+        #expect(harness.photos.deleted.isEmpty)
+        #expect(harness.toasts.messages.isEmpty)
+    }
+
+    @Test("a failed save deletes the new photo, keeps the old one and says why")
+    func replaceFails() async {
+        let items = EntitiesFakeItems(updates: [.failure(EntitiesFailure())], lastRead: .value(Self.withPhoto(EntitiesFixtures.context())))
+        let harness = Harness(items: items)
+        harness.takenPhoto = Self.shot
+        await harness.load()
+
+        await harness.model.replacePhoto()
+
+        #expect(harness.photos.deleted == [["file:///new.webp", "file:///new-thumb.webp"]])
+        #expect(harness.toasts.messages == [L10n.Item.PhotoChange.failed])
+        #expect(harness.telemetry.names == ["item_photo_replace_failed"])
+    }
+
+    @Test("an item deleted meanwhile deletes the new photo and says it is gone")
+    func replaceGone() async {
+        let items = EntitiesFakeItems(updates: [.value(nil)], lastRead: .value(Self.withPhoto(EntitiesFixtures.context())))
+        let harness = Harness(items: items)
+        harness.takenPhoto = Self.shot
+        await harness.load()
+
+        await harness.model.replacePhoto()
+
+        #expect(harness.photos.deleted == [["file:///new.webp", "file:///new-thumb.webp"]])
+        #expect(harness.toasts.messages == [L10n.Item.alreadyDeleted(name: "Cordless drill")])
     }
 }
 

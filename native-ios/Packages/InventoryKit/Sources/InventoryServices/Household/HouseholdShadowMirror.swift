@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import InventoryCore
+import InventoryNetwork
 import InventoryStorage
 
 /// Writes this phone's successful household writes into local SQLite (RN: the `upsert*`
@@ -108,6 +109,24 @@ struct HouseholdShadowMirror: Sendable {
             arguments: [
                 item.id, item.containerId, item.name, item.category, item.quantity, item.notes,
                 item.createdAt, item.updatedAt, searchText,
+            ]
+        )
+    }
+
+    /// A photo this phone replaced: the item's photo rows give way to the uploaded one, under
+    /// the server's id and `r2:` URIs, as ``upsertItemGraph(_:in:)`` stores a created item's.
+    /// Native only (RN never replaced a household photo).
+    func replaceItemPhoto(itemId: String, with photo: HouseholdUploadedPhoto, createdAt: Int64, in db: Database) throws {
+        try db.execute(sql: "DELETE FROM item_photos WHERE item_id = ?", arguments: [itemId])
+        try db.execute(
+            sql: """
+                INSERT INTO item_photos
+                  (id, item_id, uri, thumb_uri, width, height, byte_size, created_at, remote_synced_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+            arguments: [
+                photo.id, itemId, photo.uri, photo.thumbUri, nil as Int?, nil as Int?, nil as Int?,
+                createdAt, now(),
             ]
         )
     }

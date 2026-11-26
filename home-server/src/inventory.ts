@@ -278,7 +278,18 @@ export function registerInventory(
   app.patch('/v1/items/:id', requireDevice, async (c) => {
     const body = await readJson(c);
     if (!body) return c.json({ error: 'invalid_json' }, 400);
+
+    // A photo replaces the item's photo; it must already be uploaded (PUT /v1/photos/:id).
+    // An absent or null `photo` keeps the current one.
+    const photoRef = 'photo' in body && body.photo != null ? asPhotoRef(body.photo) : null;
+    if ('photo' in body && body.photo != null && !photoRef) {
+      return c.json({ error: 'invalid_photo' }, 400);
+    }
+    if (photoRef && !photos) return c.json({ error: 'photos_not_configured' }, 503);
+
     try {
+      const prepared = photoRef && photos ? await resolveUploadedPhoto(photoRef, photos) : null;
+      if (photoRef && !prepared) return c.json({ error: 'photo_missing' }, 400);
       const updated = await write(() =>
         repos.items.update(c.req.param('id'), {
           containerId: asString(body.containerId) ?? undefined,
@@ -288,6 +299,16 @@ export function registerInventory(
           notes: 'notes' in body ? asString(body.notes) : undefined,
           tags: Array.isArray(body.tags)
             ? body.tags.filter((tag): tag is string => typeof tag === 'string')
+            : undefined,
+          photo: prepared
+            ? {
+                id: prepared.id,
+                uri: prepared.uri,
+                thumbUri: prepared.thumbUri,
+                width: prepared.width,
+                height: prepared.height,
+                byteSize: prepared.byteSize,
+              }
             : undefined,
           expectedUpdatedAt: asNumber(body.updatedAt) ?? undefined,
         }),

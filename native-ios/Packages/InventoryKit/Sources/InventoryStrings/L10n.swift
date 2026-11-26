@@ -1691,6 +1691,32 @@ public enum L10n {
         public static func progress(waiting: Int) -> String {
             L10nRuntime.plural("item.progress", one: "Last one waiting", other: "%lld waiting", waiting)
         }
+
+        public enum PhotoChange {
+            /// The item screen's row that opens the camera for a new photo of an item that has one. Native only (native/item.ts).
+            /// "Replace photo"
+            public static var replace: String { L10nRuntime.text("item.photoChange.replace", "Replace photo") }
+
+            /// The same row for an item without a photo. Native only (native/item.ts).
+            /// "Add photo"
+            public static var add: String { L10nRuntime.text("item.photoChange.add", "Add photo") }
+
+            /// Toast once the new photo is saved over the old one. Native only (native/item.ts).
+            /// "Photo replaced."
+            public static var replaced: String { L10nRuntime.text("item.photoChange.replaced", "Photo replaced.") }
+
+            /// Toast once a photo is saved on an item that had none. Native only (native/item.ts).
+            /// "Photo added."
+            public static var added: String { L10nRuntime.text("item.photoChange.added", "Photo added.") }
+
+            /// Error toast: the new photo was not saved because the phone is offline. Native only (native/item.ts).
+            /// "The photo was not saved. Check the connection and try again."
+            public static var failedOffline: String { L10nRuntime.text("item.photoChange.failedOffline", "The photo was not saved. Check the connection and try again.") }
+
+            /// Error toast: the new photo was not saved for another reason. Native only (native/item.ts).
+            /// "The photo was not saved. Try again."
+            public static var failed: String { L10nRuntime.text("item.photoChange.failed", "The photo was not saved. Try again.") }
+        }
     }
 
     public enum EditItem {

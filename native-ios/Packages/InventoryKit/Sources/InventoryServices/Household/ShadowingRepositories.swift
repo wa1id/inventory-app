@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import InventoryCore
+import InventoryNetwork
 import InventoryStorage
 
 // RN: src/services/household/shadow.ts (`withLocalShadow`), 04 §7.
@@ -208,13 +209,16 @@ public struct ShadowingItemsRepository: ItemsRepository {
     }
 
     /// Mirrors the item row only: the server answers a bare `Item`, so tags are not mirrored
-    /// on update (RN shadow.ts:65-69, 04 Q4).
+    /// on update (RN shadow.ts:65-69, 04 Q4). A replaced photo is mirrored too, from the upload.
     public func update(_ id: String, _ input: UpdateItemInput) async throws -> Item? {
         let (remote, mirror) = (remote, mirror)
         return try await mirror.complete {
-            let item = try await remote.update(id, input)
+            let (item, photo) = try await remote.updateWithPhoto(id, input)
             if let item {
-                await mirror.run { db in try HouseholdShadowMirror.upsertItemRow(item, in: db) }
+                await mirror.run { db in
+                    try HouseholdShadowMirror.upsertItemRow(item, in: db)
+                    if let photo { try mirror.replaceItemPhoto(itemId: item.id, with: photo, createdAt: item.updatedAt, in: db) }
+                }
             }
             return item
         }

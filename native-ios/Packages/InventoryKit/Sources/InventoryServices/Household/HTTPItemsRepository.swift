@@ -83,22 +83,48 @@ public struct HTTPItemsRepository: ItemsRepository {
         return created
     }
 
-    /// `PATCH /v1/items/{id}`: the item row only, with `updatedAt` as the optimistic lock when
-    /// given; nil on 404.
-    ///
-    /// RN quirk kept: `input.photo` is never sent; the household has no photo replacement.
-    ///
-    /// - Throws: ``ConflictError`` when `expectedUpdatedAt` is stale (409).
+    /// ``updateWithPhoto(_:_:)``, as the repository protocol returns it.
     public func update(_ id: String, _ input: UpdateItemInput) async throws -> Item? {
-        try await client.updateItem(id: id, HouseholdBody.ItemPatch(
+        try await updateWithPhoto(id, input).item
+    }
+
+    /// `PATCH /v1/items/{id}`: the item row, with `updatedAt` as the optimistic lock when given;
+    /// nil on 404.
+    ///
+    /// A `.set` photo with a local file replaces the item's photo: its bytes go first as
+    /// `PUT /v1/photos/<new id>` (as on create), then the patch carries the uploaded photo's
+    /// reference, and once it is saved the local files are copied into the photo cache under the
+    /// new id, so the item shows the new photo at once. The uploaded photo comes back with the
+    /// item, for the shadow copy. `.clear` is not sent: the household cannot remove a photo.
+    ///
+    /// - Throws: ``ConflictError`` when `expectedUpdatedAt` is stale (409);
+    ///   `HouseholdHttpError(0, "photo_missing")` when the local photo file is gone; the
+    ///   upload's or the patch's error otherwise.
+    public func updateWithPhoto(_ id: String, _ input: UpdateItemInput) async throws -> (item: Item?, photo: HouseholdUploadedPhoto?) {
+        var local: ItemPhotoInput?
+        var uploaded: HouseholdUploadedPhoto?
+        if case .set(let photo) = input.photo, !photo.uri.isEmpty {
+            guard let bytes = await photos.readStoredPhoto(photo.uri) else {
+                throw HouseholdHttpError(status: 0, code: "photo_missing")
+            }
+            uploaded = try await client.uploadPhoto(bytes)
+            local = photo
+        }
+        let item = try await client.updateItem(id: id, HouseholdBody.ItemPatch(
             containerId: input.containerId,
             name: input.name,
             category: input.category,
             quantity: input.quantity,
             notes: input.notes,
             tags: input.tags,
+            photo: uploaded?.reference,
             expectedUpdatedAt: input.expectedUpdatedAt
         ))
+        guard item != nil else { return (nil, nil) }
+        if let uploaded, let local {
+            await photoCache.remember(photoId: uploaded.id, sourceURI: local.uri, thumbURI: local.thumbUri)
+        }
+        return (item, uploaded)
     }
 
     /// The item's photo, from ``getById(_:)`` (so its files are made local): none without a

@@ -1,6 +1,7 @@
 import SwiftUI
 import InventoryAppModels
 import InventoryCore
+import InventoryServices
 import InventoryStrings
 
 /// One item: where it is first, then the small edits (RN app/item/[id]/index.tsx, 07 §3.2).
@@ -213,6 +214,7 @@ struct ItemDetailBody: View {
             }
 
             Section {
+                photoChangeButton(model)
                 Button {
                     model.openEdit()
                 } label: {
@@ -325,6 +327,24 @@ struct ItemDetailBody: View {
         }
     }
 
+    /// "Replace photo" (or "Add photo"): the camera for one new photo, with a spinner while it saves.
+    private func photoChangeButton(_ model: ItemDetailModel) -> some View {
+        Button {
+            guard !model.savingPhoto else { return }
+            model.startReplacePhoto()
+        } label: {
+            HStack(spacing: 8) {
+                Label(model.photoChangeLabel, glyph: .camera)
+                if model.savingPhoto {
+                    Spacer(minLength: 0)
+                    ProgressView()
+                }
+            }
+        }
+        .accessibilityValue(Text(verbatim: model.savingPhoto ? L10n.A11y.loading : ""))
+        .accessibilityIdentifier("item-photo-change")
+    }
+
     private func deleteButton(_ model: ItemDetailModel) -> some View {
         Button(role: .destructive) {
             guard !model.deleting else { return }
@@ -390,6 +410,11 @@ extension ItemDetailScreen {
                 },
                 close: {
                     if let address { router.close(address) }
+                },
+                takePhoto: { containerId in
+                    await router.presentForResult(StoredImage.self) { request in
+                        AddSheetRoutes.photo(containerId: containerId, request: request)
+                    }
                 }
             )
         )

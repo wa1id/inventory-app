@@ -249,14 +249,14 @@ struct HTTPRepositoriesItemsTests {
         #expect(try await fixture.repos.items.getPhotos("i9") == [])
     }
 
-    @Test("an update sends the item fields and the lock, never the photo")
+    @Test("an update sends the item fields and the lock; removing a photo is not sent")
     func updateBody() async throws {
         let fixture = try HTTPRepositoriesFixture { _ in
             .json(200, #"{"id":"i1","containerId":"c2","name":"Drill","category":null,"quantity":0,"notes":"n","createdAt":1,"updatedAt":2}"#)
         }
         let item = try await fixture.repos.items.update("i1", UpdateItemInput(
             containerId: "c2", category: .clear, quantity: 0, notes: .set("n"), tags: ["a"],
-            photo: .set(ItemPhotoInput(uri: "file:///p.webp")), expectedUpdatedAt: 1
+            photo: .clear, expectedUpdatedAt: 1
         ))
         #expect(item?.updatedAt == 2)
         let request = try #require(fixture.server.lastRequest)
@@ -265,6 +265,46 @@ struct HTTPRepositoriesItemsTests {
             "containerId": .string("c2"), "category": .null, "quantity": .number(0), "notes": .string("n"),
             "tags": .array([.string("a")]), "updatedAt": .number(1),
         ]))
+    }
+
+    @Test("replacing a photo PUTs its bytes, PATCHes the uploaded reference and copies the capture into the cache")
+    func updateReplacesPhoto() async throws {
+        let directory = try TemporaryDirectory()
+        let full = try directory.write(Data([1, 2, 3]), to: "Documents/item-photos/cap.webp")
+        let thumb = try directory.write(Data([4]), to: "Documents/item-photos/cap-thumb.webp")
+        let photos = HouseholdFakePhotos([full.absoluteString: Data([1, 2, 3])])
+        let server = StubServer { request in
+            if request.method == "PUT" { return householdUploadReply(request) }
+            return .json(200, #"{"id":"i1","containerId":"c1","name":"Cable","category":null,"quantity":1,"notes":null,"createdAt":1,"updatedAt":3}"#)
+        }
+        let cache = HouseholdPhotoCache(resolver: PhotoPathResolver(documents: directory.documents, caches: directory.caches))
+        let repos = HTTPRepositories(session: householdTestSession, client: server.householdClient(), photos: photos, photoCache: cache)
+
+        let (item, uploaded) = try await repos.items.updateWithPhoto("i1", UpdateItemInput(
+            photo: .set(ItemPhotoInput(uri: full.absoluteString, thumbUri: thumb.absoluteString, width: 9, height: 9, byteSize: 9))
+        ))
+        #expect(item?.updatedAt == 3)
+        let photoId = try #require(uploaded?.id)
+        #expect(server.requests.map(\.method) == ["PUT", "PATCH"])
+        let patch = try #require(server.requests.last)
+        #expect(patch.line == "PATCH \(origin)/v1/items/i1")
+        #expect(patch.json == .object(["photo": .object([
+            "id": .string(photoId), "uri": .string("r2:household/primary/photos/\(photoId).webp"),
+            "thumbUri": .string("r2:household/primary/photos/\(photoId)-thumb.webp"),
+            "width": .number(10), "height": .number(10), "byteSize": .number(3),
+        ])]))
+        let cached = directory.caches.appending(path: "household-photos", directoryHint: .isDirectory)
+        #expect(try Data(contentsOf: cached.appending(path: "\(photoId).webp")) == Data([1, 2, 3]))
+        #expect(try Data(contentsOf: cached.appending(path: "\(photoId)-thumb.webp")) == Data([4]))
+    }
+
+    @Test("replacing a photo whose file is gone fails as photo_missing before any request")
+    func updateWithMissingPhoto() async throws {
+        let fixture = try HTTPRepositoriesFixture { _ in .json(200, "{}") }
+        await #expect(throws: HouseholdHttpError(status: 0, code: "photo_missing")) {
+            _ = try await fixture.repos.items.update("i1", UpdateItemInput(photo: .set(ItemPhotoInput(uri: "file:///gone.webp"))))
+        }
+        #expect(fixture.server.requests.isEmpty)
     }
 
     @Test("a create without a photo is one POST with the draft's fields, the photo id never sent")

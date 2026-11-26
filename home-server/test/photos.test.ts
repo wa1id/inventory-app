@@ -233,3 +233,106 @@ test('PUT photo then POST /v1/items JSON attaches the uploaded id', async () => 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('PATCH /v1/items with an uploaded photo replaces the photo and keeps its id', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'inventory-photo-patch-'));
+  const control = await openControlStore(join(dir, 'control.db'));
+  const repos = await initializeRepositories(openNodeDatabase(join(dir, 'inventory.db')));
+  const photos = createMemoryPhotoStore();
+  const app = createApp({
+    control,
+    publicOrigin: 'https://inventory.wystudio.be',
+    repos,
+    hub: createRevisionHub(),
+    photos,
+  });
+  try {
+    const pair = await app.request('/v1/pair', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ bootstrapSecret: control.bootstrapSecretToPrint, deviceName: 'Cam' }),
+    });
+    const { token } = (await pair.json()) as { token: string };
+    const auth = { Authorization: `Bearer ${token}` };
+    const json = { ...auth, 'content-type': 'application/json' };
+
+    const space = (await (
+      await app.request('/v1/spaces', {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ name: 'Garage', icon: '🚗', color: '#5B8DEF' }),
+      })
+    ).json()) as { id: string };
+    const container = (await (
+      await app.request('/v1/containers', {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ spaceId: space.id, visualType: 'box' }),
+      })
+    ).json()) as { id: string };
+
+    async function upload(id: string) {
+      const response = await app.request(`/v1/photos/${id}`, {
+        method: 'PUT',
+        headers: { ...auth, 'content-type': 'application/octet-stream' },
+        body: PIXEL,
+      });
+      assert.equal(response.status, 201);
+      return response.json();
+    }
+
+    const first = '11111111-2222-4333-8444-555555555555';
+    const second = '22222222-2222-4333-8444-555555555555';
+    const created = (await (
+      await app.request('/v1/items', {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify({ containerId: container.id, name: 'Cable', photo: await upload(first) }),
+      })
+    ).json()) as { id: string; updatedAt: number };
+
+    const patched = await app.request(`/v1/items/${created.id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ photo: await upload(second), updatedAt: created.updatedAt }),
+    });
+    assert.equal(patched.status, 200);
+
+    const read = (await (await app.request(`/v1/items/${created.id}`, { headers: auth })).json()) as {
+      name: string;
+      photoId: string;
+      photoUri: string;
+    };
+    assert.equal(read.name, 'Cable');
+    assert.equal(read.photoId, second);
+    assert.equal(read.photoUri, `r2:household/primary/photos/${second}.webp`);
+    assert.equal((await repos.items.getPhotos(created.id)).length, 1);
+
+    // A patch without a photo keeps it.
+    await app.request(`/v1/items/${created.id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ name: 'USB cable' }),
+    });
+    assert.equal((await repos.items.getById(created.id))?.photoId, second);
+
+    const missing = await app.request(`/v1/items/${created.id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ photo: { id: '99999999-2222-4333-8444-555555555555' } }),
+    });
+    assert.equal(missing.status, 400);
+    assert.deepEqual(await missing.json(), { error: 'photo_missing' });
+
+    const invalid = await app.request(`/v1/items/${created.id}`, {
+      method: 'PATCH',
+      headers: json,
+      body: JSON.stringify({ photo: { id: 'not-a-uuid' } }),
+    });
+    assert.equal(invalid.status, 400);
+    assert.equal((await repos.items.getById(created.id))?.photoId, second);
+  } finally {
+    await control.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

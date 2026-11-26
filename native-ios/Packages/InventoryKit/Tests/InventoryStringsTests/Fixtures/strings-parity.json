@@ -417,6 +417,12 @@
   "item.nameIt.useName",
   "item.photoA11y",
   "item.photoA11yUnnamed",
+  "item.photoChange.add",
+  "item.photoChange.added",
+  "item.photoChange.failed",
+  "item.photoChange.failedOffline",
+  "item.photoChange.replace",
+  "item.photoChange.replaced",
   "item.progress",
   "item.stampAdded",
   "item.stampChanged",
@@ -35540,6 +35546,66 @@
       }
      ],
      "expected": "9007199254740991 waiting"
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.replace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Replace photo"
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.add",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add photo"
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.replaced",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo replaced."
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.added",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo added."
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.failedOffline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The photo was not saved. Check the connection and try again."
+    }
+   ]
+  },
+  {
+   "path": "item.photoChange.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The photo was not saved. Try again."
     }
    ]
   },

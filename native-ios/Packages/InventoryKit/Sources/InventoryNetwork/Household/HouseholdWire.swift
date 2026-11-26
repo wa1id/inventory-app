@@ -148,6 +148,9 @@ public enum HouseholdBody {
         public var quantity: Int?
         public var notes: FieldUpdate<String>
         public var tags: [String]?
+        /// A photo already uploaded (`PUT /v1/photos/:id`) that replaces the item's photo; nil
+        /// keeps it.
+        public var photo: PhotoReference?
         /// The optimistic lock, sent as `updatedAt`: a stale value is answered 409.
         public var expectedUpdatedAt: Int64?
 
@@ -158,6 +161,7 @@ public enum HouseholdBody {
             quantity: Int? = nil,
             notes: FieldUpdate<String> = .unchanged,
             tags: [String]? = nil,
+            photo: PhotoReference? = nil,
             expectedUpdatedAt: Int64? = nil
         ) {
             self.containerId = containerId
@@ -166,11 +170,12 @@ public enum HouseholdBody {
             self.quantity = quantity
             self.notes = notes
             self.tags = tags
+            self.photo = photo
             self.expectedUpdatedAt = expectedUpdatedAt
         }
 
         private enum CodingKeys: String, CodingKey {
-            case containerId, name, category, quantity, notes, tags
+            case containerId, name, category, quantity, notes, tags, photo
             case expectedUpdatedAt = "updatedAt"
         }
 
@@ -182,6 +187,7 @@ public enum HouseholdBody {
             try container.encodeIfPresent(quantity, forKey: .quantity)
             try container.encode(notes, forKey: .notes)
             try container.encodeIfPresent(tags, forKey: .tags)
+            try container.encodeIfPresent(photo, forKey: .photo)
             try container.encodeIfPresent(expectedUpdatedAt, forKey: .expectedUpdatedAt)
         }
     }

@@ -41,6 +41,9 @@ public final class ItemDetailModel {
         public var openNext: @MainActor (_ itemId: String) -> Void
         /// Back to where the screen was opened from (`router.close(address)`; RN `router.back()`).
         public var close: @MainActor () -> Void
+        /// The single-mode camera for a new photo, waiting for it (as the Add sheet's
+        /// `takePhoto`); nil when it closes without one. Native only.
+        public var takePhoto: @MainActor (_ containerId: String) async -> StoredImage?
 
         public init(
             openMove: @escaping @MainActor (_ filing: Bool) async -> MoveResult?,
@@ -48,7 +51,8 @@ public final class ItemDetailModel {
             openPhoto: @escaping @MainActor () -> Void,
             isFocused: @escaping @MainActor () -> Bool,
             openNext: @escaping @MainActor (_ itemId: String) -> Void,
-            close: @escaping @MainActor () -> Void
+            close: @escaping @MainActor () -> Void,
+            takePhoto: @escaping @MainActor (_ containerId: String) async -> StoredImage? = { _ in nil }
         ) {
             self.openMove = openMove
             self.openEdit = openEdit
@@ -56,6 +60,7 @@ public final class ItemDetailModel {
             self.isFocused = isFocused
             self.openNext = openNext
             self.close = close
+            self.takePhoto = takePhoto
         }
 
         /// Leads nowhere (previews).
@@ -109,6 +114,8 @@ public final class ItemDetailModel {
     public private(set) var quantity: SavedQuantityModel?
     /// The delete is writing (the button's spinner).
     public private(set) var deleting = false
+    /// A new photo is being saved (the Replace photo row's spinner).
+    public private(set) var savingPhoto = false
     /// The latest focus move asked for (after naming).
     public private(set) var focusRequest: FocusRequest?
 
@@ -122,7 +129,7 @@ public final class ItemDetailModel {
     @ObservationIgnored private let isPaired: @MainActor () -> Bool
     @ObservationIgnored private let announce: @MainActor (String) -> Void
     @ObservationIgnored private let routing: Routing
-    /// The one busy guard for Move/File and Delete (RN `busyRef`).
+    /// The one busy guard for Move/File, Delete and Replace photo (RN `busyRef`).
     @ObservationIgnored private var busy = false
     @ObservationIgnored private var focusSerial = 0
     /// The running Move/File or Delete (for tests).
@@ -255,6 +262,11 @@ public final class ItemDetailModel {
     /// What the 88 pt thumbnail draws.
     public var thumbUri: String? { stored.flatMap { $0.photoThumbUri ?? $0.photoUri } }
 
+    /// "Replace photo", or "Add photo" for an item without one.
+    public var photoChangeLabel: String {
+        photoUri == nil ? L10n.Item.PhotoChange.add : L10n.Item.PhotoChange.replace
+    }
+
     /// "Photo of Cordless drill. Opens it full screen."
     public var photoAccessibilityLabel: String {
         let name = name
@@ -379,6 +391,67 @@ public final class ItemDetailModel {
             haptics(.error)
             toasts.show(ToastOptions(message: L10n.Item.deleteFailed(offline: kind == .offline), tone: .error))
         }
+    }
+
+    /// "Replace photo" / "Add photo" (native only; RN could not, 05 C6): the camera opens for one
+    /// photo, and the photo it brings back becomes the item's.
+    ///
+    /// The old photo's files go once the new one is saved on this phone; a household keeps its
+    /// own copies, and the new photo's local files go once the photo cache has them. A photo
+    /// that was not saved has its files deleted, and a toast says why.
+    public func replacePhoto() async {
+        guard let stored, !busy else { return }
+        busy = true
+        defer { busy = false }
+        guard let taken = await routing.takePhoto(stored.containerId) else { return }
+        let newFiles: [String?] = [taken.uri, taken.thumbUri]
+        let paired = isPaired()
+        let hadPhoto = photoUri != nil
+        // This phone's files of the old photo; read before they are replaced.
+        let oldFiles: [String?] = paired ? [] : ((try? await items.getPhotos(id)) ?? []).flatMap { [$0.uri, $0.thumbUri] }
+        savingPhoto = true
+        defer { savingPhoto = false }
+        do {
+            let photo = ItemPhotoInput(
+                uri: taken.uri,
+                thumbUri: taken.thumbUri,
+                width: taken.width,
+                height: taken.height,
+                byteSize: taken.byteSize
+            )
+            let updated = try await items.update(id, UpdateItemInput(photo: .set(photo)))
+            guard updated != nil else {
+                // Deleted meanwhile, probably on another phone.
+                photos.deleteStoredPhotos(newFiles)
+                let name = name
+                haptics(.error)
+                invalidator.invalidate()
+                toasts.show(ToastOptions(
+                    message: name.isEmpty ? L10n.Item.alreadyDeletedUnnamed : L10n.Item.alreadyDeleted(name: name),
+                    tone: .error
+                ))
+                return
+            }
+            photos.deleteStoredPhotos(paired ? newFiles : oldFiles)
+            telemetry.event("item_photo_replaced", ["hasPhoto": .bool(hadPhoto)])
+            haptics(.success)
+            invalidator.invalidate()
+            toasts.show(ToastOptions(message: hadPhoto ? L10n.Item.PhotoChange.replaced : L10n.Item.PhotoChange.added))
+        } catch {
+            photos.deleteStoredPhotos(newFiles)
+            let kind = describeError(error, context: .save, subject: .item).kind
+            telemetry.error("item_photo_replace_failed", ["errorClass": .string(kind.rawValue)])
+            haptics(.error)
+            toasts.show(ToastOptions(
+                message: kind == .offline ? L10n.Item.PhotoChange.failedOffline : L10n.Item.PhotoChange.failed,
+                tone: .error
+            ))
+        }
+    }
+
+    /// Starts ``replacePhoto()`` from a button.
+    public func startReplacePhoto() {
+        actionTask = Task { await replacePhoto() }
     }
 
     /// Starts ``moveOrFile()`` from a button.
