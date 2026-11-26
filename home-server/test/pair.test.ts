@@ -63,6 +63,28 @@ test('pairing with the bootstrap secret issues a device token', async () => {
   }
 });
 
+test('rotating the invite code retires the old one and keeps paired devices', async () => {
+  const { dir, control } = await setup();
+  try {
+    const oldSecret = control.bootstrapSecretToPrint;
+    assert.ok(oldSecret);
+    const paired = await control.pair(oldSecret, 'Phone A');
+    assert.ok(paired);
+
+    const newSecret = await control.rotateBootstrapSecret();
+    assert.ok(newSecret);
+    assert.notEqual(newSecret, oldSecret);
+    assert.match(newSecret, /^[0-9A-HJKMNP-TV-Z-]{20,}$/);
+
+    assert.equal(await control.pair(oldSecret, 'Phone B'), null);
+    assert.ok(await control.pair(newSecret, 'Phone C'));
+    assert.equal((await control.findDeviceByToken(paired.token))?.id, paired.deviceId);
+  } finally {
+    await control.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('pairing rejects a wrong secret', async () => {
   const { dir, control, app } = await setup();
   try {

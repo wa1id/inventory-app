@@ -64,6 +64,12 @@ export interface ControlStore {
   findDeviceByToken(token: string): Promise<Device | null>;
   touch(deviceId: string): Promise<void>;
   revoke(deviceId: string): Promise<boolean>;
+  /**
+   * Replaces the household invite (bootstrap) secret and returns the new one,
+   * formatted. The old secret stops pairing at once; paired devices keep their
+   * tokens. Returns null when no household exists yet.
+   */
+  rotateBootstrapSecret(): Promise<string | null>;
   /** Consistent SQLite snapshot via VACUUM INTO. Never includes BOOTSTRAP.txt. */
   snapshot(): Promise<Uint8Array>;
   close(): Promise<void>;
@@ -145,6 +151,15 @@ export async function openControlStore(dbPath: string): Promise<ControlStore> {
     async revoke(deviceId) {
       const result = await db.runAsync('DELETE FROM devices WHERE id = ?', [deviceId]);
       return result.changes > 0;
+    },
+
+    async rotateBootstrapSecret() {
+      const secret = randomBytes(BOOTSTRAP_SECRET_BYTES);
+      const result = await db.runAsync('UPDATE household SET bootstrap_hash = ?', [
+        sha256Hex(secret),
+      ]);
+      if (result.changes === 0) return null;
+      return formatSecret(encodeBase32(secret));
     },
 
     async snapshot() {
