@@ -20,8 +20,7 @@ four builders as part of its first work; the others use it.
   Alice, Bob, Sam (invite open), Noor (invite expired). House and Garage hold seeded data and
   seven return cases.
 - **A session without a passkey**: `TOKEN=$(~/thuis-dev/mint.sh "Dev Returns")` prints a real app
-  session token (the backend's `thuis admin app-session`, so `scripts/dev/mint-session.sh` is no
-  longer needed; core may delete it). Then
+  session token (the backend's `thuis admin app-session`). Then
   `scripts/mac.sh run shot.png -thuisOrigin http://localhost:18180 -thuisDevSession "$TOKEN"`.
 - **Rules**: never reseed or recreate `thuis_dev_ios`, never stop these processes, never point
   anything at production. Make your own test data under your own person (their personal space or
@@ -95,17 +94,16 @@ Two ways; both reach the same `ThuisSession`.
 **A. A minted session (the everyday loop).**
 
 ```sh
-export THUIS_DEV_TOKEN=$(scripts/dev/mint-session.sh --db thuis_dev_ios --user "Dev Returns")
+export THUIS_DEV_TOKEN=$(~/thuis-dev/mint.sh "Dev Returns" "Simulator")
 scripts/mac.sh run /tmp/shot.png -thuisOrigin http://localhost:18180 -thuisDevSession "$THUIS_DEV_TOKEN"
 ```
 
-`scripts/dev/mint-session.sh` (core) writes an ordinary app session row into the **local** dev
-database through the dev container's psql (`SET app.system = 'on'`; the token is
-`thuis_s_` + base64url of 32 random bytes and only its SHA-256 is stored, exactly as the kernel
-does), refuses any database not named `thuis_dev_<name>` and any container not labelled by
-`dev-db.sh`, and prints the token once. It changes nothing under `backend/` and is never part of
-the app. When the backend adds `thuis admin app-session` (README, backend request 1) the script
-calls that instead.
+`~/thuis-dev/mint.sh <person> [device name]` runs the backend's own
+`thuis admin app-session --user <id> --device-name <name>` against the shared dev database
+(`thuis_dev_ios`) and prints the token once. The session is an ordinary app session: it shows in
+Account > Sessions under its device name, and signing it out there (or a 401) ends it as in
+production. Give each run a device name of its own so you can tell them apart. Nothing of it is
+part of the app.
 
 `-thuisDevSession` is read by `ThuisDevLaunch` (core), compiled only under `#if DEBUG`, accepted
 only together with a development origin, and stored like a real session (with that origin), so

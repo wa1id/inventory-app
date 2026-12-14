@@ -268,9 +268,8 @@ Every feature of build 19 and every gap the review found, with its owner. A row 
 Nothing under `backend/` changes from this work. These are asked of whoever owns the backend:
 
 1. **`thuis admin app-session --user <id> [--device-name <name>]`**: mints an app session (as
-   `POST /auth/token` would) and prints its token once. Until it exists,
-   `native-ios/scripts/dev/mint-session.sh` writes the same row into a local dev database
-   (dev-loop.md); nothing else depends on it.
+   `POST /auth/token` would) and prints its token once. **Done**: the dev server's
+   `~/thuis-dev/mint.sh` calls it (dev-loop.md), and core removed its stand-in script.
 2. **Publish `ReturnsCaseFilter` and `ReturnsCaseSort` in the OpenAPI components.** `GET
    /api/v1/returns/cases` refers to them but the document does not define them; `prepare.mjs`
    adds them from `modules/returns/src/model.rs` until then.

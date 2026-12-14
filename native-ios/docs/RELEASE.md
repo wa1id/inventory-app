@@ -1,4 +1,31 @@
-# Release checklist: native 0.2.0 (16) to TestFlight
+# Release checklist: native 0.2.0 (16) to TestFlight, and Thuis 0.3.0 (19)
+
+## Build 19: Thuis
+
+Build 19 (`0.3.0`) renames the app to Thuis, adds the share extension `ThuisShare`, the shared
+Keychain group and the Thuis server. `docs/thuis/release.md` is its gate: the table there lists
+every assertion below that changes, the signing outcome and the cut-over runbook (invite
+everyone first, then upload). The scripts already assert build 19:
+
+- `scripts/release/check-release.sh`: the name Thuis in Info.plist and in the built
+  `en.lproj`/`nl.lproj/InfoPlist.strings` (and "Voorraad" nowhere), build 19 or later, the
+  `thuis` scheme, the label document types, `THUISOrigin` production, none of the retired `INV*`
+  keys, exactly one extension (`ThuisShare.appex`: identity, versions equal to the app's, `en`
+  and `nl`, name, ATS, its privacy manifest), the app's privacy data types (Name,
+  PurchaseHistory and PhysicalAddress added), no `Demo/Fixtures` file, and the Debug-only
+  markers (`thuisDevSession`, `ThuisDevLaunch`, `thuisOrigin`, `DemoTransport`, `DemoResponder`,
+  `legacyShell` and the rest) absent from **both** binaries.
+- `scripts/release/archive-and-upload.sh`: no app keys any more; the archive is signed ad hoc
+  with each bundle's entitlements file before the export, so the exported app keeps
+  `[4BQ3BX3UHK.com.wystudio.inventory, 4BQ3BX3UHK.com.wystudio.thuis.shared]` and ThuisShare
+  `[4BQ3BX3UHK.com.wystudio.thuis.shared]` (the export check asserts both, with each
+  application identifier); it refuses a build number below 19.
+
+Until two areas land, `check-release.sh` fails on purpose: the `INV*` keys go when inventory
+retires the household, backup and recognition clients that read them, and the document types
+come with label editor's import. Nothing else may fail. The sections below are build 18's
+evidence; where they disagree with docs/thuis/release.md, that file wins for build 19.
+
 
 This is the release gate (spec 00-index M9). It walks through spec 02 §9 item by item, then covers the
 Release build, the privacy manifest and label, the strings, the first-launch purge, the archive

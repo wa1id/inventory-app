@@ -60,13 +60,19 @@ struct SessionsScreen: View {
 private struct SessionRow: View {
     let session: SessionsModel.Session
     let signOut: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: session.kind == .web ? "globe" : "iphone")
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 28)
-                .accessibilityHidden(true)
+        // Sign out beside the session, or under it at the accessibility text sizes.
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            if !stacked {
+                Image(systemName: session.kind == .web ? "globe" : "iphone")
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.name(of: session))
                 if session.current {
@@ -80,7 +86,7 @@ private struct SessionRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            Spacer()
+            if !stacked { Spacer() }
             if !session.current {
                 Button(L10n.Thuis.Sessions.signOut, action: signOut)
                     .buttonStyle(.bordered)

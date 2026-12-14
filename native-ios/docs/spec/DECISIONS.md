@@ -6,7 +6,8 @@ These override any "RECOMMEND" or open question in the specs. Where a spec and t
 
 | # | Decision |
 |---|---|
-| — | **The app is called Voorraad, and ships in English and Dutch** (December 2026). The name under the icon is Voorraad in both languages (`CFBundleDisplayName`, `CFBundleName`, the onboarding brand). What an update must keep stays as it was: bundle id `com.wystudio.inventory`, the `inventory://` scheme printed on QR labels, the Xcode target and module names. Dutch is the `nl` half of the String Catalog, written in `scripts/strings/locales/nl.ts` (see `scripts/strings/README.md`); this overrides the "English only" parts of U9 below: dates follow the language of the copy, the preset space names and the search results' second line are catalog entries. |
+| — | **The app is called Thuis from build 19 on** (docs/thuis/README.md). The name under the icon, `CFBundleDisplayName` and `CFBundleName` (Info.plist and `InfoPlist.xcstrings`, en and nl) are Thuis; the bundle id, the team, the product and module names (`Inventory`) and `inventory://` stay, and `thuis://` is added. It replaces the Voorraad decision below for the name only; English and Dutch stay. |
+| — | **Superseded in build 19: the app was called Voorraad, and ships in English and Dutch** (December 2026). The name under the icon is Voorraad in both languages (`CFBundleDisplayName`, `CFBundleName`, the onboarding brand). What an update must keep stays as it was: bundle id `com.wystudio.inventory`, the `inventory://` scheme printed on QR labels, the Xcode target and module names. Dutch is the `nl` half of the String Catalog, written in `scripts/strings/locales/nl.ts` (see `scripts/strings/README.md`); this overrides the "English only" parts of U9 below: dates follow the language of the copy, the preset space names and the search results' second line are catalog entries. |
 | — | **Replace in place.** Same bundle id `com.wystudio.inventory`, same team, ships as an update. On first launch, adopt everything the Expo build left on the device (02). |
 | — | **Fully native look.** System fonts, stock SwiftUI controls, Liquid Glass. Keep only the brand colours listed under U2. |
 | — | **iOS 26 minimum**, Swift 6 language mode with complete strict concurrency. |
@@ -29,7 +30,7 @@ These override any "RECOMMEND" or open question in the specs. Where a spec and t
 | U9 | The String Catalog is **generated once from `src/i18n/strings.ts`** by a script in `native-ios/scripts/` (output committed; after RN is removed the catalog is edited directly). Keys mirror the strings.ts path (e.g. `boot.opening`). Dates and lists are pinned to en-GB formatting as in RN. Preset space names and the `'Home'` / `'This phone'` fallbacks stay literal. The hard-coded English search subtitles stay in the repository layer (parity with the home server, which runs the same TS). |
 | U10 | No new features in v1: no background tasks, no telemetry vendor (no-op release sink), no SSE, no photo replacement, no copy button for the recovery code, no direct print. |
 | U11 | First launch purges only `Caches/{ImageManipulator,Camera,ImagePicker}` and `label-*.png`. No `item-photos` sweep. The RN AsyncStorage directory is left in place. |
-| U12 | Data semantics stay at parity with the home server's shared TS data layer (including one-sided accent folding in search), because household mode and household imports run through it. The native app never ships a schema version (`user_version` > 7) or table the home server hasn't shipped. |
+| U12 | **Replaced in build 19** by the Thuis server's OpenAPI contract (`openapi/thuis.json`, the client generated from it in `ThuisAPI`; `backend/docs/architecture.html`). Kept for the earlier app inside the Inventory tab until inventory retires it: data semantics stay at parity with the home server's shared TS data layer (including one-sided accent folding in search), because household mode and household imports run through it. The native app never ships a schema version (`user_version` > 7) or table the home server hasn't shipped. |
 
 ## Implementation-level defaults
 
@@ -37,3 +38,13 @@ These override any "RECOMMEND" or open question in the specs. Where a spec and t
 - Logic lives in the local SwiftPM package `native-ios/Packages/InventoryKit`, with platforms `.iOS(.v26)` and `.macOS(.v15)` so that `swift test` runs on the build Mac (macOS 15.7) without a simulator. Code that needs UIKit, AVFoundation capture, VisionKit or SwiftUI goes in the app target, or behind `#if canImport(UIKit)`.
 - Dependencies (SwiftPM): GRDB 7 (system SQLite; no `DatabaseMigrator`); a WebP encoder (libwebp via `SDWebImageWebPCoder`, or a libwebp SwiftPM package) for photo encoding.
 - Swift Testing (`import Testing`) for all new tests.
+
+## Retired in build 19 (Thuis)
+
+The household server (household mode, household dumps and imports, the desk page), the Worker
+backup (`INVSyncURL`, `x-inventory-key`, the recovery code as a backup key) and the Vercel
+recognition endpoint (`INVRecognitionURL`) are retired with build 19: the Thuis server holds the
+household's data, backups and photo suggestions (docs/thuis/migration.md). The parts of U1, U6,
+U10 and U12 and the React Native note above that speak of them bind only the earlier app's code
+that still runs inside the Inventory tab until inventory replaces it; the app keys are no longer
+shipped once inventory removes those clients. Build numbers continue from 19, version `0.3.0`.

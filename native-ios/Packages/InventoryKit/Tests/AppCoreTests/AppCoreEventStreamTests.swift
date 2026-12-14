@@ -74,16 +74,12 @@ private final class AppCoreDelivered {
 
     /// Waits until the earliest sleeper on `clock` is due at `offset` (the backoff, not the watchdog).
     private func waitForDeadline(_ clock: ManualClock, _ offset: Duration) async throws {
-        for _ in 0..<2000 where clock.nextDeadline?.offset != offset {
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        try await appCoreEventually { clock.nextDeadline?.offset == offset }
         #expect(clock.nextDeadline?.offset == offset)
     }
 
     private func waitFor(_ count: Int, _ transport: AppCoreScriptedTransport) async throws {
-        for _ in 0..<2000 where transport.sent("events_stream_open").count < count {
-            try await Task.sleep(for: .milliseconds(5))
-        }
+        try await appCoreEventually { transport.sent("events_stream_open").count >= count }
         #expect(transport.sent("events_stream_open").count >= count)
     }
 
@@ -155,7 +151,7 @@ private final class AppCoreDelivered {
         for _ in 0..<2 where transport.sent("events_stream_open").count < 2 {
             try await clock.waitForSleepers()
             await clock.advance(by: .seconds(45))
-            for _ in 0..<200 where transport.sent("events_stream_open").count < 2 { try await Task.sleep(for: .milliseconds(5)) }
+            try await appCoreEventually(limit: .seconds(1)) { transport.sent("events_stream_open").count >= 2 }
         }
         try await waitFor(2, transport)
         await stream.stop()
@@ -171,13 +167,13 @@ private final class AppCoreDelivered {
             ]])
             let (stream, delivered) = await make(transport, clock: clock)
             await stream.start()
-            for _ in 0..<2000 where await delivered.messages.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+            try await appCoreEventually { await !delivered.messages.isEmpty }
             if reconnects {
                 try await waitForDeadline(clock, .seconds(1))
                 await clock.advance(by: .seconds(1))
                 try await waitFor(2, transport)
             } else {
-                for _ in 0..<200 where await stream.isRunning { try await Task.sleep(for: .milliseconds(5)) }
+                try await appCoreEventually { await !stream.isRunning }
                 #expect(await stream.isRunning == false, "\(reason)")
                 #expect(transport.sent("events_stream_open").count == 1)
             }
@@ -187,7 +183,7 @@ private final class AppCoreDelivered {
         let transport = AppCoreScriptedTransport(["events_stream_open": [.problem(.unauthorized, AppCoreFixtures.problem(status: 401, code: "unauthenticated"))]])
         let (stream, _) = await make(transport, clock: clock)
         await stream.start()
-        for _ in 0..<200 where await stream.isRunning { try await Task.sleep(for: .milliseconds(5)) }
+        try await appCoreEventually { await !stream.isRunning }
         #expect(await stream.isRunning == false)
     }
 }

@@ -6,7 +6,8 @@
   built appex carries it.
 
   Collected data: a return label the person shares goes to the household's Thuis server, with the
-  person's session (other user content, linked to them; never used for tracking). The label
+  person's session (other user content, linked to them; never used for tracking); a label shared
+  from Photos is a photo (photos or videos, likewise). The label
   carries names and an address, and the return it belongs to is a purchase: name, physical
   address and purchase history, all linked, none for tracking, as in the app's manifest.
 
@@ -23,6 +24,18 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhotosorVideos</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>

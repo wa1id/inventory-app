@@ -159,12 +159,16 @@ struct AccountScreen: View {
 /// A space with the person's role in it, and until when for a membership that ends.
 private struct MemberSpaceRow: View {
     let space: Components.Schemas.MeSpace
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack {
+        // The role beside the name, or under it at the accessibility text sizes.
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        layout {
             Label(space.name, systemImage: space.kind == .personal ? "person" : "person.2")
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            if !stacked { Spacer() }
+            VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
                 Text(Self.role(space.role))
                     .foregroundStyle(.secondary)
                 if let until = space.expiresAt {

@@ -18,6 +18,17 @@ The code is written on Linux and compiled on the Mac over SSH. There is no Swift
 
 `run`, `launch` and `openurl` honour `APPEARANCE=dark`, `CONTENT_SIZE=accessibility-extra-extra-extra-large` (any `simctl ui content_size` value) and `RUN_SETTLE_SECONDS` (the wait before the screenshot, default 4). Launch arguments reach the app as given: quote one that holds spaces or a `>` (`-demoRoute 'add>containerNew:Garage'`). Look at screenshots with the Read tool. In Debug builds, `-gallery <name> [-galleryPage <n>]` shows an area's gallery instead of the app (`App/Shared/DebugGallery.swift`), so views can be checked without navigating to them, and `-demo YES` (with `-demoTab`, `-demoRoute`, `-demoSeed`, `-demoArea`/`-demoState`, `-demoToast`, `-demoHousehold`, `-demoOpen`; `App/Shell/ShellDemo.swift`) runs the app on sample data in memory and opens any screen state without tapping. `docs/UI-KIT.md` ("Screen foundation") lists the route specs and the seeded names.
 
+**Thuis (build 19).** `docs/thuis/` is the contract; read its README and your area's file before
+`docs/spec/`. In Debug, `-demo YES` runs the Thuis shell against the demo transport (each area's
+`DemoResponder`, dev-loop.md "Demo mode"); `-thuisTab inventory|returns` and
+`-thuisShow account|sessions|privacy|scanner` open a tab or a screen after sign-in for
+screenshots; `-thuisOrigin http://localhost:18180 -thuisDevSession "$(~/thuis-dev/mint.sh <person>)"`
+signs in to the shared dev server (dev-loop.md). `-legacyShell YES` shows the earlier app alone,
+as build 18 did; today's UI tests launch with it until inventory's tab root replaces that app.
+The generated client is regenerated with `scripts/openapi/generate.sh` (never edited by hand), and
+`node native-ios/scripts/openapi/outputs.mjs --check`, `prepare.mjs --check` and `reasons.mjs
+--check` say whether the committed outputs are current.
+
 `docs/UI-KIT.md` explains how a screen is built on the shell and lists every shared component and media view.
 
 Each checkout, including each git worktree, gets its own folder and simulator on the Mac, so parallel work never collides. Full logs land in `native-ios/.build-logs/`, and stdout shows a filtered summary.

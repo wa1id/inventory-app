@@ -24,7 +24,7 @@ Everything the other areas stand on, the shell they live in, and the rename. Mer
    automatic signing to create the extension's App ID. Its outcome decides whether the session store can rely on the
    shared group in TestFlight builds.
 2. The shared dev server, the tunnel and the people for each builder (dev-loop.md), and
-   `mint-session.sh` checked against it. Tell the other areas the ports and their person.
+   `~/thuis-dev/mint.sh` checked against it. Tell the other areas the ports and their person.
 3. Then the rest of this file.
 
 ## Public types (AppCore; the skeleton has them, core fills them in)

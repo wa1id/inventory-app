@@ -37,17 +37,8 @@ struct ThuisHomeScreen: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    HStack {
-                        Text(L10n.Thuis.Home.notifications)
-                        Spacer()
-                        if notifications.unread > 0 {
-                            Button(L10n.Thuis.Home.markAllRead) {
-                                Task { await notifications.markAllRead() }
-                            }
-                            .font(.subheadline)
-                            .textCase(nil)
-                            .accessibilityIdentifier("notifications-mark-all")
-                        }
+                    NotificationsHeader(unread: notifications.unread) {
+                        Task { await notifications.markAllRead() }
                     }
                 }
             }
@@ -106,5 +97,28 @@ private struct NotificationRow: View {
         .accessibilityValue(item.isUnread ? L10n.Thuis.Home.unread : "")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("notification-\(item.kind)")
+    }
+}
+
+/// "Notifications" with "Mark all as read" beside it, or under it at the accessibility text sizes
+/// (side by side they would break words).
+private struct NotificationsHeader: View {
+    let unread: Int
+    let markAllRead: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        layout {
+            Text(L10n.Thuis.Home.notifications)
+            if !stacked { Spacer() }
+            if unread > 0 {
+                Button(L10n.Thuis.Home.markAllRead, action: markAllRead)
+                    .font(.subheadline)
+                    .textCase(nil)
+                    .accessibilityIdentifier("notifications-mark-all")
+            }
+        }
     }
 }

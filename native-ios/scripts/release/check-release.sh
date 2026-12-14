@@ -5,14 +5,21 @@
 #   - the build succeeds with no warning from our own sources (App/, Packages/InventoryKit/Sources);
 #   - the Release build settings are sane (whole module, -O, dSYM, no testability, dead-code
 #     stripping, no DEBUG condition, arm64 only);
-#   - the built Info.plist: identity, the version (above the last EAS build, 0.1.0 (15)), every
-#     INV_* setting substituted (the app keys only reported as empty or set, never printed),
-#     orientations, capabilities, URL schemes, ATS without local networking, the Quick Snap
-#     shortcut, the launch screen, no key an App Store update must not add;
+#   - the built Info.plist, as Thuis from build 19 on (docs/thuis/release.md): identity and the
+#     name Thuis, the version (build 19 or later), every setting substituted, orientations,
+#     capabilities, URL schemes (with thuis), the label document types, ATS without local
+#     networking, the Quick Snap shortcut, the launch screen, no key an App Store update must not
+#     add, none of the retired INV* configuration keys, THUISOrigin production;
+#   - the built en.lproj and nl.lproj InfoPlist.strings: the name and the usage texts, and
+#     "Voorraad" nowhere;
+#   - exactly one extension, ThuisShare.appex: identity, versions equal to the app's, languages,
+#     name, ATS, its privacy manifest;
 #   - PrivacyInfo.xcprivacy is in the app, well formed and declares what the code uses;
 #   - the asset catalog carries the AppIcon and the AccentColor;
-#   - the binary is arm64 only, iOS 26 minimum, and holds no DEBUG-only code or strings (the demo,
-#     the galleries, preview hosts, stand-in cameras, the UI-test identifier, the debug log sink).
+#   - no Demo/Fixtures file anywhere in the bundle;
+#   - the app and extension binaries are arm64 only, iOS 26 minimum, and hold no DEBUG-only code
+#     or strings (the demo and its transport, the Thuis dev launch, the galleries, preview hosts,
+#     stand-in cameras, the UI-test identifier, the debug log sink).
 #
 #   scripts/release/check-release.sh          from this Linux checkout: takes a Mac build slot
 #                                             (like scripts/mac.sh), syncs, runs the checks on the
@@ -64,8 +71,8 @@ echo "== xcodegen"
 xcodegen generate --quiet
 
 echo "== Release build (generic/platform=iOS, unsigned, app keys forced empty)"
-# The keys are forced empty on the command line, which outranks Config/Secrets.xcconfig, so this
-# checks the build an archive would make if Secrets.xcconfig were missing.
+# The retired app keys are forced empty on the command line (they outrank
+# Config/Secrets.xcconfig) for as long as today's clients still read them.
 build_status=0
 xcodebuild -project Inventory.xcodeproj -scheme Inventory -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" \
@@ -117,14 +124,15 @@ expect_setting TARGETED_DEVICE_FAMILY 1,2
 expect_setting PRODUCT_BUNDLE_IDENTIFIER com.wystudio.inventory
 expect_setting DEVELOPMENT_TEAM 4BQ3BX3UHK
 expect_setting CODE_SIGN_STYLE Automatic
-# The version is project.yml's; it must be above the last EAS build, 0.1.0 (15) (DECISIONS U1).
+# The version is project.yml's; it must be above the last EAS build, 0.1.0 (15) (DECISIONS U1),
+# and Thuis starts at build 19 (docs/thuis/release.md).
 MARKETING="$(setting MARKETING_VERSION)" BUILD="$(setting CURRENT_PROJECT_VERSION)"
 if [ "$(printf '%s\n%s\n' 0.1.0 "$MARKETING" | sort -V | tail -1)" = "$MARKETING" ] && [ "$MARKETING" != 0.1.0 ]; then
   ok "MARKETING_VERSION = $MARKETING (above 0.1.0)"
 else
   bad "MARKETING_VERSION = '$MARKETING' (must be above the last EAS version 0.1.0)"
 fi
-if [[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 16 ]; then ok "CURRENT_PROJECT_VERSION = $BUILD (above 15)"; else bad "CURRENT_PROJECT_VERSION = '$BUILD' (must be above the last EAS build 15)"; fi
+if [[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 19 ]; then ok "CURRENT_PROJECT_VERSION = $BUILD (19 or later)"; else bad "CURRENT_PROJECT_VERSION = '$BUILD' (Thuis ships from build 19)"; fi
 export MARKETING BUILD
 conditions="$(setting SWIFT_ACTIVE_COMPILATION_CONDITIONS)"
 if printf ' %s ' "$conditions" | grep -qw DEBUG; then bad "SWIFT_ACTIVE_COMPILATION_CONDITIONS has DEBUG ('$conditions')"; else ok "SWIFT_ACTIVE_COMPILATION_CONDITIONS = '$conditions' (no DEBUG)"; fi
@@ -165,8 +173,8 @@ unsubstituted = [p for p, v in walk(info) if isinstance(v, str) and "$(" in v]
 (bad if unsubstituted else ok)(f"no unsubstituted $(…) values {unsubstituted if unsubstituted else ''}".strip())
 
 expect("CFBundleIdentifier", info.get("CFBundleIdentifier"), "com.wystudio.inventory")
-expect("CFBundleDisplayName", info.get("CFBundleDisplayName"), "Voorraad")
-expect("CFBundleName", info.get("CFBundleName"), "Voorraad")
+expect("CFBundleDisplayName", info.get("CFBundleDisplayName"), "Thuis")
+expect("CFBundleName", info.get("CFBundleName"), "Thuis")
 expect("CFBundleShortVersionString", info.get("CFBundleShortVersionString"), os.environ["MARKETING"])
 expect("CFBundleVersion", info.get("CFBundleVersion"), os.environ["BUILD"])
 expect("CFBundleDevelopmentRegion", info.get("CFBundleDevelopmentRegion"), "en")
@@ -181,38 +189,68 @@ expect("UISupportedInterfaceOrientations~ipad", sorted(info.get("UISupportedInte
        sorted(["UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
                "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]))
 schemes = [s for t in info.get("CFBundleURLTypes", []) for s in t.get("CFBundleURLSchemes", [])]
-expect("CFBundleURLSchemes", schemes, ["inventory", "com.wystudio.inventory"])
+expect("CFBundleURLSchemes", schemes, ["inventory", "com.wystudio.inventory", "thuis"])
 expect("NSAppTransportSecurity", info.get("NSAppTransportSecurity"), {"NSAllowsArbitraryLoads": False})
 expect("UILaunchScreen", info.get("UILaunchScreen"), {})
 expect("UIApplicationSceneManifest", info.get("UIApplicationSceneManifest"), {"UIApplicationSupportsMultipleScenes": False})
-expect("NSCameraUsageDescription", info.get("NSCameraUsageDescription"),
-       "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
-expect("NSPhotoLibraryUsageDescription", info.get("NSPhotoLibraryUsageDescription"),
-       "Voorraad can import a photo from your library to illustrate an item you are adding.")
+USAGE = {
+    "en": {
+        "NSCameraUsageDescription": "Thuis uses the camera so you can photograph items and return labels, and scan QR labels.",
+        "NSPhotoLibraryUsageDescription": "Thuis can use a photo from your library: a picture of an item or a return label.",
+    },
+    "nl": {
+        "NSCameraUsageDescription": "Thuis gebruikt de camera zodat je items en retourlabels kunt fotograferen en QR-labels kunt scannen.",
+        "NSPhotoLibraryUsageDescription": "Thuis kan een foto uit je bibliotheek gebruiken: een foto van een item of een retourlabel.",
+    },
+}
+for key, text in USAGE["en"].items():
+    expect(key, info.get(key), text)
+
+# What people read: InfoPlist.xcstrings compiled into each language's InfoPlist.strings.
+for lang, texts in USAGE.items():
+    path = os.path.join(app, f"{lang}.lproj", "InfoPlist.strings")
+    if not os.path.exists(path):
+        bad(f"{lang}.lproj/InfoPlist.strings missing")
+        continue
+    with open(path, "rb") as f:
+        strings = plistlib.load(f)
+    expect(f"{lang}.lproj CFBundleDisplayName", strings.get("CFBundleDisplayName"), "Thuis")
+    expect(f"{lang}.lproj CFBundleName", strings.get("CFBundleName"), "Thuis")
+    for key, text in texts.items():
+        expect(f"{lang}.lproj {key}", strings.get(key), text)
+    old = [k for k, v in strings.items() if isinstance(v, str) and "Voorraad" in v]
+    (bad if old else ok)(f"{lang}.lproj/InfoPlist.strings never says Voorraad {old if old else ''}".strip())
+old = [p for p, v in walk(info) if isinstance(v, str) and "Voorraad" in v]
+(bad if old else ok)(f"Info.plist never says Voorraad {old if old else ''}".strip())
+
+# "Open in Thuis" for a return label (label editor's import, release.md "Document types").
+want_docs = {"com.adobe.pdf", "public.png", "public.jpeg", "public.heic"}
+docs = info.get("CFBundleDocumentTypes", [])
+got_docs = {t for d in docs for t in d.get("LSItemContentTypes", [])}
+expect("CFBundleDocumentTypes content types", sorted(got_docs), sorted(want_docs))
+for d in docs:
+    name = d.get("CFBundleTypeName", "?")
+    (ok if d.get("LSHandlerRank") == "Alternate" else bad)(f"document type {name}: LSHandlerRank {d.get('LSHandlerRank')!r}")
+    (ok if d.get("CFBundleTypeRole") == "Viewer" else bad)(f"document type {name}: CFBundleTypeRole {d.get('CFBundleTypeRole')!r}")
+expect("LSSupportsOpeningDocumentsInPlace", info.get("LSSupportsOpeningDocumentsInPlace"), False)
 expect("UIApplicationShortcutItems", info.get("UIApplicationShortcutItems"), [{
     "UIApplicationShortcutItemType": "com.wystudio.inventory.quickSnap",
     "UIApplicationShortcutItemTitle": "Quick Snap",
     "UIApplicationShortcutItemIconSymbolName": "camera",
 }])
-for absent in ["UIBackgroundModes", "UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace",
+for absent in ["UIBackgroundModes", "UIFileSharingEnabled",
                "UIDesignRequiresCompatibility", "UIRequiresFullScreen", "NSMicrophoneUsageDescription",
                "NSFaceIDUsageDescription", "NSLocalNetworkUsageDescription", "NSUserActivityTypes",
                "UILaunchStoryboardName", "NSPhotoLibraryAddUsageDescription", "NSBonjourServices",
                "UIUserInterfaceStyle", "CFBundleSignature", "LSMinimumSystemVersion"]:
     (bad if absent in info else ok)(f"{absent} absent")
 
-expect("INVAppEnvironment", info.get("INVAppEnvironment"), "production")
-expect("INVRecognitionURL", info.get("INVRecognitionURL"), "https://server-wy-studio.vercel.app/api/recognize")
-expect("INVRecognitionTimeoutMs", info.get("INVRecognitionTimeoutMs"), "15000")
-expect("INVSyncURL", info.get("INVSyncURL"), "https://inventory-sync.wyachou95.workers.dev")
-expect("INVSyncTimeoutMs", info.get("INVSyncTimeoutMs"), "60000")
-expect("INVHouseholdOrigin", info.get("INVHouseholdOrigin"), "")
-for key in ["INVRecognitionKey", "INVSyncKey"]:
-    value = info.get(key)
-    # Never print a key: only whether it is there, empty or set.
-    if value is None: bad(f"{key} missing")
-    elif value == "": ok(f"{key} present and empty (forced empty for this check)")
-    else: bad(f"{key} is set; this check builds without the app keys")
+# The Vercel recognition, the Worker backup and the household server are retired in build 19:
+# their configuration goes with the clients that read it (inventory, migration.md). Only the
+# names are printed, never a value.
+retired = sorted(k for k in info if k.startswith("INV"))
+(bad if retired else ok)(f"no retired INV* configuration keys {retired if retired else ''}".strip())
+expect("THUISOrigin", info.get("THUISOrigin"), "https://thuis.wystudio.be")
 
 icons = info.get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
 expect("CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName", icons.get("CFBundleIconName"), "AppIcon")
@@ -238,6 +276,18 @@ else:
     opaque = [a for a in assets if isinstance(a, dict) and a.get("Name") == "AppIcon" and a.get("Opaque") is True]
     (ok if opaque else bad)(f"AppIcon renditions marked opaque: {len(opaque)}")
 
+# The data types the household's data holds (release.md, "Privacy manifest"): linked, never for
+# tracking, app functionality only.
+APP_DATA_TYPES = [
+    "NSPrivacyCollectedDataTypePhotosorVideos",
+    "NSPrivacyCollectedDataTypeOtherUserContent",
+    "NSPrivacyCollectedDataTypeUserID",
+    "NSPrivacyCollectedDataTypeDeviceID",
+    "NSPrivacyCollectedDataTypeName",
+    "NSPrivacyCollectedDataTypePurchaseHistory",
+    "NSPrivacyCollectedDataTypePhysicalAddress",
+]
+
 # The privacy manifest at the bundle root, plus any shipped by the packages' resource bundles.
 manifest_path = os.path.join(app, "PrivacyInfo.xcprivacy")
 if not os.path.exists(manifest_path):
@@ -256,12 +306,7 @@ else:
         "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"],
     })
     collected = sorted(e["NSPrivacyCollectedDataType"] for e in manifest.get("NSPrivacyCollectedDataTypes", []))
-    expect("NSPrivacyCollectedDataTypes", collected, sorted([
-        "NSPrivacyCollectedDataTypePhotosorVideos",
-        "NSPrivacyCollectedDataTypeOtherUserContent",
-        "NSPrivacyCollectedDataTypeUserID",
-        "NSPrivacyCollectedDataTypeDeviceID",
-    ]))
+    expect("NSPrivacyCollectedDataTypes", collected, sorted(APP_DATA_TYPES))
     for e in manifest.get("NSPrivacyCollectedDataTypes", []):
         name = e["NSPrivacyCollectedDataType"]
         (ok if e.get("NSPrivacyCollectedDataTypeTracking") is False else bad)(f"{name}: not used for tracking")
@@ -272,6 +317,52 @@ for root, dirs, files in os.walk(app):
         if name == "PrivacyInfo.xcprivacy" and root != app:
             print(f"note  dependency manifest: {os.path.relpath(os.path.join(root, name), app)}")
 
+# The share extension: exactly one, ThuisShare (release.md, "Extensions").
+plugins = os.path.join(app, "PlugIns")
+found = sorted(os.listdir(plugins)) if os.path.isdir(plugins) else []
+expect("extensions", found, ["ThuisShare.appex"])
+appex = os.path.join(plugins, "ThuisShare.appex")
+if os.path.isdir(appex):
+    with open(os.path.join(appex, "Info.plist"), "rb") as f:
+        xinfo = plistlib.load(f)
+    expect("ThuisShare CFBundleIdentifier", xinfo.get("CFBundleIdentifier"), "com.wystudio.inventory.share")
+    expect("ThuisShare NSExtensionPointIdentifier", xinfo.get("NSExtension", {}).get("NSExtensionPointIdentifier"), "com.apple.share-services")
+    expect("ThuisShare CFBundleShortVersionString", xinfo.get("CFBundleShortVersionString"), info.get("CFBundleShortVersionString"))
+    expect("ThuisShare CFBundleVersion", xinfo.get("CFBundleVersion"), info.get("CFBundleVersion"))
+    expect("ThuisShare CFBundleLocalizations", xinfo.get("CFBundleLocalizations"), ["en", "nl"])
+    expect("ThuisShare CFBundleDisplayName", xinfo.get("CFBundleDisplayName"), "Thuis")
+    expect("ThuisShare MinimumOSVersion", xinfo.get("MinimumOSVersion"), "26.0")
+    ats = xinfo.get("NSAppTransportSecurity")
+    (ok if ats in (None, {"NSAllowsArbitraryLoads": False}) else bad)(f"ThuisShare NSAppTransportSecurity = {ats!r} (no local networking)")
+    unsubstituted = [p for p, v in walk(xinfo) if isinstance(v, str) and "$(" in v]
+    (bad if unsubstituted else ok)(f"ThuisShare: no unsubstituted $(…) values {unsubstituted if unsubstituted else ''}".strip())
+    xmanifest = os.path.join(appex, "PrivacyInfo.xcprivacy")
+    if os.path.exists(xmanifest):
+        lint = subprocess.run(["plutil", "-lint", xmanifest], capture_output=True, text=True)
+        (ok if lint.returncode == 0 else bad)(f"plutil -lint ThuisShare PrivacyInfo.xcprivacy: {lint.stdout.strip() or lint.stderr.strip()}")
+        with open(xmanifest, "rb") as f:
+            xm = plistlib.load(f)
+        expect("ThuisShare NSPrivacyTracking", xm.get("NSPrivacyTracking"), False)
+        xtypes = sorted(e["NSPrivacyCollectedDataType"] for e in xm.get("NSPrivacyCollectedDataTypes", []))
+        # What a shared label is and carries: no device or user id of its own (it sends the
+        # app's session).
+        expect("ThuisShare NSPrivacyCollectedDataTypes", xtypes, sorted([
+            "NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypePhysicalAddress",
+        ]))
+    else:
+        bad("PrivacyInfo.xcprivacy is not in ThuisShare.appex")
+
+# Demo fixtures are Debug-only app resources (EXCLUDED_SOURCE_FILE_NAMES in project.yml).
+fixtures = []
+for root, dirs, files in os.walk(app):
+    for name in files:
+        rel = os.path.relpath(os.path.join(root, name), app)
+        if "/Demo/Fixtures/" in f"/{rel}" or name.startswith(("core-", "inventory-demo", "returns-demo")) and name.endswith(".json"):
+            fixtures.append(rel)
+(bad if fixtures else ok)(f"no demo fixtures in the bundle {fixtures[:5] if fixtures else ''}".strip())
+
 # Bundle contents: nothing a release must not carry.
 for root, dirs, files in os.walk(app):
     for name in dirs + files:
@@ -281,45 +372,56 @@ for root, dirs, files in os.walk(app):
 sys.exit(1 if failed else 0)
 PY
 
-echo "== Binary"
-BIN="$APP/Inventory"
-archs="$(lipo -archs "$BIN")"
-[ "$archs" = "arm64" ] && ok "architectures: $archs" || bad "architectures: $archs (want arm64 only)"
-minos="$(otool -l "$BIN" | awk '/LC_BUILD_VERSION/{f=1} f&&/minos/{print $2; exit}')"
-[ "$minos" = "26.0" ] && ok "LC_BUILD_VERSION minos $minos" || bad "minos $minos (want 26.0)"
-if otool -L "$BIN" | grep -qiE "XCTest|libXCTestSwiftSupport|Testing.framework|debug\.dylib|__preview"; then
-  bad "links a test or preview library: $(otool -L "$BIN" | grep -iE 'XCTest|Testing|debug\.dylib|__preview' | tr -s ' ' | head -3)"
-else
-  ok "links no test or preview library"
-fi
-[ ! -e "$APP/Inventory.debug.dylib" ] && [ ! -e "$APP/__preview.dylib" ] && ok "no debug dylib or preview stub in the bundle" || bad "debug dylib or preview stub in the bundle"
-strings -a "$BIN" >"$DERIVED/release-strings.txt"
-# DEBUG-only code and its strings: the demo (ShellDemo and the area hooks), the galleries, the
-# launch arguments they read, preview hosts, stand-in cameras and scanners, the UI-test identifier
-# and the debug telemetry sink's prefix. Each is a type name (in Swift metadata) or a literal.
-found=0
-for marker in ShellDemo HomeDemo AccountDemo AddDemo CaptureDemo ItemDemo LabelsDemo PlacesDemo \
-  DebugGallery ComponentsGallery MediaGallery FoundationGallery ComponentsFixtures ShellPreviewHost \
-  AccountPreviewHost CaptureStandIn StandInQrScanner AppContainerPreviewData PreviewRegistry \
-  demoRoute demoTab demoSeed demoArea demoState demoHousehold demoToast demoOpen demoOnboarding \
-  galleryPage galleryAnchor galleryState debug-home-reselections '[telemetry]' '[telemetry:error]' \
-  'Cordless drill' 'Tool chest' c0ffee00c0ffee00c0ffee00c0ffee00 0123456789abcdef0123456789abcdef; do
-  if grep -qF -- "$marker" "$DERIVED/release-strings.txt"; then
-    bad "binary contains '$marker'"
-    found=$((found + 1))
+echo "== Binaries (the app and ThuisShare)"
+# DEBUG-only code and its strings: the demo (ShellDemo and the area hooks, Thuis's demo transport
+# and responders), the Thuis dev launch and its launch arguments, the legacy-shell launch the old
+# UI tests use, the galleries, the launch arguments they read, preview hosts, stand-in cameras and
+# scanners, the UI-test identifier and the debug telemetry sink's prefix. Each is a type name (in
+# Swift metadata) or a literal.
+MARKERS=(ShellDemo HomeDemo AccountDemo AddDemo CaptureDemo ItemDemo LabelsDemo PlacesDemo
+  DebugGallery ComponentsGallery MediaGallery FoundationGallery ComponentsFixtures ShellPreviewHost
+  AccountPreviewHost CaptureStandIn StandInQrScanner AppContainerPreviewData PreviewRegistry
+  demoRoute demoTab demoSeed demoArea demoState demoHousehold demoToast demoOpen demoOnboarding
+  galleryPage galleryAnchor galleryState debug-home-reselections '[telemetry]' '[telemetry:error]'
+  'Cordless drill' 'Tool chest' c0ffee00c0ffee00c0ffee00c0ffee00 0123456789abcdef0123456789abcdef
+  thuisDevSession ThuisDevLaunch thuisOrigin thuisTab thuisShow DemoTransport DemoResponder
+  DemoDefaults legacyShell LegacyShellLaunch 'Sam Peeters' 'Holiday cabin')
+check_binary() {
+  local name="$1" bin="$2"
+  [ -f "$bin" ] || { bad "$name: no binary at $bin"; return; }
+  local archs minos found named
+  archs="$(lipo -archs "$bin")"
+  [ "$archs" = "arm64" ] && ok "$name architectures: $archs" || bad "$name architectures: $archs (want arm64 only)"
+  minos="$(otool -l "$bin" | awk '/LC_BUILD_VERSION/{f=1} f&&/minos/{print $2; exit}')"
+  [ "$minos" = "26.0" ] && ok "$name LC_BUILD_VERSION minos $minos" || bad "$name minos $minos (want 26.0)"
+  if otool -L "$bin" | grep -qiE "XCTest|libXCTestSwiftSupport|Testing.framework|debug\.dylib|__preview"; then
+    bad "$name links a test or preview library: $(otool -L "$bin" | grep -iE 'XCTest|Testing|debug\.dylib|__preview' | tr -s ' ' | head -3)"
+  else
+    ok "$name links no test or preview library"
   fi
-done
-[ "$found" -eq 0 ] && ok "binary holds none of the DEBUG-only markers"
-# The same by naming convention, so a demo, gallery, preview host, stand-in or test double added
-# after this list was written is caught too: Swift keeps every type's name in its metadata.
-# Allowed: the camera preview layer (CameraPreview, CameraPreviewLayerView, CameraPreviewUIView).
-named="$(grep -oE '[A-Z][A-Za-z0-9]*(Demo|Gallery|StandIn|Fixtures?|PreviewHost|PreviewData|PreviewRecord|PreviewRoute|PreviewBody|PreviewRegistry|Stub|Fake|Mock)[A-Za-z0-9]*' "$DERIVED/release-strings.txt" \
-  | grep -vE '^(CameraPreview[A-Za-z]*)$' | sort -u | head -20 || true)"
-if [ -n "$named" ]; then
-  bad "binary holds DEBUG-looking type names: $(printf '%s' "$named" | tr '\n' ' ')"
-else
-  ok "binary holds no type named like a demo, gallery, preview host, stand-in or test double"
-fi
+  strings -a "$bin" >"$DERIVED/release-strings-$name.txt"
+  found=0
+  for marker in "${MARKERS[@]}"; do
+    if grep -qF -- "$marker" "$DERIVED/release-strings-$name.txt"; then
+      bad "$name binary contains '$marker'"
+      found=$((found + 1))
+    fi
+  done
+  [ "$found" -eq 0 ] && ok "$name binary holds none of the DEBUG-only markers"
+  # The same by naming convention, so a demo, gallery, preview host, stand-in or test double added
+  # after this list was written is caught too: Swift keeps every type's name in its metadata.
+  # Allowed: the camera preview layer (CameraPreview, CameraPreviewLayerView, CameraPreviewUIView).
+  named="$(grep -oE '[A-Z][A-Za-z0-9]*(Demo|Gallery|StandIn|Fixtures?|PreviewHost|PreviewData|PreviewRecord|PreviewRoute|PreviewBody|PreviewRegistry|Stub|Fake|Mock)[A-Za-z0-9]*' "$DERIVED/release-strings-$name.txt" \
+    | grep -vE '^(CameraPreview[A-Za-z]*)$' | sort -u | head -20 || true)"
+  if [ -n "$named" ]; then
+    bad "$name binary holds DEBUG-looking type names: $(printf '%s' "$named" | tr '\n' ' ')"
+  else
+    ok "$name binary holds no type named like a demo, gallery, preview host, stand-in or test double"
+  fi
+}
+check_binary Inventory "$APP/Inventory"
+check_binary ThuisShare "$APP/PlugIns/ThuisShare.appex/ThuisShare"
+[ ! -e "$APP/Inventory.debug.dylib" ] && [ ! -e "$APP/__preview.dylib" ] && ok "no debug dylib or preview stub in the bundle" || bad "debug dylib or preview stub in the bundle"
 
 echo
 if [ "$failures" -eq 0 ]; then

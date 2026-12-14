@@ -110,6 +110,15 @@ enum AppCoreFixtures {
     }
 }
 
+/// Polls `condition` until it holds or `limit` of real time has passed (docs/CONVENTIONS.md, "Time
+/// in tests": bounded by real time, never by a count). The caller checks the outcome.
+func appCoreEventually(limit: Duration = .seconds(60), _ condition: () async -> Bool) async throws {
+    let deadline = ContinuousClock.now.advanced(by: limit)
+    while await !condition(), ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(5))
+    }
+}
+
 private func require<T>(_ value: T?) throws -> T {
     guard let value else { throw AppCoreMissing() }
     return value

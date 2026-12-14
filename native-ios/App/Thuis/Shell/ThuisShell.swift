@@ -175,7 +175,8 @@ struct Initials: View {
     var body: some View {
         Text(Self.initials(of: name))
             .font(.system(size: size * 0.42 * min(scale, 1.6), weight: .semibold, design: .rounded))
-            .foregroundStyle(Color.white)
+            // The accent is ink in light and pale in dark: the letters take the background's colour.
+            .foregroundStyle(Color(uiColor: .systemBackground))
             .frame(width: size * min(scale, 1.6), height: size * min(scale, 1.6))
             .background(Circle().fill(Color.accentColor))
             .accessibilityHidden(true)
