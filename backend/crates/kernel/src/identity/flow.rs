@@ -809,8 +809,6 @@ fn app_location(redirect_uri: &str, params: &[(&str, &str)], state: Option<&str>
     }
 }
 
-/// A short label from the client: trimmed, control characters removed,
-/// at most `max` characters; `None` when nothing is left.
 #[cfg(test)]
 mod tests {
     use super::*;
