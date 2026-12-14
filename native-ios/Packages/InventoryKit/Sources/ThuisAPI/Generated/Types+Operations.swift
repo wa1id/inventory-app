@@ -7622,6 +7622,8 @@ public enum Operations {
         }
     }
     /// Makes an item, in a container or the space's drop zone, with its tags.
+    /// With an `Idempotency-Key`, sending the same request again answers with
+    /// the first answer and makes nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)`.
@@ -7630,12 +7632,21 @@ public enum Operations {
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/header`.
             public struct Headers: Sendable, Hashable {
+                /// Optional: a new random value per item (a UUID), 1-200 visible ASCII characters. The same request with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and makes nothing; the key counts for 30 days, per person.
+                ///
+                /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/header/Idempotency-Key`.
+                public var idempotencyKey: Swift.String?
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.InventoryItemCreate.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
+                ///   - idempotencyKey: Optional: a new random value per item (a UUID), 1-200 visible ASCII characters. The same request with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and makes nothing; the key counts for 30 days, per person.
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.InventoryItemCreate.AcceptableContentType>] = .defaultValues()) {
+                public init(
+                    idempotencyKey: Swift.String? = nil,
+                    accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.InventoryItemCreate.AcceptableContentType>] = .defaultValues()
+                ) {
+                    self.idempotencyKey = idempotencyKey
                     self.accept = accept
                 }
             }
@@ -7667,12 +7678,21 @@ public enum Operations {
                     ///
                     /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/responses/201/headers/ETag`.
                     public var eTag: Swift.String?
+                    /// `true` when the answer is the first request's under this Idempotency-Key
+                    ///
+                    /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/responses/201/headers/Idempotent-Replayed`.
+                    public var idempotentReplayed: Swift.String?
                     /// Creates a new `Headers`.
                     ///
                     /// - Parameters:
                     ///   - eTag: The row version, for If-Match
-                    public init(eTag: Swift.String? = nil) {
+                    ///   - idempotentReplayed: `true` when the answer is the first request's under this Idempotency-Key
+                    public init(
+                        eTag: Swift.String? = nil,
+                        idempotentReplayed: Swift.String? = nil
+                    ) {
                         self.eTag = eTag
+                        self.idempotentReplayed = idempotentReplayed
                     }
                 }
                 /// Received HTTP response headers
@@ -7709,7 +7729,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// Made
+            /// Made (or, for a known key, made by the first request)
             ///
             /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)/responses/201`.
             ///
@@ -7885,6 +7905,57 @@ public enum Operations {
                     }
                 }
             }
+            public struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/responses/409/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/responses/409/content/application\/problem+json`.
+                    case applicationProblemJson(Components.Schemas.Problem)
+                    /// The associated value of the enum case if `self` is `.applicationProblemJson`.
+                    ///
+                    /// - Throws: An error if `self` is not `.applicationProblemJson`.
+                    /// - SeeAlso: `.applicationProblemJson`.
+                    public var applicationProblemJson: Components.Schemas.Problem {
+                        get throws {
+                            switch self {
+                            case let .applicationProblemJson(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.InventoryItemCreate.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.InventoryItemCreate.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// The Idempotency-Key made an item you can no longer see (`inventory.key_reused`)
+            ///
+            /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.InventoryItemCreate.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Operations.InventoryItemCreate.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
             public struct UnprocessableContent: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/api/v1/inventory/items/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
@@ -7913,7 +7984,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// A field breaks a rule, or neither container_id nor space_id
+            /// A field breaks a rule, neither container_id nor space_id, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)
             ///
             /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)/responses/422`.
             ///
@@ -10562,6 +10633,8 @@ public enum Operations {
     }
     /// Adds a photo to an item: the picture itself is the body (JPEG, PNG,
     /// WebP or HEIC, at most 10 MiB). It goes after the item's other photos.
+    /// With an `Idempotency-Key`, sending the same picture for the same item
+    /// again answers with the first answer and adds nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items/{item_id}/photos`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)`.
@@ -10585,6 +10658,10 @@ public enum Operations {
             public var path: Operations.InventoryPhotoCreate.Input.Path
             /// - Remark: Generated from `#/paths/api/v1/inventory/items/{item_id}/photos/POST/header`.
             public struct Headers: Sendable, Hashable {
+                /// Optional: a new random value per photo (a UUID), 1-200 visible ASCII characters. The same picture for the same item with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and adds nothing; the key counts for 30 days, per person. It is taken only once every byte arrived: after an upload that was cut off, send the same key again.
+                ///
+                /// - Remark: Generated from `#/paths/api/v1/inventory/items/{item_id}/photos/POST/header/Idempotency-Key`.
+                public var idempotencyKey: Swift.String?
                 /// The picture's name, percent-encoded UTF-8. Optional.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/inventory/items/{item_id}/photos/POST/header/X-File-Name`.
@@ -10597,14 +10674,17 @@ public enum Operations {
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
+                ///   - idempotencyKey: Optional: a new random value per photo (a UUID), 1-200 visible ASCII characters. The same picture for the same item with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and adds nothing; the key counts for 30 days, per person. It is taken only once every byte arrived: after an upload that was cut off, send the same key again.
                 ///   - xFileName: The picture's name, percent-encoded UTF-8. Optional.
                 ///   - contentLength: The size, checked before reading
                 ///   - accept:
                 public init(
+                    idempotencyKey: Swift.String? = nil,
                     xFileName: Swift.String? = nil,
                     contentLength: Swift.Int64? = nil,
                     accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.InventoryPhotoCreate.AcceptableContentType>] = .defaultValues()
                 ) {
+                    self.idempotencyKey = idempotencyKey
                     self.xFileName = xFileName
                     self.contentLength = contentLength
                     self.accept = accept
@@ -10641,12 +10721,21 @@ public enum Operations {
                     ///
                     /// - Remark: Generated from `#/paths/api/v1/inventory/items/{item_id}/photos/POST/responses/201/headers/ETag`.
                     public var eTag: Swift.String?
+                    /// `true` when the answer is the first request's under this Idempotency-Key
+                    ///
+                    /// - Remark: Generated from `#/paths/api/v1/inventory/items/{item_id}/photos/POST/responses/201/headers/Idempotent-Replayed`.
+                    public var idempotentReplayed: Swift.String?
                     /// Creates a new `Headers`.
                     ///
                     /// - Parameters:
                     ///   - eTag: The row version, for If-Match
-                    public init(eTag: Swift.String? = nil) {
+                    ///   - idempotentReplayed: `true` when the answer is the first request's under this Idempotency-Key
+                    public init(
+                        eTag: Swift.String? = nil,
+                        idempotentReplayed: Swift.String? = nil
+                    ) {
                         self.eTag = eTag
+                        self.idempotentReplayed = idempotentReplayed
                     }
                 }
                 /// Received HTTP response headers
@@ -10683,7 +10772,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// Added
+            /// Added (or, for a known key, added by the first request)
             ///
             /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)/responses/201`.
             ///
@@ -10887,7 +10976,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// The item has 20 photos already
+            /// The item has 20 photos already, or the Idempotency-Key added a photo you can no longer see (`inventory.key_reused`)
             ///
             /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)/responses/409`.
             ///
@@ -11040,7 +11129,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// Empty, interrupted, or a bad name header
+            /// Empty, interrupted, a bad name header, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)
             ///
             /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)/responses/422`.
             ///

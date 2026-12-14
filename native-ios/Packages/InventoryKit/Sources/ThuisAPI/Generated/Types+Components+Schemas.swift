@@ -8191,7 +8191,7 @@ extension Components {
             case expectedAmountCents = "expected_amount_cents"
             case notes = "notes"
         }
-        /// Which cases a list shows (default `open`).
+        /// Which cases a list shows.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCaseFilter`.
         @frozen public enum ReturnsCaseFilter: String, Codable, Hashable, Sendable, CaseIterable {
@@ -8239,7 +8239,7 @@ extension Components {
                 case nextAfter = "next_after"
             }
         }
-        /// How `GET /cases` orders its pages: `id` (default) or `due` (the Returns tab).
+        /// How `GET /cases` orders its pages.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCaseSort`.
         @frozen public enum ReturnsCaseSort: String, Codable, Hashable, Sendable, CaseIterable {

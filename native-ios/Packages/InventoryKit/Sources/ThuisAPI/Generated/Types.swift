@@ -143,6 +143,8 @@ public protocol APIProtocol: Sendable {
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/get(inventory_item_list)`.
     func inventoryItemList(_ input: Operations.InventoryItemList.Input) async throws -> Operations.InventoryItemList.Output
     /// Makes an item, in a container or the space's drop zone, with its tags.
+    /// With an `Idempotency-Key`, sending the same request again answers with
+    /// the first answer and makes nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)`.
@@ -185,6 +187,8 @@ public protocol APIProtocol: Sendable {
     func inventoryPhotoList(_ input: Operations.InventoryPhotoList.Input) async throws -> Operations.InventoryPhotoList.Output
     /// Adds a photo to an item: the picture itself is the body (JPEG, PNG,
     /// WebP or HEIC, at most 10 MiB). It goes after the item's other photos.
+    /// With an `Idempotency-Key`, sending the same picture for the same item
+    /// again answers with the first answer and adds nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items/{item_id}/photos`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)`.
@@ -1131,6 +1135,8 @@ extension APIProtocol {
         ))
     }
     /// Makes an item, in a container or the space's drop zone, with its tags.
+    /// With an `Idempotency-Key`, sending the same request again answers with
+    /// the first answer and makes nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)`.
@@ -1241,6 +1247,8 @@ extension APIProtocol {
     }
     /// Adds a photo to an item: the picture itself is the body (JPEG, PNG,
     /// WebP or HEIC, at most 10 MiB). It goes after the item's other photos.
+    /// With an `Idempotency-Key`, sending the same picture for the same item
+    /// again answers with the first answer and adds nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items/{item_id}/photos`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)`.

@@ -5,6 +5,28 @@ running on this Linux machine, and be signed in without anyone's real passkey. N
 exist in a Release build or weaken production sign-in. Owner: core, which sets it up once for all
 four builders as part of its first work; the others use it.
 
+## 0. Running now (set up by the orchestrator; use it, do not rebuild or reseed it)
+
+- **Server**: `http://localhost:18180` on this Linux machine, from backend `329d1f6` exported to
+  `~/thuis-dev/src` (started by `~/thuis-dev/serve.sh`, log `~/thuis-dev/serve.log`), database
+  `thuis_dev_ios`, pdfium on. `curl -s localhost:18180/readyz`.
+- **Tunnel**: `macbook-pro-2:18180 -> 127.0.0.1:18180`, already running: the simulator reaches the
+  server at `http://localhost:18180`.
+- **Print agent**: `~/thuis-dev/agent/` runs `thuis-print-agent` as printer "Dev printer" with a fake
+  `lp`: every print lands as ZPL in `~/thuis-dev/prints/` (newest last) and reaches `printed`.
+  The household Zebra is never involved.
+- **People** (`~/thuis-dev/PEOPLE`): Walid (admin, for core), Dev Inventory, Dev Returns, Dev Labels
+  (Partner preset: inventory.*, returns.*, printing.print; editors in House), plus the seed's
+  Alice, Bob, Sam (invite open), Noor (invite expired). House and Garage hold seeded data and
+  seven return cases.
+- **A session without a passkey**: `TOKEN=$(~/thuis-dev/mint.sh "Dev Returns")` prints a real app
+  session token (the backend's `thuis admin app-session`, so `scripts/dev/mint-session.sh` is no
+  longer needed; core may delete it). Then
+  `scripts/mac.sh run shot.png -thuisOrigin http://localhost:18180 -thuisDevSession "$TOKEN"`.
+- **Rules**: never reseed or recreate `thuis_dev_ios`, never stop these processes, never point
+  anything at production. Make your own test data under your own person (their personal space or
+  House). The API document of this server is the one the client was generated from.
+
 ## 1. One shared dev server (core sets it up)
 
 Four builders share this machine (32 GB, other projects' servers running too) and one Mac network

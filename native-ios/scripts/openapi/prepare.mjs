@@ -6,10 +6,10 @@
 //   node native-ios/scripts/openapi/prepare.mjs <raw.json> --check   # exit 1 if thuis.json is stale
 //
 // What it changes, and nothing else:
-//   - drops the operations the app never calls: the browser pages of sign-in and invites (HTML,
-//     cookies, forms), the print agent's and thuis-backup's agent routes, and the console-only
-//     admin APIs (jobs, audit, health probes). The list is DROPPED below; everything else is
-//     generated;
+//   - drops the operations the app never calls: every operation the server marks with
+//     `x-thuis-audience` (browser, agent, console, probe: the sign-in and invite pages, the print
+//     agent's and thuis-backup's routes, the console's own tools, health probes; see the backend's
+//     CONVENTIONS.md). Everything else is generated;
 //   - drops the component schemas no kept operation reaches any more;
 //   - adds the schemas the server refers to without publishing them (MISSING_SCHEMAS);
 //   - rewrites a nullable reference, `"x": {"oneOf": [{"$ref": ...}, {"type": "null"}]}` with `x`
@@ -27,33 +27,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const NATIVE = path.resolve(HERE, '..', '..');
 const DEFAULT_OUT = path.join(NATIVE, 'openapi', 'thuis.json');
 
-/** Operation ids the app never calls, with why. */
-export const DROPPED = {
-  // Browser pages: the app opens /auth/login and /invite/{code} in ASWebAuthenticationSession by
-  // URL, it never calls them through the client.
-  identity_auth_login: 'browser page (opened by URL in ASWebAuthenticationSession)',
-  identity_auth_callback: 'browser page (Pocket ID redirects here)',
-  identity_invite_open: 'browser page (opened by URL in ASWebAuthenticationSession)',
-  identity_invite_confirm: 'browser form',
-  identity_login_link_show: 'break-glass console login (browser)',
-  identity_login_link_use: 'break-glass console login (browser)',
-  identity_auth_logout_form: 'console form (cookie)',
-  identity_auth_csrf: 'console CSRF token (cookie sessions only)',
-  // Agent credentials only.
-  printing_agent_heartbeat: 'print agent',
-  printing_agent_jobs_claim: 'print agent',
-  printing_agent_jobs_result: 'print agent',
-  printing_agent_stream: 'print agent',
-  platform_system_backup_report: 'thuis-backup',
-  // The admin console's own tools.
-  events_jobs_list: 'console only',
-  events_jobs_get: 'console only',
-  events_jobs_cancel: 'console only',
-  events_jobs_retry: 'console only',
-  platform_audit_list: 'console only',
-  system_health_get: 'container health probe',
-  system_readiness_get: 'container health probe',
-};
+/**
+ * Operation ids to drop although the server does not mark them with `x-thuis-audience` (none
+ * today: the server marks every operation the apps must not call).
+ */
+export const DROPPED = {};
 
 /**
  * Schemas the server's document refers to but does not publish (utoipa leaves out an enum that
@@ -62,27 +40,7 @@ export const DROPPED = {
  * script says so, and it should be removed. Backend request: docs/thuis/README.md, "Requests to
  * the backend".
  */
-export const MISSING_SCHEMAS = {
-  ReturnsCaseFilter: {
-    source: 'modules/returns/src/model.rs ReturnsCaseFilter',
-    schema: {
-      type: 'string',
-      description: 'Which cases a list shows (default `open`).',
-      enum: [
-        'open', 'done', 'overdue', 'all', 'imported', 'printed', 'dropped_off', 'refunded',
-        'partly_refunded', 'disputed', 'cancelled',
-      ],
-    },
-  },
-  ReturnsCaseSort: {
-    source: 'modules/returns/src/model.rs ReturnsCaseSort',
-    schema: {
-      type: 'string',
-      description: 'How `GET /cases` orders its pages: `id` (default) or `due` (the Returns tab).',
-      enum: ['id', 'due'],
-    },
-  },
-};
+export const MISSING_SCHEMAS = {};
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'];
 
@@ -151,7 +109,7 @@ export function prepare(raw) {
       const id = operation.operationId;
       if (!id) throw new Error(`${method.toUpperCase()} ${route} has no operationId`);
       seen.add(id);
-      if (id in DROPPED) delete item[method];
+      if (operation['x-thuis-audience'] || id in DROPPED) delete item[method];
     }
     if (!METHODS.some((method) => item[method])) delete doc.paths[route];
   }

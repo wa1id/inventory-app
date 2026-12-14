@@ -5742,7 +5742,7 @@
         "type": "string"
       },
       "ReturnsCaseFilter": {
-        "description": "Which cases a list shows (default `open`).",
+        "description": "Which cases a list shows.",
         "enum": [
           "open",
           "done",
@@ -5782,7 +5782,7 @@
         "type": "object"
       },
       "ReturnsCaseSort": {
-        "description": "How `GET /cases` orders its pages: `id` (default) or `due` (the Returns tab).",
+        "description": "How `GET /cases` orders its pages.",
         "enum": [
           "id",
           "due"
@@ -9483,6 +9483,20 @@
       },
       "post": {
         "operationId": "inventory_item_create",
+        "parameters": [
+          {
+            "description": "Optional: a new random value per item (a UUID), 1-200 visible ASCII characters. The same request with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and makes nothing; the key counts for 30 days, per person.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -9502,10 +9516,16 @@
                 }
               }
             },
-            "description": "Made",
+            "description": "Made (or, for a known key, made by the first request)",
             "headers": {
               "ETag": {
                 "description": "The row version, for If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "`true` when the answer is the first request's under this Idempotency-Key",
                 "schema": {
                   "type": "string"
                 }
@@ -9542,6 +9562,16 @@
             },
             "description": "No such live container you can see"
           },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The Idempotency-Key made an item you can no longer see (`inventory.key_reused`)"
+          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -9550,7 +9580,7 @@
                 }
               }
             },
-            "description": "A field breaks a rule, or neither container_id nor space_id"
+            "description": "A field breaks a rule, neither container_id nor space_id, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)"
           }
         },
         "security": [
@@ -9561,7 +9591,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Makes an item, in a container or the space's drop zone, with its tags.",
+        "summary": "Makes an item, in a container or the space's drop zone, with its tags.\nWith an `Idempotency-Key`, sending the same request again answers with\nthe first answer and makes nothing.",
         "tags": [
           "inventory"
         ]
@@ -10246,6 +10276,18 @@
             }
           },
           {
+            "description": "Optional: a new random value per photo (a UUID), 1-200 visible ASCII characters. The same picture for the same item with the same key again (a retry after a lost answer) answers with the first answer (status, body, ETag) and adds nothing; the key counts for 30 days, per person. It is taken only once every byte arrived: after an upload that was cut off, send the same key again.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
             "description": "The picture's name, percent-encoded UTF-8. Optional.",
             "in": "header",
             "name": "X-File-Name",
@@ -10297,10 +10339,16 @@
                 }
               }
             },
-            "description": "Added",
+            "description": "Added (or, for a known key, added by the first request)",
             "headers": {
               "ETag": {
                 "description": "The row version, for If-Match",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotent-Replayed": {
+                "description": "`true` when the answer is the first request's under this Idempotency-Key",
                 "schema": {
                   "type": "string"
                 }
@@ -10345,7 +10393,7 @@
                 }
               }
             },
-            "description": "The item has 20 photos already"
+            "description": "The item has 20 photos already, or the Idempotency-Key added a photo you can no longer see (`inventory.key_reused`)"
           },
           "413": {
             "content": {
@@ -10375,7 +10423,7 @@
                 }
               }
             },
-            "description": "Empty, interrupted, or a bad name header"
+            "description": "Empty, interrupted, a bad name header, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)"
           }
         },
         "security": [
@@ -10386,7 +10434,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Adds a photo to an item: the picture itself is the body (JPEG, PNG,\nWebP or HEIC, at most 10 MiB). It goes after the item's other photos.",
+        "summary": "Adds a photo to an item: the picture itself is the body (JPEG, PNG,\nWebP or HEIC, at most 10 MiB). It goes after the item's other photos.\nWith an `Idempotency-Key`, sending the same picture for the same item\nagain answers with the first answer and adds nothing.",
         "tags": [
           "inventory"
         ]

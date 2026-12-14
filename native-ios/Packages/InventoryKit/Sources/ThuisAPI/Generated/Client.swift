@@ -3488,6 +3488,8 @@ public struct Client: APIProtocol {
         )
     }
     /// Makes an item, in a container or the space's drop zone, with its tags.
+    /// With an `Idempotency-Key`, sending the same request again answers with
+    /// the first answer and makes nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/post(inventory_item_create)`.
@@ -3505,6 +3507,11 @@ public struct Client: APIProtocol {
                     method: .post
                 )
                 suppressMutabilityWarning(&request)
+                try converter.setHeaderFieldAsURI(
+                    in: &request.headerFields,
+                    name: "Idempotency-Key",
+                    value: input.headers.idempotencyKey
+                )
                 converter.setAcceptHeader(
                     in: &request.headerFields,
                     contentTypes: input.headers.accept
@@ -3523,11 +3530,18 @@ public struct Client: APIProtocol {
             deserializer: { response, responseBody in
                 switch response.status.code {
                 case 201:
-                    let headers: Operations.InventoryItemCreate.Output.Created.Headers = .init(eTag: try converter.getOptionalHeaderFieldAsURI(
-                        in: response.headerFields,
-                        name: "ETag",
-                        as: Swift.String.self
-                    ))
+                    let headers: Operations.InventoryItemCreate.Output.Created.Headers = .init(
+                        eTag: try converter.getOptionalHeaderFieldAsURI(
+                            in: response.headerFields,
+                            name: "ETag",
+                            as: Swift.String.self
+                        ),
+                        idempotentReplayed: try converter.getOptionalHeaderFieldAsURI(
+                            in: response.headerFields,
+                            name: "Idempotent-Replayed",
+                            as: Swift.String.self
+                        )
+                    )
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
                     let body: Operations.InventoryItemCreate.Output.Created.Body
                     let chosenContentType = try converter.bestContentType(
@@ -3618,6 +3632,28 @@ public struct Client: APIProtocol {
                         preconditionFailure("bestContentType chose an invalid content type.")
                     }
                     return .notFound(.init(body: body))
+                case 409:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.InventoryItemCreate.Output.Conflict.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/problem+json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/problem+json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.Problem.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .applicationProblemJson(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .conflict(.init(body: body))
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
                     let body: Operations.InventoryItemCreate.Output.UnprocessableContent.Body
@@ -4810,6 +4846,8 @@ public struct Client: APIProtocol {
     }
     /// Adds a photo to an item: the picture itself is the body (JPEG, PNG,
     /// WebP or HEIC, at most 10 MiB). It goes after the item's other photos.
+    /// With an `Idempotency-Key`, sending the same picture for the same item
+    /// again answers with the first answer and adds nothing.
     ///
     /// - Remark: HTTP `POST /api/v1/inventory/items/{item_id}/photos`.
     /// - Remark: Generated from `#/paths//api/v1/inventory/items/{item_id}/photos/post(inventory_photo_create)`.
@@ -4829,6 +4867,11 @@ public struct Client: APIProtocol {
                     method: .post
                 )
                 suppressMutabilityWarning(&request)
+                try converter.setHeaderFieldAsURI(
+                    in: &request.headerFields,
+                    name: "Idempotency-Key",
+                    value: input.headers.idempotencyKey
+                )
                 try converter.setHeaderFieldAsURI(
                     in: &request.headerFields,
                     name: "X-File-Name",
@@ -4857,11 +4900,18 @@ public struct Client: APIProtocol {
             deserializer: { response, responseBody in
                 switch response.status.code {
                 case 201:
-                    let headers: Operations.InventoryPhotoCreate.Output.Created.Headers = .init(eTag: try converter.getOptionalHeaderFieldAsURI(
-                        in: response.headerFields,
-                        name: "ETag",
-                        as: Swift.String.self
-                    ))
+                    let headers: Operations.InventoryPhotoCreate.Output.Created.Headers = .init(
+                        eTag: try converter.getOptionalHeaderFieldAsURI(
+                            in: response.headerFields,
+                            name: "ETag",
+                            as: Swift.String.self
+                        ),
+                        idempotentReplayed: try converter.getOptionalHeaderFieldAsURI(
+                            in: response.headerFields,
+                            name: "Idempotent-Replayed",
+                            as: Swift.String.self
+                        )
+                    )
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
                     let body: Operations.InventoryPhotoCreate.Output.Created.Body
                     let chosenContentType = try converter.bestContentType(
