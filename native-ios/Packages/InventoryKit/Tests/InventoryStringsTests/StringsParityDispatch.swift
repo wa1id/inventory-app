@@ -692,6 +692,86 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "onboarding.joinedBody": return L10n.Onboarding.joinedBody(household: try args.string(0))
     case "inventory.tabTitle": return L10n.Inventory.tabTitle
     case "labelEditor.title": return L10n.LabelEditor.title
+    case "labelEditor.sources.lead": return L10n.LabelEditor.Sources.lead
+    case "labelEditor.sources.files": return L10n.LabelEditor.Sources.files
+    case "labelEditor.sources.photos": return L10n.LabelEditor.Sources.photos
+    case "labelEditor.sources.camera": return L10n.LabelEditor.Sources.camera
+    case "labelEditor.sources.pasteHint": return L10n.LabelEditor.Sources.pasteHint
+    case "labelEditor.sources.pasteNothing": return L10n.LabelEditor.Sources.pasteNothing
+    case "labelEditor.sources.photoFileName": return L10n.LabelEditor.Sources.photoFileName
+    case "labelEditor.sources.pastedFileName": return L10n.LabelEditor.Sources.pastedFileName
+    case "labelEditor.sources.cameraTitle": return L10n.LabelEditor.Sources.cameraTitle
+    case "labelEditor.space.title": return L10n.LabelEditor.Space.title
+    case "labelEditor.space.hint": return L10n.LabelEditor.Space.hint
+    case "labelEditor.space.personal": return L10n.LabelEditor.Space.personal
+    case "labelEditor.space.shared": return L10n.LabelEditor.Space.shared
+    case "labelEditor.space.none": return L10n.LabelEditor.Space.none
+    case "labelEditor.upload.uploading": return L10n.LabelEditor.Upload.uploading
+    case "labelEditor.upload.alreadyImported": return L10n.LabelEditor.Upload.alreadyImported
+    case "labelEditor.upload.chooseAnother": return L10n.LabelEditor.Upload.chooseAnother
+    case "labelEditor.editor.title": return L10n.LabelEditor.Editor.title
+    case "labelEditor.editor.lead": return L10n.LabelEditor.Editor.lead
+    case "labelEditor.editor.help": return L10n.LabelEditor.Editor.help
+    case "labelEditor.editor.fit": return L10n.LabelEditor.Editor.fit
+    case "labelEditor.editor.actualSize": return L10n.LabelEditor.Editor.actualSize
+    case "labelEditor.editor.rotate": return L10n.LabelEditor.Editor.rotate
+    case "labelEditor.editor.next": return L10n.LabelEditor.Editor.next
+    case "labelEditor.editor.printSize": return L10n.LabelEditor.Editor.printSize(percent: try args.string(0))
+    case "labelEditor.editor.loadingPage": return L10n.LabelEditor.Editor.loadingPage
+    case "labelEditor.editor.pageFailed": return L10n.LabelEditor.Editor.pageFailed
+    case "labelEditor.editor.page": return L10n.LabelEditor.Editor.page(page: try args.string(0), pages: try args.string(1))
+    case "labelEditor.editor.pages": return L10n.LabelEditor.Editor.pages
+    case "labelEditor.editor.fitFallback": return L10n.LabelEditor.Editor.fitFallback
+    case "labelEditor.editor.fitReason.labelOutline": return L10n.LabelEditor.Editor.FitReason.labelOutline
+    case "labelEditor.editor.fitReason.contentBounds": return L10n.LabelEditor.Editor.FitReason.contentBounds
+    case "labelEditor.editor.fitReason.wholePage": return L10n.LabelEditor.Editor.FitReason.wholePage
+    case "labelEditor.editor.frame": return L10n.LabelEditor.Editor.frame
+    case "labelEditor.editor.frameHint": return L10n.LabelEditor.Editor.frameHint
+    case "labelEditor.editor.moveUp": return L10n.LabelEditor.Editor.moveUp
+    case "labelEditor.editor.moveDown": return L10n.LabelEditor.Editor.moveDown
+    case "labelEditor.editor.moveLeft": return L10n.LabelEditor.Editor.moveLeft
+    case "labelEditor.editor.moveRight": return L10n.LabelEditor.Editor.moveRight
+    case "labelEditor.editor.saving": return L10n.LabelEditor.Editor.saving
+    case "labelEditor.editor.changedElsewhere": return L10n.LabelEditor.Editor.changedElsewhere
+    case "labelEditor.editor.discardTitle": return L10n.LabelEditor.Editor.discardTitle
+    case "labelEditor.editor.discard": return L10n.LabelEditor.Editor.discard
+    case "labelEditor.editor.keepEditing": return L10n.LabelEditor.Editor.keepEditing
+    case "labelEditor.warnings.smaller": return L10n.LabelEditor.Warnings.smaller
+    case "labelEditor.warnings.lowResolution": return L10n.LabelEditor.Warnings.lowResolution
+    case "labelEditor.warnings.extendsBeyondPage": return L10n.LabelEditor.Warnings.extendsBeyondPage
+    case "labelEditor.warnings.blank": return L10n.LabelEditor.Warnings.blank
+    case "labelEditor.remember.on": return L10n.LabelEditor.Remember.on(shop: try args.string(0))
+    case "labelEditor.remember.replace": return L10n.LabelEditor.Remember.replace(shop: try args.string(0))
+    case "labelEditor.remember.hint": return L10n.LabelEditor.Remember.hint(shop: try args.string(0))
+    case "labelEditor.remember.saved": return L10n.LabelEditor.Remember.saved(shop: try args.string(0))
+    case "labelEditor.remember.needsShop": return L10n.LabelEditor.Remember.needsShop
+    case "labelEditor.preview.title": return L10n.LabelEditor.Preview.title
+    case "labelEditor.preview.lead": return L10n.LabelEditor.Preview.lead
+    case "labelEditor.preview.loading": return L10n.LabelEditor.Preview.loading
+    case "labelEditor.preview.failed": return L10n.LabelEditor.Preview.failed
+    case "labelEditor.preview.image": return L10n.LabelEditor.Preview.image
+    case "labelEditor.preview.change": return L10n.LabelEditor.Preview.change
+    case "labelEditor.print.print": return L10n.LabelEditor.Print.print
+    case "labelEditor.print.sending": return L10n.LabelEditor.Print.sending
+    case "labelEditor.print.done": return L10n.LabelEditor.Print.done
+    case "labelEditor.share.signIn": return L10n.LabelEditor.Share.signIn
+    case "labelEditor.share.signInAgain": return L10n.LabelEditor.Share.signInAgain
+    case "labelEditor.share.oneFile": return L10n.LabelEditor.Share.oneFile
+    case "labelEditor.problems.fileEmpty": return L10n.LabelEditor.Problems.fileEmpty
+    case "labelEditor.problems.fileNameInvalid": return L10n.LabelEditor.Problems.fileNameInvalid
+    case "labelEditor.problems.uploadInterrupted": return L10n.LabelEditor.Problems.uploadInterrupted
+    case "labelEditor.problems.fileTooLarge": return L10n.LabelEditor.Problems.fileTooLarge
+    case "labelEditor.problems.fileType": return L10n.LabelEditor.Problems.fileType
+    case "labelEditor.problems.fileEncrypted": return L10n.LabelEditor.Problems.fileEncrypted
+    case "labelEditor.problems.fileUnreadable": return L10n.LabelEditor.Problems.fileUnreadable
+    case "labelEditor.problems.tooManyPages": return L10n.LabelEditor.Problems.tooManyPages(pages: try args.string(0), max: try args.string(1))
+    case "labelEditor.problems.pageTooLarge": return L10n.LabelEditor.Problems.pageTooLarge
+    case "labelEditor.problems.noSuchPage": return L10n.LabelEditor.Problems.noSuchPage
+    case "labelEditor.problems.frameInvalid": return L10n.LabelEditor.Problems.frameInvalid
+    case "labelEditor.problems.previewSize": return L10n.LabelEditor.Problems.previewSize
+    case "labelEditor.problems.renderTimeout": return L10n.LabelEditor.Problems.renderTimeout
+    case "labelEditor.problems.renderBusy": return L10n.LabelEditor.Problems.renderBusy
+    case "labelEditor.problems.renderUnavailable": return L10n.LabelEditor.Problems.renderUnavailable
     case "returns.tabTitle": return L10n.Returns.tabTitle
     case "thuis.appName": return L10n.Thuis.appName
     case "thuis.opening": return L10n.Thuis.opening

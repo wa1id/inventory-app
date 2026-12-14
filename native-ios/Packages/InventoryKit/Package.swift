@@ -147,6 +147,7 @@ let package = Package(
                 "AppCore",
                 "ThuisAPI",
                 "InventoryCore",
+                "InventoryStrings",
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
             ]
         ),
@@ -154,7 +155,7 @@ let package = Package(
         // extension (ThuisShare). Owner: label editor.
         .target(
             name: "LabelEditorUI",
-            dependencies: ["LabelEditor", "AppCore", "InventoryStrings"]
+            dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryStrings"]
         ),
 
         // Test-only helpers shared by every test target: ManualClock, temporary directories and
@@ -173,7 +174,7 @@ let package = Package(
         .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
         .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
         .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
-        .testTarget(name: "LabelEditorTests", dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "LabelEditorTests", dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryStrings", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types")], resources: [.copy("Fixtures")]),
         .testTarget(name: "InventoryPerformanceTests", dependencies: ["InventoryStorage", "InventoryAppModels", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")]),
     ],
     swiftLanguageModes: [.v6]

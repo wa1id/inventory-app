@@ -2889,9 +2889,376 @@ public enum L10n {
     }
 
     public enum LabelEditor {
-        /// The crop editor's title. Native only (native/labelEditor.ts).
-        /// "Label"
-        public static var title: String { L10nRuntime.text("labelEditor.title", "Label") }
+        /// The import flow's title (a new return from a label file). Native only (native/labelEditor.ts).
+        /// "Import a label"
+        public static var title: String { L10nRuntime.text("labelEditor.title", "Import a label") }
+
+        /// Where the label comes from, in the app (label-editor.md, "Import").
+        public enum Sources {
+            /// The lead under the title. Native only (native/labelEditor.ts).
+            /// "Add the return label the shop sent: a PDF, a screenshot or a photo of the paper label."
+            public static var lead: String { L10nRuntime.text("labelEditor.sources.lead", "Add the return label the shop sent: a PDF, a screenshot or a photo of the paper label.") }
+
+            /// Files (the document picker). Native only (native/labelEditor.ts).
+            /// "Choose a file"
+            public static var files: String { L10nRuntime.text("labelEditor.sources.files", "Choose a file") }
+
+            /// Photos (the photo picker). Native only (native/labelEditor.ts).
+            /// "Choose a photo"
+            public static var photos: String { L10nRuntime.text("labelEditor.sources.photos", "Choose a photo") }
+
+            /// The camera, for a paper label. Native only (native/labelEditor.ts).
+            /// "Take a photo"
+            public static var camera: String { L10nRuntime.text("labelEditor.sources.camera", "Take a photo") }
+
+            /// Under the system Paste button. Native only (native/labelEditor.ts).
+            /// "Copied a label in Mail? Paste it here."
+            public static var pasteHint: String { L10nRuntime.text("labelEditor.sources.pasteHint", "Copied a label in Mail? Paste it here.") }
+
+            /// The clipboard held nothing the import can use. Native only (native/labelEditor.ts).
+            /// "There’s no PDF or picture to paste."
+            public static var pasteNothing: String { L10nRuntime.text("labelEditor.sources.pasteNothing", "There’s no PDF or picture to paste.") }
+
+            /// The file name of a photo taken with the camera (no extension). Native only (native/labelEditor.ts).
+            /// "Label photo"
+            public static var photoFileName: String { L10nRuntime.text("labelEditor.sources.photoFileName", "Label photo") }
+
+            /// The file name of a pasted picture or PDF (no extension). Native only (native/labelEditor.ts).
+            /// "Pasted label"
+            public static var pastedFileName: String { L10nRuntime.text("labelEditor.sources.pastedFileName", "Pasted label") }
+
+            /// VoiceOver label of the camera's preview while taking the photo. Native only (native/labelEditor.ts).
+            /// "Photo of the label"
+            public static var cameraTitle: String { L10nRuntime.text("labelEditor.sources.cameraTitle", "Photo of the label") }
+        }
+
+        /// Choosing where the new return goes (core.md, "Where new things go").
+        public enum Space {
+            /// The question over the list. Native only (native/labelEditor.ts).
+            /// "Where does this return go?"
+            public static var title: String { L10nRuntime.text("labelEditor.space.title", "Where does this return go?") }
+
+            /// Under the list. Native only (native/labelEditor.ts).
+            /// "Thuis remembers your choice for the next label."
+            public static var hint: String { L10nRuntime.text("labelEditor.space.hint", "Thuis remembers your choice for the next label.") }
+
+            /// Under a personal space's name. Native only (native/labelEditor.ts).
+            /// "Only you"
+            public static var personal: String { L10nRuntime.text("labelEditor.space.personal", "Only you") }
+
+            /// Under a shared space's name. Native only (native/labelEditor.ts).
+            /// "Shared"
+            public static var shared: String { L10nRuntime.text("labelEditor.space.shared", "Shared") }
+
+            /// No space where they may add returns: the import is not possible. Native only (native/labelEditor.ts).
+            /// "You can’t add returns. Ask the person who runs Thuis."
+            public static var none: String { L10nRuntime.text("labelEditor.space.none", "You can’t add returns. Ask the person who runs Thuis.") }
+        }
+
+        /// Uploading the file.
+        public enum Upload {
+            /// While the file goes up and the server prepares it. Native only (native/labelEditor.ts).
+            /// "Uploading the label…"
+            public static var uploading: String { L10nRuntime.text("labelEditor.upload.uploading", "Uploading the label…") }
+
+            /// The same file was imported before (`already_imported`). Native only (native/labelEditor.ts).
+            /// "This file was uploaded before. This is its return."
+            public static var alreadyImported: String { L10nRuntime.text("labelEditor.upload.alreadyImported", "This file was uploaded before. This is its return.") }
+
+            /// After a file problem: pick another file. Native only (native/labelEditor.ts).
+            /// "Choose another file"
+            public static var chooseAnother: String { L10nRuntime.text("labelEditor.upload.chooseAnother", "Choose another file") }
+        }
+
+        /// The crop editor (label-editor.md, "The editor").
+        public enum Editor {
+            /// Its title. Native only (native/labelEditor.ts).
+            /// "Position the label"
+            public static var title: String { L10nRuntime.text("labelEditor.editor.title", "Position the label") }
+
+            /// The lead over the page. Native only (native/labelEditor.ts).
+            /// "Move the frame over the label. What is in the frame prints."
+            public static var lead: String { L10nRuntime.text("labelEditor.editor.lead", "Move the frame over the label. What is in the frame prints.") }
+
+            /// VoiceOver hint on the page. Native only (native/labelEditor.ts).
+            /// "Drag the frame to move it and pinch it to change its size. Move or zoom the page with two fingers outside the frame."
+            public static var help: String { L10nRuntime.text("labelEditor.editor.help", "Drag the frame to move it and pinch it to change its size. Move or zoom the page with two fingers outside the frame.") }
+
+            /// Snaps to the label found on this page. Native only (native/labelEditor.ts).
+            /// "Fit"
+            public static var fit: String { L10nRuntime.text("labelEditor.editor.fit", "Fit") }
+
+            /// 100 %. Native only (native/labelEditor.ts).
+            /// "Actual size"
+            public static var actualSize: String { L10nRuntime.text("labelEditor.editor.actualSize", "Actual size") }
+
+            /// A quarter turn clockwise. Native only (native/labelEditor.ts).
+            /// "Rotate"
+            public static var rotate: String { L10nRuntime.text("labelEditor.editor.rotate", "Rotate") }
+
+            /// Saves the frame and shows what prints. Native only (native/labelEditor.ts).
+            /// "Next"
+            public static var next: String { L10nRuntime.text("labelEditor.editor.next", "Next") }
+
+            /// The scale, as the console shows it ("Print size 96 %"). Native only (native/labelEditor.ts).
+            /// "Print size {percent} %"
+            public static func printSize(percent: String) -> String {
+                L10nRuntime.format("labelEditor.editor.printSize", "Print size %@ %%", [percent])
+            }
+
+            /// While the page picture loads. Native only (native/labelEditor.ts).
+            /// "Loading the page…"
+            public static var loadingPage: String { L10nRuntime.text("labelEditor.editor.loadingPage", "Loading the page…") }
+
+            /// The page picture could not be loaded. Native only (native/labelEditor.ts).
+            /// "The page can’t be shown right now."
+            public static var pageFailed: String { L10nRuntime.text("labelEditor.editor.pageFailed", "The page can’t be shown right now.") }
+
+            /// One page of several, in the page strip and for VoiceOver. Native only (native/labelEditor.ts).
+            /// "Page {page} of {pages}"
+            public static func page(page: String, pages: String) -> String {
+                L10nRuntime.format("labelEditor.editor.page", "Page %1$@ of %2$@", [page, pages])
+            }
+
+            /// VoiceOver label of the page strip. Native only (native/labelEditor.ts).
+            /// "Pages"
+            public static var pages: String { L10nRuntime.text("labelEditor.editor.pages", "Pages") }
+
+            /// Fit could not ask the server where the label is (busy, offline). Native only (native/labelEditor.ts).
+            /// "Couldn’t look at this page. The frame fills it."
+            public static var fitFallback: String { L10nRuntime.text("labelEditor.editor.fitFallback", "Couldn’t look at this page. The frame fills it.") }
+
+            /// After Fit, what it snapped to (the suggestion's `reason`).
+            public enum FitReason {
+                /// Native only (native/labelEditor.ts).
+                /// "The frame is on the label’s outline."
+                public static var labelOutline: String { L10nRuntime.text("labelEditor.editor.fitReason.labelOutline", "The frame is on the label’s outline.") }
+
+                /// Native only (native/labelEditor.ts).
+                /// "The frame is around what is printed on the page."
+                public static var contentBounds: String { L10nRuntime.text("labelEditor.editor.fitReason.contentBounds", "The frame is around what is printed on the page.") }
+
+                /// Native only (native/labelEditor.ts).
+                /// "The frame fills the page."
+                public static var wholePage: String { L10nRuntime.text("labelEditor.editor.fitReason.wholePage", "The frame fills the page.") }
+            }
+
+            /// VoiceOver label of the frame. Native only (native/labelEditor.ts).
+            /// "Label frame"
+            public static var frame: String { L10nRuntime.text("labelEditor.editor.frame", "Label frame") }
+
+            /// VoiceOver hint of the frame. Native only (native/labelEditor.ts).
+            /// "Swipe up or down to change the print size. More actions move the frame."
+            public static var frameHint: String { L10nRuntime.text("labelEditor.editor.frameHint", "Swipe up or down to change the print size. More actions move the frame.") }
+
+            /// VoiceOver actions that move the frame. Native only (native/labelEditor.ts).
+            /// "Move up"
+            public static var moveUp: String { L10nRuntime.text("labelEditor.editor.moveUp", "Move up") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Move down"
+            public static var moveDown: String { L10nRuntime.text("labelEditor.editor.moveDown", "Move down") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Move left"
+            public static var moveLeft: String { L10nRuntime.text("labelEditor.editor.moveLeft", "Move left") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Move right"
+            public static var moveRight: String { L10nRuntime.text("labelEditor.editor.moveRight", "Move right") }
+
+            /// While the frame is saved. Native only (native/labelEditor.ts).
+            /// "Saving…"
+            public static var saving: String { L10nRuntime.text("labelEditor.editor.saving", "Saving…") }
+
+            /// A 412: someone else changed the label meanwhile; the person's frame is kept. Native only (native/labelEditor.ts).
+            /// "This label changed on another device. Your frame is still here: tap Next to save it."
+            public static var changedElsewhere: String { L10nRuntime.text("labelEditor.editor.changedElsewhere", "This label changed on another device. Your frame is still here: tap Next to save it.") }
+
+            /// Leaving the editor with a frame that was not saved. Native only (native/labelEditor.ts).
+            /// "Leave without saving the frame?"
+            public static var discardTitle: String { L10nRuntime.text("labelEditor.editor.discardTitle", "Leave without saving the frame?") }
+
+            /// The button that leaves. Native only (native/labelEditor.ts).
+            /// "Leave"
+            public static var discard: String { L10nRuntime.text("labelEditor.editor.discard", "Leave") }
+
+            /// The button that stays. Native only (native/labelEditor.ts).
+            /// "Keep editing"
+            public static var keepEditing: String { L10nRuntime.text("labelEditor.editor.keepEditing", "Keep editing") }
+        }
+
+        /// Warnings about the frame (render.md, "Warnings").
+        public enum Warnings {
+            /// Native only (native/labelEditor.ts).
+            /// "Smaller than actual size. The barcode may not scan."
+            public static var smaller: String { L10nRuntime.text("labelEditor.warnings.smaller", "Smaller than actual size. The barcode may not scan.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "The picture may print blurry."
+            public static var lowResolution: String { L10nRuntime.text("labelEditor.warnings.lowResolution", "The picture may print blurry.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Part of the frame is outside the page."
+            public static var extendsBeyondPage: String { L10nRuntime.text("labelEditor.warnings.extendsBeyondPage", "Part of the frame is outside the page.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This label is empty. Check the page and the frame."
+            public static var blank: String { L10nRuntime.text("labelEditor.warnings.blank", "This label is empty. Check the page and the frame.") }
+        }
+
+        /// "Remember this position" (as the console's editor).
+        public enum Remember {
+            /// The switch when the shop has no saved position yet. Native only (native/labelEditor.ts).
+            /// "Remember this position for {shop}"
+            public static func on(shop: String) -> String {
+                L10nRuntime.format("labelEditor.remember.on", "Remember this position for %@", [shop])
+            }
+
+            /// The switch when the shop has one. Native only (native/labelEditor.ts).
+            /// "Replace the saved position for {shop}"
+            public static func replace(shop: String) -> String {
+                L10nRuntime.format("labelEditor.remember.replace", "Replace the saved position for %@", [shop])
+            }
+
+            /// Under the switch. Native only (native/labelEditor.ts).
+            /// "The next label from {shop} opens here."
+            public static func hint(shop: String) -> String {
+                L10nRuntime.format("labelEditor.remember.hint", "The next label from %@ opens here.", [shop])
+            }
+
+            /// Under the switch when the shop has a saved position. Native only (native/labelEditor.ts).
+            /// "{shop} has a saved position for labels like this one."
+            public static func saved(shop: String) -> String {
+                L10nRuntime.format("labelEditor.remember.saved", "%@ has a saved position for labels like this one.", [shop])
+            }
+
+            /// The return has no shop: no switch. Native only (native/labelEditor.ts).
+            /// "Add the shop to this return to remember the position for its next label."
+            public static var needsShop: String { L10nRuntime.text("labelEditor.remember.needsShop", "Add the shop to this return to remember the position for its next label.") }
+        }
+
+        /// The 1-bit preview after Next.
+        public enum Preview {
+            /// Its title. Native only (native/labelEditor.ts).
+            /// "Check the label"
+            public static var title: String { L10nRuntime.text("labelEditor.preview.title", "Check the label") }
+
+            /// Under the picture. Native only (native/labelEditor.ts).
+            /// "This is exactly what prints."
+            public static var lead: String { L10nRuntime.text("labelEditor.preview.lead", "This is exactly what prints.") }
+
+            /// While it loads. Native only (native/labelEditor.ts).
+            /// "Preparing the label…"
+            public static var loading: String { L10nRuntime.text("labelEditor.preview.loading", "Preparing the label…") }
+
+            /// It could not be loaded. Native only (native/labelEditor.ts).
+            /// "The label can’t be shown right now."
+            public static var failed: String { L10nRuntime.text("labelEditor.preview.failed", "The label can’t be shown right now.") }
+
+            /// VoiceOver label of the picture. Native only (native/labelEditor.ts).
+            /// "The label as it prints"
+            public static var image: String { L10nRuntime.text("labelEditor.preview.image", "The label as it prints") }
+
+            /// Back to the editor. Native only (native/labelEditor.ts).
+            /// "Change the frame"
+            public static var change: String { L10nRuntime.text("labelEditor.preview.change", "Change the frame") }
+        }
+
+        /// The print step (the print messages themselves are returns’).
+        public enum Print {
+            /// The button. Native only (native/labelEditor.ts).
+            /// "Print"
+            public static var print: String { L10nRuntime.text("labelEditor.print.print", "Print") }
+
+            /// While the print is sent. Native only (native/labelEditor.ts).
+            /// "Sending…"
+            public static var sending: String { L10nRuntime.text("labelEditor.print.sending", "Sending…") }
+
+            /// Ends the flow. Native only (native/labelEditor.ts).
+            /// "Done"
+            public static var done: String { L10nRuntime.text("labelEditor.print.done", "Done") }
+        }
+
+        /// The share extension (label-editor.md, "Share extension").
+        public enum Share {
+            /// No session on this phone, or one of another server. Native only (native/labelEditor.ts).
+            /// "Open Thuis to sign in."
+            public static var signIn: String { L10nRuntime.text("labelEditor.share.signIn", "Open Thuis to sign in.") }
+
+            /// The server ended the session. Native only (native/labelEditor.ts).
+            /// "Open Thuis to sign in again."
+            public static var signInAgain: String { L10nRuntime.text("labelEditor.share.signInAgain", "Open Thuis to sign in again.") }
+
+            /// Not exactly one PDF or picture was shared. Native only (native/labelEditor.ts).
+            /// "Share one PDF or one picture of a return label."
+            public static var oneFile: String { L10nRuntime.text("labelEditor.share.oneFile", "Share one PDF or one picture of a return label.") }
+        }
+
+        /// The server's reasons this area words (LabelEditorReasons.all).
+        public enum Problems {
+            /// Native only (native/labelEditor.ts).
+            /// "This file is empty."
+            public static var fileEmpty: String { L10nRuntime.text("labelEditor.problems.fileEmpty", "This file is empty.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "The file’s name can’t be read. Rename the file and try again."
+            public static var fileNameInvalid: String { L10nRuntime.text("labelEditor.problems.fileNameInvalid", "The file’s name can’t be read. Rename the file and try again.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "The file didn’t arrive in one piece. Try again."
+            public static var uploadInterrupted: String { L10nRuntime.text("labelEditor.problems.uploadInterrupted", "The file didn’t arrive in one piece. Try again.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This file is too large (at most 20 MB)."
+            public static var fileTooLarge: String { L10nRuntime.text("labelEditor.problems.fileTooLarge", "This file is too large (at most 20 MB).") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Thuis can’t use this file. Use a PDF or a picture of the label."
+            public static var fileType: String { L10nRuntime.text("labelEditor.problems.fileType", "Thuis can’t use this file. Use a PDF or a picture of the label.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This PDF is protected with a password. Save a copy without one and try again."
+            public static var fileEncrypted: String { L10nRuntime.text("labelEditor.problems.fileEncrypted", "This PDF is protected with a password. Save a copy without one and try again.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This file can’t be opened. It may be damaged."
+            public static var fileUnreadable: String { L10nRuntime.text("labelEditor.problems.fileUnreadable", "This file can’t be opened. It may be damaged.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This PDF has {pages} pages; labels can have at most {max}."
+            public static func tooManyPages(pages: String, max: String) -> String {
+                L10nRuntime.format("labelEditor.problems.tooManyPages", "This PDF has %1$@ pages; labels can have at most %2$@.", [pages, max])
+            }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This page or picture is too large to print."
+            public static var pageTooLarge: String { L10nRuntime.text("labelEditor.problems.pageTooLarge", "This page or picture is too large to print.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "That page doesn’t exist."
+            public static var noSuchPage: String { L10nRuntime.text("labelEditor.problems.noSuchPage", "That page doesn’t exist.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "The frame can’t be printed like that. Press Fit and try again."
+            public static var frameInvalid: String { L10nRuntime.text("labelEditor.problems.frameInvalid", "The frame can’t be printed like that. Press Fit and try again.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "The page can’t be shown at this size."
+            public static var previewSize: String { L10nRuntime.text("labelEditor.problems.previewSize", "The page can’t be shown at this size.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This file took too long to prepare. Try again."
+            public static var renderTimeout: String { L10nRuntime.text("labelEditor.problems.renderTimeout", "This file took too long to prepare. Try again.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "Many labels are being prepared right now. Try again in a minute."
+            public static var renderBusy: String { L10nRuntime.text("labelEditor.problems.renderBusy", "Many labels are being prepared right now. Try again in a minute.") }
+
+            /// Native only (native/labelEditor.ts).
+            /// "This label can’t be opened right now. Try a picture of it, or try again later."
+            public static var renderUnavailable: String { L10nRuntime.text("labelEditor.problems.renderUnavailable", "This label can’t be opened right now. Try a picture of it, or try again later.") }
+        }
     }
 
     public enum Returns {

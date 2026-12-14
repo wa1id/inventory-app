@@ -47924,7 +47924,1834 @@
    "cases": [
     {
      "args": [],
-     "expected": "Label"
+     "expected": "Label importeren"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voeg het retourlabel van de winkel toe: een pdf, een schermafbeelding of een foto van het papieren label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.files",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kies een bestand"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.photos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kies een foto"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.camera",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Maak een foto"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pasteHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een label gekopieerd in Mail? Plak het hier."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pasteNothing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er is geen pdf of afbeelding om te plakken."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.photoFileName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Foto van label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pastedFileName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Geplakt label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.cameraTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Foto van het label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Waar komt deze retour?"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.hint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis onthoudt je keuze voor het volgende label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.personal",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Alleen jij"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.shared",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Gedeeld"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je kunt geen retouren toevoegen. Vraag het aan de persoon die Thuis beheert."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.uploading",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label uploaden…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.alreadyImported",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand is al eerder geüpload. Dit is de retour ervan."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.chooseAnother",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kies een ander bestand"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Plaats het label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Schuif het kader over het label. Wat in het kader staat, wordt afgedrukt."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.help",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sleep het kader om het te verplaatsen en knijp om de grootte te veranderen. Verschuif of zoom de pagina met twee vingers buiten het kader."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fit",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Passend"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.actualSize",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Ware grootte"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.rotate",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Draaien"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.next",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Volgende"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printSize",
+   "kind": "function",
+   "params": [
+    "percent: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Afdrukgrootte Garage %"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Afdrukgrootte  %"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Afdrukgrootte Spare “keys” — 100% & <b>*bold*</b> %"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Afdrukgrootte %@ %1$@ %lld %d %% %"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Afdrukgrootte Ünïcödé ß İ %"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Afdrukgrootte 🛋️ Sofa %"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Afdrukgrootte two\nlines %"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Afdrukgrootte   padded   %"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Afdrukgrootte שלום עולם %"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Afdrukgrootte مرحبا %"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Afdrukgrootte Box שלום 12 %"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Afdrukgrootte nul\u0000inside %"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Afdrukgrootte line para end %"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Afdrukgrootte ‮right-to-left‬ %"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Afdrukgrootte ́leading mark %"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Afdrukgrootte back\\slash \"double\" 'single' %"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Afdrukgrootte %n%s%x%p % %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.loadingPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Pagina laden…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.pageFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De pagina kan nu niet worden getoond."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.page",
+   "kind": "function",
+   "params": [
+    "page: string",
+    "pages: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Pagina Garage van Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Pagina Garage van "
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Pagina Garage van 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Pagina Garage van שלום"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Pagina  van Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Pagina  van "
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Pagina  van 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Pagina  van שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Pagina 100% %@ *x* van Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Pagina 100% %@ *x* van "
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Pagina 100% %@ *x* van 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Pagina 100% %@ *x* van שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Pagina שלום van Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Pagina שלום van "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Pagina שלום van 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Pagina שלום van שלום"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.pages",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Pagina’s"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitFallback",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze pagina kon niet worden bekeken. Het kader vult de pagina."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.labelOutline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het kader ligt op de rand van het label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.contentBounds",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het kader ligt rond wat op de pagina staat."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.wholePage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het kader vult de pagina."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.frame",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Labelkader"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.frameHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Veeg omhoog of omlaag om de afdrukgrootte te veranderen. Met meer acties verplaats je het kader."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveUp",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Omhoog"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveDown",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Omlaag"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveLeft",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar links"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveRight",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar rechts"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.saving",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Bewaren…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.changedElsewhere",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit label is op een ander toestel veranderd. Je kader staat er nog: tik op Volgende om het te bewaren."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.discardTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Weggaan zonder het kader te bewaren?"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.discard",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Weggaan"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.keepEditing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Verder aanpassen"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.smaller",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kleiner dan ware grootte. De streepjescode scant misschien niet."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.lowResolution",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De afbeelding kan wazig afdrukken."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.extendsBeyondPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een deel van het kader valt buiten de pagina."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.blank",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit label is leeg. Kijk de pagina en het kader na."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.on",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Onthoud deze plaats voor "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Onthoud deze plaats voor   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Onthoud deze plaats voor %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.replace",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Vervang de bewaarde plaats voor %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.hint",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Het volgende label van Garage opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Het volgende label van  opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Het volgende label van Spare “keys” — 100% & <b>*bold*</b> opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Het volgende label van %@ %1$@ %lld %d %% opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Het volgende label van Ünïcödé ß İ opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Het volgende label van 🛋️ Sofa opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Het volgende label van two\nlines opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Het volgende label van   padded   opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Het volgende label van שלום עולם opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Het volgende label van مرحبا opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Het volgende label van Box שלום 12 opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Het volgende label van nul\u0000inside opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Het volgende label van line para end opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Het volgende label van ‮right-to-left‬ opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Het volgende label van ́leading mark opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Het volgende label van back\\slash \"double\" 'single' opent hier."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Het volgende label van %n%s%x%p % opent hier."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.saved",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' heeft een bewaarde plaats voor labels zoals dit."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % heeft een bewaarde plaats voor labels zoals dit."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.needsShop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voeg de winkel toe aan deze retour om de plaats te onthouden voor het volgende label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Bekijk het label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Precies dit wordt afgedrukt."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.loading",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label klaarmaken…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het label kan nu niet worden getoond."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.image",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het label zoals het wordt afgedrukt"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.change",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kader aanpassen"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.print",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Afdrukken"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.sending",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Versturen…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Klaar"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.signIn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open Thuis om je aan te melden."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.signInAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open Thuis om je opnieuw aan te melden."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.oneFile",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deel één pdf of één afbeelding van een retourlabel."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand is leeg."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileNameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De naam van het bestand kan niet worden gelezen. Geef het bestand een andere naam en probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.uploadInterrupted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het bestand is niet in één stuk aangekomen. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand is te groot (hoogstens 20 MB)."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis kan dit bestand niet gebruiken. Gebruik een pdf of een afbeelding van het label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileEncrypted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze pdf is beveiligd met een wachtwoord. Bewaar een kopie zonder wachtwoord en probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileUnreadable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand kan niet worden geopend. Het is misschien beschadigd."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.tooManyPages",
+   "kind": "function",
+   "params": [
+    "pages: string",
+    "max: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Deze pdf heeft Garage pagina’s; labels mogen er hoogstens Garage hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Deze pdf heeft Garage pagina’s; labels mogen er hoogstens  hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Deze pdf heeft Garage pagina’s; labels mogen er hoogstens 100% %@ *x* hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Deze pdf heeft Garage pagina’s; labels mogen er hoogstens שלום hebben."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Deze pdf heeft  pagina’s; labels mogen er hoogstens Garage hebben."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Deze pdf heeft  pagina’s; labels mogen er hoogstens  hebben."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Deze pdf heeft  pagina’s; labels mogen er hoogstens 100% %@ *x* hebben."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Deze pdf heeft  pagina’s; labels mogen er hoogstens שלום hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Deze pdf heeft 100% %@ *x* pagina’s; labels mogen er hoogstens Garage hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Deze pdf heeft 100% %@ *x* pagina’s; labels mogen er hoogstens  hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Deze pdf heeft 100% %@ *x* pagina’s; labels mogen er hoogstens 100% %@ *x* hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Deze pdf heeft 100% %@ *x* pagina’s; labels mogen er hoogstens שלום hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Deze pdf heeft שלום pagina’s; labels mogen er hoogstens Garage hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Deze pdf heeft שלום pagina’s; labels mogen er hoogstens  hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Deze pdf heeft שלום pagina’s; labels mogen er hoogstens 100% %@ *x* hebben."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Deze pdf heeft שלום pagina’s; labels mogen er hoogstens שלום hebben."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.pageTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze pagina of afbeelding is te groot om af te drukken."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.noSuchPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Die pagina bestaat niet."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.frameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zo kan het kader niet worden afgedrukt. Tik op Passend en probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.previewSize",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De pagina kan niet op deze grootte worden getoond."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderTimeout",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand klaarmaken duurde te lang. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderBusy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er worden nu veel labels klaargemaakt. Probeer het over een minuut opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderUnavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit label kan nu niet worden geopend. Probeer een afbeelding ervan, of probeer het later opnieuw."
     }
    ]
   },

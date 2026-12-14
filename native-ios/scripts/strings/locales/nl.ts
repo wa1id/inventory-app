@@ -1269,7 +1269,119 @@ export const strings = {
   // --- end returns ---
   // --- Thuis area: label editor (native/labelEditor.ts). Only label editor edits between these markers. ---
   labelEditor: {
-    title: 'Label',
+    title: 'Label importeren',
+
+    sources: {
+      lead: 'Voeg het retourlabel van de winkel toe: een pdf, een schermafbeelding of een foto van het papieren label.',
+      files: 'Kies een bestand',
+      photos: 'Kies een foto',
+      camera: 'Maak een foto',
+      pasteHint: 'Een label gekopieerd in Mail? Plak het hier.',
+      pasteNothing: 'Er is geen pdf of afbeelding om te plakken.',
+      photoFileName: 'Foto van label',
+      pastedFileName: 'Geplakt label',
+      cameraTitle: 'Foto van het label',
+    },
+
+    space: {
+      title: 'Waar komt deze retour?',
+      hint: 'Thuis onthoudt je keuze voor het volgende label.',
+      personal: 'Alleen jij',
+      shared: 'Gedeeld',
+      none: 'Je kunt geen retouren toevoegen. Vraag het aan de persoon die Thuis beheert.',
+    },
+
+    upload: {
+      uploading: 'Label uploaden…',
+      alreadyImported: 'Dit bestand is al eerder geüpload. Dit is de retour ervan.',
+      chooseAnother: 'Kies een ander bestand',
+    },
+
+    editor: {
+      title: 'Plaats het label',
+      lead: 'Schuif het kader over het label. Wat in het kader staat, wordt afgedrukt.',
+      help: 'Sleep het kader om het te verplaatsen en knijp om de grootte te veranderen. Verschuif of zoom de pagina met twee vingers buiten het kader.',
+      fit: 'Passend',
+      actualSize: 'Ware grootte',
+      rotate: 'Draaien',
+      next: 'Volgende',
+      printSize: (percent: string) => `Afdrukgrootte ${percent} %`,
+      loadingPage: 'Pagina laden…',
+      pageFailed: 'De pagina kan nu niet worden getoond.',
+      page: (page: string, pages: string) => `Pagina ${page} van ${pages}`,
+      pages: 'Pagina’s',
+      fitFallback: 'Deze pagina kon niet worden bekeken. Het kader vult de pagina.',
+      fitReason: {
+        labelOutline: 'Het kader ligt op de rand van het label.',
+        contentBounds: 'Het kader ligt rond wat op de pagina staat.',
+        wholePage: 'Het kader vult de pagina.',
+      },
+      frame: 'Labelkader',
+      frameHint: 'Veeg omhoog of omlaag om de afdrukgrootte te veranderen. Met meer acties verplaats je het kader.',
+      moveUp: 'Omhoog',
+      moveDown: 'Omlaag',
+      moveLeft: 'Naar links',
+      moveRight: 'Naar rechts',
+      saving: 'Bewaren…',
+      changedElsewhere: 'Dit label is op een ander toestel veranderd. Je kader staat er nog: tik op Volgende om het te bewaren.',
+      discardTitle: 'Weggaan zonder het kader te bewaren?',
+      discard: 'Weggaan',
+      keepEditing: 'Verder aanpassen',
+    },
+
+    warnings: {
+      smaller: 'Kleiner dan ware grootte. De streepjescode scant misschien niet.',
+      lowResolution: 'De afbeelding kan wazig afdrukken.',
+      extendsBeyondPage: 'Een deel van het kader valt buiten de pagina.',
+      blank: 'Dit label is leeg. Kijk de pagina en het kader na.',
+    },
+
+    remember: {
+      on: (shop: string) => `Onthoud deze plaats voor ${shop}`,
+      replace: (shop: string) => `Vervang de bewaarde plaats voor ${shop}`,
+      hint: (shop: string) => `Het volgende label van ${shop} opent hier.`,
+      saved: (shop: string) => `${shop} heeft een bewaarde plaats voor labels zoals dit.`,
+      needsShop: 'Voeg de winkel toe aan deze retour om de plaats te onthouden voor het volgende label.',
+    },
+
+    preview: {
+      title: 'Bekijk het label',
+      lead: 'Precies dit wordt afgedrukt.',
+      loading: 'Label klaarmaken…',
+      failed: 'Het label kan nu niet worden getoond.',
+      image: 'Het label zoals het wordt afgedrukt',
+      change: 'Kader aanpassen',
+    },
+
+    print: {
+      print: 'Afdrukken',
+      sending: 'Versturen…',
+      done: 'Klaar',
+    },
+
+    share: {
+      signIn: 'Open Thuis om je aan te melden.',
+      signInAgain: 'Open Thuis om je opnieuw aan te melden.',
+      oneFile: 'Deel één pdf of één afbeelding van een retourlabel.',
+    },
+
+    problems: {
+      fileEmpty: 'Dit bestand is leeg.',
+      fileNameInvalid: 'De naam van het bestand kan niet worden gelezen. Geef het bestand een andere naam en probeer het opnieuw.',
+      uploadInterrupted: 'Het bestand is niet in één stuk aangekomen. Probeer het opnieuw.',
+      fileTooLarge: 'Dit bestand is te groot (hoogstens 20 MB).',
+      fileType: 'Thuis kan dit bestand niet gebruiken. Gebruik een pdf of een afbeelding van het label.',
+      fileEncrypted: 'Deze pdf is beveiligd met een wachtwoord. Bewaar een kopie zonder wachtwoord en probeer het opnieuw.',
+      fileUnreadable: 'Dit bestand kan niet worden geopend. Het is misschien beschadigd.',
+      tooManyPages: (pages: string, max: string) => `Deze pdf heeft ${pages} pagina’s; labels mogen er hoogstens ${max} hebben.`,
+      pageTooLarge: 'Deze pagina of afbeelding is te groot om af te drukken.',
+      noSuchPage: 'Die pagina bestaat niet.',
+      frameInvalid: 'Zo kan het kader niet worden afgedrukt. Tik op Passend en probeer het opnieuw.',
+      previewSize: 'De pagina kan niet op deze grootte worden getoond.',
+      renderTimeout: 'Dit bestand klaarmaken duurde te lang. Probeer het opnieuw.',
+      renderBusy: 'Er worden nu veel labels klaargemaakt. Probeer het over een minuut opnieuw.',
+      renderUnavailable: 'Dit label kan nu niet worden geopend. Probeer een afbeelding ervan, of probeer het later opnieuw.',
+    },
   },
   // --- end label editor ---
 };

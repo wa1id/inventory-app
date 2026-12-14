@@ -442,7 +442,87 @@
   "join.refused",
   "join.submit",
   "join.wrongLength",
+  "labelEditor.editor.actualSize",
+  "labelEditor.editor.changedElsewhere",
+  "labelEditor.editor.discard",
+  "labelEditor.editor.discardTitle",
+  "labelEditor.editor.fit",
+  "labelEditor.editor.fitFallback",
+  "labelEditor.editor.fitReason.contentBounds",
+  "labelEditor.editor.fitReason.labelOutline",
+  "labelEditor.editor.fitReason.wholePage",
+  "labelEditor.editor.frame",
+  "labelEditor.editor.frameHint",
+  "labelEditor.editor.help",
+  "labelEditor.editor.keepEditing",
+  "labelEditor.editor.lead",
+  "labelEditor.editor.loadingPage",
+  "labelEditor.editor.moveDown",
+  "labelEditor.editor.moveLeft",
+  "labelEditor.editor.moveRight",
+  "labelEditor.editor.moveUp",
+  "labelEditor.editor.next",
+  "labelEditor.editor.page",
+  "labelEditor.editor.pageFailed",
+  "labelEditor.editor.pages",
+  "labelEditor.editor.printSize",
+  "labelEditor.editor.rotate",
+  "labelEditor.editor.saving",
+  "labelEditor.editor.title",
+  "labelEditor.preview.change",
+  "labelEditor.preview.failed",
+  "labelEditor.preview.image",
+  "labelEditor.preview.lead",
+  "labelEditor.preview.loading",
+  "labelEditor.preview.title",
+  "labelEditor.print.done",
+  "labelEditor.print.print",
+  "labelEditor.print.sending",
+  "labelEditor.problems.fileEmpty",
+  "labelEditor.problems.fileEncrypted",
+  "labelEditor.problems.fileNameInvalid",
+  "labelEditor.problems.fileTooLarge",
+  "labelEditor.problems.fileType",
+  "labelEditor.problems.fileUnreadable",
+  "labelEditor.problems.frameInvalid",
+  "labelEditor.problems.noSuchPage",
+  "labelEditor.problems.pageTooLarge",
+  "labelEditor.problems.previewSize",
+  "labelEditor.problems.renderBusy",
+  "labelEditor.problems.renderTimeout",
+  "labelEditor.problems.renderUnavailable",
+  "labelEditor.problems.tooManyPages",
+  "labelEditor.problems.uploadInterrupted",
+  "labelEditor.remember.hint",
+  "labelEditor.remember.needsShop",
+  "labelEditor.remember.on",
+  "labelEditor.remember.replace",
+  "labelEditor.remember.saved",
+  "labelEditor.share.oneFile",
+  "labelEditor.share.signIn",
+  "labelEditor.share.signInAgain",
+  "labelEditor.sources.camera",
+  "labelEditor.sources.cameraTitle",
+  "labelEditor.sources.files",
+  "labelEditor.sources.lead",
+  "labelEditor.sources.pasteHint",
+  "labelEditor.sources.pasteNothing",
+  "labelEditor.sources.pastedFileName",
+  "labelEditor.sources.photoFileName",
+  "labelEditor.sources.photos",
+  "labelEditor.space.hint",
+  "labelEditor.space.none",
+  "labelEditor.space.personal",
+  "labelEditor.space.shared",
+  "labelEditor.space.title",
   "labelEditor.title",
+  "labelEditor.upload.alreadyImported",
+  "labelEditor.upload.chooseAnother",
+  "labelEditor.upload.uploading",
+  "labelEditor.warnings.blank",
+  "labelEditor.warnings.extendsBeyondPage",
+  "labelEditor.warnings.lowResolution",
+  "labelEditor.warnings.smaller",
   "link.already",
   "link.checking",
   "link.linked",
@@ -48837,7 +48917,1834 @@
    "cases": [
     {
      "args": [],
-     "expected": "Label"
+     "expected": "Import a label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add the return label the shop sent: a PDF, a screenshot or a photo of the paper label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.files",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Choose a file"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.photos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Choose a photo"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.camera",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Take a photo"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pasteHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Copied a label in Mail? Paste it here."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pasteNothing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "There’s no PDF or picture to paste."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.photoFileName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label photo"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.pastedFileName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Pasted label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.sources.cameraTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo of the label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Where does this return go?"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.hint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis remembers your choice for the next label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.personal",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Only you"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.shared",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shared"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.space.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "You can’t add returns. Ask the person who runs Thuis."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.uploading",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Uploading the label…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.alreadyImported",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file was uploaded before. This is its return."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.upload.chooseAnother",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Choose another file"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Position the label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move the frame over the label. What is in the frame prints."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.help",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drag the frame to move it and pinch it to change its size. Move or zoom the page with two fingers outside the frame."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fit",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Fit"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.actualSize",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Actual size"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.rotate",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Rotate"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.next",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Next"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printSize",
+   "kind": "function",
+   "params": [
+    "percent: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print size Garage %"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print size  %"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Print size Spare “keys” — 100% & <b>*bold*</b> %"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Print size %@ %1$@ %lld %d %% %"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Print size Ünïcödé ß İ %"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Print size 🛋️ Sofa %"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Print size two\nlines %"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Print size   padded   %"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Print size שלום עולם %"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Print size مرحبا %"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Print size Box שלום 12 %"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Print size nul\u0000inside %"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Print size line para end %"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Print size ‮right-to-left‬ %"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Print size ́leading mark %"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Print size back\\slash \"double\" 'single' %"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Print size %n%s%x%p % %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.loadingPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Loading the page…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.pageFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The page can’t be shown right now."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.page",
+   "kind": "function",
+   "params": [
+    "page: string",
+    "pages: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Page Garage of Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Page Garage of "
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Page Garage of 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Page Garage of שלום"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Page  of Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Page  of "
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Page  of 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Page  of שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Page 100% %@ *x* of Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Page 100% %@ *x* of "
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Page 100% %@ *x* of 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Page 100% %@ *x* of שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Page שלום of Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Page שלום of "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Page שלום of 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Page שלום of שלום"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.pages",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Pages"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitFallback",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Couldn’t look at this page. The frame fills it."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.labelOutline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The frame is on the label’s outline."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.contentBounds",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The frame is around what is printed on the page."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.fitReason.wholePage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The frame fills the page."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.frame",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label frame"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.frameHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Swipe up or down to change the print size. More actions move the frame."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveUp",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move up"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveDown",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move down"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveLeft",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move left"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.moveRight",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move right"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.saving",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Saving…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.changedElsewhere",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label changed on another device. Your frame is still here: tap Next to save it."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.discardTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Leave without saving the frame?"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.discard",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Leave"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.keepEditing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Keep editing"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.smaller",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Smaller than actual size. The barcode may not scan."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.lowResolution",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The picture may print blurry."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.extendsBeyondPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Part of the frame is outside the page."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.warnings.blank",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label is empty. Check the page and the frame."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.on",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Remember this position for Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Remember this position for "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Remember this position for Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Remember this position for %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Remember this position for Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Remember this position for 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Remember this position for two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Remember this position for   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Remember this position for שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Remember this position for مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Remember this position for Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Remember this position for nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Remember this position for line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Remember this position for ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Remember this position for ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Remember this position for back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Remember this position for %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.replace",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Replace the saved position for Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Replace the saved position for "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Replace the saved position for Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Replace the saved position for %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Replace the saved position for Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Replace the saved position for 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Replace the saved position for two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Replace the saved position for   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Replace the saved position for שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Replace the saved position for مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Replace the saved position for Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Replace the saved position for nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Replace the saved position for line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Replace the saved position for ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Replace the saved position for ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Replace the saved position for back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Replace the saved position for %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.hint",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "The next label from Garage opens here."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "The next label from  opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "The next label from Spare “keys” — 100% & <b>*bold*</b> opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "The next label from %@ %1$@ %lld %d %% opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "The next label from Ünïcödé ß İ opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "The next label from 🛋️ Sofa opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "The next label from two\nlines opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "The next label from   padded   opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "The next label from שלום עולם opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "The next label from مرحبا opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "The next label from Box שלום 12 opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "The next label from nul\u0000inside opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "The next label from line para end opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "The next label from ‮right-to-left‬ opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "The next label from ́leading mark opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "The next label from back\\slash \"double\" 'single' opens here."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "The next label from %n%s%x%p % opens here."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.saved",
+   "kind": "function",
+   "params": [
+    "shop: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' has a saved position for labels like this one."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % has a saved position for labels like this one."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.remember.needsShop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add the shop to this return to remember the position for its next label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Check the label"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This is exactly what prints."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.loading",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Preparing the label…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label can’t be shown right now."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.image",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label as it prints"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.preview.change",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Change the frame"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.print",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.sending",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sending…"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.print.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Done"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.signIn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open Thuis to sign in."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.signInAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open Thuis to sign in again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.share.oneFile",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Share one PDF or one picture of a return label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file is empty."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileNameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The file’s name can’t be read. Rename the file and try again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.uploadInterrupted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The file didn’t arrive in one piece. Try again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file is too large (at most 20 MB)."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis can’t use this file. Use a PDF or a picture of the label."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileEncrypted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This PDF is protected with a password. Save a copy without one and try again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.fileUnreadable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file can’t be opened. It may be damaged."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.tooManyPages",
+   "kind": "function",
+   "params": [
+    "pages: string",
+    "max: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "This PDF has Garage pages; labels can have at most Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "This PDF has Garage pages; labels can have at most ."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "This PDF has Garage pages; labels can have at most 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "This PDF has Garage pages; labels can have at most שלום."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "This PDF has  pages; labels can have at most Garage."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "This PDF has  pages; labels can have at most ."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "This PDF has  pages; labels can have at most 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "This PDF has  pages; labels can have at most שלום."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "This PDF has 100% %@ *x* pages; labels can have at most Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "This PDF has 100% %@ *x* pages; labels can have at most ."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "This PDF has 100% %@ *x* pages; labels can have at most 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "This PDF has 100% %@ *x* pages; labels can have at most שלום."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "This PDF has שלום pages; labels can have at most Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "This PDF has שלום pages; labels can have at most ."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "This PDF has שלום pages; labels can have at most 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "This PDF has שלום pages; labels can have at most שלום."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.pageTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This page or picture is too large to print."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.noSuchPage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That page doesn’t exist."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.frameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The frame can’t be printed like that. Press Fit and try again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.previewSize",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The page can’t be shown at this size."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderTimeout",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file took too long to prepare. Try again."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderBusy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Many labels are being prepared right now. Try again in a minute."
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.problems.renderUnavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label can’t be opened right now. Try a picture of it, or try again later."
     }
    ]
   },
