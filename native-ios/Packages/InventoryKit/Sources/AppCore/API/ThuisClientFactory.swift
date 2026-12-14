@@ -86,6 +86,14 @@ public struct ThuisHeadersMiddleware: ClientMiddleware {
         var request = request
         request.headerFields[.acceptLanguage] = language
         request.headerFields[.userAgent] = "Thuis-iOS/\(appVersion)"
+        // The generated client writes header values URI-encoded (RFC 6570 simple style), so a
+        // version's quotes would go out as `%223%22`, which the server refuses ("If-Match must be
+        // a quoted version"). Versions are sent as they are: `"3"`.
+        for name in [HTTPField.Name.ifMatch, .ifNoneMatch] {
+            if let value = request.headerFields[name], value.contains("%"), let plain = value.removingPercentEncoding {
+                request.headerFields[name] = plain
+            }
+        }
         return try await next(request, body, baseURL)
     }
 }
