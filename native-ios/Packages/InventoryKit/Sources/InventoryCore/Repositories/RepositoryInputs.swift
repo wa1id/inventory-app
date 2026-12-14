@@ -103,6 +103,9 @@ public struct ItemDraft: Sendable, Hashable {
     /// Trimmed, deduplicated by their folded form; the first spelling ever saved names a tag.
     public var tags: [String]?
     public var photo: ItemPhotoInput?
+    /// The Thuis space a new item goes to when `containerId` is the drop zone (each space has
+    /// its own); ignored for a real container, whose space it joins. Nil for the legacy database.
+    public var thuisSpaceId: String? = nil
 
     public init(
         containerId: String,

@@ -691,6 +691,71 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "onboarding.joinedTitle": return L10n.Onboarding.joinedTitle
     case "onboarding.joinedBody": return L10n.Onboarding.joinedBody(household: try args.string(0))
     case "inventory.tabTitle": return L10n.Inventory.tabTitle
+    case "inventory.offline.title": return L10n.Inventory.Offline.title
+    case "inventory.offline.body": return L10n.Inventory.Offline.body
+    case "inventory.refused.title": return L10n.Inventory.Refused.title
+    case "inventory.refused.dropZone": return L10n.Inventory.Refused.dropZone
+    case "inventory.refused.tooManyPhotos": return L10n.Inventory.Refused.tooManyPhotos
+    case "inventory.refused.restoreContainer": return L10n.Inventory.Refused.restoreContainer
+    case "inventory.refused.noSpace": return L10n.Inventory.Refused.noSpace
+    case "inventory.refused.containerGone": return L10n.Inventory.Refused.containerGone
+    case "inventory.problems.keyReused": return L10n.Inventory.Problems.keyReused
+    case "inventory.problems.syncRestart": return L10n.Inventory.Problems.syncRestart
+    case "inventory.problems.recognize.notConfigured": return L10n.Inventory.Problems.Recognize.notConfigured
+    case "inventory.problems.recognize.busy": return L10n.Inventory.Problems.Recognize.busy
+    case "inventory.problems.recognize.notWorking": return L10n.Inventory.Problems.Recognize.notWorking
+    case "inventory.problems.recognize.timeout": return L10n.Inventory.Problems.Recognize.timeout
+    case "inventory.problems.recognize.tooMany": return L10n.Inventory.Problems.Recognize.tooMany
+    case "inventory.problems.recognize.photoTooLarge": return L10n.Inventory.Problems.Recognize.photoTooLarge
+    case "inventory.problems.recognize.photoType": return L10n.Inventory.Problems.Recognize.photoType
+    case "inventory.problems.recognize.photoEmpty": return L10n.Inventory.Problems.Recognize.photoEmpty
+    case "inventory.problems.recognize.photoCutOff": return L10n.Inventory.Problems.Recognize.photoCutOff
+    case "inventory.problems.recognize.hintTooLong": return L10n.Inventory.Problems.Recognize.hintTooLong
+    case "inventory.drafts.waiting": return L10n.Inventory.Drafts.waiting
+    case "inventory.drafts.sending": return L10n.Inventory.Drafts.sending
+    case "inventory.drafts.check": return L10n.Inventory.Drafts.check
+    case "inventory.drafts.refused": return L10n.Inventory.Drafts.refused
+    case "inventory.drafts.count": return L10n.Inventory.Drafts.count(count: try args.int(0))
+    case "inventory.into.label": return L10n.Inventory.Into.label(space: try args.string(0))
+    case "inventory.into.title": return L10n.Inventory.Into.title
+    case "inventory.sync.failed": return L10n.Inventory.Sync.failed
+    case "inventory.moveSpace.action": return L10n.Inventory.MoveSpace.action
+    case "inventory.moveSpace.title": return L10n.Inventory.MoveSpace.title
+    case "inventory.moveSpace.done": return L10n.Inventory.MoveSpace.done(space: try args.string(0))
+    case "inventory.settingsRow": return L10n.Inventory.settingsRow
+    case "inventory.homeCard.title": return L10n.Inventory.HomeCard.title
+    case "inventory.homeCard.empty": return L10n.Inventory.HomeCard.empty
+    case "inventory.homeCard.showAll": return L10n.Inventory.HomeCard.showAll
+    case "inventory.importOffer.title": return L10n.Inventory.ImportOffer.title
+    case "inventory.importOffer.body": return L10n.Inventory.ImportOffer.body
+    case "inventory.importOffer.accountRow": return L10n.Inventory.ImportOffer.accountRow
+    case "inventory.importOffer.places": return L10n.Inventory.ImportOffer.places
+    case "inventory.importOffer.containers": return L10n.Inventory.ImportOffer.containers
+    case "inventory.importOffer.items": return L10n.Inventory.ImportOffer.items
+    case "inventory.importOffer.photos": return L10n.Inventory.ImportOffer.photos
+    case "inventory.importOffer.space": return L10n.Inventory.ImportOffer.space
+    case "inventory.importOffer.pairedHome": return L10n.Inventory.ImportOffer.pairedHome
+    case "inventory.importOffer.add": return L10n.Inventory.ImportOffer.add
+    case "inventory.importOffer.notNow": return L10n.Inventory.ImportOffer.notNow
+    case "inventory.importOffer.adding": return L10n.Inventory.ImportOffer.adding
+    case "inventory.importOffer.tryAgain": return L10n.Inventory.ImportOffer.tryAgain
+    case "inventory.importOffer.failed": return L10n.Inventory.ImportOffer.failed
+    case "inventory.importOffer.reportTitle": return L10n.Inventory.ImportOffer.reportTitle
+    case "inventory.importOffer.addedItems": return L10n.Inventory.ImportOffer.addedItems(count: try args.int(0))
+    case "inventory.importOffer.addedContainers": return L10n.Inventory.ImportOffer.addedContainers(count: try args.int(0))
+    case "inventory.importOffer.addedPlaces": return L10n.Inventory.ImportOffer.addedPlaces(count: try args.int(0))
+    case "inventory.importOffer.unchanged": return L10n.Inventory.ImportOffer.unchanged(count: try args.int(0))
+    case "inventory.importOffer.shortCodes": return L10n.Inventory.ImportOffer.shortCodes(count: try args.int(0))
+    case "inventory.importOffer.newCode": return L10n.Inventory.ImportOffer.newCode(name: try args.string(0), code: try args.string(1))
+    case "inventory.importOffer.notAdded": return L10n.Inventory.ImportOffer.notAdded(count: try args.int(0))
+    case "inventory.importOffer.skipped.elsewhere": return L10n.Inventory.ImportOffer.Skipped.elsewhere
+    case "inventory.importOffer.skipped.deleted": return L10n.Inventory.ImportOffer.Skipped.deleted
+    case "inventory.importOffer.skipped.parentMissing": return L10n.Inventory.ImportOffer.Skipped.parentMissing
+    case "inventory.importOffer.skipped.invalid": return L10n.Inventory.ImportOffer.Skipped.invalid
+    case "inventory.importOffer.skipped.tokenInUse": return L10n.Inventory.ImportOffer.Skipped.tokenInUse
+    case "inventory.importOffer.skipped.containerHasLabel": return L10n.Inventory.ImportOffer.Skipped.containerHasLabel
+    case "inventory.importOffer.photosMissing": return L10n.Inventory.ImportOffer.photosMissing(count: try args.int(0))
+    case "inventory.importOffer.done": return L10n.Inventory.ImportOffer.done
     case "labelEditor.title": return L10n.LabelEditor.title
     case "labelEditor.sources.lead": return L10n.LabelEditor.Sources.lead
     case "labelEditor.sources.files": return L10n.LabelEditor.Sources.files

@@ -47919,6 +47919,2118 @@
    ]
   },
   {
+   "path": "inventory.offline.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je bent offline"
+    }
+   ]
+  },
+  {
+   "path": "inventory.offline.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Hiervoor heb je internet nodig. Probeer het opnieuw als je online bent."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dat lukte niet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.dropZone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De wachtrij kun je niet aanpassen."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.tooManyPhotos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een item kan hoogstens 20 foto’s hebben."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.restoreContainer",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zet eerst de opbergplek terug."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.noSpace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je kunt in geen enkele ruimte iets toevoegen."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.containerGone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze opbergplek is verwijderd. Kies een andere."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.keyReused",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit item is misschien al toegevoegd."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.syncRestart",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het bijwerken van de voorraad moest opnieuw beginnen. Trek omlaag om het opnieuw te proberen."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.notConfigured",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Fotosuggesties zijn niet ingesteld op deze server."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.busy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Fotosuggesties zijn even druk. Probeer het over een minuut opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.notWorking",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Fotosuggesties werken nu niet."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.timeout",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De suggestie duurde te lang. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.tooMany",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dat zijn veel suggesties in korte tijd. Probeer het later opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De foto is groter dan 5 MB."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Stuur de foto als JPEG, PNG, WebP of GIF."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De foto is leeg."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoCutOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De foto kwam niet helemaal aan. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.hintTooLong",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De naam mag hoogstens 80 tekens lang zijn."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.waiting",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Wacht op internet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.sending",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Versturen…"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.check",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit item is misschien al toegevoegd."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.refused",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niet toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.count",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 item wacht op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 items wachten op internet"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 items wachten op internet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.into.label",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Naar: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Naar: "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Naar: Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Naar: %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Naar: Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Naar: 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Naar: two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Naar:   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Naar: שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Naar: مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Naar: Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Naar: nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Naar: line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Naar: ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Naar: ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Naar: back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Naar: %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "inventory.into.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nieuwe dingen toevoegen aan"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sync.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De voorraad kon niet bijgewerkt worden. Je ziet wat op deze telefoon staat."
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.action",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar een andere ruimte verplaatsen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar welke ruimte?"
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.done",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Verplaatst naar Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Verplaatst naar "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Verplaatst naar Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Verplaatst naar %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Verplaatst naar Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Verplaatst naar 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Verplaatst naar two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Verplaatst naar   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Verplaatst naar שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Verplaatst naar مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Verplaatst naar Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Verplaatst naar nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Verplaatst naar line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Verplaatst naar ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Verplaatst naar ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Verplaatst naar back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Verplaatst naar %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "inventory.settingsRow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voorraadinstellingen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Net toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.empty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nog niets toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.showAll",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar de voorraad"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zet wat op deze telefoon staat in Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Op deze telefoon staat nog de voorraad van vóór Thuis. Voeg die toe, zodat iedereen in je huishouden ze kan vinden."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.accountRow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De voorraad van deze telefoon toevoegen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.places",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locaties"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.containers",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opbergplekken"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.items",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Items"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.photos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Foto’s"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.space",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toevoegen aan"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.pairedHome",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze telefoon deelde de voorraad van het huishouden, dus die gaat naar Home."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.add",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toevoegen aan Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.notNow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niet nu"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.adding",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Bezig met toevoegen…"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.tryAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opnieuw proberen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niet alles is toegevoegd. Probeer het opnieuw: niets wordt twee keer toegevoegd."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.reportTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toegevoegd aan Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedItems",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 item toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 items toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 items toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedContainers",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 opbergplek toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 opbergplekken toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 opbergplekken toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedPlaces",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 locaties toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 locaties toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.unchanged",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 ding stond al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 dingen stonden al in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 dingen stonden al in Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.shortCodes",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 opbergplek kreeg een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.newCode",
+   "kind": "function",
+   "params": [
+    "name: string",
+    "code: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Garage: "
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Garage: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Garage: שלום"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": ": Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": ": "
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": ": 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": ": שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "100% %@ *x*: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "100% %@ *x*: "
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "100% %@ *x*: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "100% %@ *x*: שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "שלום: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "שלום: "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "שלום: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "שלום: שלום"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.notAdded",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 ding is niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 dingen zijn niet toegevoegd"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 dingen zijn niet toegevoegd"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.elsewhere",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Staat al in een andere ruimte"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.deleted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Intussen verwijderd in Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.parentMissing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De locatie of opbergplek ontbreekt"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.invalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niet geldig"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.tokenInUse",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Het label hoort al bij een andere opbergplek"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.containerHasLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De opbergplek heeft al een label"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.photosMissing",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 foto staat niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Klaar"
+    }
+   ]
+  },
+  {
    "path": "labelEditor.title",
    "kind": "text",
    "cases": [

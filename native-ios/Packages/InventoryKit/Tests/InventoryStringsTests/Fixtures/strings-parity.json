@@ -387,6 +387,71 @@
   "household.server",
   "household.thisPhone",
   "household.thisPhoneIs",
+  "inventory.drafts.check",
+  "inventory.drafts.count",
+  "inventory.drafts.refused",
+  "inventory.drafts.sending",
+  "inventory.drafts.waiting",
+  "inventory.homeCard.empty",
+  "inventory.homeCard.showAll",
+  "inventory.homeCard.title",
+  "inventory.importOffer.accountRow",
+  "inventory.importOffer.add",
+  "inventory.importOffer.addedContainers",
+  "inventory.importOffer.addedItems",
+  "inventory.importOffer.addedPlaces",
+  "inventory.importOffer.adding",
+  "inventory.importOffer.body",
+  "inventory.importOffer.containers",
+  "inventory.importOffer.done",
+  "inventory.importOffer.failed",
+  "inventory.importOffer.items",
+  "inventory.importOffer.newCode",
+  "inventory.importOffer.notAdded",
+  "inventory.importOffer.notNow",
+  "inventory.importOffer.pairedHome",
+  "inventory.importOffer.photos",
+  "inventory.importOffer.photosMissing",
+  "inventory.importOffer.places",
+  "inventory.importOffer.reportTitle",
+  "inventory.importOffer.shortCodes",
+  "inventory.importOffer.skipped.containerHasLabel",
+  "inventory.importOffer.skipped.deleted",
+  "inventory.importOffer.skipped.elsewhere",
+  "inventory.importOffer.skipped.invalid",
+  "inventory.importOffer.skipped.parentMissing",
+  "inventory.importOffer.skipped.tokenInUse",
+  "inventory.importOffer.space",
+  "inventory.importOffer.title",
+  "inventory.importOffer.tryAgain",
+  "inventory.importOffer.unchanged",
+  "inventory.into.label",
+  "inventory.into.title",
+  "inventory.moveSpace.action",
+  "inventory.moveSpace.done",
+  "inventory.moveSpace.title",
+  "inventory.offline.body",
+  "inventory.offline.title",
+  "inventory.problems.keyReused",
+  "inventory.problems.recognize.busy",
+  "inventory.problems.recognize.hintTooLong",
+  "inventory.problems.recognize.notConfigured",
+  "inventory.problems.recognize.notWorking",
+  "inventory.problems.recognize.photoCutOff",
+  "inventory.problems.recognize.photoEmpty",
+  "inventory.problems.recognize.photoTooLarge",
+  "inventory.problems.recognize.photoType",
+  "inventory.problems.recognize.timeout",
+  "inventory.problems.recognize.tooMany",
+  "inventory.problems.syncRestart",
+  "inventory.refused.containerGone",
+  "inventory.refused.dropZone",
+  "inventory.refused.noSpace",
+  "inventory.refused.restoreContainer",
+  "inventory.refused.title",
+  "inventory.refused.tooManyPhotos",
+  "inventory.settingsRow",
+  "inventory.sync.failed",
   "inventory.tabTitle",
   "item.alreadyDeleted",
   "item.alreadyDeletedUnnamed",
@@ -48910,6 +48975,2118 @@
     {
      "args": [],
      "expected": "Inventory"
+    }
+   ]
+  },
+  {
+   "path": "inventory.offline.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "You’re offline"
+    }
+   ]
+  },
+  {
+   "path": "inventory.offline.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Needs internet. Try again when you’re online."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That didn’t work"
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.dropZone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The drop zone can’t be changed."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.tooManyPhotos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "An item can have at most 20 photos."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.restoreContainer",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Restore the container first."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.noSpace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "You can’t add things to any space."
+    }
+   ]
+  },
+  {
+   "path": "inventory.refused.containerGone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This container was removed. Pick another one."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.keyReused",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This item may have been added already."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.syncRestart",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Updating the inventory had to start again. Pull down to try again."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.notConfigured",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo suggestions aren’t set up on this server."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.busy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo suggestions are busy. Try again in a minute."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.notWorking",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photo suggestions aren’t working right now."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.timeout",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The suggestion took too long. Try again."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.tooMany",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That’s a lot of suggestions in a short time. Try again later."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The photo is larger than 5 MB."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Send the photo as JPEG, PNG, WebP or GIF."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The photo is empty."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.photoCutOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The photo didn’t arrive completely. Try again."
+    }
+   ]
+  },
+  {
+   "path": "inventory.problems.recognize.hintTooLong",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The name can be at most 80 characters."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.waiting",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Waiting for internet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.sending",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sending…"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.check",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This item may have been added already."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.refused",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not added"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.count",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 item waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 items waiting for internet"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 items waiting for internet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.into.label",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Into: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Into: "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Into: Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Into: %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Into: Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Into: 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Into: two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Into:   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Into: שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Into: مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Into: Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Into: nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Into: line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Into: ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Into: ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Into: back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Into: %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "inventory.into.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add new things to"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sync.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Couldn’t update the inventory. Showing what’s on this phone."
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.action",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move to another space"
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move to which space?"
+    }
+   ]
+  },
+  {
+   "path": "inventory.moveSpace.done",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Moved to Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Moved to "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Moved to Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Moved to %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Moved to Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Moved to 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Moved to two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Moved to   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Moved to שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Moved to مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Moved to Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Moved to nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Moved to line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Moved to ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Moved to ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Moved to back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Moved to %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "inventory.settingsRow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Inventory settings"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Recently added"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.empty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nothing added yet"
+    }
+   ]
+  },
+  {
+   "path": "inventory.homeCard.showAll",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show inventory"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add what’s on this phone to Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This phone still has the inventory from before Thuis. Add it so everyone in your household can find it."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.accountRow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add this phone’s inventory"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.places",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locations"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.containers",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Boxes"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.items",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Items"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.photos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photos"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.space",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add to"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.pairedHome",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This phone shared the household’s inventory, so it goes to Home."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.add",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add to Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.notNow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not now"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.adding",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Adding…"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.tryAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Try again"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not everything was added. Try again: nothing is added twice."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.reportTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Added to Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedItems",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Added 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Added 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Added 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Added 3 items"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Added 5 items"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Added 11 items"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Added 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Added 99 items"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Added 100 items"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Added 101 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Added 1000 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Added 1234 items"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Added 9999 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Added 1000000 items"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Added 2147483648 items"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Added 9007199254740991 items"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedContainers",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Added 0 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Added 1 box"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Added 2 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Added 3 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Added 5 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Added 11 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Added 21 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Added 99 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Added 100 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Added 101 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Added 1000 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Added 1234 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Added 9999 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Added 1000000 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Added 2147483648 boxes"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Added 9007199254740991 boxes"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.addedPlaces",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Added 0 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Added 1 location"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Added 2 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Added 3 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Added 5 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Added 11 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Added 21 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Added 99 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Added 100 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Added 101 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Added 1000 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Added 1234 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Added 9999 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Added 1000000 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Added 2147483648 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Added 9007199254740991 locations"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.unchanged",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 thing was already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 things were already in Thuis"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 things were already in Thuis"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.shortCodes",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 box got a new label code because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 boxes got new label codes because their codes were taken."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 boxes got new label codes because their codes were taken."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.newCode",
+   "kind": "function",
+   "params": [
+    "name: string",
+    "code: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Garage: "
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Garage: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Garage: שלום"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": ": Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": ": "
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": ": 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": ": שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "100% %@ *x*: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "100% %@ *x*: "
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "100% %@ *x*: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "100% %@ *x*: שלום"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "שלום: Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "שלום: "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "שלום: 100% %@ *x*"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "שלום: שלום"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.notAdded",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 thing wasn’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 things weren’t added"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 things weren’t added"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.elsewhere",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Already in another space"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.deleted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deleted in Thuis since"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.parentMissing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Its location or box is missing"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.invalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not valid"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.tokenInUse",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Its label is used by another box"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.skipped.containerHasLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The box already has a label"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.photosMissing",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Done"
     }
    ]
   },

@@ -7450,6 +7450,1368 @@
         }
       }
     },
+    "inventory.drafts.check" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item may have been added already."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit item is misschien al toegevoegd."
+          }
+        }
+      }
+    },
+    "inventory.drafts.count" : {
+      "comment" : "The Inventory tab's line while drafts wait. Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item waiting for internet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items waiting for internet"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item wacht op internet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items wachten op internet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.drafts.refused" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not added"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet toegevoegd"
+          }
+        }
+      }
+    },
+    "inventory.drafts.sending" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versturen…"
+          }
+        }
+      }
+    },
+    "inventory.drafts.waiting" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for internet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op internet"
+          }
+        }
+      }
+    },
+    "inventory.homeCard.empty" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing added yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niets toegevoegd"
+          }
+        }
+      }
+    },
+    "inventory.homeCard.showAll" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show inventory"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar de voorraad"
+          }
+        }
+      }
+    },
+    "inventory.homeCard.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recently added"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net toegevoegd"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.accountRow" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add this phone’s inventory"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voorraad van deze telefoon toevoegen"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.add" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toevoegen aan Thuis"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.addedContainers" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld box"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld boxes"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opbergplek toegevoegd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opbergplekken toegevoegd"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.addedItems" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld items"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item toegevoegd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items toegevoegd"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.addedPlaces" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld location"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld locations"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld locatie toegevoegd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld locaties toegevoegd"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.adding" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezig met toevoegen…"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.body" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone still has the inventory from before Thuis. Add it so everyone in your household can find it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op deze telefoon staat nog de voorraad van vóór Thuis. Voeg die toe, zodat iedereen in je huishouden ze kan vinden."
+          }
+        }
+      }
+    },
+    "inventory.importOffer.containers" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boxes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opbergplekken"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.done" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klaar"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.failed" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not everything was added. Try again: nothing is added twice."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet alles is toegevoegd. Probeer het opnieuw: niets wordt twee keer toegevoegd."
+          }
+        }
+      }
+    },
+    "inventory.importOffer.items" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.newCode" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: name (text), code (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.notAdded" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thing wasn’t added"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld things weren’t added"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ding is niet toegevoegd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dingen zijn niet toegevoegd"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.notNow" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet nu"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.pairedHome" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone shared the household’s inventory, so it goes to Home."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon deelde de voorraad van het huishouden, dus die gaat naar Home."
+          }
+        }
+      }
+    },
+    "inventory.importOffer.photos" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.photosMissing" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto staat niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.places" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.reportTitle" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegevoegd aan Thuis"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.shortCodes" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld box got a new label code because their codes were taken."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld boxes got new label codes because their codes were taken."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opbergplek kreeg een nieuwe labelcode omdat de oude al in gebruik was."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld opbergplekken kregen een nieuwe labelcode omdat de oude al in gebruik was."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.containerHasLabel" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The box already has a label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De opbergplek heeft al een label"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.deleted" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted in Thuis since"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intussen verwijderd in Thuis"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.elsewhere" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in another space"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staat al in een andere ruimte"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.invalid" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not valid"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet geldig"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.parentMissing" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its location or box is missing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De locatie of opbergplek ontbreekt"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.skipped.tokenInUse" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its label is used by another box"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label hoort al bij een andere opbergplek"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.space" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toevoegen aan"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what’s on this phone to Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet wat op deze telefoon staat in Thuis"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.tryAgain" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw proberen"
+          }
+        }
+      }
+    },
+    "inventory.importOffer.unchanged" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thing was already in Thuis"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld things were already in Thuis"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ding stond al in Thuis"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dingen stonden al in Thuis"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.into.label" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: space (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar: %@"
+          }
+        }
+      }
+    },
+    "inventory.into.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add new things to"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe dingen toevoegen aan"
+          }
+        }
+      }
+    },
+    "inventory.moveSpace.action" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to another space"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar een andere ruimte verplaatsen"
+          }
+        }
+      }
+    },
+    "inventory.moveSpace.done" : {
+      "comment" : "Native only (native/inventory.ts). Arguments: space (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar %@"
+          }
+        }
+      }
+    },
+    "inventory.moveSpace.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to which space?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar welke ruimte?"
+          }
+        }
+      }
+    },
+    "inventory.offline.body" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs internet. Try again when you’re online."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiervoor heb je internet nodig. Probeer het opnieuw als je online bent."
+          }
+        }
+      }
+    },
+    "inventory.offline.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent offline"
+          }
+        }
+      }
+    },
+    "inventory.problems.keyReused" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item may have been added already."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit item is misschien al toegevoegd."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.busy" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo suggestions are busy. Try again in a minute."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotosuggesties zijn even druk. Probeer het over een minuut opnieuw."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.hintTooLong" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name can be at most 80 characters."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De naam mag hoogstens 80 tekens lang zijn."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.notConfigured" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo suggestions aren’t set up on this server."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotosuggesties zijn niet ingesteld op deze server."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.notWorking" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo suggestions aren’t working right now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotosuggesties werken nu niet."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.photoCutOff" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo didn’t arrive completely. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De foto kwam niet helemaal aan. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.photoEmpty" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is empty."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De foto is leeg."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.photoTooLarge" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is larger than 5 MB."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De foto is groter dan 5 MB."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.photoType" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the photo as JPEG, PNG, WebP or GIF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuur de foto als JPEG, PNG, WebP of GIF."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.timeout" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The suggestion took too long. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De suggestie duurde te lang. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "inventory.problems.recognize.tooMany" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s a lot of suggestions in a short time. Try again later."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat zijn veel suggesties in korte tijd. Probeer het later opnieuw."
+          }
+        }
+      }
+    },
+    "inventory.problems.syncRestart" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating the inventory had to start again. Pull down to try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bijwerken van de voorraad moest opnieuw beginnen. Trek omlaag om het opnieuw te proberen."
+          }
+        }
+      }
+    },
+    "inventory.refused.containerGone" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This container was removed. Pick another one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze opbergplek is verwijderd. Kies een andere."
+          }
+        }
+      }
+    },
+    "inventory.refused.dropZone" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The drop zone can’t be changed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wachtrij kun je niet aanpassen."
+          }
+        }
+      }
+    },
+    "inventory.refused.noSpace" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t add things to any space."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt in geen enkele ruimte iets toevoegen."
+          }
+        }
+      }
+    },
+    "inventory.refused.restoreContainer" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the container first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet eerst de opbergplek terug."
+          }
+        }
+      }
+    },
+    "inventory.refused.title" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat lukte niet"
+          }
+        }
+      }
+    },
+    "inventory.refused.tooManyPhotos" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An item can have at most 20 photos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een item kan hoogstens 20 foto’s hebben."
+          }
+        }
+      }
+    },
+    "inventory.settingsRow" : {
+      "comment" : "The Account row that opens the inventory's own settings. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventory settings"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorraadinstellingen"
+          }
+        }
+      }
+    },
+    "inventory.sync.failed" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t update the inventory. Showing what’s on this phone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voorraad kon niet bijgewerkt worden. Je ziet wat op deze telefoon staat."
+          }
+        }
+      }
+    },
     "inventory.tabTitle" : {
       "comment" : "The Inventory tab's title when the server has not sent one. Native only (native/inventory.ts).",
       "extractionState" : "manual",

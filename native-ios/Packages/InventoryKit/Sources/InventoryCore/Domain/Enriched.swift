@@ -86,6 +86,11 @@ public struct ItemWithContext: Sendable, Hashable, Identifiable {
     public var spaceColor: String
     public var containerName: String?
     public var containerShortCode: String
+    /// The Thuis space of the item (server cache only), for rights and moves between spaces.
+    public var thuisSpaceId: String? = nil
+    /// Set for an item that exists only on this phone so far: a draft waiting to be sent
+    /// (docs/thuis/cache-and-sync.md, "Drafts").
+    public var draft: ItemDraftStatus? = nil
 
     public init(
         item: Item,

@@ -1,0 +1,1 @@
+{"type":"/problems/invalid","title":"Invalid input","status":422,"detail":"this Idempotency-Key was already used for a different request; send a new key","code":"invalid","reason":"inventory.key_reused","params":{"field":"Idempotency-Key"}}

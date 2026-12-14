@@ -2886,6 +2886,319 @@ public enum L10n {
         /// The Inventory tab's title when the server has not sent one. Native only (native/inventory.ts).
         /// "Inventory"
         public static var tabTitle: String { L10nRuntime.text("inventory.tabTitle", "Inventory") }
+
+        /// An edit refused because the phone is offline (cache-and-sync.md, "Offline").
+        public enum Offline {
+            /// Native only (native/inventory.ts).
+            /// "You’re offline"
+            public static var title: String { L10nRuntime.text("inventory.offline.title", "You’re offline") }
+
+            /// Native only (native/inventory.ts).
+            /// "Needs internet. Try again when you’re online."
+            public static var body: String { L10nRuntime.text("inventory.offline.body", "Needs internet. Try again when you’re online.") }
+        }
+
+        /// Refusals the server sends without a reason, worded per operation (inventory.md, "Refusals").
+        public enum Refused {
+            /// Native only (native/inventory.ts).
+            /// "That didn’t work"
+            public static var title: String { L10nRuntime.text("inventory.refused.title", "That didn’t work") }
+
+            /// Native only (native/inventory.ts).
+            /// "The drop zone can’t be changed."
+            public static var dropZone: String { L10nRuntime.text("inventory.refused.dropZone", "The drop zone can’t be changed.") }
+
+            /// Native only (native/inventory.ts).
+            /// "An item can have at most 20 photos."
+            public static var tooManyPhotos: String { L10nRuntime.text("inventory.refused.tooManyPhotos", "An item can have at most 20 photos.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Restore the container first."
+            public static var restoreContainer: String { L10nRuntime.text("inventory.refused.restoreContainer", "Restore the container first.") }
+
+            /// Native only (native/inventory.ts).
+            /// "You can’t add things to any space."
+            public static var noSpace: String { L10nRuntime.text("inventory.refused.noSpace", "You can’t add things to any space.") }
+
+            /// Native only (native/inventory.ts).
+            /// "This container was removed. Pick another one."
+            public static var containerGone: String { L10nRuntime.text("inventory.refused.containerGone", "This container was removed. Pick another one.") }
+        }
+
+        /// Texts for the reasons inventory and recognition send.
+        public enum Problems {
+            /// Native only (native/inventory.ts).
+            /// "This item may have been added already."
+            public static var keyReused: String { L10nRuntime.text("inventory.problems.keyReused", "This item may have been added already.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Updating the inventory had to start again. Pull down to try again."
+            public static var syncRestart: String { L10nRuntime.text("inventory.problems.syncRestart", "Updating the inventory had to start again. Pull down to try again.") }
+
+            public enum Recognize {
+                /// Native only (native/inventory.ts).
+                /// "Photo suggestions aren’t set up on this server."
+                public static var notConfigured: String { L10nRuntime.text("inventory.problems.recognize.notConfigured", "Photo suggestions aren’t set up on this server.") }
+
+                /// Native only (native/inventory.ts).
+                /// "Photo suggestions are busy. Try again in a minute."
+                public static var busy: String { L10nRuntime.text("inventory.problems.recognize.busy", "Photo suggestions are busy. Try again in a minute.") }
+
+                /// Native only (native/inventory.ts).
+                /// "Photo suggestions aren’t working right now."
+                public static var notWorking: String { L10nRuntime.text("inventory.problems.recognize.notWorking", "Photo suggestions aren’t working right now.") }
+
+                /// Native only (native/inventory.ts).
+                /// "The suggestion took too long. Try again."
+                public static var timeout: String { L10nRuntime.text("inventory.problems.recognize.timeout", "The suggestion took too long. Try again.") }
+
+                /// Native only (native/inventory.ts).
+                /// "That’s a lot of suggestions in a short time. Try again later."
+                public static var tooMany: String { L10nRuntime.text("inventory.problems.recognize.tooMany", "That’s a lot of suggestions in a short time. Try again later.") }
+
+                /// Native only (native/inventory.ts).
+                /// "The photo is larger than 5 MB."
+                public static var photoTooLarge: String { L10nRuntime.text("inventory.problems.recognize.photoTooLarge", "The photo is larger than 5 MB.") }
+
+                /// Native only (native/inventory.ts).
+                /// "Send the photo as JPEG, PNG, WebP or GIF."
+                public static var photoType: String { L10nRuntime.text("inventory.problems.recognize.photoType", "Send the photo as JPEG, PNG, WebP or GIF.") }
+
+                /// Native only (native/inventory.ts).
+                /// "The photo is empty."
+                public static var photoEmpty: String { L10nRuntime.text("inventory.problems.recognize.photoEmpty", "The photo is empty.") }
+
+                /// Native only (native/inventory.ts).
+                /// "The photo didn’t arrive completely. Try again."
+                public static var photoCutOff: String { L10nRuntime.text("inventory.problems.recognize.photoCutOff", "The photo didn’t arrive completely. Try again.") }
+
+                /// Native only (native/inventory.ts).
+                /// "The name can be at most 80 characters."
+                public static var hintTooLong: String { L10nRuntime.text("inventory.problems.recognize.hintTooLong", "The name can be at most 80 characters.") }
+            }
+        }
+
+        /// Items saved on this phone that the server doesn't have yet (cache-and-sync.md, "Drafts").
+        public enum Drafts {
+            /// Native only (native/inventory.ts).
+            /// "Waiting for internet"
+            public static var waiting: String { L10nRuntime.text("inventory.drafts.waiting", "Waiting for internet") }
+
+            /// Native only (native/inventory.ts).
+            /// "Sending…"
+            public static var sending: String { L10nRuntime.text("inventory.drafts.sending", "Sending…") }
+
+            /// Native only (native/inventory.ts).
+            /// "This item may have been added already."
+            public static var check: String { L10nRuntime.text("inventory.drafts.check", "This item may have been added already.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Not added"
+            public static var refused: String { L10nRuntime.text("inventory.drafts.refused", "Not added") }
+
+            /// The Inventory tab's line while drafts wait. Native only (native/inventory.ts).
+            /// "{count} items waiting for internet"
+            public static func count(count: Int) -> String {
+                L10nRuntime.plural("inventory.drafts.count", one: "%lld item waiting for internet", other: "%lld items waiting for internet", count)
+            }
+        }
+
+        /// Where a new item goes (Quick Snap and Add).
+        public enum Into {
+            /// Native only (native/inventory.ts).
+            /// "Into: {space}"
+            public static func label(space: String) -> String {
+                L10nRuntime.format("inventory.into.label", "Into: %@", [space])
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "Add new things to"
+            public static var title: String { L10nRuntime.text("inventory.into.title", "Add new things to") }
+        }
+
+        /// The sync's own line on the inventory's first screen.
+        public enum Sync {
+            /// Native only (native/inventory.ts).
+            /// "Couldn’t update the inventory. Showing what’s on this phone."
+            public static var failed: String { L10nRuntime.text("inventory.sync.failed", "Couldn’t update the inventory. Showing what’s on this phone.") }
+        }
+
+        /// Moving a location to another space.
+        public enum MoveSpace {
+            /// Native only (native/inventory.ts).
+            /// "Move to another space"
+            public static var action: String { L10nRuntime.text("inventory.moveSpace.action", "Move to another space") }
+
+            /// Native only (native/inventory.ts).
+            /// "Move to which space?"
+            public static var title: String { L10nRuntime.text("inventory.moveSpace.title", "Move to which space?") }
+
+            /// Native only (native/inventory.ts).
+            /// "Moved to {space}"
+            public static func done(space: String) -> String {
+                L10nRuntime.format("inventory.moveSpace.done", "Moved to %@", [space])
+            }
+        }
+
+        /// The Account row that opens the inventory's own settings. Native only (native/inventory.ts).
+        /// "Inventory settings"
+        public static var settingsRow: String { L10nRuntime.text("inventory.settingsRow", "Inventory settings") }
+
+        /// Home's card of the newest items.
+        public enum HomeCard {
+            /// Native only (native/inventory.ts).
+            /// "Recently added"
+            public static var title: String { L10nRuntime.text("inventory.homeCard.title", "Recently added") }
+
+            /// Native only (native/inventory.ts).
+            /// "Nothing added yet"
+            public static var empty: String { L10nRuntime.text("inventory.homeCard.empty", "Nothing added yet") }
+
+            /// Native only (native/inventory.ts).
+            /// "Show inventory"
+            public static var showAll: String { L10nRuntime.text("inventory.homeCard.showAll", "Show inventory") }
+        }
+
+        /// The import offer and its report (migration.md).
+        public enum ImportOffer {
+            /// Native only (native/inventory.ts).
+            /// "Add what’s on this phone to Thuis"
+            public static var title: String { L10nRuntime.text("inventory.importOffer.title", "Add what’s on this phone to Thuis") }
+
+            /// Native only (native/inventory.ts).
+            /// "This phone still has the inventory from before Thuis. Add it so everyone in your household can find it."
+            public static var body: String { L10nRuntime.text("inventory.importOffer.body", "This phone still has the inventory from before Thuis. Add it so everyone in your household can find it.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Add this phone’s inventory"
+            public static var accountRow: String { L10nRuntime.text("inventory.importOffer.accountRow", "Add this phone’s inventory") }
+
+            /// Native only (native/inventory.ts).
+            /// "Locations"
+            public static var places: String { L10nRuntime.text("inventory.importOffer.places", "Locations") }
+
+            /// Native only (native/inventory.ts).
+            /// "Boxes"
+            public static var containers: String { L10nRuntime.text("inventory.importOffer.containers", "Boxes") }
+
+            /// Native only (native/inventory.ts).
+            /// "Items"
+            public static var items: String { L10nRuntime.text("inventory.importOffer.items", "Items") }
+
+            /// Native only (native/inventory.ts).
+            /// "Photos"
+            public static var photos: String { L10nRuntime.text("inventory.importOffer.photos", "Photos") }
+
+            /// Native only (native/inventory.ts).
+            /// "Add to"
+            public static var space: String { L10nRuntime.text("inventory.importOffer.space", "Add to") }
+
+            /// Native only (native/inventory.ts).
+            /// "This phone shared the household’s inventory, so it goes to Home."
+            public static var pairedHome: String { L10nRuntime.text("inventory.importOffer.pairedHome", "This phone shared the household’s inventory, so it goes to Home.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Add to Thuis"
+            public static var add: String { L10nRuntime.text("inventory.importOffer.add", "Add to Thuis") }
+
+            /// Native only (native/inventory.ts).
+            /// "Not now"
+            public static var notNow: String { L10nRuntime.text("inventory.importOffer.notNow", "Not now") }
+
+            /// Native only (native/inventory.ts).
+            /// "Adding…"
+            public static var adding: String { L10nRuntime.text("inventory.importOffer.adding", "Adding…") }
+
+            /// Native only (native/inventory.ts).
+            /// "Try again"
+            public static var tryAgain: String { L10nRuntime.text("inventory.importOffer.tryAgain", "Try again") }
+
+            /// Native only (native/inventory.ts).
+            /// "Not everything was added. Try again: nothing is added twice."
+            public static var failed: String { L10nRuntime.text("inventory.importOffer.failed", "Not everything was added. Try again: nothing is added twice.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Added to Thuis"
+            public static var reportTitle: String { L10nRuntime.text("inventory.importOffer.reportTitle", "Added to Thuis") }
+
+            /// Native only (native/inventory.ts).
+            /// "Added {count} items"
+            public static func addedItems(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.addedItems", one: "Added %lld item", other: "Added %lld items", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "Added {count} boxes"
+            public static func addedContainers(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.addedContainers", one: "Added %lld box", other: "Added %lld boxes", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "Added {count} locations"
+            public static func addedPlaces(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.addedPlaces", one: "Added %lld location", other: "Added %lld locations", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "{count} things were already in Thuis"
+            public static func unchanged(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.unchanged", one: "%lld thing was already in Thuis", other: "%lld things were already in Thuis", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "{count} boxes got new label codes because their codes were taken."
+            public static func shortCodes(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.shortCodes", one: "%lld box got a new label code because their codes were taken.", other: "%lld boxes got new label codes because their codes were taken.", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "{name}: {code}"
+            public static func newCode(name: String, code: String) -> String {
+                L10nRuntime.format("inventory.importOffer.newCode", "%1$@: %2$@", [name, code])
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "{count} things weren’t added"
+            public static func notAdded(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.notAdded", one: "%lld thing wasn’t added", other: "%lld things weren’t added", count)
+            }
+
+            public enum Skipped {
+                /// Native only (native/inventory.ts).
+                /// "Already in another space"
+                public static var elsewhere: String { L10nRuntime.text("inventory.importOffer.skipped.elsewhere", "Already in another space") }
+
+                /// Native only (native/inventory.ts).
+                /// "Deleted in Thuis since"
+                public static var deleted: String { L10nRuntime.text("inventory.importOffer.skipped.deleted", "Deleted in Thuis since") }
+
+                /// Native only (native/inventory.ts).
+                /// "Its location or box is missing"
+                public static var parentMissing: String { L10nRuntime.text("inventory.importOffer.skipped.parentMissing", "Its location or box is missing") }
+
+                /// Native only (native/inventory.ts).
+                /// "Not valid"
+                public static var invalid: String { L10nRuntime.text("inventory.importOffer.skipped.invalid", "Not valid") }
+
+                /// Native only (native/inventory.ts).
+                /// "Its label is used by another box"
+                public static var tokenInUse: String { L10nRuntime.text("inventory.importOffer.skipped.tokenInUse", "Its label is used by another box") }
+
+                /// Native only (native/inventory.ts).
+                /// "The box already has a label"
+                public static var containerHasLabel: String { L10nRuntime.text("inventory.importOffer.skipped.containerHasLabel", "The box already has a label") }
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "{count} photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+            public static func photosMissing(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.photosMissing", one: "%lld photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", other: "%lld photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", count)
+            }
+
+            /// Native only (native/inventory.ts).
+            /// "Done"
+            public static var done: String { L10nRuntime.text("inventory.importOffer.done", "Done") }
+        }
     }
 
     public enum LabelEditor {

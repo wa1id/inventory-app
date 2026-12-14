@@ -85,6 +85,9 @@ public func describeError(
     }
 
     guard let cause else { return gone(subject) }
+    if let described = cause as? any DescribedFailure {
+        return described.describe(context: context, subject: subject)
+    }
 
     if let http = cause as? HouseholdHttpError {
         if isUnreachable(http) {

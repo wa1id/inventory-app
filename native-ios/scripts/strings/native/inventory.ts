@@ -4,9 +4,121 @@
  * `inventory`, so `inventory.x.y` becomes `L10n.Inventory.X.y`; the Dutch is in
  * locales/nl.ts under the same group, between this area's markers. Owner: inventory.
  */
+import { plural } from '@/i18n/format';
+
 export const strings = {
   inventory: {
     /** The Inventory tab's title when the server has not sent one. */
     tabTitle: 'Inventory',
+
+    /** An edit refused because the phone is offline (cache-and-sync.md, "Offline"). */
+    offline: {
+      title: 'You’re offline',
+      body: 'Needs internet. Try again when you’re online.',
+    },
+
+    /** Refusals the server sends without a reason, worded per operation (inventory.md, "Refusals"). */
+    refused: {
+      title: 'That didn’t work',
+      dropZone: 'The drop zone can’t be changed.',
+      tooManyPhotos: 'An item can have at most 20 photos.',
+      restoreContainer: 'Restore the container first.',
+      noSpace: 'You can’t add things to any space.',
+      containerGone: 'This container was removed. Pick another one.',
+    },
+
+    /** Texts for the reasons inventory and recognition send. */
+    problems: {
+      keyReused: 'This item may have been added already.',
+      syncRestart: 'Updating the inventory had to start again. Pull down to try again.',
+      recognize: {
+        notConfigured: 'Photo suggestions aren’t set up on this server.',
+        busy: 'Photo suggestions are busy. Try again in a minute.',
+        notWorking: 'Photo suggestions aren’t working right now.',
+        timeout: 'The suggestion took too long. Try again.',
+        tooMany: 'That’s a lot of suggestions in a short time. Try again later.',
+        photoTooLarge: 'The photo is larger than 5 MB.',
+        photoType: 'Send the photo as JPEG, PNG, WebP or GIF.',
+        photoEmpty: 'The photo is empty.',
+        photoCutOff: 'The photo didn’t arrive completely. Try again.',
+        hintTooLong: 'The name can be at most 80 characters.',
+      },
+    },
+
+    /** Items saved on this phone that the server doesn't have yet (cache-and-sync.md, "Drafts"). */
+    drafts: {
+      waiting: 'Waiting for internet',
+      sending: 'Sending…',
+      check: 'This item may have been added already.',
+      refused: 'Not added',
+      /** The Inventory tab's line while drafts wait. */
+      count: (count: number) => plural(count, 'item waiting for internet', 'items waiting for internet'),
+    },
+
+    /** Where a new item goes (Quick Snap and Add). */
+    into: {
+      label: (space: string) => `Into: ${space}`,
+      title: 'Add new things to',
+    },
+
+    /** The sync's own line on the inventory's first screen. */
+    sync: {
+      failed: 'Couldn’t update the inventory. Showing what’s on this phone.',
+    },
+
+    /** Moving a location to another space. */
+    moveSpace: {
+      action: 'Move to another space',
+      title: 'Move to which space?',
+      done: (space: string) => `Moved to ${space}`,
+    },
+
+    /** The Account row that opens the inventory's own settings. */
+    settingsRow: 'Inventory settings',
+
+    /** Home's card of the newest items. */
+    homeCard: {
+      title: 'Recently added',
+      empty: 'Nothing added yet',
+      showAll: 'Show inventory',
+    },
+
+    /** The import offer and its report (migration.md). */
+    importOffer: {
+      title: 'Add what’s on this phone to Thuis',
+      body: 'This phone still has the inventory from before Thuis. Add it so everyone in your household can find it.',
+      accountRow: 'Add this phone’s inventory',
+      places: 'Locations',
+      containers: 'Boxes',
+      items: 'Items',
+      photos: 'Photos',
+      space: 'Add to',
+      pairedHome: 'This phone shared the household’s inventory, so it goes to Home.',
+      add: 'Add to Thuis',
+      notNow: 'Not now',
+      adding: 'Adding…',
+      tryAgain: 'Try again',
+      failed: 'Not everything was added. Try again: nothing is added twice.',
+      reportTitle: 'Added to Thuis',
+      addedItems: (count: number) => `Added ${plural(count, 'item', 'items')}`,
+      addedContainers: (count: number) => `Added ${plural(count, 'box', 'boxes')}`,
+      addedPlaces: (count: number) => `Added ${plural(count, 'location', 'locations')}`,
+      unchanged: (count: number) => `${plural(count, 'thing was', 'things were')} already in Thuis`,
+      shortCodes: (count: number) =>
+        `${plural(count, 'box got a new label code', 'boxes got new label codes')} because their codes were taken.`,
+      newCode: (name: string, code: string) => `${name}: ${code}`,
+      notAdded: (count: number) => `${plural(count, 'thing wasn’t', 'things weren’t')} added`,
+      skipped: {
+        elsewhere: 'Already in another space',
+        deleted: 'Deleted in Thuis since',
+        parentMissing: 'Its location or box is missing',
+        invalid: 'Not valid',
+        tokenInUse: 'Its label is used by another box',
+        containerHasLabel: 'The box already has a label',
+      },
+      photosMissing: (count: number) =>
+        `${plural(count, 'photo isn’t', 'photos aren’t')} on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.`,
+      done: 'Done',
+    },
   },
 };

@@ -13,6 +13,9 @@ public struct Space: Sendable, Hashable, Codable, Identifiable {
     public var color: String
     public var createdAt: Int64
     public var updatedAt: Int64
+    /// The Thuis space the row belongs to (personal or shared), from the server cache; nil for
+    /// rows of the legacy database (docs/thuis/inventory.md, "Spaces, drop zones and rights").
+    public var thuisSpaceId: String? = nil
 
     public init(id: String, name: String, icon: String, color: String, createdAt: Int64, updatedAt: Int64) {
         self.id = id
@@ -35,6 +38,9 @@ public struct Container: Sendable, Hashable, Codable, Identifiable {
     public var shortCode: String
     public var createdAt: Int64
     public var updatedAt: Int64
+    /// The Thuis space the row belongs to (personal or shared), from the server cache; nil for
+    /// rows of the legacy database (docs/thuis/inventory.md, "Spaces, drop zones and rights").
+    public var thuisSpaceId: String? = nil
 
     public init(
         id: String,
@@ -67,6 +73,9 @@ public struct Item: Sendable, Hashable, Codable, Identifiable {
     public var notes: String?
     public var createdAt: Int64
     public var updatedAt: Int64
+    /// The Thuis space the row belongs to (personal or shared), from the server cache; nil for
+    /// rows of the legacy database (docs/thuis/inventory.md, "Spaces, drop zones and rights").
+    public var thuisSpaceId: String? = nil
 
     public init(
         id: String,
