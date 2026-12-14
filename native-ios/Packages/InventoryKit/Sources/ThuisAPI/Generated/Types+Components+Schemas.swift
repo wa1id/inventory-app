@@ -8743,6 +8743,14 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsLabel`.
         public struct ReturnsLabel: Codable, Hashable, Sendable {
+            /// The frame is the case's shop's saved position: one of the shop's
+            /// live templates placed it and it has not moved since. "Remember for
+            /// <shop>" is then on by default, and Next without moving the frame
+            /// saves nothing (the position is already saved). False for a frame a
+            /// template of another shop, or of no shop, placed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/at_shop_position`.
+            public var atShopPosition: Swift.Bool
             /// Its case.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/case_id`.
@@ -8812,6 +8820,7 @@ extension Components {
             /// Creates a new `ReturnsLabel`.
             ///
             /// - Parameters:
+            ///   - atShopPosition: The frame is the case's shop's saved position: one of the shop's
             ///   - caseId: Its case.
             ///   - createdAt: When.
             ///   - crop: The frame that prints.
@@ -8829,6 +8838,7 @@ extension Components {
             ///   - version: Row version (the `ETag`, `If-Match` of the crop).
             ///   - warnings: About the last rendered label: show them under the preview.
             public init(
+                atShopPosition: Swift.Bool,
                 caseId: Swift.String,
                 createdAt: Foundation.Date,
                 crop: Components.Schemas.ReturnsCrop,
@@ -8846,6 +8856,7 @@ extension Components {
                 version: Swift.Int32,
                 warnings: [Components.Schemas.ReturnsWarning]
             ) {
+                self.atShopPosition = atShopPosition
                 self.caseId = caseId
                 self.createdAt = createdAt
                 self.crop = crop
@@ -8864,6 +8875,7 @@ extension Components {
                 self.warnings = warnings
             }
             public enum CodingKeys: String, CodingKey {
+                case atShopPosition = "at_shop_position"
                 case caseId = "case_id"
                 case createdAt = "created_at"
                 case crop
@@ -8943,9 +8955,11 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsPage/source_width_px`.
             public var sourceWidthPx: Swift.Int32?
-            /// The label found on this page (its outline or what is printed);
-            /// `null` when nothing was found (Fit then takes the whole page) or for
-            /// labels imported before this was kept.
+            /// The label found on this page at import (its outline or what is
+            /// printed). `null` when the import did not look at this page (after
+            /// the first 4, a label a saved position placed, labels imported before
+            /// this was kept) or found nothing: Fit then asks `GET
+            /// /labels/{id}/pages/{i}/suggestion`, which always has an answer.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsPage/suggested`.
             public var suggested: Components.Schemas.ReturnsPageSuggestion?
@@ -8961,7 +8975,7 @@ extension Components {
             ///   - index: 0-based.
             ///   - sourceHeightPx: Images: pixels down.
             ///   - sourceWidthPx: Images: pixels across.
-            ///   - suggested: The label found on this page (its outline or what is printed);
+            ///   - suggested: The label found on this page at import (its outline or what is
             ///   - width: Width in crop space (points).
             public init(
                 hasText: Swift.Bool,
@@ -8990,7 +9004,8 @@ extension Components {
                 case width
             }
         }
-        /// Where the label was found on a page at import: what Fit snaps to.
+        /// Where the label is on a page: what Fit snaps to (`pages[i].suggested`,
+        /// and `GET /labels/{id}/pages/{i}/suggestion` for any page).
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsPageSuggestion`.
         public struct ReturnsPageSuggestion: Codable, Hashable, Sendable {

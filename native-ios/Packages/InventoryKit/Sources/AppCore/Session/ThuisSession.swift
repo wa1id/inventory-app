@@ -15,12 +15,23 @@ public struct ThuisSession: Sendable, Hashable, Codable {
     /// When it ends unless used again (the server slides it to 90 days after last use). Advisory:
     /// the server's 401 is what ends a session, never this date.
     public var expiresAt: Date?
+    /// The server that issued it (`https://thuis.wystudio.be`, or a Debug build's local server). A
+    /// token is only ever sent to this origin: the app ignores a stored session whose origin is not
+    /// its current ``ThuisConfig/origin``, and the share extension talks to this origin
+    /// (docs/thuis/sign-in.md, "Session sharing").
+    public var origin: URL
 
-    public init(token: String, sessionID: String, userID: String, expiresAt: Date?) {
+    public init(token: String, sessionID: String, userID: String, expiresAt: Date?, origin: URL) {
         self.token = token
         self.sessionID = sessionID
         self.userID = userID
         self.expiresAt = expiresAt
+        self.origin = origin
+    }
+
+    /// Whether this session belongs to the server `config` talks to (scheme, host and port).
+    public func belongs(to config: ThuisConfig) -> Bool {
+        ThuisConfig.sameOrigin(origin, config.origin)
     }
 }
 
@@ -56,8 +67,8 @@ public enum SignedOutReason: Sendable, Hashable {
     /// The server answered 401 (expired after 90 days unused, or revoked from another device or
     /// the console). The cache is kept until a different person signs in.
     case sessionEnded
-    /// The account was deactivated (401 after `identity.person_deactivated`, or the sign-in
-    /// callback's `account_disabled`).
+    /// The sign-in callback said `account_disabled`. (A deactivation shows up as a plain 401
+    /// first, `sessionEnded`: the server sends the person no event that tells the two apart.)
     case accountDisabled
 }
 

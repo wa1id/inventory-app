@@ -3,8 +3,9 @@ import Synchronization
 import ThuisAPI
 
 /// A refusal from the server: its `application/problem+json` body (docs/thuis/api-client.md,
-/// "Problems"). The app never shows `title` or `detail` (English, for logs); it shows the text
-/// its ``ProblemTexts`` registry has for `reason`, else for `code`.
+/// "Problems"). The app shows the text its ``ProblemTexts`` registry has for `reason`; for a
+/// reason no area knows (a server newer than the app), the server's English `detail` when the app
+/// runs in English, else the text for `code`. `title` is never shown.
 public struct ThuisProblem: Error, Sendable, Hashable {
     /// The HTTP status.
     public var status: Int
@@ -18,6 +19,8 @@ public struct ThuisProblem: Error, Sendable, Hashable {
     public var type: String
     /// English, for logs only.
     public var title: String
+    /// English, written for people: logs, and the fallback for an unknown reason in English.
+    public var detail: String
     /// `Retry-After` in seconds, when the server sent one (429, 503).
     public var retryAfter: Int?
 
@@ -28,6 +31,7 @@ public struct ThuisProblem: Error, Sendable, Hashable {
         params: [String: String] = [:],
         type: String = "about:blank",
         title: String = "",
+        detail: String = "",
         retryAfter: Int? = nil
     ) {
         self.status = status
@@ -36,6 +40,7 @@ public struct ThuisProblem: Error, Sendable, Hashable {
         self.params = params
         self.type = type
         self.title = title
+        self.detail = detail
         self.retryAfter = retryAfter
     }
 
@@ -48,6 +53,7 @@ public struct ThuisProblem: Error, Sendable, Hashable {
             params: problem.params?.additionalProperties ?? [:],
             type: problem._type,
             title: problem.title,
+            detail: problem.detail,
             retryAfter: retryAfter
         )
     }
@@ -92,10 +98,16 @@ public protocol ProblemTextProvider: Sendable {
 public final class ProblemTexts: Sendable {
     private let providers = Mutex<[any ProblemTextProvider]>([])
     private let fallback: @Sendable (ThuisProblem) -> String
+    private let showsEnglishDetail: Bool
 
-    /// - Parameter fallback: the text for a code (core's `L10n.Thuis.Problems.*`).
-    public init(fallback: @escaping @Sendable (ThuisProblem) -> String) {
+    /// - Parameters:
+    ///   - language: the app's language (`en`, `nl`). In English an unknown reason shows the
+    ///     server's `detail`, which is English written for people; in Dutch it shows the code's text.
+    ///   - fallback: the text for a code (core's `L10n.Thuis.Problems.*`), including `conflict`
+    ///     and `notFound`, which many refusals without a reason carry.
+    public init(language: String = "en", fallback: @escaping @Sendable (ThuisProblem) -> String) {
         self.fallback = fallback
+        self.showsEnglishDetail = language != "nl"
     }
 
     /// Adds an area's provider. Registering a reason twice is a programming error, caught in tests
@@ -116,11 +128,20 @@ public final class ProblemTexts: Sendable {
         }
     }
 
+    /// Every reason some provider claims.
+    public var claimedReasons: Set<String> {
+        providers.withLock { list in list.reduce(into: Set<String>()) { $0.formUnion($1.reasons) } }
+    }
+
     /// What the app shows for `problem`.
     public func text(for problem: ThuisProblem) -> String {
         if let reason = problem.reason {
             let provider = providers.withLock { list in list.first { $0.reasons.contains(reason) } }
             if let text = provider?.text(for: problem) { return text }
+            // A reason this build has no words for: the server is newer than the app.
+            if showsEnglishDetail, !problem.detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return problem.detail
+            }
         }
         return fallback(problem)
     }

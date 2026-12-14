@@ -83,7 +83,7 @@ targets:
       - target: ThuisShare
 
   # "Thuis" in the share sheet for a return label (PDF or image). Owner: label editor; its
-  # signing and entitlements: core (docs/thuis/release.md).
+  # signing, entitlements and privacy manifest: core (docs/thuis/release.md).
   ThuisShare:
     type: app-extension
     platform: iOS
@@ -94,6 +94,8 @@ targets:
         PRODUCT_NAME: ThuisShare
         PRODUCT_BUNDLE_IDENTIFIER: com.wystudio.inventory.share
         INFOPLIST_FILE: ShareExtension/Info.plist
+        # Debug-only local networking, as in the app (Config/Debug.xcconfig sets the flag).
+        INFOPLIST_PREPROCESS: YES
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: ShareExtension/ThuisShare.entitlements
         CODE_SIGN_STYLE: Automatic
@@ -106,6 +108,8 @@ targets:
           - ThuisAPI
           - LabelEditor
           - LabelEditorUI
+          # The print step of the import flow (LabelPrinting): returns' printer.
+          - FeatureReturns
 
   InventoryTests:
     type: bundle.unit-test

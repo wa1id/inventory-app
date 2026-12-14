@@ -1,0 +1,4 @@
+# What openapi/thuis.json was made from (scripts/openapi/generate.sh writes this file).
+made: 2026-12-14 20:07 +0100
+from: thuis binary /home/walid/inventory-app/backend/target/debug/thuis, built 2026-12-14 20:02 +0100, backend at acb728b + uncommitted backend changes
+document sha256: 23c4b7918ab335507be867d7d378b615c899f6cfb32e4d683993008379733bed

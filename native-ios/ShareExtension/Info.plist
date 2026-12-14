@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- The share extension (docs/thuis/label-editor.md, "Share extension"). Owner: label editor.
-     Its versions must equal the app's: they come from the same build settings. -->
+     Its versions must equal those of the app: they come from the same build settings. Preprocessed like
+     the Info.plist of the app (INFOPLIST_PREPROCESS in project.yml), so Debug alone may reach a local
+     dev server: the extension talks to the origin of the stored session (sign-in.md). -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>nl</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Thuis</string>
 	<key>CFBundleExecutable</key>
@@ -22,6 +29,13 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+#if INV_DEBUG_LOCAL_NETWORK
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+#endif
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

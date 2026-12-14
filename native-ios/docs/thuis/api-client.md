@@ -8,6 +8,7 @@ Owner: core. Everyone uses it; nobody but core changes how it is made.
 |---|---|
 | The server's document | `thuis openapi` (the backend binary prints it; OpenAPI 3.1 from utoipa) |
 | The app's document, checked in | `native-ios/openapi/thuis.json` |
+| What it was made from | `native-ios/openapi/thuis.source` (the raw document's SHA-256, the binary's build time, the backend commit, "+ uncommitted" when its checkout had changes) |
 | How the app's document is made from the server's | `native-ios/scripts/openapi/prepare.mjs` (Node, runs on Linux) |
 | Generator configuration | `native-ios/openapi/openapi-generator-config.yaml` (`types` + `client`, `public`, `idiomatic` naming) |
 | The pinned generator | `native-ios/scripts/openapi/Package.swift` (swift-openapi-generator 1.14.4, a tool package the app never links) |
@@ -21,8 +22,9 @@ reviewable diff of `thuis.json` and the Swift.
 ## Regenerating
 
 ```sh
-# from the worktree root; reads the main checkout's binary, never runs the server
-native-ios/scripts/openapi/generate.sh --thuis /home/walid/inventory-app/backend/target/debug/thuis
+# from the worktree root; reads a thuis binary, never runs the server
+native-ios/scripts/openapi/generate.sh --thuis ~/thuis-dev/src/backend/target/debug/thuis   # the shared dev server's build (dev-loop.md)
+native-ios/scripts/openapi/generate.sh --thuis /home/walid/inventory-app/backend/target/debug/thuis  # the main checkout's, read-only, when it exists
 # or from a saved document
 native-ios/scripts/openapi/generate.sh --spec /path/to/openapi.json
 # only the Swift again, from the checked-in thuis.json
@@ -31,11 +33,18 @@ native-ios/scripts/openapi/generate.sh
 node native-ios/scripts/openapi/prepare.mjs /path/to/openapi.json --check
 ```
 
-`generate.sh` runs `prepare.mjs` here, then the generator on the Mac through `mac.sh shell`, and
-copies the nine generated files back. Commit `thuis.json` and `Generated/` together, then run
-`mac.sh test` and `mac.sh build`. Only core regenerates; an area that needs a newer server
-document asks core. The generated code is never edited by hand; a conflict in it is resolved by
-regenerating.
+`generate.sh` runs `prepare.mjs` here, writes `thuis.source`, then runs the generator on the Mac
+through `mac.sh shell`, and copies the nine generated files back. Commit `thuis.json`,
+`thuis.source` and `Generated/` together, then run `mac.sh test` and `mac.sh build`. Only core
+regenerates; an area that needs a newer server document asks core. The generated code is never
+edited by hand; a conflict in it is resolved by regenerating.
+
+**When.** The backend is still being finished while the app is built, so core regenerates (and
+runs `node scripts/openapi/reasons.mjs --check`) before **each** merge and before the archive of
+build 19, from a binary built from the main branch's latest commit (the shared dev server's
+build, dev-loop.md, never a build inside the main checkout). A newer document that only adds
+operations or optional fields is safe for the areas; a removed or renamed one is announced to the
+areas before the merge.
 
 `prepare.mjs` changes the server's document in exactly these ways (each is in its header):
 
@@ -54,7 +63,9 @@ regenerating.
    `null` and a missing key alike. In a request body nil is left out, which the server reads as
    "not given": to **clear** a field, use the body's `clear: [...]` list, never a nil.
 
-Result today: 145 operations, 189 schemas.
+Result today: 146 operations, 189 schemas, from the binary built at 2026-12-14 20:02 (main
+`acb728b` plus the returns paging and printing changes then uncommitted; `thuis.source`). It has
+`returns_label_page_suggestion` and `ReturnsLabel.at_shop_position`.
 
 ## Making requests
 
@@ -88,16 +99,40 @@ Every row has `version` (from 1). Responses that return a row carry `ETag: "<ver
 | 404 `not_found` | gone, or no access | remove it from the cache, go back, say it was removed |
 
 Exceptions without `If-Match`: photo content and thumbnail PUT (content-addressed, idempotent),
-QR create, delete and bind. `If-None-Match` is used only for `GET .../content` of files (the
-ETag is the SHA-256): send it when the bytes are cached.
+QR create, delete and bind, returns' receipt PUT and DELETE. `If-None-Match` is used only for
+`GET .../content` of files (the ETag is the SHA-256): send it when the bytes are cached.
+
+### Edits: send only what changed
+
+Every PATCH form compares its fields with the row it was opened on, field by field
+(`FieldChange(original:edited:)`): an unchanged field is **left out** of the body, a changed one
+is sent, an emptied one goes into the body's `clear` list (an empty text field counts as
+emptied). Sending an unchanged value is not harmless: returns' `drop_off_by` sent unchanged pins
+the deadline (`drop_off_by_set`) so it stops following the shop's days, and any field sent
+unchanged overwrites what someone else changed meanwhile under the same version. Each area tests
+its forms for this (an untouched form sends `{}`).
+
+Date-only fields the person did not pick are left out too, so the server uses its own "today"
+(Europe/Brussels) rather than the phone's: a drop-off, refund or dispute day defaults to today in
+the form, and is sent only when the person changed it.
+
+### File uploads
+
+Raw uploads (labels, receipts, item photos, recognition) send the real `Content-Type` and, where
+the operation takes one, `X-File-Name: FileNameHeader.value(for: name)`: percent-encoded UTF-8,
+the server refuses anything else (422 `returns.file_name_invalid`). HEIC is converted before
+upload where the server does not accept it (labels and receipts: JPEG; recognition: WebP or
+JPEG, inventory.md). Receipts are uploaded fresh for each use (returns.md, "Receipts").
 
 ### Idempotency-Key
 
 `returns_case_print` and `printing_jobs_create` take `Idempotency-Key`. One `IdempotencyKey.make()`
 per tap; reuse it only to retry that same tap after a transport failure; a confirmed reprint
 ("Print again?") is a new tap with a new key. `Idempotent-Replayed: true` on the response means
-the server answered from the first attempt. The inventory import is idempotent by content and
-needs no key.
+the server answered from the first attempt. A 503 `returns.print_in_progress` means the same key
+is still being recorded: retry the same key after a second. The inventory import is idempotent
+by row ids and needs no key. Item and photo creates take one once the backend has request 3
+(README); inventory's drafts send their own key then (cache-and-sync.md).
 
 ### Paging
 
@@ -106,22 +141,29 @@ Two shapes, never mixed:
 - **Lists** (`returns_case_list`, `events_notifications_list`, `platform_files_list`, ...): pass
   the previous page's `next_after` as `after`, unchanged, with the same filters and sort; `null`
   means the last page. A 422 with reason `<module>.list_restart` means start again from the first
-  page.
+  page. In an order that is not by id (`returns_case_list` with `sort=due`) a row that changed
+  between pages can come again on a later page: keep the newest copy by `id` (higher `version`,
+  else the later page).
 - **Inventory sync**: cursor plus `page`, see cache-and-sync.md.
 
 ### Problems
 
 Every refusal is `application/problem+json`: `{type, title, status, detail, code, reason, params}`.
 `ThuisProblem(problem, retryAfter:)` keeps what the app needs. Text comes from `ProblemTexts`
-(README "Strings"): the reason's text when an area claims it, else the code's. `title` and
-`detail` are English for logs only. Kernel refusals (401, 403, 404, 412, 428) have no reason.
+(README "Strings"): the reason's text when an area claims it; for a reason no area knows, the
+server's English `detail` in English and the code's text in Dutch; with no reason, the code's
+text. `title` is never shown. Kernel refusals (401, 403, 404, 412, 428) and many module 409s have
+no reason.
 
 | Code | App behaviour |
 |---|---|
 | `unauthenticated` (401) | session ended (sign-in.md); the screen shows nothing, the shell shows sign-in |
-| `forbidden` (403) | "You can't do this here." and refresh `/me` (a role may have changed) |
+| `forbidden` (403) | "You can't do this here." and refresh `/me` (a role may have changed); screens hide what `/me` says the person may not do, so this is rare |
+| `not_found` (404) | "This was removed." and leave the screen; remove it from the cache |
+| `conflict` (409) without a reason | "This can't be done right now." The area words the ones it can foresee per operation instead (inventory.md, "Refusals") |
+| `precondition_failed` (412) | see "Versions" above |
 | `too_many_requests` (429) | wait `Retry-After` before the person may try again; say "Too many tries. Try again in a minute." |
-| `unavailable` (503) | "Thuis is not reachable right now." keep the cached view |
+| `unavailable` (503) | "Thuis is not reachable right now." keep the cached view; a 503 from a busy database (no reason) may be retried once after a second |
 | `payload_too_large` (413), `unsupported_media_type` (415) | the area's file texts (label editor, photos) |
 | `invalid` (422) | the reason's text, next to the field named in `params.field` when there is one |
 | `internal` (500), unknown | "Something went wrong. Try again." |

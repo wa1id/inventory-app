@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The share extension's privacy manifest (docs/thuis/release.md, "Share extension"). Owner: core,
+  like the app's (App/Resources/PrivacyInfo.xcprivacy); scripts/release/check-release.sh checks the
+  built appex carries it.
+
+  Collected data: a return label the person shares goes to the household's Thuis server, with the
+  person's session (other user content, linked to them; never used for tracking). Name and
+  address on the label, and purchase history, follow the answer to the privacy question in
+  docs/thuis/README.md and are added here and in the app's manifest together.
+
+  Required-reason APIs the extension's code (LabelEditor, LabelEditorUI, AppCore, FeatureReturns)
+  may call. GRDB ships its own manifest.
+  - UserDefaults, CA92.1: the space last chosen for a label (AppCore's NewThingSpace memory);
+  - file timestamp, C617.1: the shared file's size and type before it is uploaded.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

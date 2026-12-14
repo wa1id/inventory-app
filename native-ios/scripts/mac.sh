@@ -9,7 +9,9 @@
 #   scripts/mac.sh build                    xcodegen + xcodebuild the app for the iOS simulator
 #   scripts/mac.sh apptest [xcodebuild args] run the app-hosted InventoryTests on this checkout's simulator
 #   scripts/mac.sh uitest [xcodebuild args]  run the InventoryUITests UI tests on this checkout's simulator
-#   scripts/mac.sh run [out.png] [args...]  build, install and launch on the simulator (with launch args), then save a screenshot
+#                                           (every THUIS_DEV_* variable here reaches the tests as THUIS_DEV_*)
+#   scripts/mac.sh run [out.png] [args...]  build (signed ad hoc), install and launch on the simulator (with launch args), then save a screenshot
+#                                           e.g. run out.png -thuisOrigin http://localhost:18180 -thuisDevSession "$THUIS_DEV_TOKEN"
 #   scripts/mac.sh launch [out.png] [args...] relaunch the installed app with launch args (no build), then save a screenshot
 #   scripts/mac.sh openurl <url> [out.png]  open a URL (deep link) in the simulator, then save a screenshot
 #   scripts/mac.sh screenshot [out.png]     screenshot the running simulator
@@ -136,14 +138,22 @@ case "$cmd" in
     ;;
   uitest)
     sync_up
-    # Its own scheme, so apptest keeps to the unit bundle. Signed ad hoc like apptest.
-    run_logged uitest "$ensure_sim && $generate && xcodebuild -project Inventory.xcodeproj -scheme InventoryUITests -configuration Debug -destination \"id=\$udid\" -derivedDataPath ~/$REMOTE_ROOT/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual $* test"
+    # Its own scheme, so apptest keeps to the unit bundle. Signed ad hoc like apptest. xcodebuild
+    # hands the test runner only variables prefixed TEST_RUNNER_ (without the prefix), so each
+    # THUIS_DEV_* of this shell (the dev session token, docs/thuis/dev-loop.md) is passed that way.
+    test_env=""
+    while IFS= read -r name; do
+      [ -n "$name" ] && test_env+="TEST_RUNNER_$name=$(printf '%q' "${!name}") "
+    done < <(compgen -e | grep '^THUIS_DEV_' || true)
+    run_logged uitest "$ensure_sim && $generate && ${test_env}xcodebuild -project Inventory.xcodeproj -scheme InventoryUITests -configuration Debug -destination \"id=\$udid\" -derivedDataPath ~/$REMOTE_ROOT/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual $* test"
     ;;
   run)
     out="${1:-$LOG_DIR/screenshot.png}"
     shift || true
     sync_up
-    run_logged run "$ensure_sim && $(xcbuild_app build 'id=$udid' '') && $boot_sim && xcrun simctl install \$udid ~/$REMOTE_ROOT/DerivedData/Build/Products/Debug-iphonesimulator/Inventory.app && $(launch_app "$@")"
+    # Signed ad hoc like apptest: the Keychain (the Thuis session) fails with -34018 in an
+    # unsigned simulator app.
+    run_logged run "$ensure_sim && $(xcbuild_app build 'id=$udid' 'CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual') && $boot_sim && xcrun simctl install \$udid ~/$REMOTE_ROOT/DerivedData/Build/Products/Debug-iphonesimulator/Inventory.app && $(launch_app "$@")"
     scp -q "$MAC_HOST:$REMOTE_ROOT/screenshot.png" "$out" && echo "screenshot: $out"
     ;;
   launch)
@@ -173,6 +183,6 @@ case "$cmd" in
     echo "removed ~/$REMOTE_ROOT and the inventory-$KEY simulators on $MAC_HOST"
     ;;
   *)
-    sed -n '2,26p' "${BASH_SOURCE[0]}"
+    sed -n '2,28p' "${BASH_SOURCE[0]}"
     ;;
 esac

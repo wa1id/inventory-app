@@ -607,6 +607,12 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/labels/{label_id}/pages/{page_index}/preview`.
     /// - Remark: Generated from `#/paths//api/v1/returns/labels/{label_id}/pages/{page_index}/preview/get(returns_label_page_preview)`.
     func returnsLabelPagePreview(_ input: Operations.ReturnsLabelPagePreview.Input) async throws -> Operations.ReturnsLabelPagePreview.Output
+    /// Where Fit puts the frame on a page: the label found there (worked out
+    /// now when the import did not look at this page), or the whole page.
+    ///
+    /// - Remark: HTTP `GET /api/v1/returns/labels/{label_id}/pages/{page_index}/suggestion`.
+    /// - Remark: Generated from `#/paths//api/v1/returns/labels/{label_id}/pages/{page_index}/suggestion/get(returns_label_page_suggestion)`.
+    func returnsLabelPageSuggestion(_ input: Operations.ReturnsLabelPageSuggestion.Input) async throws -> Operations.ReturnsLabelPageSuggestion.Output
     /// The label exactly as it prints: a 1-bit picture of 812 x 1218 dots.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/labels/{label_id}/preview`.
@@ -2272,6 +2278,20 @@ extension APIProtocol {
         try await returnsLabelPagePreview(Operations.ReturnsLabelPagePreview.Input(
             path: path,
             query: query,
+            headers: headers
+        ))
+    }
+    /// Where Fit puts the frame on a page: the label found there (worked out
+    /// now when the import did not look at this page), or the whole page.
+    ///
+    /// - Remark: HTTP `GET /api/v1/returns/labels/{label_id}/pages/{page_index}/suggestion`.
+    /// - Remark: Generated from `#/paths//api/v1/returns/labels/{label_id}/pages/{page_index}/suggestion/get(returns_label_page_suggestion)`.
+    public func returnsLabelPageSuggestion(
+        path: Operations.ReturnsLabelPageSuggestion.Input.Path,
+        headers: Operations.ReturnsLabelPageSuggestion.Input.Headers = .init()
+    ) async throws -> Operations.ReturnsLabelPageSuggestion.Output {
+        try await returnsLabelPageSuggestion(Operations.ReturnsLabelPageSuggestion.Input(
+            path: path,
             headers: headers
         ))
     }

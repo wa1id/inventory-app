@@ -37,6 +37,7 @@ public struct LabelCrop: Sendable, Hashable {
 }
 
 /// The reasons the label editor area gives texts for (docs/thuis/README.md, "Strings").
+/// `Tests/LabelEditorTests/Fixtures/reasons.txt` is what the server sends; a test keeps the two equal.
 public enum LabelEditorReasons {
     public static let all: Set<String> = Set([
         "file_empty", "file_name_invalid", "upload_interrupted", "file_too_large", "file_type",

@@ -1,0 +1,17 @@
+# Reasons the server sends that the labelEditor area writes texts for.
+# Made by native-ios/scripts/openapi/reasons.mjs from the backend sources; do not edit by hand.
+returns.file_empty
+returns.file_encrypted
+returns.file_name_invalid
+returns.file_too_large
+returns.file_type
+returns.file_unreadable
+returns.frame_invalid
+returns.no_such_page
+returns.page_too_large
+returns.preview_size
+returns.render_busy
+returns.render_timeout
+returns.render_unavailable
+returns.too_many_pages
+returns.upload_interrupted

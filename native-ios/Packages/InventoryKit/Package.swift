@@ -93,14 +93,15 @@ let package = Package(
             ]
         ),
         // Session, sign-in, the configured client, problems, events, the cache base, /me and spaces.
-        // Owner: core.
+        // Owner: core. Linked by the share extension, so it and everything it depends on must be
+        // extension-safe: no InventoryStorage (its ProtectedData uses UIApplication.shared); core
+        // writes its own Keychain store here.
         .target(
             name: "AppCore",
             dependencies: [
                 "ThuisAPI",
                 "InventoryStrings",
                 "InventoryCore",
-                "InventoryStorage",
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
                 .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),
@@ -117,16 +118,22 @@ let package = Package(
                 "InventoryStrings",
                 "InventoryCore",
                 "InventoryStorage",
+                // The import offer reads the legacy database with build 18's dump collector.
+                "InventoryNetwork",
+                "InventoryServices",
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
             ]
         ),
         // Returns: cases, money, drop-off, refunds, print, shops, reminders. Owner: returns.
+        // Depends on LabelEditor for `LabelPrinting`, which its printer implements so the import
+        // flow (in the app and in the share extension) can print. Extension-safe, like AppCore.
         .target(
             name: "FeatureReturns",
             dependencies: [
                 "AppCore",
                 "ThuisAPI",
+                "LabelEditor",
                 "InventoryStrings",
                 "InventoryCore",
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
@@ -164,8 +171,8 @@ let package = Package(
         // Search and list reads on the 10 000-item inventory (docs/PERFORMANCE.md): regression
         // guards on CPU time, and a measure-only report behind INVENTORY_PERF=1.
         .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
-        .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
-        .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
+        .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
         .testTarget(name: "LabelEditorTests", dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
         .testTarget(name: "InventoryPerformanceTests", dependencies: ["InventoryStorage", "InventoryAppModels", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")]),
     ],

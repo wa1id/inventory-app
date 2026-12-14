@@ -1,39 +1,50 @@
 # Area: inventory
 
 Every inventory feature of build 18, on the Thuis server: places, containers, items, tags,
-photos, QR labels, search, moves between spaces, photo suggestions, and the import of what is on
-the phone. Server contract: `backend/docs/contracts/inventory.md` (read all of it).
+photos, QR labels, search, moves between spaces, photo suggestions, offline drafts, and the
+import of what is on the phone. Server contract: `backend/docs/contracts/inventory.md` (read all
+of it).
 
 ## Owns
 
 - `Sources/FeatureInventory/` (new), `Tests/FeatureInventoryTests/`
 - the existing inventory modules and their tests: `Sources/{InventoryCore, InventoryStorage,
-  InventoryNetwork, InventoryServices, InventoryAppModels}/`, `Tests/Inventory*Tests/`
-- `App/Screens/{Home, Places, Item, Add, Capture, Labels, Account}/`, `App/{Components, Design,
-  Media, Navigation, Shared}/`, `AppTests/`, `UITests/` (core and the others add their own test
-  files there, in `AppTests/<Area>/` and `UITests/<Area>/`, and own those)
+  InventoryNetwork, InventoryServices, InventoryAppModels}/`, `Tests/Inventory*Tests/`,
+  `Tests/InventoryPerformanceTests/`
+- `App/Screens/{Home, Places, Item, Add, Capture, Labels, Account, Shared}/`, new
+  `App/Screens/Inventory/` (the tab root, the shell files that move from `App/Shell/` (README,
+  "Today's shell": `MainShell`, `ShellTabBarBridge`, `SearchButton`, `FocusDriving`, `ShellDemo`,
+  `ShellPreview`), and `Demo/` with its responder and fixtures), `App/{Components, Design, Media,
+  Navigation, Shared}/` (with `BottomBar` moved into `Components/`), `AppTests/`, `UITests/`
+  (each area owns its own subfolder there)
 - `scripts/strings/native/{inventory, home, account, item, places}.ts` and their Dutch
 
-Core owns `App/Shell/` and the outer tab shell; the Inventory tab's root view is inventory's
-(`InventoryTabRoot`, in `App/Screens/Home/` or a new `App/Screens/Inventory/`).
+First commit: move those shell files, delete `RevokedOverlay` and core's temporary
+`App/Thuis/LegacyInventoryTab.swift` (the one sanctioned cross-area edit), add
+`InventoryTabRoot` and `InventoryFeatureViews: ThuisFeatureViews`.
 
 ## Public types
 
-FeatureInventory (skeleton has the first four):
+FeatureInventory (the skeleton has the first four):
 
 | Type | What |
 |---|---|
 | `InventoryCacheSchema` | the tables of cache-and-sync.md, migration `inventory.1-tables` |
 | `InventorySyncTrigger`, `InventorySyncing` | the sync loop's interface |
-| `InventoryReasons` | the reasons inventory gives texts for |
+| `InventorySyncRequest` | the first page's query (one cursor; `scope=all` only for All) and the next page's |
+| `InventoryReasons` | the reasons inventory gives texts for (= `Fixtures/reasons.txt`) |
 | `InventorySyncEngine` (actor) | implements `InventorySyncing` (cache-and-sync.md, "The sync loop") |
 | `ServerInventoryRepositories` | implements InventoryCore's `InventoryRepositories` (spaces/places, containers, items, QR, search) over the cache for reads and the client for writes |
-| `InventoryDrafts` | queued item creates (cache-and-sync.md, "Drafts") |
+| `InventoryDraftStore`, `InventoryDraftSender` | drafts in the person's local folder, sent one at a time (cache-and-sync.md, "Drafts") |
 | `InventoryPhotoUploader` | photo create + content + thumbnail PUT, resumable |
 | `InventoryRecognitionClient` | `recognize_suggestion_create`, `recognize_status_get` |
-| `InventoryImportOffer` | migration.md: counts, bundle, POST, photos, report |
-| `InventoryFeature` | `ThuisFeature` for key `inventory`: starts sync, receives events, stops |
+| `InventoryImportOffer` | migration.md: counts, mapping, bundles, POST, photos, report |
+| `InventoryFeature` | `ThuisFeature` for key `inventory`: starts sync, receives events, sends drafts, opens `inventory://c/<token>`, handles the Quick Snap quick action |
 | `InventoryProblemTextProvider` | `ProblemTextProvider` for `InventoryReasons.all` |
+
+App target: `InventoryTabRoot`, `InventoryFeatureViews` (tab root; Home card "Recently added";
+bottom accessory: Quick Snap; Account rows: "Inventory settings", "Add this phone's inventory"
+while the offer is open).
 
 ## The port
 
@@ -42,53 +53,99 @@ The screens already talk to `InventoryRepositories` through `RepositoryProvider`
 decorator). Build 19 adds the fourth, `ServerInventoryRepositories`, makes it the only one the
 live composition root provides once signed in, and keeps the protocol so screens change little.
 
-- **Reads** come from the cache (GRDB, `InventoryCacheSchema` tables) and observe it
-  (`ValueObservation`), filtered by the shell's `SpaceSelection`. They work offline.
-- **Writes** call the REST operation with `If-Match` (api-client.md), apply the returned row to
-  the cache at once, then trigger a sync. Offline: refused with the offline text, except item
-  creates, which become drafts (cache-and-sync.md).
+- **Reads** come from the cache (GRDB, `InventoryCacheSchema` tables), filtered by the shell's
+  `SpaceSelection` (`shows(spaceID:memberOf:)`), through the existing revision model (cache-and-
+  sync.md: one bump per finished sync). They work offline.
+- **Writes** call the REST operation with `If-Match` and only the changed fields (api-client.md,
+  "Edits"), apply the returned row to the cache at once, then trigger a sync. Offline: refused
+  with the offline text, except item creates, which become drafts.
 - **Words.** The server's "places" are build 18's "spaces" (rooms); "space" now means a Thuis
-  space (personal or shared). In the UI, rooms become **Places** ("Spaces" tab -> "Places");
-  `SpacesRepository` may keep its name in code. (Question for the user; this is the default.)
-- **Drop zone.** One per space (place with kind `drop_zone` and its container); the app shows its
-  own name for it ("Drop zone"/"Afzetplek") whatever the server stores.
-- **Moves between spaces**: `inventory_{item,container,place}_move` with the target space; only
-  spaces where the person is an editor are offered.
-- **QR labels**: `inventory://c/<token>` stays the printed payload; `inventory_qr_resolve` finds
-  the container, `inventory_container_qr_create`/`_delete`, `inventory_qr_bind`.
+  space (personal or shared). In the UI, rooms become **Places** ("Spaces" tab -> "Places",
+  Dutch "Plekken"); `SpacesRepository` may keep its name in code. (Question for the user; this is
+  the default.)
+- **Moves between spaces**: `inventory_{item,container,place}_move` with the target; only spaces
+  where `me.mayWrite("inventory.write", in:)` holds are offered, and only when the source allows
+  it too.
+- **QR labels**: `inventory://c/<token>` stays the printed payload. A scan resolves from the
+  cached `inventory_qr_bindings` first (offline too); only an unknown token asks
+  `inventory_qr_resolve` (online). `inventory_container_qr_create`/`_delete`, `inventory_qr_bind`.
 - **Photos**: list from the cache (`inventory_photos`), bytes from `GET
   /api/v1/files/{file_id}/content` cached under `Library/Caches/Thuis/photos/`; upload through
-  `InventoryPhotoUploader` (full picture at most 10 MiB, thumbnail 320 px at most 1 MiB); the
-  existing capture pipeline produces both.
+  `InventoryPhotoUploader` (full picture at most 10 MiB, thumbnail 320 px at most 1 MiB; WebP from
+  the existing capture pipeline is accepted).
 - **Search** runs over the cache with the existing tokenizer and ranking (offline, instant).
-- **Photo suggestions**: `recognize_suggestion_create` with the JPEG body (at most 5 MiB),
-  `name_hint`, `language` (`nl`/`en`). Hidden when `recognize_status_get` says it is not
-  configured. Limits (6 a minute, 60 an hour per person, 500 a day per household) arrive as 429
-  or `recognize.too_many`: show the reason's text; never retry on a timer.
-- **Live updates**: `InventoryFeature.receive` syncs (debounced 1 s) on `inventory.*`, `space.*`
-  and `.reset`.
+- **Photo suggestions**: `recognize_suggestion_create` with the photo's real type: the capture
+  pipeline makes WebP, so send `Content-Type: image/webp` (JPEG, PNG and GIF are accepted too;
+  HEIC is not), at most 5 MiB, `name_hint` (at most 80 characters), `language` (`nl`/`en`).
+  Hidden when `recognize_status_get` says it is not configured, or when the person may not write
+  inventory. Limits (6 a minute, 60 an hour per person, 500 a day per household) arrive as 429
+  `recognize.too_many` or 503 `recognize.busy`: show the reason's text; never retry on a timer.
+- **Live updates**: `InventoryFeature.receive` syncs (debounced 1 s) on `inventory.*`, `space.*`,
+  `person.*` and `.reset`.
+
+## Spaces, drop zones and rights
+
+- **Where new things go**: `NewThingSpace.resolve(permission: "inventory.write", ...)` (core.md):
+  Add and Quick Snap put a new item in the chosen space when one is chosen; under My spaces or
+  All, in the remembered space, else the only writable one, else a picker. Quick Snap shows
+  "Into: <space>" on its capture screen and never asks twice in a row. A new place goes to the
+  same space; a new container to its place's space.
+- **Drop zones**: every space has one (a place with kind `drop_zone` and its container). The Drop
+  zone screen and its badge cover the spaces the selection shows that the person may write in:
+  one section per space with the space's name when there are several, unsorted counts summed for
+  the badge. The app shows its own name for it ("Drop zone"/"Afzetplek") whatever the server
+  stores. The drop zone takes no containers (the server answers 409): the UI never offers it as a
+  target for a container.
+- **Rights**: every write button checks `me.mayWrite("inventory.write", in: row.space_id)`; a
+  viewer or a house-sitter sees the same screens without Add, Edit, Move, Delete, labels and
+  Quick Snap; Quick Snap's accessory is hidden when no space is writable.
+
+## Refusals
+
+Most inventory refusals have no reason (backend inventory.md, "API rules"): prevent them in the
+UI and word the rest per operation, in `native/inventory.ts`:
+
+| Refusal | Prevent by | Words when it still happens |
+|---|---|---|
+| 409 drop zone rules (container into, rename, delete, move, label the drop zone) | never offering them | "The drop zone can't be changed." |
+| 409 more than 20 photos | disabling Add photo at 20 | "An item can have at most 20 photos." |
+| 409 restore a child of a deleted parent | offering restore on the parent | "Restore the container first." |
+| 409 photo already has a picture | never re-uploading other bytes to a photo | (internal; log) |
+| 412, 404, 403 | - | api-client.md |
 
 ## Composition
 
 `AppContainer` (InventoryAppModels) keeps composing the inventory screens. Its `live` factory
-takes what core passes in (`Client`, `ThuisCache`, `SpaceSelection` source, `ProblemTexts`,
-reachability) instead of building the household client, `SyncCoordinator`, `RecognitionClient`
-(Vercel) and pairing. `AppBoot` and onboarding lose the "join your household" and local-only
-paths (sign-in replaces them); the database model still opens the legacy database, read-only,
-for the import offer only.
+takes what core passes in (`ThuisDependencies`) instead of building the household client,
+`SyncCoordinator`, `RecognitionClient` (Vercel) and pairing. `AppBoot` and onboarding lose the
+"join your household" and local-only paths (sign-in replaces them); the database model still
+opens the legacy database, read-only, for the import offer only.
+
+## Screens that change
+
+- **Onboarding ("How it works")**: rewritten for Thuis: things live on the household's server,
+  the phone keeps a copy for offline use, Quick Snap, labels. No "join your household", no
+  "everything stays on this phone".
+- **Inventory settings** (today's Settings, `App/Screens/Account/`): remove the Household and
+  Backup rows and the pairing screens; keep what is about the inventory (default container
+  view, labels, demo in Debug). Its old Privacy screen goes; core's Privacy screen replaces it
+  (core.md, "Account"); inventory reviews core's paragraph about inventory and photos.
 
 ## Retired (migration.md)
 
 Household client and shadow, Worker backup and photo sync, Vercel recognition, pairing and join
-flows, `INV*` config reads. Stop creating them in the composition root; delete code and tests
-not needed by the import in the same change. Keep `HouseholdDump`, the legacy `DatabaseStore`
-(read-only), `ImageStore`, `RecoveryCodeStore` (read, for Account).
+flows, the removed-phone overlay, `INV*` config reads. Stop creating them in the composition
+root; delete code and tests not needed by the import in the same change. Keep `HouseholdDump`,
+the legacy `DatabaseStore` (read-only) and its migrations (for the copy), `ImageStore`,
+`RecoveryCodeStore` (read, for Account), the household session store (read, to know the phone was
+paired).
 
 ## Strings
 
 New copy in `native/inventory.ts` (group `inventory`): import offer and report, drafts ("Waiting
-for internet"), offline refusals, 412 "changed on another device", sync and recognition problem
-texts. Renamed copy for Places in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
+for internet", "This item may have been added already", the sign-out count), offline refusals,
+412 "changed on another device", the refusals table above, sync and recognition problem texts.
+Renamed copy for Places in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
 `src/i18n/strings.ts` is the React Native app's: where a build 18 string must change for Thuis,
 override it in a native file (the generator merges native over strings.ts) rather than editing
 `strings.ts`.
@@ -97,9 +154,17 @@ override it in a native file (the generator merges native over strings.ts) rathe
 
 Unit (FeatureInventoryTests, recorded fixtures): every sync rule (reset, `dropped_space_ids` on a
 middle page, version compare, tombstones, departures both ways, cursor stored only after the last
-page, resume after a failure mid-way, `sync_restart`, 403), repository reads per
-`SpaceSelection`, writes with `If-Match` and 412/404 handling, drafts and the lost-response
-check, photo upload resume, bundle building from the build 18 fixture database. Existing
-inventory tests keep passing or move with the code they test. App-hosted: the import offer end to
-end against a replaying transport. UI: add an item with a photo, find it by search, move it.
-Screenshots: every changed screen, light, dark, Dutch.
+page, resume after a failure mid-way, `sync_restart`, 403 keeps drafts), the scope switch with one
+cursor (cache-and-sync.md), repository reads per `SpaceSelection`, writes with `If-Match`, only
+changed fields, and 412/404 handling, drafts (cache-and-sync.md, "Drafts"), photo upload resume,
+offline QR resolve from the cache, bundle mapping from the build 18 fixture database, rights (no
+write offered to a viewer). Performance (InventoryPerformanceTests, PERFORMANCE.md budgets): search
+and list reads over the cache filled with the 10 000-item fixture, guarded like today's local
+reads, and a full sync page applied within its budget. Existing inventory tests keep passing or
+move with the code they test. App-hosted: the import offer end to end against a replaying
+transport. UI: add an item with a photo, find it by search, move it. Screenshots: every changed
+screen, light, dark, Dutch.
+
+## Requests to core
+
+None yet. (The drafts count at sign-out is `ThuisFeature.unsentCount()`, in the skeleton.)

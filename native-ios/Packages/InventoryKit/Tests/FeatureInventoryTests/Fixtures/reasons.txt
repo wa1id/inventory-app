@@ -1,0 +1,13 @@
+# Reasons the server sends that the inventory area writes texts for.
+# Made by native-ios/scripts/openapi/reasons.mjs from the backend sources; do not edit by hand.
+inventory.sync_restart
+recognize.busy
+recognize.hint_too_long
+recognize.not_configured
+recognize.not_working
+recognize.photo_cut_off
+recognize.photo_empty
+recognize.photo_too_large
+recognize.photo_type
+recognize.timeout
+recognize.too_many

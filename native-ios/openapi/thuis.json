@@ -6073,6 +6073,10 @@
       "ReturnsLabel": {
         "description": "A label file of a case, with its frame.",
         "properties": {
+          "at_shop_position": {
+            "description": "The frame is the case's shop's saved position: one of the shop's\nlive templates placed it and it has not moved since. \"Remember for\n<shop>\" is then on by default, and Next without moving the frame\nsaves nothing (the position is already saved). False for a frame a\ntemplate of another shop, or of no shop, placed.",
+            "type": "boolean"
+          },
           "case_id": {
             "description": "Its case.",
             "format": "uuid",
@@ -6167,6 +6171,7 @@
           "warnings",
           "fields",
           "shop_has_position",
+          "at_shop_position",
           "rendered",
           "created_at",
           "updated_at",
@@ -6237,7 +6242,7 @@
           },
           "suggested": {
             "$ref": "#/components/schemas/ReturnsPageSuggestion",
-            "description": "The label found on this page (its outline or what is printed);\n`null` when nothing was found (Fit then takes the whole page) or for\nlabels imported before this was kept."
+            "description": "The label found on this page at import (its outline or what is\nprinted). `null` when the import did not look at this page (after\nthe first 4, a label a saved position placed, labels imported before\nthis was kept) or found nothing: Fit then asks `GET\n/labels/{id}/pages/{i}/suggestion`, which always has an answer."
           },
           "width": {
             "description": "Width in crop space (points).",
@@ -6254,7 +6259,7 @@
         "type": "object"
       },
       "ReturnsPageSuggestion": {
-        "description": "Where the label was found on a page at import: what Fit snaps to.",
+        "description": "Where the label is on a page: what Fit snaps to (`pages[i].suggested`,\nand `GET /labels/{id}/pages/{i}/suggestion` for any page).",
         "properties": {
           "reason": {
             "$ref": "#/components/schemas/ReturnsSuggestionReason",
@@ -17797,6 +17802,116 @@
           }
         ],
         "summary": "A whole page of the label file, for placing the frame.",
+        "tags": [
+          "returns"
+        ]
+      }
+    },
+    "/api/v1/returns/labels/{label_id}/pages/{page_index}/suggestion": {
+      "get": {
+        "operationId": "returns_label_page_suggestion",
+        "parameters": [
+          {
+            "description": "Label id",
+            "in": "path",
+            "name": "label_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "0-based page",
+            "in": "path",
+            "name": "page_index",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnsPageSuggestion"
+                }
+              }
+            },
+            "description": "The frame Fit snaps to on this page",
+            "headers": {
+              "Cache-Control": {
+                "description": "private, max-age=86400",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No valid session"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No returns.read"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No such label"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No such page"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Label printing is not set up, or rendering took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session_cookie": []
+          }
+        ],
+        "summary": "Where Fit puts the frame on a page: the label found there (worked out\nnow when the import did not look at this page), or the whole page.",
         "tags": [
           "returns"
         ]
