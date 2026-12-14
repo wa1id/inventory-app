@@ -48451,12 +48451,62 @@
    ]
   },
   {
+   "path": "inventory.where.thuis",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "In Thuis, met een kopie op deze telefoon"
+    }
+   ]
+  },
+  {
+   "path": "inventory.where.offline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Offline · je ziet wat op deze telefoon staat"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sections.label",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Onderdelen van de voorraad"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sections.addHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Houd ingedrukt voor Snelfoto."
+    }
+   ]
+  },
+  {
    "path": "inventory.sync.failed",
    "kind": "text",
    "cases": [
     {
      "args": [],
      "expected": "De voorraad kon niet bijgewerkt worden. Je ziet wat op deze telefoon staat."
+    }
+   ]
+  },
+  {
+   "path": "inventory.sync.updated",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Laatst bijgewerkt"
     }
    ]
   },

@@ -8776,6 +8776,42 @@
         }
       }
     },
+    "inventory.sections.addHint" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold for Quick Snap."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd ingedrukt voor Snelfoto."
+          }
+        }
+      }
+    },
+    "inventory.sections.label" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventory sections"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onderdelen van de voorraad"
+          }
+        }
+      }
+    },
     "inventory.settingsRow" : {
       "comment" : "The Account row that opens the inventory's own settings. Native only (native/inventory.ts).",
       "extractionState" : "manual",
@@ -8812,6 +8848,24 @@
         }
       }
     },
+    "inventory.sync.updated" : {
+      "comment" : "Inventory settings: when the last update from the server finished. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst bijgewerkt"
+          }
+        }
+      }
+    },
     "inventory.tabTitle" : {
       "comment" : "The Inventory tab's title when the server has not sent one. Native only (native/inventory.ts).",
       "extractionState" : "manual",
@@ -8826,6 +8880,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voorraad"
+          }
+        }
+      }
+    },
+    "inventory.where.offline" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline · showing what’s on this phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline · je ziet wat op deze telefoon staat"
+          }
+        }
+      }
+    },
+    "inventory.where.thuis" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thuis, with a copy on this phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thuis, met een kopie op deze telefoon"
           }
         }
       }

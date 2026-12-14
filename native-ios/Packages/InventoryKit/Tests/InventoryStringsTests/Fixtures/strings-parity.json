@@ -450,9 +450,14 @@
   "inventory.refused.restoreContainer",
   "inventory.refused.title",
   "inventory.refused.tooManyPhotos",
+  "inventory.sections.addHint",
+  "inventory.sections.label",
   "inventory.settingsRow",
   "inventory.sync.failed",
+  "inventory.sync.updated",
   "inventory.tabTitle",
+  "inventory.where.offline",
+  "inventory.where.thuis",
   "item.alreadyDeleted",
   "item.alreadyDeletedUnnamed",
   "item.delete",
@@ -49511,12 +49516,62 @@
    ]
   },
   {
+   "path": "inventory.where.thuis",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "In Thuis, with a copy on this phone"
+    }
+   ]
+  },
+  {
+   "path": "inventory.where.offline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Offline · showing what’s on this phone"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sections.label",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Inventory sections"
+    }
+   ]
+  },
+  {
+   "path": "inventory.sections.addHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Touch and hold for Quick Snap."
+    }
+   ]
+  },
+  {
    "path": "inventory.sync.failed",
    "kind": "text",
    "cases": [
     {
      "args": [],
      "expected": "Couldn’t update the inventory. Showing what’s on this phone."
+    }
+   ]
+  },
+  {
+   "path": "inventory.sync.updated",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Last updated"
     }
    ]
   },

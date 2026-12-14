@@ -180,7 +180,6 @@ final class FeatureInventoryHarness {
         directory = FileManager.default.temporaryDirectory.appending(path: "feature-inventory-\(UUID().uuidString)", directoryHint: .isDirectory)
         drafts = try InventoryDraftStore(directory: directory.appending(path: "local"))
         let texts = ProblemTexts.thuis(language: "en")
-        texts.register(InventoryProblemTextProvider())
         let dependencies = ThuisDependencies(
             config: FeatureInventoryFixtures.config, client: client, cache: cache, problemTexts: texts,
             account: account, localDataDirectory: directory.appending(path: "local")

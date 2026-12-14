@@ -718,7 +718,12 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.drafts.count": return L10n.Inventory.Drafts.count(count: try args.int(0))
     case "inventory.into.label": return L10n.Inventory.Into.label(space: try args.string(0))
     case "inventory.into.title": return L10n.Inventory.Into.title
+    case "inventory.where.thuis": return L10n.Inventory.Where.thuis
+    case "inventory.where.offline": return L10n.Inventory.Where.offline
+    case "inventory.sections.label": return L10n.Inventory.Sections.label
+    case "inventory.sections.addHint": return L10n.Inventory.Sections.addHint
     case "inventory.sync.failed": return L10n.Inventory.Sync.failed
+    case "inventory.sync.updated": return L10n.Inventory.Sync.updated
     case "inventory.moveSpace.action": return L10n.Inventory.MoveSpace.action
     case "inventory.moveSpace.title": return L10n.Inventory.MoveSpace.title
     case "inventory.moveSpace.done": return L10n.Inventory.MoveSpace.done(space: try args.string(0))

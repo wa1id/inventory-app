@@ -3016,11 +3016,37 @@ public enum L10n {
             public static var title: String { L10nRuntime.text("inventory.into.title", "Add new things to") }
         }
 
+        /// Where the inventory lives, under its counts on the inventory's first screen.
+        public enum Where {
+            /// Native only (native/inventory.ts).
+            /// "In Thuis, with a copy on this phone"
+            public static var thuis: String { L10nRuntime.text("inventory.where.thuis", "In Thuis, with a copy on this phone") }
+
+            /// Native only (native/inventory.ts).
+            /// "Offline · showing what’s on this phone"
+            public static var offline: String { L10nRuntime.text("inventory.where.offline", "Offline · showing what’s on this phone") }
+        }
+
+        /// The inventory's sections, under the tab bar (they were build 18's tabs).
+        public enum Sections {
+            /// Native only (native/inventory.ts).
+            /// "Inventory sections"
+            public static var label: String { L10nRuntime.text("inventory.sections.label", "Inventory sections") }
+
+            /// Native only (native/inventory.ts).
+            /// "Touch and hold for Quick Snap."
+            public static var addHint: String { L10nRuntime.text("inventory.sections.addHint", "Touch and hold for Quick Snap.") }
+        }
+
         /// The sync's own line on the inventory's first screen.
         public enum Sync {
             /// Native only (native/inventory.ts).
             /// "Couldn’t update the inventory. Showing what’s on this phone."
             public static var failed: String { L10nRuntime.text("inventory.sync.failed", "Couldn’t update the inventory. Showing what’s on this phone.") }
+
+            /// Inventory settings: when the last update from the server finished. Native only (native/inventory.ts).
+            /// "Last updated"
+            public static var updated: String { L10nRuntime.text("inventory.sync.updated", "Last updated") }
         }
 
         /// Moving a location to another space.

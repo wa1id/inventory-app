@@ -22,8 +22,17 @@ import InventoryStrings
 struct MainShell: View {
     @Environment(AppContainer.self) private var app
     @Environment(\.shellTabBarChrome) private var tabBarChrome
+    @Environment(\.showsThuisToolbar) private var inThuis
 
     var body: some View {
+        if inThuis {
+            InventorySectionsShell()
+        } else {
+            tabs
+        }
+    }
+
+    @ViewBuilder private var tabs: some View {
         let router = app.router
         let dropZone = app.dropZone
         let waiting = dropZone.loading ? 0 : dropZone.count

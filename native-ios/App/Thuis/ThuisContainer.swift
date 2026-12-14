@@ -178,7 +178,6 @@ final class ThuisContainer: SessionLifecycle {
     // MARK: Scene
 
     func activityChanged(_ phase: ScenePhase) {
-        LegacyInventoryHost.shared.activityChanged(phase)
         switch phase {
         case .active: scope?.foreground()
         case .background: scope?.background()

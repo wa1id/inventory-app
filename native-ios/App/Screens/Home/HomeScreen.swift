@@ -45,13 +45,16 @@ struct HomeScreen: View {
         }
         .navigationTitle(home.title)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    app.router.push(.settings)
-                } label: {
-                    Label(L10n.Home.settings, glyph: .settings)
+            // In Thuis the inventory's settings are in Account ("Inventory settings").
+            if !app.repositoryProvider.isThuis {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        app.router.push(.settings)
+                    } label: {
+                        Label(L10n.Home.settings, glyph: .settings)
+                    }
+                    .accessibilityIdentifier("home-settings")
                 }
-                .accessibilityIdentifier("home-settings")
             }
         }
         // The stock field takes no identifier or label of its own: UI tests find it as

@@ -1,8 +1,10 @@
+import FeatureInventory
 import Foundation
 import InventoryCore
 import InventoryNetwork
 import InventoryServices
 import InventoryStorage
+import InventoryStrings
 import Observation
 
 /// The composition root: every app-scoped model and service, built once and wired together
@@ -46,6 +48,9 @@ public final class AppContainer {
         public var bootSystem: BootSystem?
         /// Epoch milliseconds.
         public var now: @Sendable () -> Int64
+        /// Thuis (build 19): the inventory feature the screens read and write through; nil keeps
+        /// build 18's local and household paths (the package tests).
+        public var inventory: InventoryFeature?
 
         public init(
             config: AppConfig,
@@ -60,7 +65,8 @@ public final class AppContainer {
             clock: any Clock<Duration> = ContinuousClock(),
             telemetry: TelemetryReporter = .shared,
             bootSystem: BootSystem? = nil,
-            now: @escaping @Sendable () -> Int64 = { epochMillis() }
+            now: @escaping @Sendable () -> Int64 = { epochMillis() },
+            inventory: InventoryFeature? = nil
         ) {
             self.config = config
             self.keychain = keychain
@@ -75,6 +81,7 @@ public final class AppContainer {
             self.telemetry = telemetry
             self.bootSystem = bootSystem
             self.now = now
+            self.inventory = inventory
         }
 
         /// The app's: `Info.plist` config, the Expo-compatible keychain, `UserDefaults.standard`,
@@ -138,6 +145,8 @@ public final class AppContainer {
     public let fastCapture: FastCapturePipeline
     /// The sync service shared by the backup model and the household import's photo fallback.
     public let syncCoordinator: SyncCoordinator
+    /// Thuis: the inventory feature (sync, server repositories, recognition, drafts).
+    public let inventory: InventoryFeature?
 
     // MARK: Preferences and memory
 
@@ -178,6 +187,27 @@ public final class AppContainer {
     /// The app's container. No I/O happens until ``boot`` runs.
     public static func live(platform: AppPlatform) -> AppContainer {
         AppContainer(dependencies: .live(), platform: platform)
+    }
+
+    /// The Inventory tab's container in Thuis (docs/thuis/inventory.md, "Composition"): the
+    /// screens read the cache and write to the server through `feature`; no household client,
+    /// backup or Vercel recognition is made, the legacy database is never opened (the import offer
+    /// reads a copy), and nothing here reaches the network but the feature's client.
+    public static func thuis(feature: InventoryFeature, platform: AppPlatform, preferences: any PreferenceStoring = UserDefaults.standard) -> AppContainer {
+        AppContainer(
+            dependencies: Dependencies(
+                config: AppConfig(),
+                keychain: InMemoryKeychain(),
+                preferences: preferences,
+                openDatabase: AppContainer.inMemoryDatabase,
+                transport: ShellOfflineTransport(),
+                photoPathResolver: PhotoPathResolver(),
+                protectedData: HouseholdModel.ProtectedDataGate(isAvailable: { true }, waitUntilAvailable: {}),
+                bootSystem: .inert,
+                inventory: feature
+            ),
+            platform: platform
+        )
     }
 
     /// A container for tests: in-memory keychain, preferences and database, an offline network
@@ -236,6 +266,8 @@ public final class AppContainer {
         keychain = dependencies.keychain
         photoPathResolver = resolver
         self.transport = transport
+        let inventory = dependencies.inventory
+        self.inventory = inventory
 
         // Services.
         let hub = ReachabilityHub()
@@ -252,10 +284,17 @@ public final class AppContainer {
             telemetry: dependencies.networkTelemetry
         )
         self.recognition = recognition
-        fastCapture = FastCapturePipeline(
-            photos: imageStore,
-            recognizer: FastCapturePipeline.recognizer(client: recognition, resolver: resolver)
-        )
+        if let thuisRecognition = inventory?.recognition {
+            fastCapture = FastCapturePipeline(photos: imageStore, recognizer: { storedURI in
+                let url = resolver.resolve(storedURI) ?? URL(string: storedURI) ?? URL(filePath: storedURI)
+                return await thuisRecognition.recognize(imageAt: url)
+            })
+        } else {
+            fastCapture = FastCapturePipeline(
+                photos: imageStore,
+                recognizer: FastCapturePipeline.recognizer(client: recognition, resolver: resolver)
+            )
+        }
         let syncCoordinator = SyncCoordinator(
             accounts: SyncAccountStore(keychain: dependencies.keychain),
             lastBackup: LastBackupPreference(preferences: preferences),
@@ -329,10 +368,15 @@ public final class AppContainer {
             announce: platform.announce
         )
         self.connection = connection
+        var serverRepositories: (@MainActor () -> (any InventoryRepositories)?)?
+        if let inventory {
+            serverRepositories = { [weak inventory] in inventory?.repositories }
+        }
         let provider = RepositoryProvider(
             household: household,
             localRepositories: { [weak database] in database?.repositories },
-            telemetry: telemetry
+            telemetry: telemetry,
+            server: serverRepositories
         )
         repositoryProvider = provider
         let protectedData = dependencies.protectedData
@@ -348,18 +392,21 @@ public final class AppContainer {
         // Never read the keychain for backup in a build without a sync endpoint. A closure in a
         // ternary is not typed from context, so this is an `if`.
         var loadSyncAccount: (@MainActor @Sendable () async -> Void)?
-        if sync.isConfigured { loadSyncAccount = { await sync.start() } }
+        if sync.isConfigured, inventory == nil { loadSyncAccount = { await sync.start() } }
+        // Thuis has no household session to load (sign-in replaced pairing).
+        var loadHousehold: @MainActor @Sendable () async -> Void = {}
+        if inventory == nil { loadHousehold = { await household.load() } }
         let steps: AppBoot.Steps
         if let system = dependencies.bootSystem {
             steps = AppBoot.Steps(
                 waitForProtectedData: system.waitForProtectedData,
                 importLegacyPreferences: system.importLegacyPreferences,
-                loadHouseholdSession: { await household.load() },
+                loadHouseholdSession: loadHousehold,
                 loadSyncAccount: loadSyncAccount,
                 purgeTemporaryCaches: system.purgeTemporaryCaches
             )
         } else {
-            steps = .live(loadHouseholdSession: { await household.load() }, loadSyncAccount: loadSyncAccount)
+            steps = .live(loadHouseholdSession: loadHousehold, loadSyncAccount: loadSyncAccount)
         }
         boot = AppBoot(database: database, onboarding: onboarding, steps: steps)
 
@@ -388,6 +435,11 @@ public final class AppContainer {
         activityStages = [.sync, .connection]
         household.addSessionObserver { [weak self] _ in
             self?.sessionChanged()
+        }
+        // Thuis: one revision per finished sync or applied write (cache-and-sync.md).
+        if let inventory {
+            let database = database
+            inventory.onChange = { [weak database] in database?.invalidate() }
         }
     }
 
@@ -420,6 +472,12 @@ public final class AppContainer {
     /// what this phone had and wrote), so household search needs nothing new from the home server.
     private var homeReads: HomeReads {
         let database = database
+        if let inventory {
+            return HomeReads(repositories: repositories, vocabulary: { [weak inventory] in
+                guard let repositories = await MainActor.run(body: { inventory?.repositories }) else { return .empty }
+                return try await repositories.search.vocabulary()
+            })
+        }
         return HomeReads(repositories: repositories, vocabulary: {
             guard let local = await MainActor.run(body: { database.repositories }) else { return .empty }
             return try await local.search.vocabulary()
@@ -433,15 +491,29 @@ public final class AppContainer {
         let household = household
         let connection = connection
         let categories = categories
+        var context = HomeContext(
+            householdName: { household.session?.householdName },
+            connectionIsOnline: { connection.state == .online },
+            connectionIsOffline: { connection.state == .offline }
+        )
+        if let inventory {
+            // Thuis: the inventory is on the server (no "join your household"), titled as its tab.
+            context = HomeContext(
+                householdName: { L10n.Inventory.tabTitle },
+                connectionIsOnline: { [weak inventory] in inventory?.dependencies.account.isOnline ?? false },
+                connectionIsOffline: { false },
+                whereText: { [weak inventory] in
+                    guard let inventory else { return L10n.Inventory.Where.thuis }
+                    if !inventory.dependencies.account.isOnline { return L10n.Inventory.Where.offline }
+                    return inventory.lastSyncError == nil ? L10n.Inventory.Where.thuis : L10n.Inventory.Sync.failed
+                }
+            )
+        }
         let model = HomeModel(
             revision: database.revision,
             reads: homeReads,
             dropZone: dropZone,
-            context: HomeContext(
-                householdName: { household.session?.householdName },
-                connectionIsOnline: { connection.state == .online },
-                connectionIsOffline: { connection.state == .offline }
-            ),
+            context: context,
             unpairedNotice: unpairedNotice,
             clock: clock,
             telemetry: telemetry,
@@ -457,6 +529,12 @@ public final class AppContainer {
     public var recognize: AddSheetModel.Recognize {
         let resolver = photoPathResolver
         let recognition = recognition
+        if let thuisRecognition = inventory?.recognition {
+            return { uri, hint in
+                let url = resolver.resolve(uri) ?? URL(string: uri) ?? URL(filePath: uri)
+                return await thuisRecognition.recognize(imageAt: url, nameHint: hint)
+            }
+        }
         return { uri, hint in
             let url = resolver.resolve(uri) ?? URL(string: uri) ?? URL(filePath: uri)
             return await recognition.recognize(imageAt: url, nameHint: hint)

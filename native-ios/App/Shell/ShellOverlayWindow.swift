@@ -69,12 +69,11 @@ final class ShellOverlayController {
         follow()
     }
 
-    /// Re-applies ``update()`` whenever the toast or the connection state changes.
+    /// Re-applies ``update()`` whenever the toast changes.
     private func follow() {
         update()
         withObservationTracking {
             _ = app.toasts.current
-            _ = app.connection.state
             _ = dialogs.isShowingDialog
         } onChange: { [weak self] in
             Task { @MainActor in self?.follow() }
@@ -83,18 +82,14 @@ final class ShellOverlayController {
 
     private func update() {
         guard let window else { return }
-        let revoked = app.connection.state == .revoked
-        window.capturesAllTouches = revoked
-        // On the window as well as its content: VoiceOver skips the windows beside a modal one
-        // (as for a system alert), so the screens and sheets under the layer go quiet.
-        window.accessibilityViewIsModal = revoked
-        window.rootViewController?.view.accessibilityViewIsModal = revoked
+        window.capturesAllTouches = false
         let showsToast = app.toasts.current != nil && !dialogs.isShowingDialog
-        window.isHidden = !(revoked || showsToast)
+        window.isHidden = !showsToast
     }
 }
 
-/// The overlay's content: the toast, and the removed-phone layer over everything.
+/// The overlay's content: the toast. (Build 18's removed-phone layer went with the household
+/// client: a removed phone is now a 401, sign-in.md.)
 struct ShellOverlayRoot: View {
     let app: AppContainer
     let state: ShellOverlayState
@@ -103,10 +98,6 @@ struct ShellOverlayRoot: View {
     var body: some View {
         ZStack {
             ToastHost(toasts: app.toasts, overlay: state, tabBarChrome: tabBarChrome)
-            if app.connection.state == .revoked {
-                RevokedOverlay()
-                    .transition(.opacity)
-            }
         }
         .shellEnvironment(app)
     }

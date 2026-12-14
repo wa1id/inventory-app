@@ -56,6 +56,7 @@ public final class InventoryFeature: ThuisFeature {
         drafts: InventoryDraftStore? = nil
     ) {
         self.dependencies = dependencies
+        dependencies.problemTexts.register(InventoryProblemTextProvider())
         let client = dependencies.client
         let writer = dependencies.cache.writer
         let files = InventoryPhotoFiles(client: client, directory: photoDirectory)

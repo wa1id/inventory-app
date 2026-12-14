@@ -21,6 +21,7 @@ struct Thumb: View {
     var identifier: String?
 
     @Environment(\.photoPathResolver) private var resolver
+    @Environment(\.inventoryPhotoSource) private var serverPhotos
     @Environment(\.displayScale) private var displayScale
     @State private var loaded: Loaded?
 
@@ -70,7 +71,9 @@ struct Thumb: View {
     private func load() async {
         ThumbnailMemoryRelief.install()
         let key = key
-        guard let uri, let url = resolver.resolve(uri) else {
+        var url = uri.flatMap { resolver.resolve($0) }
+        if url == nil, let uri, let serverPhotos { url = await serverPhotos.url(for: uri) }
+        guard let url else {
             loaded = Loaded(key: key, image: nil)
             return
         }

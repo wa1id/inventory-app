@@ -24,6 +24,7 @@ struct PhotoViewerScreen: View {
     @Environment(\.screenAddress) private var address
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.photoPathResolver) private var resolver
+    @Environment(\.inventoryPhotoSource) private var serverPhotos
     @State private var model: PhotoViewerModel?
     @State private var picture: ItemPhotoPicture?
     @State private var drag: CGFloat = 0
@@ -140,7 +141,9 @@ struct PhotoViewerScreen: View {
     /// missing.
     private func load(_ uri: String, into model: PhotoViewerModel) async {
         guard picture?.uri != uri else { return }
-        guard let url = resolver.resolve(uri) else {
+        var url = resolver.resolve(uri)
+        if url == nil, let serverPhotos { url = await serverPhotos.url(for: uri) }
+        guard let url else {
             model.imageFailed(uri)
             return
         }

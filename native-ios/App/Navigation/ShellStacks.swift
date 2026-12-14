@@ -15,6 +15,7 @@ struct ShellTabStack<Root: View>: View {
     var body: some View {
         NavigationStack(path: Binding(get: { router.path(tab) }, set: { router.setPath($0, for: tab) })) {
             root()
+                .modifier(InventoryShellToolbar())
                 .environment(\.screenAddress, .tabRoot(tab))
                 .environment(\.isScreenFocused, router.isFocused(.tabRoot(tab)))
                 .readableColumnContent()

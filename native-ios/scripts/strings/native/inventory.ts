@@ -61,9 +61,23 @@ export const strings = {
       title: 'Add new things to',
     },
 
+    /** Where the inventory lives, under its counts on the inventory's first screen. */
+    where: {
+      thuis: 'In Thuis, with a copy on this phone',
+      offline: 'Offline · showing what’s on this phone',
+    },
+
+    /** The inventory's sections, under the tab bar (they were build 18's tabs). */
+    sections: {
+      label: 'Inventory sections',
+      addHint: 'Touch and hold for Quick Snap.',
+    },
+
     /** The sync's own line on the inventory's first screen. */
     sync: {
       failed: 'Couldn’t update the inventory. Showing what’s on this phone.',
+      /** Inventory settings: when the last update from the server finished. */
+      updated: 'Last updated',
     },
 
     /** Moving a location to another space. */

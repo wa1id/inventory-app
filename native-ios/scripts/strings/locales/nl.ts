@@ -1299,8 +1299,17 @@ export const strings = {
       label: (space: string) => `Naar: ${space}`,
       title: 'Nieuwe dingen toevoegen aan',
     },
+    where: {
+      thuis: 'In Thuis, met een kopie op deze telefoon',
+      offline: 'Offline · je ziet wat op deze telefoon staat',
+    },
+    sections: {
+      label: 'Onderdelen van de voorraad',
+      addHint: 'Houd ingedrukt voor Snelfoto.',
+    },
     sync: {
       failed: 'De voorraad kon niet bijgewerkt worden. Je ziet wat op deze telefoon staat.',
+      updated: 'Laatst bijgewerkt',
     },
     moveSpace: {
       action: 'Naar een andere ruimte verplaatsen',

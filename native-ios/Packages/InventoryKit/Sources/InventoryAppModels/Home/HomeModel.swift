@@ -52,15 +52,19 @@ public struct HomeContext: Sendable {
     public var connectionIsOnline: @MainActor @Sendable () -> Bool
     /// The connection state is `offline` (the banner is up).
     public var connectionIsOffline: @MainActor @Sendable () -> Bool
+    /// Thuis: subtitle line 2 in its own words (where the data lives); nil keeps build 18's.
+    public var whereText: (@MainActor @Sendable () -> String)?
 
     public init(
         householdName: @escaping @MainActor @Sendable () -> String?,
         connectionIsOnline: @escaping @MainActor @Sendable () -> Bool,
-        connectionIsOffline: @escaping @MainActor @Sendable () -> Bool
+        connectionIsOffline: @escaping @MainActor @Sendable () -> Bool,
+        whereText: (@MainActor @Sendable () -> String)? = nil
     ) {
         self.householdName = householdName
         self.connectionIsOnline = connectionIsOnline
         self.connectionIsOffline = connectionIsOffline
+        self.whereText = whereText
     }
 
     /// A phone that keeps its own inventory.
@@ -299,6 +303,7 @@ public final class HomeModel {
 
     /// Subtitle line 2, where the data lives (always shown).
     public var whereLine: String {
+        if let whereText = context.whereText { return whereText() }
         if reconnecting { return L10n.Connection.sharedReconnecting }
         return paired ? L10n.Connection.shared : L10n.Connection.local
     }
