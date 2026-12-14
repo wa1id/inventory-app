@@ -20,7 +20,7 @@ final class AddSheetUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String] = []) {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments
         app.launch()
     }
 
@@ -42,7 +42,7 @@ final class AddSheetUITests: XCTestCase {
 
     private func openFromTheTab() {
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(screen("screen-add").waitForExistence(timeout: 5))
     }
 
@@ -169,7 +169,7 @@ final class AddSheetUITests: XCTestCase {
         // A swipe down keeps what was typed for the next plain open.
         dragSheetDown(from: app.navigationBars["Add an item"])
         XCTAssertTrue(waitForAbsence(screen("screen-add")))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(screen("add-draft").waitForExistence(timeout: 5))
         XCTAssertEqual(nameField.value as? String, "Torch")
         attachScreenshot("draft-restored")
@@ -178,7 +178,7 @@ final class AddSheetUITests: XCTestCase {
         XCTAssertTrue(app.alerts["Discard this item?"].waitForExistence(timeout: 5))
         app.alerts["Discard this item?"].buttons["Discard"].tap()
         XCTAssertTrue(waitForAbsence(screen("screen-add")))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(screen("screen-add").waitForExistence(timeout: 5))
         XCTAssertFalse(screen("add-draft").exists)
     }
@@ -301,7 +301,7 @@ final class AddSheetUITests: XCTestCase {
         XCTAssertTrue(screen("screen-capture").waitForExistence(timeout: 5))
         app.buttons["capture-close"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(screen("add-draft").waitForExistence(timeout: 5))
         XCTAssertEqual(nameField.value as? String, "Torch")
     }

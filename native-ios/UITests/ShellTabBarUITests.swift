@@ -10,7 +10,7 @@ final class ShellTabBarUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["screen-home"].waitForExistence(timeout: 15))
     }

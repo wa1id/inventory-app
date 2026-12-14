@@ -52,7 +52,7 @@ final class ScreensAuditUITests: XCTestCase {
         largest largestExceptions: [AuditException] = []
     ) throws {
         for size in Size.allCases {
-            app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments + ["-UIPreferredContentSizeCategoryName", size.rawValue]
+            app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments + ["-UIPreferredContentSizeCategoryName", size.rawValue]
             app.launch()
             let label = "\(name)@\(size.label)"
             guard app.descendants(matching: .any)[ready].firstMatch.waitForExistence(timeout: 25) else {

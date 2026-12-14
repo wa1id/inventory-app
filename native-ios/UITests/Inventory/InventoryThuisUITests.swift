@@ -1,0 +1,98 @@
+import XCTest
+
+/// The inventory against the shared dev server (docs/thuis/inventory.md, "Tests"): add an item
+/// with a photo, find it by search, move it. Signs in with `THUIS_DEV_TOKEN` (forwarded by
+/// `mac.sh uitest`, minted for "Dev Inventory"); the simulator's camera is the stand-in
+/// (`-inventoryStandInCamera YES`). Each run adds one uniquely named item to the person's own
+/// space and deletes it again at the end.
+@MainActor
+final class InventoryThuisUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    override func tearDown() async throws {
+        app.terminate()
+        app = nil
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func launchSignedIn() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let token = environment["THUIS_DEV_TOKEN"], !token.isEmpty else {
+            throw XCTSkip("THUIS_DEV_TOKEN is not set (docs/thuis/dev-loop.md)")
+        }
+        let origin = environment["THUIS_DEV_ORIGIN"] ?? "http://localhost:18180"
+        app.launchArguments = [
+            "-thuisOrigin", origin, "-thuisDevSession", token, "-thuisTab", "inventory",
+            "-inventoryStandInCamera", "YES", "-AppleLanguages", "(en)",
+        ]
+        app.launch()
+    }
+
+    func testAddAnItemWithAPhotoFindItAndMoveIt() throws {
+        try launchSignedIn()
+        let name = "UI torch \(Int(Date().timeIntervalSince1970) % 100_000)"
+
+        // Add, with a photo from the camera.
+        let add = app.buttons["tab-add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 30), "the Inventory tab did not show its sections")
+        XCTAssertTrue(element("screen-home").waitForExistence(timeout: 30))
+        add.tap()
+        XCTAssertTrue(element("screen-add").waitForExistence(timeout: 10))
+        app.buttons["item-photo-take"].tap()
+        XCTAssertTrue(element("screen-capture").waitForExistence(timeout: 10))
+        app.buttons["capture-shutter"].tap()
+        XCTAssertTrue(element("screen-capture").waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["item-photo-options"].waitForExistence(timeout: 10), "the photo is on the item")
+        let field = app.textFields["item-name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(name)
+        attachScreenshot("adding")
+        app.buttons["item-save"].tap()
+        XCTAssertTrue(element("screen-add").waitForNonExistence(timeout: 15), "the item was not saved")
+
+        // Found by search.
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText(name.lowercased())
+        let hit = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(hit.waitForExistence(timeout: 15), "search did not find the new item")
+        attachScreenshot("found")
+        hit.tap()
+
+        // Moved into a container.
+        XCTAssertTrue(element("screen-item").waitForExistence(timeout: 10))
+        app.buttons["item-move"].tap()
+        XCTAssertTrue(element("screen-move").waitForExistence(timeout: 10))
+        let target = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'move-to-'")).firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "the move offers no container")
+        let containerName = target.label
+        target.tap()
+        XCTAssertTrue(element("screen-move").waitForNonExistence(timeout: 15))
+        let whereNow = element("where-container")
+        XCTAssertTrue(whereNow.waitForExistence(timeout: 10))
+        XCTAssertTrue(containerName.hasPrefix(whereNow.label) || containerName.contains(whereNow.label), "moved to \(whereNow.label), picked \(containerName)")
+        attachScreenshot("moved")
+
+        // Leave the server as it was.
+        app.buttons["item-delete"].firstMatch.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Delete'")).element(boundBy: 0)
+        if confirm.waitForExistence(timeout: 5) { confirm.tap() }
+    }
+}

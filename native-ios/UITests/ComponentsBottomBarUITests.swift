@@ -29,7 +29,7 @@ final class ComponentsBottomBarUITests: XCTestCase {
     }
 
     private func checkNameFieldClearsTheBar(contentSize: String?) throws {
-        var arguments = ["-legacyShell", "YES", "-demo", "YES", "-demoArea", "account", "-demoState", "unpaired", "-demoRoute", "household"]
+        var arguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory", "-demoArea", "account", "-demoState", "unpaired", "-demoRoute", "household"]
         if let contentSize { arguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launchArguments = arguments
         app.launch()

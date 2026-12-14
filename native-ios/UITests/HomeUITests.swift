@@ -20,7 +20,7 @@ final class HomeUITests: XCTestCase {
 
     /// Launches the demo and waits for `screenIdentifier`, the tab it opens on.
     private func launch(_ arguments: [String] = [], showing screenIdentifier: String = "screen-home") {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments
         app.launch()
         XCTAssertTrue(screen(screenIdentifier).waitForExistence(timeout: 15))
     }
@@ -140,7 +140,7 @@ final class HomeUITests: XCTestCase {
         app.buttons["drop-zone-open"].tap()
         XCTAssertTrue(screen("screen-drop-zone").waitForExistence(timeout: 5))
 
-        app.tabBars.buttons["tab-home"].tap()
+        app.buttons["tab-home"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
         app.buttons["quick-snap"].tap()
         XCTAssertTrue(screen("screen-capture").waitForExistence(timeout: 5))
@@ -156,13 +156,13 @@ final class HomeUITests: XCTestCase {
         list.swipeUp()
         XCTAssertFalse(card.isHittable)
 
-        app.tabBars.buttons["tab-home"].tap()
+        app.buttons["tab-home"].tap()
         let back = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: card)
         XCTAssertEqual(XCTWaiter().wait(for: [back], timeout: 5), .completed)
         XCTAssertFalse(app.keyboards.firstMatch.exists)
 
         // From the top, a re-tap goes into the field.
-        app.tabBars.buttons["tab-home"].tap()
+        app.buttons["tab-home"].tap()
         XCTAssertTrue(keyboardIsUp)
     }
 
@@ -183,7 +183,7 @@ final class HomeUITests: XCTestCase {
 
     func testSpacesListsTheSpacesOpensOneAndOffersANewSpace() throws {
         launch()
-        app.tabBars.buttons["tab-spaces"].tap()
+        app.buttons["tab-spaces"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
         let garage = button(labelled: "Garage")
         XCTAssertTrue(garage.waitForExistence(timeout: 5))
@@ -204,7 +204,7 @@ final class HomeUITests: XCTestCase {
 
     func testSpacesSearchButtonGoesHomeWithTheKeyboardUp() throws {
         launch()
-        app.tabBars.buttons["tab-spaces"].tap()
+        app.buttons["tab-spaces"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
         app.buttons["spaces-search"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
@@ -215,7 +215,7 @@ final class HomeUITests: XCTestCase {
         launch()
         app.buttons["home-settings"].tap()
         XCTAssertTrue(screen("screen-settings").waitForExistence(timeout: 5))
-        app.tabBars.buttons["tab-spaces"].tap()
+        app.buttons["tab-spaces"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
 
         app.buttons["spaces-search"].tap()
@@ -259,7 +259,7 @@ final class HomeUITests: XCTestCase {
         list.swipeUp()
         XCTAssertFalse(quickSnap.isHittable)
 
-        app.tabBars.buttons["tab-drop-zone"].tap()
+        app.buttons["tab-drop-zone"].tap()
         let back = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: quickSnap)
         XCTAssertEqual(XCTWaiter().wait(for: [back], timeout: 5), .completed)
     }

@@ -138,7 +138,9 @@ enum CaptureDemo {
     @MainActor
     static func installDefaultStandIn() {
         #if targetEnvironment(simulator)
-        guard UserDefaults.standard.bool(forKey: "demo"), CaptureStandIn.current == nil else { return }
+        // `-inventoryStandInCamera YES`: the same against a dev server (the Thuis UI tests).
+        let asked = UserDefaults.standard.bool(forKey: "demo") || UserDefaults.standard.bool(forKey: "inventoryStandInCamera")
+        guard asked, CaptureStandIn.current == nil else { return }
         CaptureStandIn.current = CaptureStandIn.Configuration(permission: CaptureStandInPermission(.authorized))
         #endif
     }

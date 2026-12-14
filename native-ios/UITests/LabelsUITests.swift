@@ -20,7 +20,7 @@ final class LabelsUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String]) {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments
         app.launch()
     }
 
@@ -107,7 +107,7 @@ final class LabelsUITests: XCTestCase {
     func testScanningALinkedLabelOpensItsContainer() throws {
         launch(["-demoArea", "labels", "-demoState", "scanBound"])
         XCTAssertTrue(screen("screen-container").waitForExistence(timeout: 15))
-        XCTAssertTrue(app.tabBars.buttons["tab-scan"].isSelected)
+        XCTAssertTrue(app.buttons["tab-scan"].isSelected)
     }
 
     func testScanningAnUnlinkedLabelOpensTheBindPicker() throws {
@@ -177,7 +177,7 @@ final class LabelsUITests: XCTestCase {
         app.buttons["Go to Home"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
         // The label screen went with it: Spaces is back at its root.
-        app.tabBars.buttons["tab-spaces"].tap()
+        app.buttons["tab-spaces"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
         XCTAssertFalse(screen("screen-label").exists)
     }

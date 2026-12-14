@@ -20,7 +20,7 @@ final class IntegrationJourneyUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String] = []) {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments
         app.launch()
     }
 
@@ -86,7 +86,7 @@ final class IntegrationJourneyUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the container lists the new item")
 
         // Found from Home.
-        app.tabBars.buttons["tab-home"].tap()
+        app.buttons["tab-home"].tap()
         XCTAssertTrue(element("screen-home").waitForExistence(timeout: 5))
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -117,7 +117,7 @@ final class IntegrationJourneyUITests: XCTestCase {
     func testTheAddSheetsPlaceStepMakesANewContainerAndPicksIt() throws {
         launch()
         XCTAssertTrue(element("screen-home").waitForExistence(timeout: 15))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(element("screen-add").waitForExistence(timeout: 5))
         type("Rolling pin", into: app.textFields["item-name"])
         app.buttons["item-where-more"].tap()
@@ -143,7 +143,7 @@ final class IntegrationJourneyUITests: XCTestCase {
     func testWithNoContainersTheAddSheetMakesASpaceThenAContainer() throws {
         launch(["-demoSeed", "empty"])
         XCTAssertTrue(element("screen-home").waitForExistence(timeout: 15))
-        app.tabBars.buttons["tab-add"].tap()
+        app.buttons["tab-add"].tap()
         XCTAssertTrue(element("screen-add").waitForExistence(timeout: 5))
         type("Hammer", into: app.textFields["item-name"])
         app.buttons["item-where-more"].tap()
@@ -181,7 +181,7 @@ final class IntegrationJourneyUITests: XCTestCase {
         attachScreenshot("filed")
 
         // And it is in the chest now.
-        app.tabBars.buttons["tab-home"].tap()
+        app.buttons["tab-home"].tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()

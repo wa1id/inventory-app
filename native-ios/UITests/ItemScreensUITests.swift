@@ -18,7 +18,7 @@ final class ItemScreensUITests: XCTestCase {
     }
 
     private func launch(_ route: String, _ extra: [String] = []) {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-demoRoute", route] + extra
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory", "-demoRoute", route] + extra
         app.launch()
     }
 

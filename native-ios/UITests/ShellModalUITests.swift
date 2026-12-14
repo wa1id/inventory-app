@@ -19,7 +19,7 @@ final class ShellModalUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String] = []) {
-        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory"] + arguments
         app.launch()
     }
 

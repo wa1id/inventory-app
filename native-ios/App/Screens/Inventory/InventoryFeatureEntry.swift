@@ -53,6 +53,13 @@ final class InventoryTabHost {
     static func makeContainer(feature: InventoryFeature) -> AppContainer {
         let platform = ShellPlatform.live()
         #if DEBUG
+        // `-demo YES -legacyShell YES` (build 18's UI tests): the Inventory tab runs build 18's
+        // screens on its seeded in-memory database (``ShellDemo``), writes included, inside the
+        // Thuis shell. Never in Release.
+        if ThuisDevLaunch.isDemo, UserDefaults.standard.bool(forKey: "legacyShell"),
+           let local = ShellDemo.makeContainer(platform: platform) {
+            return local
+        }
         if ThuisDevLaunch.isDemo {
             let onboarded = !UserDefaults.standard.bool(forKey: "demoOnboarding")
             let preferences = InMemoryPreferences(onboarded ? [PreferenceKey.onboardingCompleted: "true"] : [:])
