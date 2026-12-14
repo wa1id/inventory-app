@@ -183,9 +183,11 @@ Then:
   > Self-hosted: domain `thuis.wystudio.be`, path `admin`, with a policy that
   allows only your own email. Leave the rest of the hostname without Access:
   the iPhone app cannot do the Access login.
-* **Rate limit on the API.** In the wystudio.be zone: Security > WAF > Rate
-  limiting rules > Create: when the URI path starts with `/api/`, allow
-  300 requests per minute per IP, then block for 1 minute.
+* **No Cloudflare rate limit** (decided): the free plan allows one rule and
+  it is not used. The server limits sign-ins itself; set
+  `THUIS_TRUSTED_PROXIES` in `thuis.env` to the tunnel network's subnets
+  (`sudo docker network inspect ix-cloudflared_default`) so only cloudflared
+  can name the client's address.
 
 After a cloudflared app update, check that its network is still called
 `ix-cloudflared_default` (`sudo docker network ls | grep cloudflared`). If it
@@ -289,14 +291,26 @@ restored once" is done.
 
 ### 12. Pocket ID **[you, browser]**
 
-1. Open `https://auth.wystudio.be/setup` and create your admin account with
-   a passkey (Face ID). Add a second passkey on a hardware key right away.
+1. Open `https://auth.wystudio.be/signup/setup` (Pocket ID 3; plain
+   `/setup` is the sign-in page) and create your admin account with a
+   passkey. A synced passkey (iCloud Keychain, Proton Pass) works on the
+   computer and the iPhone alike. On "Which features do you want to
+   enable?", turn on **API keys** only (step 5 needs it); everything else
+   stays off. Locked out later? On the NAS,
+   `sudo docker exec ix-thuis-app-pocket-id-1 /app/pocket-id one-time-access-token <username>`
+   prints a one-time sign-in link, from which you add a new passkey.
 2. Administration > Clients > Add client:
-   * Name: `Thuis`
-   * Callback URLs: `https://thuis.wystudio.be/auth/callback` (one callback
+   * Name: `Thuis`; client type **Confidential** (the Thuis server keeps
+     the secret).
+   * Callback URL: `https://thuis.wystudio.be/auth/callback` (one callback
      for the web console and the iPhone app; the app gets a one-time code
-     from it and swaps it with PKCE)
-   * Public client: off (the Thuis server keeps the secret); PKCE: on.
+     from it and swaps it with PKCE).
+   * Create client. The secret is shown once, on the Credentials tab: copy
+     it now (step 3).
+   * Security: **PKCE on**. Advanced: **Allow device code sign-in off**
+     (Thuis does not use it). Save.
+   * Access tab: **All users** (a new client starts with "No one can sign
+     in"). Who gets into Thuis is decided by Thuis's invites, not here.
 3. **[you, NAS]** Put the client id in `config/thuis.env`
    (`THUIS_OIDC_CLIENT_ID=...`) and the client secret in
    `config/secrets/oidc_client_secret` (no newline needed):
@@ -309,13 +323,28 @@ restored once" is done.
    `THUIS_OIDC_CLIENT_SECRET_FILE` and `THUIS_OIDC_INTERNAL_URL`
    (`http://pocket-id:1411`, so the server reads Pocket ID's discovery
    document over the internal network). Restart the app.
-4. Optional: let invites create the newcomer's Pocket ID account. In Pocket
-   ID, Administration > API keys, make a key with `users:write` and
-   `users:login-codes`, write it to `config/secrets/pocket_id_api_key` the
-   same way, and set `THUIS_POCKET_ID_API=on` in `thuis.env`. Without it,
-   you create the account in Pocket ID by hand (CONVENTIONS.md, identity
-   notes).
-5. Optional, for push notifications on the iPhone: an APNs key (.p8) from
+4. **[you, NAS + browser]** Link your own Thuis account (made in step 9)
+   to your Pocket ID account: make an invite for yourself and open it in
+   the browser where you are signed in to Pocket ID (or on the iPhone):
+
+   ```sh
+   sudo docker exec ix-thuis-app-thuis-api-1 thuis admin invite --user <your user id from step 9>
+   ```
+
+   Pocket ID signs you in (with the passkey, or at once if its session is
+   still open) and Thuis binds the two accounts. An invite for an existing
+   person never makes a Pocket ID account, also with step 5 on; that is
+   only for newcomers invited by name.
+5. Optional: let invites create the newcomer's Pocket ID account. In Pocket
+   ID, My account > Developers > API keys > Create API key (the "API keys"
+   feature from step 1 must be on): permissions **Custom**, with Users
+   **Write** and Login codes **Allow**, everything else None; pick an
+   expiry date and put it in your calendar, because invites stop creating
+   accounts when it runs out (Rotate, with no grace period, makes a new
+   value). Write it to `config/secrets/pocket_id_api_key` the same way and
+   set `THUIS_POCKET_ID_API=on` in `thuis.env`. Without it, you create the
+   account in Pocket ID by hand (CONVENTIONS.md, identity notes).
+6. Optional, for push notifications on the iPhone: an APNs key (.p8) from
    the Apple developer account into `config/secrets/apns_key.p8`, and
    `THUIS_APNS_KEY_ID`, `THUIS_APNS_TEAM_ID` and `THUIS_APNS_TOPIC` (the
    app's bundle id) in `thuis.env`. Without them notifications are kept in
