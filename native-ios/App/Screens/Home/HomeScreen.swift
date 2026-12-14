@@ -269,7 +269,7 @@ struct HomeScreen: View {
             case .noResults:
                 EmptyStateView(
                     title: L10n.Search.None.title(query: home.trimmedQuery),
-                    message: L10n.Search.None.body,
+                    message: L10n.Locations.searchNoneBody,
                     glyph: .search,
                     secondary: StateAction(label: L10n.Search.None.add(query: home.trimmedQuery), glyph: .plus, identifier: "search-add-missing") {
                         app.router.present(.addItem(AddParams(name: home.trimmedQuery)))

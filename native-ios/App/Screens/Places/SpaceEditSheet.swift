@@ -38,7 +38,7 @@ struct SpaceEditSheet: View {
                 ScreenFrame(.modal) { Color.clear }
             }
         }
-        .navigationTitle(L10n.SpaceForm.editTitle)
+        .navigationTitle(L10n.Locations.Form.editTitle)
         .navigationBarTitleDisplayMode(.inline)
         // A container element: an identifier on the plain stack would replace every child's own.
         .accessibilityElement(children: .contain)
@@ -131,7 +131,7 @@ private struct SpaceEditForm: View {
                 )
                 Section {
                     PlacesDeleteRow(
-                        label: L10n.SpaceForm.delete,
+                        label: L10n.Locations.Form.delete,
                         hint: L10n.SpaceForm.deleteHint,
                         isLoading: model.isDeleting,
                         isDisabled: model.isDeleteDisabled,

@@ -39,7 +39,7 @@ struct ShellModalSwapTests {
         let garage = try #require(try await app.repositories.spaces.listWithCounts().first { $0.name == "Garage" })
 
         app.router.present(.sheet(.spaceNew(request: nil)))
-        await ShellTestWait.until("New space up") { presentedTitle(host) == L10n.SpaceForm.newTitle }
+        await ShellTestWait.until("New space up") { presentedTitle(host) == L10n.Locations.Form.newTitle }
         try await Task.sleep(for: .milliseconds(600))
 
         // Closed, then the next form opened while the first is still animating away.

@@ -24,7 +24,7 @@ struct SearchButton: View {
 // DEBUG only (previews, the demo, tests): kept out of Release builds.
 #Preview {
     NavigationStack {
-        Text(L10n.Spaces.title)
+        Text(L10n.Locations.title)
             .toolbar { ToolbarItem { SearchButton() } }
     }
     .environment(AppContainer.preview())

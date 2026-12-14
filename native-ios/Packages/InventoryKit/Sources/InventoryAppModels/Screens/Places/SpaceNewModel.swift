@@ -166,7 +166,7 @@ public final class SpaceNewModel {
     /// Create space, or Return in the name (RN `createCustom`). A blank name asks for one.
     public func createCustom() async {
         guard EntityText.hasText(values.name) else {
-            nameError = L10n.SpaceForm.nameRequired
+            nameError = L10n.Locations.Form.nameRequired
             nameFocusRequests += 1
             return
         }

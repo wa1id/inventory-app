@@ -102,7 +102,7 @@ public enum SpaceSetup {
 
     /// The space delete confirm's body: everything that goes with it (RN `spaceDeleteBody`).
     public static func spaceDeleteBody(containerCount: Int, itemCount: Int, labels: Int) -> String {
-        if containerCount == 0 && itemCount == 0 && labels == 0 { return L10n.SpaceForm.deleteEmpty }
+        if containerCount == 0 && itemCount == 0 && labels == 0 { return L10n.Locations.Form.deleteEmpty }
         return L10n.SpaceForm.deleteBody(containers: containerCount, items: itemCount, labels: labels)
     }
 

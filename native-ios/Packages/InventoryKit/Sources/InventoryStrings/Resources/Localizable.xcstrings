@@ -188,7 +188,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opent de ruimte"
+            "value" : "Opent de locatie"
           }
         }
       }
@@ -392,7 +392,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont elke ruimte en opbergplek"
+            "value" : "Toont elke locatie en opbergplek"
           }
         }
       }
@@ -2711,7 +2711,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naar Ruimtes"
+            "value" : "Naar Locaties"
           }
         }
       }
@@ -2950,7 +2950,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In %@. Opent de ruimte."
+            "value" : "In %@. Opent de locatie."
           }
         }
       }
@@ -3855,7 +3855,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimte"
+            "value" : "Locatie"
           }
         }
       }
@@ -5352,7 +5352,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze ruimte zit niet meer in het huishouden"
+            "value" : "Deze locatie zit niet meer in het huishouden"
           }
         }
       }
@@ -6353,7 +6353,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een ruimte."
+            "value" : "Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een locatie."
           }
         }
       }
@@ -6387,7 +6387,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Begin met een ruimte"
+            "value" : "Begin met een locatie"
           }
         }
       }
@@ -6604,13 +6604,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ruimte"
+                      "value" : "%arg locatie"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ruimtes"
+                      "value" : "%arg locaties"
                     }
                   }
                 }
@@ -6872,7 +6872,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De ruimtes, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven."
+            "value" : "De locaties, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven."
           }
         }
       }
@@ -6980,13 +6980,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ruimte"
+                      "value" : "%arg locatie"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg ruimtes"
+                      "value" : "%arg locaties"
                     }
                   }
                 }
@@ -11611,6 +11611,604 @@
         }
       }
     },
+    "locations.count" : {
+      "comment" : "Native only (native/places.ts). Arguments: spaces (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld location"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld locations"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld locatie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld locaties"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "locations.crumbA11y" : {
+      "comment" : "Native only (native/places.ts). Arguments: space (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@. Opens the location."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@. Opent de locatie."
+          }
+        }
+      }
+    },
+    "locations.elsewhereHint" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows every location and container"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont elke locatie en opbergplek"
+          }
+        }
+      }
+    },
+    "locations.form.create" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie maken"
+          }
+        }
+      }
+    },
+    "locations.form.delete" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete location…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie verwijderen…"
+          }
+        }
+      }
+    },
+    "locations.form.deleteEmpty" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This location is empty."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze locatie is leeg."
+          }
+        }
+      }
+    },
+    "locations.form.editTitle" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie bewerken"
+          }
+        }
+      }
+    },
+    "locations.form.nameRequired" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the location a name."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de locatie een naam."
+          }
+        }
+      }
+    },
+    "locations.form.newTitle" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe locatie"
+          }
+        }
+      }
+    },
+    "locations.form.previewLabel" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Locations it looks like this"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo ziet het eruit bij Locaties"
+          }
+        }
+      }
+    },
+    "locations.form.previewNew" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe locatie"
+          }
+        }
+      }
+    },
+    "locations.label" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie"
+          }
+        }
+      }
+    },
+    "locations.newLocation" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe locatie"
+          }
+        }
+      }
+    },
+    "locations.opens" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de locatie"
+          }
+        }
+      }
+    },
+    "locations.pickerFilter" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container, location or code"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opbergplek, locatie of code"
+          }
+        }
+      }
+    },
+    "locations.pickerNoneAction" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New location…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe locatie…"
+          }
+        }
+      }
+    },
+    "locations.pickerNoneBody" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make one in a location first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak er eerst een in een locatie."
+          }
+        }
+      }
+    },
+    "locations.searchNoneBody" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try fewer letters, the name of a location or container, or the code written on a box label, like BOX-7K2M."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
+          }
+        }
+      }
+    },
+    "locations.searchPlaces" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations and containers"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties en opbergplekken"
+          }
+        }
+      }
+    },
+    "locations.start.action" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your first location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak je eerste locatie"
+          }
+        }
+      }
+    },
+    "locations.start.body" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A location is a room or area where you keep things, like a garage, a loft or a kitchen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
+          }
+        }
+      }
+    },
+    "locations.start.title" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with a location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin met een locatie"
+          }
+        }
+      }
+    },
+    "locations.summary" : {
+      "comment" : "Native only (native/places.ts). Arguments: spaces (count), containers (count), items (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$#@spaces@, %2$#@containers@ and %3$#@items@."
+          },
+          "substitutions" : {
+            "containers" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg container"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg containers"
+                    }
+                  }
+                }
+              }
+            },
+            "items" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            },
+            "spaces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg location"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg locations"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$#@spaces@, %2$#@containers@ en %3$#@items@."
+          },
+          "substitutions" : {
+            "containers" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg opbergplek"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg opbergplekken"
+                    }
+                  }
+                }
+              }
+            },
+            "items" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            },
+            "spaces" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg locatie"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg locaties"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "locations.tab" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties"
+          }
+        }
+      }
+    },
+    "locations.title" : {
+      "comment" : "Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties"
+          }
+        }
+      }
+    },
     "move.alreadyMoved" : {
       "comment" : "Arguments: container (text).",
       "extractionState" : "manual",
@@ -12451,7 +13049,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opbergplek, ruimte of code"
+            "value" : "Opbergplek, locatie of code"
           }
         }
       }
@@ -12574,7 +13172,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe ruimte…"
+            "value" : "Nieuwe locatie…"
           }
         }
       }
@@ -12591,7 +13189,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maak er eerst een in een ruimte."
+            "value" : "Maak er eerst een in een locatie."
           }
         }
       }
@@ -12966,7 +13564,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijder je een item, de opbergplek of de ruimte, dan wordt ook het fotobestand van deze telefoon verwijderd."
+            "value" : "Verwijder je een item, de opbergplek of de locatie, dan wordt ook het fotobestand van deze telefoon verwijderd."
           }
         }
       }
@@ -13121,7 +13719,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimtes, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk."
+            "value" : "Locaties, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk."
           }
         }
       }
@@ -13138,7 +13736,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimtes, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon."
+            "value" : "Locaties, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon."
           }
         }
       }
@@ -15176,7 +15774,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probeer minder letters, de naam van een ruimte of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
+            "value" : "Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
           }
         }
       }
@@ -15211,7 +15809,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimtes en opbergplekken"
+            "value" : "Locaties en opbergplekken"
           }
         }
       }
@@ -16105,7 +16703,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimte maken"
+            "value" : "Locatie maken"
           }
         }
       }
@@ -16140,7 +16738,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimte verwijderen…"
+            "value" : "Locatie verwijderen…"
           }
         }
       }
@@ -16401,7 +16999,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze ruimte is leeg."
+            "value" : "Deze locatie is leeg."
           }
         }
       }
@@ -16508,7 +17106,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimte bewerken"
+            "value" : "Locatie bewerken"
           }
         }
       }
@@ -16576,7 +17174,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geef de ruimte een naam."
+            "value" : "Geef de locatie een naam."
           }
         }
       }
@@ -16594,7 +17192,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe ruimte"
+            "value" : "Nieuwe locatie"
           }
         }
       }
@@ -16684,7 +17282,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Maakt de ruimte meteen aan."
+            "value" : "%@. Maakt de locatie meteen aan."
           }
         }
       }
@@ -16792,7 +17390,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zo ziet het eruit op het tabblad Ruimtes"
+            "value" : "Zo ziet het eruit op het tabblad Locaties"
           }
         }
       }
@@ -16828,7 +17426,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe ruimte"
+            "value" : "Nieuwe locatie"
           }
         }
       }
@@ -16930,13 +17528,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ruimte"
+                  "value" : "%lld locatie"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ruimtes"
+                  "value" : "%lld locaties"
                 }
               }
             }
@@ -16991,7 +17589,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe ruimte"
+            "value" : "Nieuwe locatie"
           }
         }
       }
@@ -17025,7 +17623,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opbergplekken zijn de dozen, lades en planken in deze ruimte. Voeg de eerste toe en leg er dan items in."
+            "value" : "Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in."
           }
         }
       }
@@ -17060,7 +17658,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maak je eerste ruimte"
+            "value" : "Maak je eerste locatie"
           }
         }
       }
@@ -17077,7 +17675,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een ruimte is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
+            "value" : "Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
           }
         }
       }
@@ -17111,7 +17709,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Begin met een ruimte"
+            "value" : "Begin met een locatie"
           }
         }
       }
@@ -17128,7 +17726,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimtes"
+            "value" : "Locaties"
           }
         }
       }
@@ -17615,7 +18213,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruimtes"
+            "value" : "Locaties"
           }
         }
       }

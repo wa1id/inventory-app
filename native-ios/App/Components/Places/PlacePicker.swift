@@ -38,7 +38,7 @@ struct PlacePicker<Notice: View>: View {
     var allowsNewContainer: Bool?
     /// Focus the filter on arrival; only in `open` by default.
     var autoFocusesFilter: Bool?
-    var placeholder: String = L10n.Picker.filter
+    var placeholder: String = L10n.Locations.pickerFilter
     /// What the filter holds on arrival (the gallery and tests; screens start empty).
     var initialQuery = ""
     /// The row showing a spinner while the pick saves (the drop zone's is its container id); the
@@ -146,9 +146,9 @@ struct PlacePicker<Notice: View>: View {
                 Section {
                     EmptyStateView(
                         title: L10n.Picker.None.title,
-                        message: L10n.Picker.None.body,
+                        message: L10n.Locations.pickerNoneBody,
                         glyph: .box,
-                        primary: StateAction(label: L10n.Picker.None.action, identifier: "move-no-containers") {
+                        primary: StateAction(label: L10n.Locations.pickerNoneAction, identifier: "move-no-containers") {
                             guard !locked else { return }
                             onNewSpace()
                         }
@@ -322,7 +322,7 @@ extension PlacePicker where Notice == EmptyView {
         showsDropZone: Bool = false,
         allowsNewContainer: Bool? = nil,
         autoFocusesFilter: Bool? = nil,
-        placeholder: String = L10n.Picker.filter,
+        placeholder: String = L10n.Locations.pickerFilter,
         initialQuery: String = "",
         busyId: String? = nil,
         onPick: @escaping (PickedPlace) -> Void,

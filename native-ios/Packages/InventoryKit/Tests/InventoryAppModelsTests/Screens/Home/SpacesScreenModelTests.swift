@@ -43,8 +43,8 @@ struct SpacesScreenModelTests {
         await appear(model)
         #expect(model.placeholder == nil)
         #expect(model.spaces.map(\.id) == ["Attic", "Garage"])
-        #expect(model.subtitle == L10n.Spaces.count(spaces: 2))
-        #expect(model.subtitle == "2 spaces")
+        #expect(model.subtitle == L10n.Locations.count(spaces: 2))
+        #expect(model.subtitle == "2 locations")
         #expect(model.showsNewSpaceRow)
     }
 

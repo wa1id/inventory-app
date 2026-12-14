@@ -29,7 +29,7 @@ struct SpaceNewSheet: View {
                 ScreenFrame(.modal) { Color.clear }
             }
         }
-        .navigationTitle(L10n.SpaceForm.newTitle)
+        .navigationTitle(L10n.Locations.Form.newTitle)
         .navigationBarTitleDisplayMode(.inline)
         // A container element: an identifier on the plain stack would replace every child's own.
         .accessibilityElement(children: .contain)
@@ -121,7 +121,7 @@ private struct SpaceNewForm: View {
                     nameError: model.nameError,
                     onSubmit: create,
                     // A new space has nothing to count yet.
-                    previewMeta: L10n.SpaceForm.previewNew,
+                    previewMeta: L10n.Locations.Form.previewNew,
                     focus: $focus,
                     heading: L10n.SpaceForm.yourOwn
                 )
@@ -129,7 +129,7 @@ private struct SpaceNewForm: View {
         } bottomBar: {
             BottomBar {
                 LoadingButton(
-                    label: L10n.SpaceForm.create,
+                    label: L10n.Locations.Form.create,
                     isLoading: model.isCreatingCustom,
                     isDisabled: model.isCreateDisabled,
                     fullWidth: true,

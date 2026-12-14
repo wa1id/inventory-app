@@ -30,9 +30,9 @@ struct HomeListHouseholdCountsTests {
 
     @Test("reads as one sentence")
     func oneSentence() {
-        #expect(L10n.Home.summary(spaces: 5, containers: 13, items: 45) == "5 spaces, 13 containers and 45 items.")
-        #expect(L10n.Home.summary(spaces: 1, containers: 1, items: 1) == "1 space, 1 container and 1 item.")
-        #expect(HomeList.HouseholdCounts(spaces: 5, containers: 13, items: 45).summary == "5 spaces, 13 containers and 45 items.")
+        #expect(L10n.Locations.summary(spaces: 5, containers: 13, items: 45) == "5 locations, 13 containers and 45 items.")
+        #expect(L10n.Locations.summary(spaces: 1, containers: 1, items: 1) == "1 location, 1 container and 1 item.")
+        #expect(HomeList.HouseholdCounts(spaces: 5, containers: 13, items: 45).summary == "5 locations, 13 containers and 45 items.")
     }
 
     @Test("counts spaces.listWithCounts rows the same way")
@@ -170,7 +170,7 @@ struct HomeListResultEntriesTests {
         #expect(kinds(entries) == [.summary, .title, .item, .item, .title, .place, .place, .title, .item, .item])
         #expect(entries[0] == .summary(text: "4 items and 2 places found"))
         let titles = titles(entries)
-        #expect(titles.map { $0.0 } == ["Items", "Spaces and containers", "Kept in those places"])
+        #expect(titles.map { $0.0 } == ["Items", "Locations and containers", "Kept in those places"])
         #expect(titles.map { $0.2 } == [true, false, false])
     }
 
@@ -205,7 +205,7 @@ struct HomeListResultEntriesTests {
             refreshFailed: false)
         #expect(kinds(entries) == [.summary, .title, .place, .title, .item])
         let titles = titles(entries)
-        #expect(titles.first?.0 == "Spaces and containers")
+        #expect(titles.first?.0 == "Locations and containers")
         #expect(titles.first?.2 == true)
         #expect(entries[0] == .summary(text: "1 item and 1 place found"))
     }
@@ -218,7 +218,7 @@ struct HomeListResultEntriesTests {
         #expect(kinds(entries) == [.title, .place])
         let titles = titles(entries)
         #expect(titles.count == 1)
-        #expect(titles.first?.0 == "Spaces and containers")
+        #expect(titles.first?.0 == "Locations and containers")
         #expect(titles.first?.1 == 1)
         #expect(titles.first?.2 == true)
     }

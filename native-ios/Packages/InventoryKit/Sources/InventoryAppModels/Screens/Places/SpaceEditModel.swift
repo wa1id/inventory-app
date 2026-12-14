@@ -165,7 +165,7 @@ public final class SpaceEditModel {
     public func save() async {
         guard busy == nil else { return }
         guard EntityText.hasText(values.name) else {
-            nameError = L10n.SpaceForm.nameRequired
+            nameError = L10n.Locations.Form.nameRequired
             nameFocusRequests += 1
             return
         }

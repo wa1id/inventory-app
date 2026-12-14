@@ -29,7 +29,7 @@ public enum AppTab: String, Sendable, Hashable, CaseIterable {
     public var title: String {
         switch self {
         case .home: L10n.Tabs.home
-        case .spaces: L10n.Tabs.spaces
+        case .spaces: L10n.Locations.tab
         case .add: L10n.Tabs.add
         case .scan: L10n.Tabs.scan
         case .dropZone: L10n.Tabs.dropZone

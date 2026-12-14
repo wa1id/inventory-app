@@ -137,6 +137,6 @@ struct FoundationPlacePickerHostTests {
             host.window.shellDescendants.contains { $0 is UISearchTextField }
         }
         let field = host.window.shellDescendants.compactMap { $0 as? UISearchTextField }.first
-        #expect(field?.placeholder == L10n.Picker.filter)
+        #expect(field?.placeholder == L10n.Locations.pickerFilter)
     }
 }

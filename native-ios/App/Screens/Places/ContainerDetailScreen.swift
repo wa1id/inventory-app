@@ -293,7 +293,7 @@ private struct ContainerSpaceCrumb: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: L10n.Container.crumbA11y(space: crumb.name)))
+        .accessibilityLabel(Text(verbatim: L10n.Locations.crumbA11y(space: crumb.name)))
         .accessibilityAddTraits(.isLink)
         .accessibilityRemoveTraits(.isButton)
         .accessibilityIdentifier("container-space")

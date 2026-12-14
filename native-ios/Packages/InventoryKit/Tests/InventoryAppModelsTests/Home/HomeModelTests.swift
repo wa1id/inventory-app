@@ -79,7 +79,7 @@ struct HomeModelTests {
         let harness = Harness()
         await harness.appear()
         #expect(harness.model.entries.map(\.kind) == [.field, .notice, .title, .item])
-        #expect(harness.model.summaryLine == "1 space, 4 containers and 21 items.")
+        #expect(harness.model.summaryLine == "1 location, 4 containers and 21 items.")
         #expect(harness.model.whereLine == L10n.Connection.local)
         #expect(harness.model.title == L10n.Home.title)
         #expect(!harness.model.paired)
@@ -363,7 +363,7 @@ struct HomeModelTests {
         await model.spaces.readTask?.value
         await model.recent.readTask?.value
         await model.dropZone.query.readTask?.value
-        #expect(model.summaryLine == "1 space, 1 container and 1 item.")
+        #expect(model.summaryLine == "1 location, 1 container and 1 item.")
         #expect(model.recentRows?.map(\.item.name) == ["Drill"])
     }
 }

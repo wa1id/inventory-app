@@ -197,7 +197,7 @@ private struct ContainerEditForm: View {
                         )
                     },
                     selection: Binding(get: { model.values.spaceId }, set: { model.setSpace($0) }),
-                    accessibilityLabel: L10n.ContainerForm.spaceLabel
+                    accessibilityLabel: L10n.Locations.label
                 )
             case .failed(let copy):
                 BannerView(
@@ -212,7 +212,7 @@ private struct ContainerEditForm: View {
                     .listRowInsets(EdgeInsets())
             }
         } header: {
-            Text(verbatim: L10n.ContainerForm.spaceLabel)
+            Text(verbatim: L10n.Locations.label)
         }
     }
 

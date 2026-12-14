@@ -844,6 +844,31 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "labelEditor.problems.renderTimeout": return L10n.LabelEditor.Problems.renderTimeout
     case "labelEditor.problems.renderBusy": return L10n.LabelEditor.Problems.renderBusy
     case "labelEditor.problems.renderUnavailable": return L10n.LabelEditor.Problems.renderUnavailable
+    case "locations.tab": return L10n.Locations.tab
+    case "locations.title": return L10n.Locations.title
+    case "locations.count": return L10n.Locations.count(spaces: try args.int(0))
+    case "locations.summary": return L10n.Locations.summary(spaces: try args.int(0), containers: try args.int(1), items: try args.int(2))
+    case "locations.newLocation": return L10n.Locations.newLocation
+    case "locations.opens": return L10n.Locations.opens
+    case "locations.crumbA11y": return L10n.Locations.crumbA11y(space: try args.string(0))
+    case "locations.label": return L10n.Locations.label
+    case "locations.pickerFilter": return L10n.Locations.pickerFilter
+    case "locations.pickerNoneBody": return L10n.Locations.pickerNoneBody
+    case "locations.pickerNoneAction": return L10n.Locations.pickerNoneAction
+    case "locations.searchPlaces": return L10n.Locations.searchPlaces
+    case "locations.searchNoneBody": return L10n.Locations.searchNoneBody
+    case "locations.elsewhereHint": return L10n.Locations.elsewhereHint
+    case "locations.start.title": return L10n.Locations.Start.title
+    case "locations.start.body": return L10n.Locations.Start.body
+    case "locations.start.action": return L10n.Locations.Start.action
+    case "locations.form.newTitle": return L10n.Locations.Form.newTitle
+    case "locations.form.editTitle": return L10n.Locations.Form.editTitle
+    case "locations.form.nameRequired": return L10n.Locations.Form.nameRequired
+    case "locations.form.previewLabel": return L10n.Locations.Form.previewLabel
+    case "locations.form.previewNew": return L10n.Locations.Form.previewNew
+    case "locations.form.create": return L10n.Locations.Form.create
+    case "locations.form.delete": return L10n.Locations.Form.delete
+    case "locations.form.deleteEmpty": return L10n.Locations.Form.deleteEmpty
     case "returns.tabTitle": return L10n.Returns.tabTitle
     case "thuis.appName": return L10n.Thuis.appName
     case "thuis.opening": return L10n.Thuis.opening

@@ -70,7 +70,7 @@ struct LocationLine: View {
         } else {
             WrappingHStack(horizontalSpacing: 6, verticalSpacing: 2) {
                 SpacePip(color: place.spaceColor, size: size.pip)
-                name(place.spaceName, link: links?.openSpace, hint: L10n.A11y.opensSpace, identifier: "where-space")
+                name(place.spaceName, link: links?.openSpace, hint: L10n.Locations.opens, identifier: "where-space")
                 if showsContainer {
                     Text(verbatim: "›")
                         .textRole(size.role, header: false)

@@ -65,7 +65,7 @@ struct HomeSectionsTests {
         #expect(kinds(sections) == [
             "refreshFailed",
             "rows:\(L10n.Search.items)",
-            "rows:\(L10n.Search.places)",
+            "rows:\(L10n.Locations.searchPlaces)",
             "rows:\(L10n.Search.keptInThose)",
         ])
         #expect(sections[1].summary == L10n.Search.summary(items: 3, places: 2))
@@ -98,7 +98,7 @@ struct HomeSectionsTests {
         let results = Fixtures.results([Fixtures.hit("a")], [Fixtures.place("p1")])
         let body = HomeDerivation.searchBody(pending: true, results: results, cause: nil, dim: true, mountSkeleton: true, connectionIsOnline: true)
         let sections = HomeSections.sections([.field] + body)
-        #expect(kinds(sections) == ["status:searching", "rows:\(L10n.Search.items)", "rows:\(L10n.Search.places)"])
+        #expect(kinds(sections) == ["status:searching", "rows:\(L10n.Search.items)", "rows:\(L10n.Locations.searchPlaces)"])
         #expect(sections[1].summary == L10n.Search.summary(items: 1, places: 1))
     }
 

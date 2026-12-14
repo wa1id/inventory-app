@@ -5,7 +5,7 @@
  * entry stops the script) and writes the `nl` localisation of each catalog key.
  *
  * Wording: informal (je/jij), short and plain, like the English. The words the
- * app keeps to: ruimte (space), opbergplek (container), item, wachtrij (drop
+ * app keeps to: locatie (a room or area: build 18's space), ruimte (a Thuis space), opbergplek (container), item, wachtrij (drop
  * zone), opbergen (to file), huishouden, thuisserver, QR-label, sticker,
  * labelcode, back-up, herstelcode, Snelfoto (Quick Snap). Typographic quotes
  * and apostrophes (“…”, ’), as in the English.
@@ -29,7 +29,7 @@ function list(parts: readonly string[]): string {
 
 const items = (count: number) => n(count, 'item', 'items');
 const places = (count: number) => n(count, 'opbergplek', 'opbergplekken');
-const rooms = (count: number) => n(count, 'ruimte', 'ruimtes');
+const rooms = (count: number) => n(count, 'locatie', 'locaties');
 const photos = (count: number) => n(count, 'foto', 'foto’s');
 
 /** What src/i18n/format.ts holds for English: relative times and the date locale. */
@@ -59,14 +59,14 @@ export const strings = {
     undo: 'Ongedaan maken',
     view: 'Bekijken',
     goToHome: 'Naar Start',
-    goToSpaces: 'Naar Ruimtes',
+    goToSpaces: 'Naar Locaties',
     goBack: 'Terug',
     findAnything: 'Zoek wat je wilt',
     clearSearch: 'Zoekveld wissen',
   },
   tabs: {
     home: 'Start',
-    spaces: 'Ruimtes',
+    spaces: 'Locaties',
     add: 'Toevoegen',
     addA11y: 'Een item toevoegen',
     addHint: 'Houd ingedrukt voor Snelfoto',
@@ -91,7 +91,7 @@ export const strings = {
     searchHousehold: 'Zoek in het huishouden',
     searchHint: 'Opent Start met het toetsenbord klaar',
     opensItem: 'Opent het item.',
-    opensSpace: 'Opent de ruimte',
+    opensSpace: 'Opent de locatie',
     opensContainer: 'Opent de opbergplek',
     whereItIs: 'Waar het ligt',
     loading: 'Laden…',
@@ -195,7 +195,7 @@ export const strings = {
     gone: 'Dit item is weg, dus het aantal is niet opgeslagen.',
   },
   picker: {
-    filter: 'Opbergplek, ruimte of code',
+    filter: 'Opbergplek, locatie of code',
     filterA11y: 'Zoek een opbergplek',
     recent: 'Recent',
     dropZone: 'Wachtrij',
@@ -209,8 +209,8 @@ export const strings = {
     noMatch: (query: string) => `Geen opbergplek komt overeen met “${query}”.`,
     none: {
       title: 'Er zijn nog geen opbergplekken',
-      body: 'Maak er eerst een in een ruimte.',
-      action: 'Nieuwe ruimte…',
+      body: 'Maak er eerst een in een locatie.',
+      action: 'Nieuwe locatie…',
     },
   },
   forms: {
@@ -245,7 +245,7 @@ export const strings = {
     },
     gone: {
       item: 'Dit item is weg',
-      space: 'Deze ruimte zit niet meer in het huishouden',
+      space: 'Deze locatie zit niet meer in het huishouden',
       container: 'Deze opbergplek zit niet meer in het huishouden',
       body: 'Het is verwijderd, waarschijnlijk op een andere telefoon. Verder is er niets veranderd.',
     },
@@ -362,9 +362,9 @@ export const strings = {
     empty: {
       unpaired: {
         title: 'Hier is nog niets opgeslagen',
-        body: 'Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een ruimte.',
+        body: 'Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een locatie.',
         join: 'Aansluiten bij je huishouden',
-        start: 'Begin met een ruimte',
+        start: 'Begin met een locatie',
       },
       paired: {
         titleIn: (household: string) => `In ${household} is nog niets opgeslagen`,
@@ -389,7 +389,7 @@ export const strings = {
             ].filter(Boolean),
           )} gevonden`,
     items: 'Items',
-    places: 'Ruimtes en opbergplekken',
+    places: 'Locaties en opbergplekken',
     keptInThose: 'Bewaard op die plekken',
     total: (name: string, count: number, places: number) =>
       `“${name}”: ×${count} op ${places} plekken`,
@@ -399,7 +399,7 @@ export const strings = {
     totalNoneIn: (places: number) => `op alle ${places} plekken`,
     none: {
       title: (query: string) => `Niets met de naam “${query}”`,
-      body: 'Probeer minder letters, de naam van een ruimte of opbergplek, of de code op het label van een doos, zoals BOX-7K2M.',
+      body: 'Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M.',
       add: (query: string) => `“${query}” toevoegen…`,
     },
     failed: 'Het zoeken is niet afgerond',
@@ -414,47 +414,47 @@ export const strings = {
   },
 
   spaces: {
-    title: 'Ruimtes',
+    title: 'Locaties',
     count: (spaces: number) => rooms(spaces),
-    newSpace: 'Nieuwe ruimte',
+    newSpace: 'Nieuwe locatie',
     start: {
-      title: 'Begin met een ruimte',
-      body: 'Een ruimte is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken.',
-      action: 'Maak je eerste ruimte',
+      title: 'Begin met een locatie',
+      body: 'Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken.',
+      action: 'Maak je eerste locatie',
       join: 'Toch aansluiten bij je huishouden',
     },
     edit: (name: string) => `${name} bewerken`,
     newContainer: 'Nieuwe opbergplek',
     noContainers: {
       title: (name: string) => `Nog geen opbergplekken in ${name}`,
-      body: 'Opbergplekken zijn de dozen, lades en planken in deze ruimte. Voeg de eerste toe en leg er dan items in.',
+      body: 'Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in.',
       action: 'Een opbergplek toevoegen',
     },
   },
   spaceForm: {
-    newTitle: 'Nieuwe ruimte',
-    editTitle: 'Ruimte bewerken',
+    newTitle: 'Nieuwe locatie',
+    editTitle: 'Locatie bewerken',
     quickAdd: 'Snel toevoegen',
     yourOwn: 'Zelf bedenken',
     alreadyAdded: 'Al toegevoegd',
-    presetA11y: (name: string) => `${name}. Maakt de ruimte meteen aan.`,
+    presetA11y: (name: string) => `${name}. Maakt de locatie meteen aan.`,
     presetAddedA11y: (name: string) => `${name}. Al toegevoegd.`,
     nameLabel: 'Naam',
     namePlaceholder: 'Bijvoorbeeld Keuken',
-    nameRequired: 'Geef de ruimte een naam.',
+    nameRequired: 'Geef de locatie een naam.',
     previewName: 'Keuken',
-    previewLabel: 'Zo ziet het eruit op het tabblad Ruimtes',
-    previewNew: 'Nieuwe ruimte',
+    previewLabel: 'Zo ziet het eruit op het tabblad Locaties',
+    previewNew: 'Nieuwe locatie',
     iconLabel: 'Pictogram',
     colourLabel: 'Kleur',
-    create: 'Ruimte maken',
+    create: 'Locatie maken',
     save: 'Wijzigingen opslaan',
-    delete: 'Ruimte verwijderen…',
+    delete: 'Locatie verwijderen…',
     deleteHint: 'Vraagt het eerst, en zegt wat er nog meer wordt verwijderd.',
     deleteTitle: (name: string) => `${name} verwijderen?`,
     deleteBody: (containers: number, items: number, labels: number) =>
       `Hiermee verwijder je ook ${list([places(containers), n(items, 'item', 'items')])}${labels ? `, en ontkoppel je ${n(labels, 'QR-label', 'QR-labels')}` : ''}. Dit kan niet ongedaan worden gemaakt.`,
-    deleteEmpty: 'Deze ruimte is leeg.',
+    deleteEmpty: 'Deze locatie is leeg.',
     deleted: (name: string) => `${name} is verwijderd.`,
     alreadyDeleted: (name: string) => `${name} was al verwijderd, waarschijnlijk op een andere telefoon.`,
     deleteFailed: (name: string, offline: boolean) =>
@@ -486,7 +486,7 @@ export const strings = {
     nameLabel: 'Naam',
     namePlaceholder: 'Winterkleren',
     nameHint: 'Laat het leeg en de opbergplek heet zoals zijn labelcode.',
-    spaceLabel: 'Ruimte',
+    spaceLabel: 'Locatie',
     codeStays: (code: string) =>
       `De labelcode blijft ${code}, omdat die op het label is gedrukt.`,
     codeNote: 'Staat op het label, dus verandert nooit.',
@@ -519,7 +519,7 @@ export const strings = {
 
   container: {
     edit: (label: string) => `${label} bewerken`,
-    crumbA11y: (space: string) => `In ${space}. Opent de ruimte.`,
+    crumbA11y: (space: string) => `In ${space}. Opent de locatie.`,
     sub: (type: string, items: number) => `${type} · ${n(items, 'item', 'items')}`,
     qrLinked: 'QR-label',
     qrLinkedA11y: 'QR-label, gekoppeld. Opent het label.',
@@ -697,7 +697,7 @@ export const strings = {
     dropZone: 'Wachtrij',
     sortLater: 'Later opbergen',
     elsewhere: 'Ergens anders…',
-    elsewhereHint: 'Toont elke ruimte en opbergplek',
+    elsewhereHint: 'Toont elke locatie en opbergplek',
     placesFailed: 'Je opbergplekken konden niet worden geladen. De wachtrij werkt nog wel.',
     howMany: 'Hoeveel',
     snapSeveral: 'Meerdere tegelijk fotograferen…',
@@ -893,7 +893,7 @@ export const strings = {
     notNeeded: 'Niet nodig',
     importConfirmTitle: 'De voorraad van deze telefoon naar het huishouden kopiëren?',
     importConfirmBody:
-      'De ruimtes, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven.',
+      'De locaties, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven.',
     importConfirm: 'Kopiëren',
     copied: (items: number, photos: number) =>
       `${n(items, 'item', 'items')} en ${n(photos, 'foto', 'foto’s')} naar het huishouden gekopieerd.`,
@@ -1007,9 +1007,9 @@ export const strings = {
       'De voorraad staat op de thuisserver van je huishouden, en deze telefoon bewaart een kopie van wat hij leest en schrijft. Foto’s staan in de privéopslag van het huishouden, zodat elke telefoon in het huishouden ze kan zien. Voor wijzigingen is een internetverbinding nodig, ook thuis. Andere telefoons in het huishouden zien alles wat je toevoegt.',
     whereTitle: 'Waar je voorraad staat',
     whereBody:
-      'Ruimtes, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk.',
+      'Locaties, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk.',
     whereBodyPaired:
-      'Ruimtes, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon.',
+      'Locaties, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon.',
     backupOff:
       'Back-up staat uit tot je hem aanzet. Doe je dat, dan wordt een kopie van die database en je foto’s geüpload, zodat je ze kunt terughalen als je deze telefoon kwijtraakt of vervangt. Laat je hem uit, dan wordt er niets geüpload en verdwijnt alles als je de app verwijdert.',
     backupOffPaired:
@@ -1035,7 +1035,7 @@ export const strings = {
     photosResized: (maxDimension: number) =>
       `Een foto importeren maakt er een kopie van; het origineel blijft onaangeroerd. Elke foto wordt verkleind tot hooguit ${maxDimension} pixels aan de lange zijde en opnieuw opgeslagen als WebP-afbeelding, samen met een kleine miniatuur voor in lijsten.`,
     photosDeleted:
-      'Verwijder je een item, de opbergplek of de ruimte, dan wordt ook het fotobestand van deze telefoon verwijderd.',
+      'Verwijder je een item, de opbergplek of de locatie, dan wordt ook het fotobestand van deze telefoon verwijderd.',
     suggestionsTitle: 'Fotosuggesties',
     suggestionsSent:
       'Als je een item met een foto toevoegt, wordt die ene afbeelding naar onze dienst gestuurd om een naam, categorie en tags voor te stellen. De suggestie is niet meer dan een suggestie: je kunt haar aanpassen of negeren, en een item opslaan kan altijd zonder.',
@@ -1067,6 +1067,38 @@ export const strings = {
     back: 'Terug',
     joinedTitle: 'Je bent erbij',
     joinedBody: (household: string) => `Alles wat in ${household} is opgeslagen, staat nu op deze telefoon.`,
+  },
+  locations: {
+    tab: 'Locaties',
+    title: 'Locaties',
+    count: (spaces: number) => n(spaces, 'locatie', 'locaties'),
+    summary: (spaces: number, containers: number, items: number) =>
+      `${list([n(spaces, 'locatie', 'locaties'), places(containers), n(items, 'item', 'items')])}.`,
+    newLocation: 'Nieuwe locatie',
+    opens: 'Opent de locatie',
+    crumbA11y: (space: string) => `In ${space}. Opent de locatie.`,
+    label: 'Locatie',
+    pickerFilter: 'Opbergplek, locatie of code',
+    pickerNoneBody: 'Maak er eerst een in een locatie.',
+    pickerNoneAction: 'Nieuwe locatie…',
+    searchPlaces: 'Locaties en opbergplekken',
+    searchNoneBody: 'Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M.',
+    elsewhereHint: 'Toont elke locatie en opbergplek',
+    start: {
+      title: 'Begin met een locatie',
+      body: 'Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken.',
+      action: 'Maak je eerste locatie',
+    },
+    form: {
+      newTitle: 'Nieuwe locatie',
+      editTitle: 'Locatie bewerken',
+      nameRequired: 'Geef de locatie een naam.',
+      previewLabel: 'Zo ziet het eruit bij Locaties',
+      previewNew: 'Nieuwe locatie',
+      create: 'Locatie maken',
+      delete: 'Locatie verwijderen…',
+      deleteEmpty: 'Deze locatie is leeg.',
+    },
   },
   // --- Thuis area: core (native/thuis.ts). Only core edits between these markers. ---
   thuis: {

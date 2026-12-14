@@ -118,7 +118,7 @@ struct PlacesSpaceNewModelTests {
 
         await model.createCustom()
 
-        #expect(model.nameError == "Give the space a name.")
+        #expect(model.nameError == "Give the location a name.")
         #expect(model.nameFocusRequests == 1)
         #expect(await spaces.creates.isEmpty)
         #expect(seams.haptics.played.isEmpty)

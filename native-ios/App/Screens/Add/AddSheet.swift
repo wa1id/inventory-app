@@ -427,7 +427,7 @@ private struct AddSheetContent: View {
             showsChevron: true,
             minHeight: 52,
             accessibilityLabel: L10n.Add.elsewhere,
-            accessibilityHint: L10n.Add.elsewhereHint,
+            accessibilityHint: L10n.Locations.elsewhereHint,
             identifier: "item-where-more"
         ) {
             // A glyph in a slot the width of the tiles above: one text column for the list.

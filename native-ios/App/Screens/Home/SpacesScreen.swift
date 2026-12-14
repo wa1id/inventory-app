@@ -27,14 +27,14 @@ struct SpacesScreen: View {
                 Color.clear
             }
         }
-        .navigationTitle(L10n.Spaces.title)
+        .navigationTitle(L10n.Locations.title)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 SearchButton(identifier: "spaces-search")
                 Button {
                     newSpace()
                 } label: {
-                    Label(L10n.Spaces.newSpace, glyph: .plus)
+                    Label(L10n.Locations.newLocation, glyph: .plus)
                 }
                 .accessibilityIdentifier("spaces-create")
             }
@@ -64,10 +64,10 @@ struct SpacesScreen: View {
                     ErrorStateView(cause: .failed(cause), onRetry: { model.retry() })
                 case .start(let offersJoin):
                     EmptyStateView(
-                        title: L10n.Spaces.Start.title,
-                        message: L10n.Spaces.Start.body,
+                        title: L10n.Locations.Start.title,
+                        message: L10n.Locations.Start.body,
                         glyph: .spaces,
-                        primary: StateAction(label: L10n.Spaces.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() },
+                        primary: StateAction(label: L10n.Locations.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() },
                         // A phone that has not joined may be about to: its household already has spaces.
                         secondary: offersJoin ? StateAction(label: L10n.Spaces.Start.join) { app.router.push(.household) } : nil
                     )
@@ -128,14 +128,14 @@ private struct HomeNewSpaceRow: View {
     let action: () -> Void
 
     var body: some View {
-        ListRow(action: action, minHeight: 48, accessibilityLabel: L10n.Spaces.newSpace, identifier: "spaces-create-row") {
+        ListRow(action: action, minHeight: 48, accessibilityLabel: L10n.Locations.newLocation, identifier: "spaces-create-row") {
             Image(glyph: .plus)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: 56)
         } content: {
-            Text(verbatim: L10n.Spaces.newSpace)
+            Text(verbatim: L10n.Locations.newLocation)
                 .textRole(.name)
         }
     }

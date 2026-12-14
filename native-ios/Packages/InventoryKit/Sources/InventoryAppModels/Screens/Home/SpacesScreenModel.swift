@@ -56,7 +56,7 @@ public final class SpacesScreenModel {
     /// state, which says as much.
     public var subtitle: String? {
         guard let data = query.data, !data.isEmpty else { return nil }
-        return L10n.Spaces.count(spaces: data.count)
+        return L10n.Locations.count(spaces: data.count)
     }
 
     /// "Could not be refreshed" over the old list, unless the connection banner or the

@@ -130,7 +130,7 @@ public enum HomeList {
 
         /// "5 spaces, 13 containers and 45 items." (`L10n.Home.summary`).
         public var summary: String {
-            L10n.Home.summary(spaces: spaces, containers: containers, items: items)
+            L10n.Locations.summary(spaces: spaces, containers: containers, items: items)
         }
     }
 
@@ -283,7 +283,7 @@ public enum HomeList {
             entries += itemEntries(direct.map(\.item), keyPrefix: "item")
         }
         if !places.isEmpty {
-            entries.append(.title(key: "title-places", title: L10n.Search.places, count: places.count, first: first))
+            entries.append(.title(key: "title-places", title: L10n.Locations.searchPlaces, count: places.count, first: first))
             first = false
             entries += places.enumerated().map { index, hit -> Entry in
                 .place(key: "place-\(hit.kind.rawValue)-\(hit.id)", hit: hit, position: Position(index: index, count: places.count))

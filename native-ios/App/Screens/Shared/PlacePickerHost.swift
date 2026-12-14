@@ -38,7 +38,7 @@ struct PlacePickerHost<Notice: View>: View {
     var allowsNewContainer: Bool?
     /// The row showing a spinner while the screen saves the pick; the list is locked meanwhile.
     var busyId: String?
-    var placeholder: String = L10n.Picker.filter
+    var placeholder: String = L10n.Locations.pickerFilter
     /// What the filter holds on arrival.
     var initialQuery = ""
     /// Focus the filter on arrival; nil for the mode's default (only `open`).
@@ -58,7 +58,7 @@ struct PlacePickerHost<Notice: View>: View {
         showsDropZone: Bool = false,
         allowsNewContainer: Bool? = nil,
         busyId: String? = nil,
-        placeholder: String = L10n.Picker.filter,
+        placeholder: String = L10n.Locations.pickerFilter,
         initialQuery: String = "",
         autoFocusesFilter: Bool? = nil,
         @ViewBuilder notice: () -> Notice,
@@ -192,7 +192,7 @@ extension PlacePickerHost where Notice == EmptyView {
         showsDropZone: Bool = false,
         allowsNewContainer: Bool? = nil,
         busyId: String? = nil,
-        placeholder: String = L10n.Picker.filter,
+        placeholder: String = L10n.Locations.pickerFilter,
         initialQuery: String = "",
         autoFocusesFilter: Bool? = nil,
         onPick: @escaping (PickedPlace) -> Void

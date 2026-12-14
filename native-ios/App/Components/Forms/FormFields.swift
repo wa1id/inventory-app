@@ -125,7 +125,7 @@ struct SpaceFields: View {
                 .accessibilityHidden(true)
                 .accessibilityIdentifier("space-row-preview")
             } header: {
-                Text(verbatim: L10n.SpaceForm.previewLabel)
+                Text(verbatim: L10n.Locations.Form.previewLabel)
                     .accessibilityHidden(true)
             }
         }
@@ -307,9 +307,9 @@ struct DropZoneLocked: View {
     FormLayout {
         SaveNotice(copy: SaveNoticeCopy(cause: CocoaError(.fileWriteUnknown), subject: .space))
     } content: {
-        SpaceFields(values: $values, nameError: nil, onSubmit: {}, previewMeta: L10n.SpaceForm.previewNew, focus: $focus)
+        SpaceFields(values: $values, nameError: nil, onSubmit: {}, previewMeta: L10n.Locations.Form.previewNew, focus: $focus)
     } bottomBar: {
-        LoadingButton(label: L10n.SpaceForm.create, fullWidth: true, action: {})
+        LoadingButton(label: L10n.Locations.Form.create, fullWidth: true, action: {})
     }
 }
 

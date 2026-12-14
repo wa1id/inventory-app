@@ -608,6 +608,31 @@
   "link.replaceTitle",
   "link.title",
   "link.titlePlain",
+  "locations.count",
+  "locations.crumbA11y",
+  "locations.elsewhereHint",
+  "locations.form.create",
+  "locations.form.delete",
+  "locations.form.deleteEmpty",
+  "locations.form.editTitle",
+  "locations.form.nameRequired",
+  "locations.form.newTitle",
+  "locations.form.previewLabel",
+  "locations.form.previewNew",
+  "locations.label",
+  "locations.newLocation",
+  "locations.opens",
+  "locations.pickerFilter",
+  "locations.pickerNoneAction",
+  "locations.pickerNoneBody",
+  "locations.searchNoneBody",
+  "locations.searchPlaces",
+  "locations.start.action",
+  "locations.start.body",
+  "locations.start.title",
+  "locations.summary",
+  "locations.tab",
+  "locations.title",
   "move.alreadyMoved",
   "move.alreadyMovedToDropZone",
   "move.failed",
@@ -52999,6 +53024,2269 @@
     {
      "args": [],
      "expected": "This label can’t be opened right now. Try a picture of it, or try again later."
+    }
+   ]
+  },
+  {
+   "path": "locations.tab",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locations"
+    }
+   ]
+  },
+  {
+   "path": "locations.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locations"
+    }
+   ]
+  },
+  {
+   "path": "locations.count",
+   "kind": "function",
+   "params": [
+    "spaces: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 locations"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 locations"
+    }
+   ]
+  },
+  {
+   "path": "locations.summary",
+   "kind": "function",
+   "params": [
+    "spaces: number",
+    "containers: number",
+    "items: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations, 0 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locations, 0 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locations, 0 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locations, 0 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locations, 0 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations, 1 container and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locations, 1 container and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locations, 1 container and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locations, 1 container and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locations, 1 container and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations, 2 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locations, 2 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locations, 2 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locations, 2 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locations, 2 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations, 21 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locations, 21 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locations, 21 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locations, 21 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locations, 21 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locations, 1234 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locations, 1234 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locations, 1234 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locations, 1234 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locations, 1234 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 location, 0 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location, 0 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 location, 0 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 location, 0 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 location, 0 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 location, 1 container and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location, 1 container and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 location, 1 container and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 location, 1 container and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 location, 1 container and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 location, 2 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location, 2 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 location, 2 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 location, 2 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 location, 2 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 location, 21 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location, 21 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 location, 21 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 location, 21 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 location, 21 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 location, 1234 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 location, 1234 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 location, 1234 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 location, 1234 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 location, 1234 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locations, 0 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locations, 0 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations, 0 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locations, 0 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locations, 0 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locations, 1 container and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locations, 1 container and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations, 1 container and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locations, 1 container and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locations, 1 container and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locations, 2 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locations, 2 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations, 2 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locations, 2 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locations, 2 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locations, 21 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locations, 21 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations, 21 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locations, 21 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locations, 21 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locations, 1234 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locations, 1234 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locations, 1234 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locations, 1234 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locations, 1234 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locations, 0 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locations, 0 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locations, 0 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations, 0 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locations, 0 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locations, 1 container and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locations, 1 container and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locations, 1 container and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations, 1 container and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locations, 1 container and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locations, 2 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locations, 2 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locations, 2 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations, 2 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locations, 2 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locations, 21 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locations, 21 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locations, 21 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations, 21 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locations, 21 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locations, 1234 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locations, 1234 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locations, 1234 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locations, 1234 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locations, 1234 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locations, 0 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locations, 0 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locations, 0 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locations, 0 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations, 0 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locations, 1 container and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locations, 1 container and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locations, 1 container and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locations, 1 container and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations, 1 container and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locations, 2 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locations, 2 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locations, 2 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locations, 2 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations, 2 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locations, 21 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locations, 21 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locations, 21 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locations, 21 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations, 21 containers and 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locations, 1234 containers and 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locations, 1234 containers and 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locations, 1234 containers and 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locations, 1234 containers and 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locations, 1234 containers and 1234 items."
+    }
+   ]
+  },
+  {
+   "path": "locations.newLocation",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New location"
+    }
+   ]
+  },
+  {
+   "path": "locations.opens",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opens the location"
+    }
+   ]
+  },
+  {
+   "path": "locations.crumbA11y",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "In Garage. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "In . Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "In Spare “keys” — 100% & <b>*bold*</b>. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "In %@ %1$@ %lld %d %%. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "In Ünïcödé ß İ. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "In 🛋️ Sofa. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "In two\nlines. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "In   padded  . Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "In שלום עולם. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "In مرحبا. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "In Box שלום 12. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "In nul\u0000inside. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "In line para end. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "In ‮right-to-left‬. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "In ́leading mark. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "In back\\slash \"double\" 'single'. Opens the location."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "In %n%s%x%p %. Opens the location."
+    }
+   ]
+  },
+  {
+   "path": "locations.label",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Location"
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerFilter",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Container, location or code"
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerNoneBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Make one in a location first."
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerNoneAction",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New location…"
+    }
+   ]
+  },
+  {
+   "path": "locations.searchPlaces",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locations and containers"
+    }
+   ]
+  },
+  {
+   "path": "locations.searchNoneBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Try fewer letters, the name of a location or container, or the code written on a box label, like BOX-7K2M."
+    }
+   ]
+  },
+  {
+   "path": "locations.elsewhereHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shows every location and container"
+    }
+   ]
+  },
+  {
+   "path": "locations.start.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Start with a location"
+    }
+   ]
+  },
+  {
+   "path": "locations.start.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A location is a room or area where you keep things, like a garage, a loft or a kitchen."
+    }
+   ]
+  },
+  {
+   "path": "locations.start.action",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Create your first location"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.newTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New location"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.editTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Edit location"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.nameRequired",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give the location a name."
+    }
+   ]
+  },
+  {
+   "path": "locations.form.previewLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "In Locations it looks like this"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.previewNew",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New location"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.create",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Create location"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.delete",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Delete location…"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.deleteEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This location is empty."
     }
    ]
   },

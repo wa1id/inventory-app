@@ -358,9 +358,9 @@ struct ComponentsIdentifierTests {
         let found = try await Self.identifiers(List {
             EmptyStateView(
                 title: L10n.Picker.None.title,
-                message: L10n.Picker.None.body,
+                message: L10n.Locations.pickerNoneBody,
                 glyph: .box,
-                primary: StateAction(label: L10n.Picker.None.action, identifier: "move-no-containers") {},
+                primary: StateAction(label: L10n.Locations.pickerNoneAction, identifier: "move-no-containers") {},
                 identifier: "picker-empty"
             )
         })

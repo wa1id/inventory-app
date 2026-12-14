@@ -124,7 +124,7 @@ struct StringsParityTests {
         L10nRuntime.$override.withValue(.init(bundle: bundle, strict: true, log: nil)) {
             #expect(Format.longDate(1_788_350_400_000, timeZone: .gmt) == "2 september 2026")
             #expect(L10n.Item.stampAdded(date: Format.longDate(1_788_350_400_000, timeZone: .gmt)) == "Toegevoegd op 2 september 2026.")
-            #expect(L10n.Home.summary(spaces: 1, containers: 1234, items: 0) == "1 ruimte, 1234 opbergplekken en 0 items.")
+            #expect(L10n.Home.summary(spaces: 1, containers: 1234, items: 0) == "1 locatie, 1234 opbergplekken en 0 items.")
             #expect(L10n.Entities.unnamedContainer(typeName: L10n.Entities.TypeNames.crate) == "Een krat zonder naam")
             #expect(L10n.Rows.addedShort(ago: Format.ago(0, now: 0)) == "Zojuist")
         }

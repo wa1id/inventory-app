@@ -373,9 +373,9 @@ private struct GalleryStatesPage: View {
         VStack(spacing: 0) {
             EmptyStateView(
                 title: L10n.Picker.None.title,
-                message: L10n.Picker.None.body,
+                message: L10n.Locations.pickerNoneBody,
                 glyph: .inbox,
-                primary: StateAction(label: L10n.Picker.None.action, glyph: .plus) {},
+                primary: StateAction(label: L10n.Locations.pickerNoneAction, glyph: .plus) {},
                 secondary: StateAction(label: "Add an item") {}
             )
             Divider()
@@ -396,7 +396,7 @@ private struct GalleryInputsPage: View {
             Form {
                 Section {
                     LabeledTextField(label: L10n.SpaceForm.nameLabel, text: $name, placeholder: L10n.SpaceForm.namePlaceholder, isRequired: true)
-                    LabeledTextField(label: L10n.SpaceForm.nameLabel, text: $name, error: L10n.SpaceForm.nameRequired, isRequired: true)
+                    LabeledTextField(label: L10n.SpaceForm.nameLabel, text: $name, error: L10n.Locations.Form.nameRequired, isRequired: true)
                     LabeledTextField(label: L10n.Forms.tagsLabel, text: $tags, hint: L10n.Forms.tagsHint, isOptional: true, counter: "12 of 26")
                     LabeledTextField(label: L10n.Forms.notesLabel, text: $notes, isMultiline: true)
                 } header: { galleryHeader("Text fields") }.gallerySection("Text fields")
@@ -522,9 +522,9 @@ private struct GallerySpaceFormPage: View {
         FormLayout {
             SaveNotice(copy: SaveNoticeCopy(cause: CocoaError(.fileWriteUnknown), subject: .space), action: BannerAction(label: L10n.Common.tryAgain) {})
         } content: {
-            SpaceFields(values: $values, nameError: L10n.SpaceForm.nameRequired, onSubmit: {}, previewMeta: L10n.SpaceForm.previewNew, focus: $focus)
+            SpaceFields(values: $values, nameError: L10n.Locations.Form.nameRequired, onSubmit: {}, previewMeta: L10n.Locations.Form.previewNew, focus: $focus)
         } bottomBar: {
-            LoadingButton(label: L10n.SpaceForm.create, fullWidth: true, action: {})
+            LoadingButton(label: L10n.Locations.Form.create, fullWidth: true, action: {})
         }
     }
 }

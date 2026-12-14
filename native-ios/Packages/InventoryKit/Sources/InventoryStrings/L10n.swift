@@ -3608,6 +3608,119 @@ public enum L10n {
         }
     }
 
+    /// Rooms are Locations in Thuis (docs/thuis/inventory.md, "Words"): build 18's "space" now means a Thuis space, so every room string says location. These replace build 18's `tabs.spaces`, `spaces.*`, `spaceForm.*` and the other room strings on screen (strings.ts is the React Native app's and stays as it is).
+    public enum Locations {
+        /// Native only (native/places.ts).
+        /// "Locations"
+        public static var tab: String { L10nRuntime.text("locations.tab", "Locations") }
+
+        /// Native only (native/places.ts).
+        /// "Locations"
+        public static var title: String { L10nRuntime.text("locations.title", "Locations") }
+
+        /// Native only (native/places.ts).
+        /// "{spaces} locations"
+        public static func count(spaces: Int) -> String {
+            L10nRuntime.plural("locations.count", one: "%lld location", other: "%lld locations", spaces)
+        }
+
+        /// Native only (native/places.ts).
+        /// "{spaces} locations, {containers} containers and {items} items."
+        public static func summary(spaces: Int, containers: Int, items: Int) -> String {
+            L10nRuntime.substitutions("locations.summary", "%1$#@spaces@, %2$#@containers@ and %3$#@items@.", [.init("spaces", 1, one: "%arg location", other: "%arg locations"), .init("containers", 2, one: "%arg container", other: "%arg containers"), .init("items", 3, one: "%arg item", other: "%arg items")], [spaces, containers, items])
+        }
+
+        /// Native only (native/places.ts).
+        /// "New location"
+        public static var newLocation: String { L10nRuntime.text("locations.newLocation", "New location") }
+
+        /// Native only (native/places.ts).
+        /// "Opens the location"
+        public static var opens: String { L10nRuntime.text("locations.opens", "Opens the location") }
+
+        /// Native only (native/places.ts).
+        /// "In {space}. Opens the location."
+        public static func crumbA11y(space: String) -> String {
+            L10nRuntime.format("locations.crumbA11y", "In %@. Opens the location.", [space])
+        }
+
+        /// Native only (native/places.ts).
+        /// "Location"
+        public static var label: String { L10nRuntime.text("locations.label", "Location") }
+
+        /// Native only (native/places.ts).
+        /// "Container, location or code"
+        public static var pickerFilter: String { L10nRuntime.text("locations.pickerFilter", "Container, location or code") }
+
+        /// Native only (native/places.ts).
+        /// "Make one in a location first."
+        public static var pickerNoneBody: String { L10nRuntime.text("locations.pickerNoneBody", "Make one in a location first.") }
+
+        /// Native only (native/places.ts).
+        /// "New location…"
+        public static var pickerNoneAction: String { L10nRuntime.text("locations.pickerNoneAction", "New location…") }
+
+        /// Native only (native/places.ts).
+        /// "Locations and containers"
+        public static var searchPlaces: String { L10nRuntime.text("locations.searchPlaces", "Locations and containers") }
+
+        /// Native only (native/places.ts).
+        /// "Try fewer letters, the name of a location or container, or the code written on a box label, like BOX-7K2M."
+        public static var searchNoneBody: String { L10nRuntime.text("locations.searchNoneBody", "Try fewer letters, the name of a location or container, or the code written on a box label, like BOX-7K2M.") }
+
+        /// Native only (native/places.ts).
+        /// "Shows every location and container"
+        public static var elsewhereHint: String { L10nRuntime.text("locations.elsewhereHint", "Shows every location and container") }
+
+        public enum Start {
+            /// Native only (native/places.ts).
+            /// "Start with a location"
+            public static var title: String { L10nRuntime.text("locations.start.title", "Start with a location") }
+
+            /// Native only (native/places.ts).
+            /// "A location is a room or area where you keep things, like a garage, a loft or a kitchen."
+            public static var body: String { L10nRuntime.text("locations.start.body", "A location is a room or area where you keep things, like a garage, a loft or a kitchen.") }
+
+            /// Native only (native/places.ts).
+            /// "Create your first location"
+            public static var action: String { L10nRuntime.text("locations.start.action", "Create your first location") }
+        }
+
+        public enum Form {
+            /// Native only (native/places.ts).
+            /// "New location"
+            public static var newTitle: String { L10nRuntime.text("locations.form.newTitle", "New location") }
+
+            /// Native only (native/places.ts).
+            /// "Edit location"
+            public static var editTitle: String { L10nRuntime.text("locations.form.editTitle", "Edit location") }
+
+            /// Native only (native/places.ts).
+            /// "Give the location a name."
+            public static var nameRequired: String { L10nRuntime.text("locations.form.nameRequired", "Give the location a name.") }
+
+            /// Native only (native/places.ts).
+            /// "In Locations it looks like this"
+            public static var previewLabel: String { L10nRuntime.text("locations.form.previewLabel", "In Locations it looks like this") }
+
+            /// Native only (native/places.ts).
+            /// "New location"
+            public static var previewNew: String { L10nRuntime.text("locations.form.previewNew", "New location") }
+
+            /// Native only (native/places.ts).
+            /// "Create location"
+            public static var create: String { L10nRuntime.text("locations.form.create", "Create location") }
+
+            /// Native only (native/places.ts).
+            /// "Delete location…"
+            public static var delete: String { L10nRuntime.text("locations.form.delete", "Delete location…") }
+
+            /// Native only (native/places.ts).
+            /// "This location is empty."
+            public static var deleteEmpty: String { L10nRuntime.text("locations.form.deleteEmpty", "This location is empty.") }
+        }
+    }
+
     public enum Returns {
         /// The Returns tab's title when the server has not sent one. Native only (native/returns.ts).
         /// "Returns"

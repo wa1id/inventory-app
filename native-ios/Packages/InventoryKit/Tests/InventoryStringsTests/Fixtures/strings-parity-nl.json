@@ -109,7 +109,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Naar Ruimtes"
+     "expected": "Naar Locaties"
     }
    ]
   },
@@ -159,7 +159,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimtes"
+     "expected": "Locaties"
     }
    ]
   },
@@ -1819,7 +1819,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Opent de ruimte"
+     "expected": "Opent de locatie"
     }
    ]
   },
@@ -16463,7 +16463,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Opbergplek, ruimte of code"
+     "expected": "Opbergplek, locatie of code"
     }
    ]
   },
@@ -17885,7 +17885,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Maak er eerst een in een ruimte."
+     "expected": "Maak er eerst een in een locatie."
     }
    ]
   },
@@ -17895,7 +17895,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Nieuwe ruimte…"
+     "expected": "Nieuwe locatie…"
     }
    ]
   },
@@ -18570,7 +18570,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Deze ruimte zit niet meer in het huishouden"
+     "expected": "Deze locatie zit niet meer in het huishouden"
     }
    ]
   },
@@ -19594,7 +19594,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes, 0 opbergplekken en 0 items."
+     "expected": "0 locaties, 0 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -19608,7 +19608,7 @@
        "int": 1
       }
      ],
-     "expected": "0 ruimtes, 0 opbergplekken en 1 item."
+     "expected": "0 locaties, 0 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -19622,7 +19622,7 @@
        "int": 2
       }
      ],
-     "expected": "0 ruimtes, 0 opbergplekken en 2 items."
+     "expected": "0 locaties, 0 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -19636,7 +19636,7 @@
        "int": 21
       }
      ],
-     "expected": "0 ruimtes, 0 opbergplekken en 21 items."
+     "expected": "0 locaties, 0 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -19650,7 +19650,7 @@
        "int": 1234
       }
      ],
-     "expected": "0 ruimtes, 0 opbergplekken en 1234 items."
+     "expected": "0 locaties, 0 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -19664,7 +19664,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes, 1 opbergplek en 0 items."
+     "expected": "0 locaties, 1 opbergplek en 0 items."
     },
     {
      "args": [
@@ -19678,7 +19678,7 @@
        "int": 1
       }
      ],
-     "expected": "0 ruimtes, 1 opbergplek en 1 item."
+     "expected": "0 locaties, 1 opbergplek en 1 item."
     },
     {
      "args": [
@@ -19692,7 +19692,7 @@
        "int": 2
       }
      ],
-     "expected": "0 ruimtes, 1 opbergplek en 2 items."
+     "expected": "0 locaties, 1 opbergplek en 2 items."
     },
     {
      "args": [
@@ -19706,7 +19706,7 @@
        "int": 21
       }
      ],
-     "expected": "0 ruimtes, 1 opbergplek en 21 items."
+     "expected": "0 locaties, 1 opbergplek en 21 items."
     },
     {
      "args": [
@@ -19720,7 +19720,7 @@
        "int": 1234
       }
      ],
-     "expected": "0 ruimtes, 1 opbergplek en 1234 items."
+     "expected": "0 locaties, 1 opbergplek en 1234 items."
     },
     {
      "args": [
@@ -19734,7 +19734,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes, 2 opbergplekken en 0 items."
+     "expected": "0 locaties, 2 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -19748,7 +19748,7 @@
        "int": 1
       }
      ],
-     "expected": "0 ruimtes, 2 opbergplekken en 1 item."
+     "expected": "0 locaties, 2 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -19762,7 +19762,7 @@
        "int": 2
       }
      ],
-     "expected": "0 ruimtes, 2 opbergplekken en 2 items."
+     "expected": "0 locaties, 2 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -19776,7 +19776,7 @@
        "int": 21
       }
      ],
-     "expected": "0 ruimtes, 2 opbergplekken en 21 items."
+     "expected": "0 locaties, 2 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -19790,7 +19790,7 @@
        "int": 1234
       }
      ],
-     "expected": "0 ruimtes, 2 opbergplekken en 1234 items."
+     "expected": "0 locaties, 2 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -19804,7 +19804,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes, 21 opbergplekken en 0 items."
+     "expected": "0 locaties, 21 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -19818,7 +19818,7 @@
        "int": 1
       }
      ],
-     "expected": "0 ruimtes, 21 opbergplekken en 1 item."
+     "expected": "0 locaties, 21 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -19832,7 +19832,7 @@
        "int": 2
       }
      ],
-     "expected": "0 ruimtes, 21 opbergplekken en 2 items."
+     "expected": "0 locaties, 21 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -19846,7 +19846,7 @@
        "int": 21
       }
      ],
-     "expected": "0 ruimtes, 21 opbergplekken en 21 items."
+     "expected": "0 locaties, 21 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -19860,7 +19860,7 @@
        "int": 1234
       }
      ],
-     "expected": "0 ruimtes, 21 opbergplekken en 1234 items."
+     "expected": "0 locaties, 21 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -19874,7 +19874,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes, 1234 opbergplekken en 0 items."
+     "expected": "0 locaties, 1234 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -19888,7 +19888,7 @@
        "int": 1
       }
      ],
-     "expected": "0 ruimtes, 1234 opbergplekken en 1 item."
+     "expected": "0 locaties, 1234 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -19902,7 +19902,7 @@
        "int": 2
       }
      ],
-     "expected": "0 ruimtes, 1234 opbergplekken en 2 items."
+     "expected": "0 locaties, 1234 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -19916,7 +19916,7 @@
        "int": 21
       }
      ],
-     "expected": "0 ruimtes, 1234 opbergplekken en 21 items."
+     "expected": "0 locaties, 1234 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -19930,7 +19930,7 @@
        "int": 1234
       }
      ],
-     "expected": "0 ruimtes, 1234 opbergplekken en 1234 items."
+     "expected": "0 locaties, 1234 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -19944,7 +19944,7 @@
        "int": 0
       }
      ],
-     "expected": "1 ruimte, 0 opbergplekken en 0 items."
+     "expected": "1 locatie, 0 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -19958,7 +19958,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte, 0 opbergplekken en 1 item."
+     "expected": "1 locatie, 0 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -19972,7 +19972,7 @@
        "int": 2
       }
      ],
-     "expected": "1 ruimte, 0 opbergplekken en 2 items."
+     "expected": "1 locatie, 0 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -19986,7 +19986,7 @@
        "int": 21
       }
      ],
-     "expected": "1 ruimte, 0 opbergplekken en 21 items."
+     "expected": "1 locatie, 0 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20000,7 +20000,7 @@
        "int": 1234
       }
      ],
-     "expected": "1 ruimte, 0 opbergplekken en 1234 items."
+     "expected": "1 locatie, 0 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20014,7 +20014,7 @@
        "int": 0
       }
      ],
-     "expected": "1 ruimte, 1 opbergplek en 0 items."
+     "expected": "1 locatie, 1 opbergplek en 0 items."
     },
     {
      "args": [
@@ -20028,7 +20028,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte, 1 opbergplek en 1 item."
+     "expected": "1 locatie, 1 opbergplek en 1 item."
     },
     {
      "args": [
@@ -20042,7 +20042,7 @@
        "int": 2
       }
      ],
-     "expected": "1 ruimte, 1 opbergplek en 2 items."
+     "expected": "1 locatie, 1 opbergplek en 2 items."
     },
     {
      "args": [
@@ -20056,7 +20056,7 @@
        "int": 21
       }
      ],
-     "expected": "1 ruimte, 1 opbergplek en 21 items."
+     "expected": "1 locatie, 1 opbergplek en 21 items."
     },
     {
      "args": [
@@ -20070,7 +20070,7 @@
        "int": 1234
       }
      ],
-     "expected": "1 ruimte, 1 opbergplek en 1234 items."
+     "expected": "1 locatie, 1 opbergplek en 1234 items."
     },
     {
      "args": [
@@ -20084,7 +20084,7 @@
        "int": 0
       }
      ],
-     "expected": "1 ruimte, 2 opbergplekken en 0 items."
+     "expected": "1 locatie, 2 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20098,7 +20098,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte, 2 opbergplekken en 1 item."
+     "expected": "1 locatie, 2 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20112,7 +20112,7 @@
        "int": 2
       }
      ],
-     "expected": "1 ruimte, 2 opbergplekken en 2 items."
+     "expected": "1 locatie, 2 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20126,7 +20126,7 @@
        "int": 21
       }
      ],
-     "expected": "1 ruimte, 2 opbergplekken en 21 items."
+     "expected": "1 locatie, 2 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20140,7 +20140,7 @@
        "int": 1234
       }
      ],
-     "expected": "1 ruimte, 2 opbergplekken en 1234 items."
+     "expected": "1 locatie, 2 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20154,7 +20154,7 @@
        "int": 0
       }
      ],
-     "expected": "1 ruimte, 21 opbergplekken en 0 items."
+     "expected": "1 locatie, 21 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20168,7 +20168,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte, 21 opbergplekken en 1 item."
+     "expected": "1 locatie, 21 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20182,7 +20182,7 @@
        "int": 2
       }
      ],
-     "expected": "1 ruimte, 21 opbergplekken en 2 items."
+     "expected": "1 locatie, 21 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20196,7 +20196,7 @@
        "int": 21
       }
      ],
-     "expected": "1 ruimte, 21 opbergplekken en 21 items."
+     "expected": "1 locatie, 21 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20210,7 +20210,7 @@
        "int": 1234
       }
      ],
-     "expected": "1 ruimte, 21 opbergplekken en 1234 items."
+     "expected": "1 locatie, 21 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20224,7 +20224,7 @@
        "int": 0
       }
      ],
-     "expected": "1 ruimte, 1234 opbergplekken en 0 items."
+     "expected": "1 locatie, 1234 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20238,7 +20238,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte, 1234 opbergplekken en 1 item."
+     "expected": "1 locatie, 1234 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20252,7 +20252,7 @@
        "int": 2
       }
      ],
-     "expected": "1 ruimte, 1234 opbergplekken en 2 items."
+     "expected": "1 locatie, 1234 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20266,7 +20266,7 @@
        "int": 21
       }
      ],
-     "expected": "1 ruimte, 1234 opbergplekken en 21 items."
+     "expected": "1 locatie, 1234 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20280,7 +20280,7 @@
        "int": 1234
       }
      ],
-     "expected": "1 ruimte, 1234 opbergplekken en 1234 items."
+     "expected": "1 locatie, 1234 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20294,7 +20294,7 @@
        "int": 0
       }
      ],
-     "expected": "2 ruimtes, 0 opbergplekken en 0 items."
+     "expected": "2 locaties, 0 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20308,7 +20308,7 @@
        "int": 1
       }
      ],
-     "expected": "2 ruimtes, 0 opbergplekken en 1 item."
+     "expected": "2 locaties, 0 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20322,7 +20322,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes, 0 opbergplekken en 2 items."
+     "expected": "2 locaties, 0 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20336,7 +20336,7 @@
        "int": 21
       }
      ],
-     "expected": "2 ruimtes, 0 opbergplekken en 21 items."
+     "expected": "2 locaties, 0 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20350,7 +20350,7 @@
        "int": 1234
       }
      ],
-     "expected": "2 ruimtes, 0 opbergplekken en 1234 items."
+     "expected": "2 locaties, 0 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20364,7 +20364,7 @@
        "int": 0
       }
      ],
-     "expected": "2 ruimtes, 1 opbergplek en 0 items."
+     "expected": "2 locaties, 1 opbergplek en 0 items."
     },
     {
      "args": [
@@ -20378,7 +20378,7 @@
        "int": 1
       }
      ],
-     "expected": "2 ruimtes, 1 opbergplek en 1 item."
+     "expected": "2 locaties, 1 opbergplek en 1 item."
     },
     {
      "args": [
@@ -20392,7 +20392,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes, 1 opbergplek en 2 items."
+     "expected": "2 locaties, 1 opbergplek en 2 items."
     },
     {
      "args": [
@@ -20406,7 +20406,7 @@
        "int": 21
       }
      ],
-     "expected": "2 ruimtes, 1 opbergplek en 21 items."
+     "expected": "2 locaties, 1 opbergplek en 21 items."
     },
     {
      "args": [
@@ -20420,7 +20420,7 @@
        "int": 1234
       }
      ],
-     "expected": "2 ruimtes, 1 opbergplek en 1234 items."
+     "expected": "2 locaties, 1 opbergplek en 1234 items."
     },
     {
      "args": [
@@ -20434,7 +20434,7 @@
        "int": 0
       }
      ],
-     "expected": "2 ruimtes, 2 opbergplekken en 0 items."
+     "expected": "2 locaties, 2 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20448,7 +20448,7 @@
        "int": 1
       }
      ],
-     "expected": "2 ruimtes, 2 opbergplekken en 1 item."
+     "expected": "2 locaties, 2 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20462,7 +20462,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes, 2 opbergplekken en 2 items."
+     "expected": "2 locaties, 2 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20476,7 +20476,7 @@
        "int": 21
       }
      ],
-     "expected": "2 ruimtes, 2 opbergplekken en 21 items."
+     "expected": "2 locaties, 2 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20490,7 +20490,7 @@
        "int": 1234
       }
      ],
-     "expected": "2 ruimtes, 2 opbergplekken en 1234 items."
+     "expected": "2 locaties, 2 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20504,7 +20504,7 @@
        "int": 0
       }
      ],
-     "expected": "2 ruimtes, 21 opbergplekken en 0 items."
+     "expected": "2 locaties, 21 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20518,7 +20518,7 @@
        "int": 1
       }
      ],
-     "expected": "2 ruimtes, 21 opbergplekken en 1 item."
+     "expected": "2 locaties, 21 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20532,7 +20532,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes, 21 opbergplekken en 2 items."
+     "expected": "2 locaties, 21 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20546,7 +20546,7 @@
        "int": 21
       }
      ],
-     "expected": "2 ruimtes, 21 opbergplekken en 21 items."
+     "expected": "2 locaties, 21 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20560,7 +20560,7 @@
        "int": 1234
       }
      ],
-     "expected": "2 ruimtes, 21 opbergplekken en 1234 items."
+     "expected": "2 locaties, 21 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20574,7 +20574,7 @@
        "int": 0
       }
      ],
-     "expected": "2 ruimtes, 1234 opbergplekken en 0 items."
+     "expected": "2 locaties, 1234 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20588,7 +20588,7 @@
        "int": 1
       }
      ],
-     "expected": "2 ruimtes, 1234 opbergplekken en 1 item."
+     "expected": "2 locaties, 1234 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20602,7 +20602,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes, 1234 opbergplekken en 2 items."
+     "expected": "2 locaties, 1234 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20616,7 +20616,7 @@
        "int": 21
       }
      ],
-     "expected": "2 ruimtes, 1234 opbergplekken en 21 items."
+     "expected": "2 locaties, 1234 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20630,7 +20630,7 @@
        "int": 1234
       }
      ],
-     "expected": "2 ruimtes, 1234 opbergplekken en 1234 items."
+     "expected": "2 locaties, 1234 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20644,7 +20644,7 @@
        "int": 0
       }
      ],
-     "expected": "21 ruimtes, 0 opbergplekken en 0 items."
+     "expected": "21 locaties, 0 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20658,7 +20658,7 @@
        "int": 1
       }
      ],
-     "expected": "21 ruimtes, 0 opbergplekken en 1 item."
+     "expected": "21 locaties, 0 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20672,7 +20672,7 @@
        "int": 2
       }
      ],
-     "expected": "21 ruimtes, 0 opbergplekken en 2 items."
+     "expected": "21 locaties, 0 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20686,7 +20686,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes, 0 opbergplekken en 21 items."
+     "expected": "21 locaties, 0 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20700,7 +20700,7 @@
        "int": 1234
       }
      ],
-     "expected": "21 ruimtes, 0 opbergplekken en 1234 items."
+     "expected": "21 locaties, 0 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20714,7 +20714,7 @@
        "int": 0
       }
      ],
-     "expected": "21 ruimtes, 1 opbergplek en 0 items."
+     "expected": "21 locaties, 1 opbergplek en 0 items."
     },
     {
      "args": [
@@ -20728,7 +20728,7 @@
        "int": 1
       }
      ],
-     "expected": "21 ruimtes, 1 opbergplek en 1 item."
+     "expected": "21 locaties, 1 opbergplek en 1 item."
     },
     {
      "args": [
@@ -20742,7 +20742,7 @@
        "int": 2
       }
      ],
-     "expected": "21 ruimtes, 1 opbergplek en 2 items."
+     "expected": "21 locaties, 1 opbergplek en 2 items."
     },
     {
      "args": [
@@ -20756,7 +20756,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes, 1 opbergplek en 21 items."
+     "expected": "21 locaties, 1 opbergplek en 21 items."
     },
     {
      "args": [
@@ -20770,7 +20770,7 @@
        "int": 1234
       }
      ],
-     "expected": "21 ruimtes, 1 opbergplek en 1234 items."
+     "expected": "21 locaties, 1 opbergplek en 1234 items."
     },
     {
      "args": [
@@ -20784,7 +20784,7 @@
        "int": 0
       }
      ],
-     "expected": "21 ruimtes, 2 opbergplekken en 0 items."
+     "expected": "21 locaties, 2 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20798,7 +20798,7 @@
        "int": 1
       }
      ],
-     "expected": "21 ruimtes, 2 opbergplekken en 1 item."
+     "expected": "21 locaties, 2 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20812,7 +20812,7 @@
        "int": 2
       }
      ],
-     "expected": "21 ruimtes, 2 opbergplekken en 2 items."
+     "expected": "21 locaties, 2 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20826,7 +20826,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes, 2 opbergplekken en 21 items."
+     "expected": "21 locaties, 2 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20840,7 +20840,7 @@
        "int": 1234
       }
      ],
-     "expected": "21 ruimtes, 2 opbergplekken en 1234 items."
+     "expected": "21 locaties, 2 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20854,7 +20854,7 @@
        "int": 0
       }
      ],
-     "expected": "21 ruimtes, 21 opbergplekken en 0 items."
+     "expected": "21 locaties, 21 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20868,7 +20868,7 @@
        "int": 1
       }
      ],
-     "expected": "21 ruimtes, 21 opbergplekken en 1 item."
+     "expected": "21 locaties, 21 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20882,7 +20882,7 @@
        "int": 2
       }
      ],
-     "expected": "21 ruimtes, 21 opbergplekken en 2 items."
+     "expected": "21 locaties, 21 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20896,7 +20896,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes, 21 opbergplekken en 21 items."
+     "expected": "21 locaties, 21 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20910,7 +20910,7 @@
        "int": 1234
       }
      ],
-     "expected": "21 ruimtes, 21 opbergplekken en 1234 items."
+     "expected": "21 locaties, 21 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20924,7 +20924,7 @@
        "int": 0
       }
      ],
-     "expected": "21 ruimtes, 1234 opbergplekken en 0 items."
+     "expected": "21 locaties, 1234 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -20938,7 +20938,7 @@
        "int": 1
       }
      ],
-     "expected": "21 ruimtes, 1234 opbergplekken en 1 item."
+     "expected": "21 locaties, 1234 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -20952,7 +20952,7 @@
        "int": 2
       }
      ],
-     "expected": "21 ruimtes, 1234 opbergplekken en 2 items."
+     "expected": "21 locaties, 1234 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -20966,7 +20966,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes, 1234 opbergplekken en 21 items."
+     "expected": "21 locaties, 1234 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -20980,7 +20980,7 @@
        "int": 1234
       }
      ],
-     "expected": "21 ruimtes, 1234 opbergplekken en 1234 items."
+     "expected": "21 locaties, 1234 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -20994,7 +20994,7 @@
        "int": 0
       }
      ],
-     "expected": "1234 ruimtes, 0 opbergplekken en 0 items."
+     "expected": "1234 locaties, 0 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -21008,7 +21008,7 @@
        "int": 1
       }
      ],
-     "expected": "1234 ruimtes, 0 opbergplekken en 1 item."
+     "expected": "1234 locaties, 0 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -21022,7 +21022,7 @@
        "int": 2
       }
      ],
-     "expected": "1234 ruimtes, 0 opbergplekken en 2 items."
+     "expected": "1234 locaties, 0 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -21036,7 +21036,7 @@
        "int": 21
       }
      ],
-     "expected": "1234 ruimtes, 0 opbergplekken en 21 items."
+     "expected": "1234 locaties, 0 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -21050,7 +21050,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes, 0 opbergplekken en 1234 items."
+     "expected": "1234 locaties, 0 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -21064,7 +21064,7 @@
        "int": 0
       }
      ],
-     "expected": "1234 ruimtes, 1 opbergplek en 0 items."
+     "expected": "1234 locaties, 1 opbergplek en 0 items."
     },
     {
      "args": [
@@ -21078,7 +21078,7 @@
        "int": 1
       }
      ],
-     "expected": "1234 ruimtes, 1 opbergplek en 1 item."
+     "expected": "1234 locaties, 1 opbergplek en 1 item."
     },
     {
      "args": [
@@ -21092,7 +21092,7 @@
        "int": 2
       }
      ],
-     "expected": "1234 ruimtes, 1 opbergplek en 2 items."
+     "expected": "1234 locaties, 1 opbergplek en 2 items."
     },
     {
      "args": [
@@ -21106,7 +21106,7 @@
        "int": 21
       }
      ],
-     "expected": "1234 ruimtes, 1 opbergplek en 21 items."
+     "expected": "1234 locaties, 1 opbergplek en 21 items."
     },
     {
      "args": [
@@ -21120,7 +21120,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes, 1 opbergplek en 1234 items."
+     "expected": "1234 locaties, 1 opbergplek en 1234 items."
     },
     {
      "args": [
@@ -21134,7 +21134,7 @@
        "int": 0
       }
      ],
-     "expected": "1234 ruimtes, 2 opbergplekken en 0 items."
+     "expected": "1234 locaties, 2 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -21148,7 +21148,7 @@
        "int": 1
       }
      ],
-     "expected": "1234 ruimtes, 2 opbergplekken en 1 item."
+     "expected": "1234 locaties, 2 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -21162,7 +21162,7 @@
        "int": 2
       }
      ],
-     "expected": "1234 ruimtes, 2 opbergplekken en 2 items."
+     "expected": "1234 locaties, 2 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -21176,7 +21176,7 @@
        "int": 21
       }
      ],
-     "expected": "1234 ruimtes, 2 opbergplekken en 21 items."
+     "expected": "1234 locaties, 2 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -21190,7 +21190,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes, 2 opbergplekken en 1234 items."
+     "expected": "1234 locaties, 2 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -21204,7 +21204,7 @@
        "int": 0
       }
      ],
-     "expected": "1234 ruimtes, 21 opbergplekken en 0 items."
+     "expected": "1234 locaties, 21 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -21218,7 +21218,7 @@
        "int": 1
       }
      ],
-     "expected": "1234 ruimtes, 21 opbergplekken en 1 item."
+     "expected": "1234 locaties, 21 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -21232,7 +21232,7 @@
        "int": 2
       }
      ],
-     "expected": "1234 ruimtes, 21 opbergplekken en 2 items."
+     "expected": "1234 locaties, 21 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -21246,7 +21246,7 @@
        "int": 21
       }
      ],
-     "expected": "1234 ruimtes, 21 opbergplekken en 21 items."
+     "expected": "1234 locaties, 21 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -21260,7 +21260,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes, 21 opbergplekken en 1234 items."
+     "expected": "1234 locaties, 21 opbergplekken en 1234 items."
     },
     {
      "args": [
@@ -21274,7 +21274,7 @@
        "int": 0
       }
      ],
-     "expected": "1234 ruimtes, 1234 opbergplekken en 0 items."
+     "expected": "1234 locaties, 1234 opbergplekken en 0 items."
     },
     {
      "args": [
@@ -21288,7 +21288,7 @@
        "int": 1
       }
      ],
-     "expected": "1234 ruimtes, 1234 opbergplekken en 1 item."
+     "expected": "1234 locaties, 1234 opbergplekken en 1 item."
     },
     {
      "args": [
@@ -21302,7 +21302,7 @@
        "int": 2
       }
      ],
-     "expected": "1234 ruimtes, 1234 opbergplekken en 2 items."
+     "expected": "1234 locaties, 1234 opbergplekken en 2 items."
     },
     {
      "args": [
@@ -21316,7 +21316,7 @@
        "int": 21
       }
      ],
-     "expected": "1234 ruimtes, 1234 opbergplekken en 21 items."
+     "expected": "1234 locaties, 1234 opbergplekken en 21 items."
     },
     {
      "args": [
@@ -21330,7 +21330,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes, 1234 opbergplekken en 1234 items."
+     "expected": "1234 locaties, 1234 opbergplekken en 1234 items."
     }
    ]
   },
@@ -21597,7 +21597,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een ruimte."
+     "expected": "Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een locatie."
     }
    ]
   },
@@ -21617,7 +21617,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Begin met een ruimte"
+     "expected": "Begin met een locatie"
     }
    ]
   },
@@ -22117,7 +22117,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimtes en opbergplekken"
+     "expected": "Locaties en opbergplekken"
     }
    ]
   },
@@ -24342,7 +24342,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Probeer minder letters, de naam van een ruimte of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
+     "expected": "Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
     }
    ]
   },
@@ -26109,7 +26109,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimtes"
+     "expected": "Locaties"
     }
    ]
   },
@@ -26126,7 +26126,7 @@
        "int": 0
       }
      ],
-     "expected": "0 ruimtes"
+     "expected": "0 locaties"
     },
     {
      "args": [
@@ -26134,7 +26134,7 @@
        "int": 1
       }
      ],
-     "expected": "1 ruimte"
+     "expected": "1 locatie"
     },
     {
      "args": [
@@ -26142,7 +26142,7 @@
        "int": 2
       }
      ],
-     "expected": "2 ruimtes"
+     "expected": "2 locaties"
     },
     {
      "args": [
@@ -26150,7 +26150,7 @@
        "int": 3
       }
      ],
-     "expected": "3 ruimtes"
+     "expected": "3 locaties"
     },
     {
      "args": [
@@ -26158,7 +26158,7 @@
        "int": 5
       }
      ],
-     "expected": "5 ruimtes"
+     "expected": "5 locaties"
     },
     {
      "args": [
@@ -26166,7 +26166,7 @@
        "int": 11
       }
      ],
-     "expected": "11 ruimtes"
+     "expected": "11 locaties"
     },
     {
      "args": [
@@ -26174,7 +26174,7 @@
        "int": 21
       }
      ],
-     "expected": "21 ruimtes"
+     "expected": "21 locaties"
     },
     {
      "args": [
@@ -26182,7 +26182,7 @@
        "int": 99
       }
      ],
-     "expected": "99 ruimtes"
+     "expected": "99 locaties"
     },
     {
      "args": [
@@ -26190,7 +26190,7 @@
        "int": 100
       }
      ],
-     "expected": "100 ruimtes"
+     "expected": "100 locaties"
     },
     {
      "args": [
@@ -26198,7 +26198,7 @@
        "int": 101
       }
      ],
-     "expected": "101 ruimtes"
+     "expected": "101 locaties"
     },
     {
      "args": [
@@ -26206,7 +26206,7 @@
        "int": 1000
       }
      ],
-     "expected": "1000 ruimtes"
+     "expected": "1000 locaties"
     },
     {
      "args": [
@@ -26214,7 +26214,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 ruimtes"
+     "expected": "1234 locaties"
     },
     {
      "args": [
@@ -26222,7 +26222,7 @@
        "int": 9999
       }
      ],
-     "expected": "9999 ruimtes"
+     "expected": "9999 locaties"
     },
     {
      "args": [
@@ -26230,7 +26230,7 @@
        "int": 1000000
       }
      ],
-     "expected": "1000000 ruimtes"
+     "expected": "1000000 locaties"
     },
     {
      "args": [
@@ -26238,7 +26238,7 @@
        "int": 2147483648
       }
      ],
-     "expected": "2147483648 ruimtes"
+     "expected": "2147483648 locaties"
     },
     {
      "args": [
@@ -26246,7 +26246,7 @@
        "int": 9007199254740991
       }
      ],
-     "expected": "9007199254740991 ruimtes"
+     "expected": "9007199254740991 locaties"
     }
    ]
   },
@@ -26256,7 +26256,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Nieuwe ruimte"
+     "expected": "Nieuwe locatie"
     }
    ]
   },
@@ -26266,7 +26266,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Begin met een ruimte"
+     "expected": "Begin met een locatie"
     }
    ]
   },
@@ -26276,7 +26276,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Een ruimte is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
+     "expected": "Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
     }
    ]
   },
@@ -26286,7 +26286,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Maak je eerste ruimte"
+     "expected": "Maak je eerste locatie"
     }
    ]
   },
@@ -26606,7 +26606,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Opbergplekken zijn de dozen, lades en planken in deze ruimte. Voeg de eerste toe en leg er dan items in."
+     "expected": "Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in."
     }
    ]
   },
@@ -26626,7 +26626,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Nieuwe ruimte"
+     "expected": "Nieuwe locatie"
     }
    ]
   },
@@ -26636,7 +26636,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimte bewerken"
+     "expected": "Locatie bewerken"
     }
    ]
   },
@@ -26683,7 +26683,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Garage. Maakt de ruimte meteen aan."
+     "expected": "Garage. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26691,7 +26691,7 @@
        "string": ""
       }
      ],
-     "expected": ". Maakt de ruimte meteen aan."
+     "expected": ". Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26699,7 +26699,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b>. Maakt de ruimte meteen aan."
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26707,7 +26707,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "%@ %1$@ %lld %d %%. Maakt de ruimte meteen aan."
+     "expected": "%@ %1$@ %lld %d %%. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26715,7 +26715,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Ünïcödé ß İ. Maakt de ruimte meteen aan."
+     "expected": "Ünïcödé ß İ. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26723,7 +26723,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "🛋️ Sofa. Maakt de ruimte meteen aan."
+     "expected": "🛋️ Sofa. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26731,7 +26731,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "two\nlines. Maakt de ruimte meteen aan."
+     "expected": "two\nlines. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26739,7 +26739,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "  padded  . Maakt de ruimte meteen aan."
+     "expected": "  padded  . Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26747,7 +26747,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "שלום עולם. Maakt de ruimte meteen aan."
+     "expected": "שלום עולם. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26755,7 +26755,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "مرحبا. Maakt de ruimte meteen aan."
+     "expected": "مرحبا. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26763,7 +26763,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Box שלום 12. Maakt de ruimte meteen aan."
+     "expected": "Box שלום 12. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26771,7 +26771,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "nul\u0000inside. Maakt de ruimte meteen aan."
+     "expected": "nul\u0000inside. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26779,7 +26779,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "line para end. Maakt de ruimte meteen aan."
+     "expected": "line para end. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26787,7 +26787,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "‮right-to-left‬. Maakt de ruimte meteen aan."
+     "expected": "‮right-to-left‬. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26795,7 +26795,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "́leading mark. Maakt de ruimte meteen aan."
+     "expected": "́leading mark. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26803,7 +26803,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "back\\slash \"double\" 'single'. Maakt de ruimte meteen aan."
+     "expected": "back\\slash \"double\" 'single'. Maakt de locatie meteen aan."
     },
     {
      "args": [
@@ -26811,7 +26811,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "%n%s%x%p %. Maakt de ruimte meteen aan."
+     "expected": "%n%s%x%p %. Maakt de locatie meteen aan."
     }
    ]
   },
@@ -26986,7 +26986,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Geef de ruimte een naam."
+     "expected": "Geef de locatie een naam."
     }
    ]
   },
@@ -27006,7 +27006,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Zo ziet het eruit op het tabblad Ruimtes"
+     "expected": "Zo ziet het eruit op het tabblad Locaties"
     }
    ]
   },
@@ -27016,7 +27016,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Nieuwe ruimte"
+     "expected": "Nieuwe locatie"
     }
    ]
   },
@@ -27046,7 +27046,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimte maken"
+     "expected": "Locatie maken"
     }
    ]
   },
@@ -27066,7 +27066,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimte verwijderen…"
+     "expected": "Locatie verwijderen…"
     }
    ]
   },
@@ -28992,7 +28992,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Deze ruimte is leeg."
+     "expected": "Deze locatie is leeg."
     }
    ]
   },
@@ -30040,7 +30040,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimte"
+     "expected": "Locatie"
     }
    ]
   },
@@ -31353,7 +31353,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "In Garage. Opent de ruimte."
+     "expected": "In Garage. Opent de locatie."
     },
     {
      "args": [
@@ -31361,7 +31361,7 @@
        "string": ""
       }
      ],
-     "expected": "In . Opent de ruimte."
+     "expected": "In . Opent de locatie."
     },
     {
      "args": [
@@ -31369,7 +31369,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "In Spare “keys” — 100% & <b>*bold*</b>. Opent de ruimte."
+     "expected": "In Spare “keys” — 100% & <b>*bold*</b>. Opent de locatie."
     },
     {
      "args": [
@@ -31377,7 +31377,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "In %@ %1$@ %lld %d %%. Opent de ruimte."
+     "expected": "In %@ %1$@ %lld %d %%. Opent de locatie."
     },
     {
      "args": [
@@ -31385,7 +31385,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "In Ünïcödé ß İ. Opent de ruimte."
+     "expected": "In Ünïcödé ß İ. Opent de locatie."
     },
     {
      "args": [
@@ -31393,7 +31393,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "In 🛋️ Sofa. Opent de ruimte."
+     "expected": "In 🛋️ Sofa. Opent de locatie."
     },
     {
      "args": [
@@ -31401,7 +31401,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "In two\nlines. Opent de ruimte."
+     "expected": "In two\nlines. Opent de locatie."
     },
     {
      "args": [
@@ -31409,7 +31409,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "In   padded  . Opent de ruimte."
+     "expected": "In   padded  . Opent de locatie."
     },
     {
      "args": [
@@ -31417,7 +31417,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "In שלום עולם. Opent de ruimte."
+     "expected": "In שלום עולם. Opent de locatie."
     },
     {
      "args": [
@@ -31425,7 +31425,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "In مرحبا. Opent de ruimte."
+     "expected": "In مرحبا. Opent de locatie."
     },
     {
      "args": [
@@ -31433,7 +31433,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "In Box שלום 12. Opent de ruimte."
+     "expected": "In Box שלום 12. Opent de locatie."
     },
     {
      "args": [
@@ -31441,7 +31441,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "In nul\u0000inside. Opent de ruimte."
+     "expected": "In nul\u0000inside. Opent de locatie."
     },
     {
      "args": [
@@ -31449,7 +31449,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "In line para end. Opent de ruimte."
+     "expected": "In line para end. Opent de locatie."
     },
     {
      "args": [
@@ -31457,7 +31457,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "In ‮right-to-left‬. Opent de ruimte."
+     "expected": "In ‮right-to-left‬. Opent de locatie."
     },
     {
      "args": [
@@ -31465,7 +31465,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "In ́leading mark. Opent de ruimte."
+     "expected": "In ́leading mark. Opent de locatie."
     },
     {
      "args": [
@@ -31473,7 +31473,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "In back\\slash \"double\" 'single'. Opent de ruimte."
+     "expected": "In back\\slash \"double\" 'single'. Opent de locatie."
     },
     {
      "args": [
@@ -31481,7 +31481,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "In %n%s%x%p %. Opent de ruimte."
+     "expected": "In %n%s%x%p %. Opent de locatie."
     }
    ]
   },
@@ -38142,7 +38142,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Toont elke ruimte en opbergplek"
+     "expected": "Toont elke locatie en opbergplek"
     }
    ]
   },
@@ -45073,7 +45073,7 @@
        "int": 0
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 ruimtes en 0 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 locaties en 0 items."
     },
     {
      "args": [
@@ -45084,7 +45084,7 @@
        "int": 1
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 ruimtes en 1 item."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 locaties en 1 item."
     },
     {
      "args": [
@@ -45095,7 +45095,7 @@
        "int": 2
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 ruimtes en 2 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 locaties en 2 items."
     },
     {
      "args": [
@@ -45106,7 +45106,7 @@
        "int": 21
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 ruimtes en 21 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 locaties en 21 items."
     },
     {
      "args": [
@@ -45117,7 +45117,7 @@
        "int": 1234
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 ruimtes en 1234 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 0 locaties en 1234 items."
     },
     {
      "args": [
@@ -45128,7 +45128,7 @@
        "int": 0
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 ruimte en 0 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 locatie en 0 items."
     },
     {
      "args": [
@@ -45139,7 +45139,7 @@
        "int": 1
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 ruimte en 1 item."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 locatie en 1 item."
     },
     {
      "args": [
@@ -45150,7 +45150,7 @@
        "int": 2
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 ruimte en 2 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 locatie en 2 items."
     },
     {
      "args": [
@@ -45161,7 +45161,7 @@
        "int": 21
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 ruimte en 21 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 locatie en 21 items."
     },
     {
      "args": [
@@ -45172,7 +45172,7 @@
        "int": 1234
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 ruimte en 1234 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1 locatie en 1234 items."
     },
     {
      "args": [
@@ -45183,7 +45183,7 @@
        "int": 0
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 ruimtes en 0 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 locaties en 0 items."
     },
     {
      "args": [
@@ -45194,7 +45194,7 @@
        "int": 1
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 ruimtes en 1 item."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 locaties en 1 item."
     },
     {
      "args": [
@@ -45205,7 +45205,7 @@
        "int": 2
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 ruimtes en 2 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 locaties en 2 items."
     },
     {
      "args": [
@@ -45216,7 +45216,7 @@
        "int": 21
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 ruimtes en 21 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 locaties en 21 items."
     },
     {
      "args": [
@@ -45227,7 +45227,7 @@
        "int": 1234
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 ruimtes en 1234 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 2 locaties en 1234 items."
     },
     {
      "args": [
@@ -45238,7 +45238,7 @@
        "int": 0
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 ruimtes en 0 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 locaties en 0 items."
     },
     {
      "args": [
@@ -45249,7 +45249,7 @@
        "int": 1
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 ruimtes en 1 item."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 locaties en 1 item."
     },
     {
      "args": [
@@ -45260,7 +45260,7 @@
        "int": 2
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 ruimtes en 2 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 locaties en 2 items."
     },
     {
      "args": [
@@ -45271,7 +45271,7 @@
        "int": 21
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 ruimtes en 21 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 locaties en 21 items."
     },
     {
      "args": [
@@ -45282,7 +45282,7 @@
        "int": 1234
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 ruimtes en 1234 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 21 locaties en 1234 items."
     },
     {
      "args": [
@@ -45293,7 +45293,7 @@
        "int": 0
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 ruimtes en 0 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 locaties en 0 items."
     },
     {
      "args": [
@@ -45304,7 +45304,7 @@
        "int": 1
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 ruimtes en 1 item."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 locaties en 1 item."
     },
     {
      "args": [
@@ -45315,7 +45315,7 @@
        "int": 2
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 ruimtes en 2 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 locaties en 2 items."
     },
     {
      "args": [
@@ -45326,7 +45326,7 @@
        "int": 21
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 ruimtes en 21 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 locaties en 21 items."
     },
     {
      "args": [
@@ -45337,7 +45337,7 @@
        "int": 1234
       }
      ],
-     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 ruimtes en 1234 items."
+     "expected": "Voordat deze telefoon zich aansloot, had hij een eigen voorraad: 1234 locaties en 1234 items."
     }
    ]
   },
@@ -45377,7 +45377,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "De ruimtes, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven."
+     "expected": "De locaties, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven."
     }
    ]
   },
@@ -47274,7 +47274,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimtes, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk."
+     "expected": "Locaties, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk."
     }
    ]
   },
@@ -47284,7 +47284,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Ruimtes, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon."
+     "expected": "Locaties, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon."
     }
    ]
   },
@@ -47551,7 +47551,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Verwijder je een item, de opbergplek of de ruimte, dan wordt ook het fotobestand van deze telefoon verwijderd."
+     "expected": "Verwijder je een item, de opbergplek of de locatie, dan wordt ook het fotobestand van deze telefoon verwijderd."
     }
    ]
   },
@@ -51934,6 +51934,2269 @@
     {
      "args": [],
      "expected": "Dit label kan nu niet worden geopend. Probeer een afbeelding ervan, of probeer het later opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "locations.tab",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locaties"
+    }
+   ]
+  },
+  {
+   "path": "locations.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locaties"
+    }
+   ]
+  },
+  {
+   "path": "locations.count",
+   "kind": "function",
+   "params": [
+    "spaces: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 locaties"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 locaties"
+    }
+   ]
+  },
+  {
+   "path": "locations.summary",
+   "kind": "function",
+   "params": [
+    "spaces: number",
+    "containers: number",
+    "items: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties, 0 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locaties, 0 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locaties, 0 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locaties, 0 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locaties, 0 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties, 1 opbergplek en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locaties, 1 opbergplek en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locaties, 1 opbergplek en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locaties, 1 opbergplek en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locaties, 1 opbergplek en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties, 2 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locaties, 2 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locaties, 2 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locaties, 2 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locaties, 2 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties, 21 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locaties, 21 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locaties, 21 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locaties, 21 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locaties, 21 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 locaties, 1234 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 locaties, 1234 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 locaties, 1234 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 locaties, 1234 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 locaties, 1234 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 locatie, 0 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie, 0 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 locatie, 0 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 locatie, 0 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 locatie, 0 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 locatie, 1 opbergplek en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie, 1 opbergplek en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 locatie, 1 opbergplek en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 locatie, 1 opbergplek en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 locatie, 1 opbergplek en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 locatie, 2 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie, 2 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 locatie, 2 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 locatie, 2 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 locatie, 2 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 locatie, 21 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie, 21 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 locatie, 21 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 locatie, 21 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 locatie, 21 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 locatie, 1234 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 locatie, 1234 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 locatie, 1234 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 locatie, 1234 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 locatie, 1234 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locaties, 0 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locaties, 0 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties, 0 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locaties, 0 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locaties, 0 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locaties, 1 opbergplek en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locaties, 1 opbergplek en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties, 1 opbergplek en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locaties, 1 opbergplek en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locaties, 1 opbergplek en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locaties, 2 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locaties, 2 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties, 2 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locaties, 2 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locaties, 2 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locaties, 21 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locaties, 21 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties, 21 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locaties, 21 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locaties, 21 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 locaties, 1234 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 locaties, 1234 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 locaties, 1234 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 locaties, 1234 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 locaties, 1234 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locaties, 0 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locaties, 0 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locaties, 0 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties, 0 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locaties, 0 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locaties, 1 opbergplek en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locaties, 1 opbergplek en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locaties, 1 opbergplek en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties, 1 opbergplek en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locaties, 1 opbergplek en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locaties, 2 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locaties, 2 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locaties, 2 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties, 2 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locaties, 2 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locaties, 21 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locaties, 21 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locaties, 21 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties, 21 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locaties, 21 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 locaties, 1234 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 locaties, 1234 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 locaties, 1234 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 locaties, 1234 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 locaties, 1234 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locaties, 0 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locaties, 0 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locaties, 0 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locaties, 0 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties, 0 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locaties, 1 opbergplek en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locaties, 1 opbergplek en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locaties, 1 opbergplek en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locaties, 1 opbergplek en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties, 1 opbergplek en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locaties, 2 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locaties, 2 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locaties, 2 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locaties, 2 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties, 2 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locaties, 21 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locaties, 21 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locaties, 21 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locaties, 21 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties, 21 opbergplekken en 1234 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 locaties, 1234 opbergplekken en 0 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 locaties, 1234 opbergplekken en 1 item."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 locaties, 1234 opbergplekken en 2 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 locaties, 1234 opbergplekken en 21 items."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 locaties, 1234 opbergplekken en 1234 items."
+    }
+   ]
+  },
+  {
+   "path": "locations.newLocation",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nieuwe locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.opens",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opent de locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.crumbA11y",
+   "kind": "function",
+   "params": [
+    "space: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "In Garage. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "In . Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "In Spare “keys” — 100% & <b>*bold*</b>. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "In %@ %1$@ %lld %d %%. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "In Ünïcödé ß İ. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "In 🛋️ Sofa. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "In two\nlines. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "In   padded  . Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "In שלום עולם. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "In مرحبا. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "In Box שלום 12. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "In nul\u0000inside. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "In line para end. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "In ‮right-to-left‬. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "In ́leading mark. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "In back\\slash \"double\" 'single'. Opent de locatie."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "In %n%s%x%p %. Opent de locatie."
+    }
+   ]
+  },
+  {
+   "path": "locations.label",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerFilter",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opbergplek, locatie of code"
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerNoneBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Maak er eerst een in een locatie."
+    }
+   ]
+  },
+  {
+   "path": "locations.pickerNoneAction",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nieuwe locatie…"
+    }
+   ]
+  },
+  {
+   "path": "locations.searchPlaces",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locaties en opbergplekken"
+    }
+   ]
+  },
+  {
+   "path": "locations.searchNoneBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M."
+    }
+   ]
+  },
+  {
+   "path": "locations.elsewhereHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toont elke locatie en opbergplek"
+    }
+   ]
+  },
+  {
+   "path": "locations.start.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Begin met een locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.start.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken."
+    }
+   ]
+  },
+  {
+   "path": "locations.start.action",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Maak je eerste locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.newTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nieuwe locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.editTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locatie bewerken"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.nameRequired",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Geef de locatie een naam."
+    }
+   ]
+  },
+  {
+   "path": "locations.form.previewLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zo ziet het eruit bij Locaties"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.previewNew",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nieuwe locatie"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.create",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locatie maken"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.delete",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Locatie verwijderen…"
+    }
+   ]
+  },
+  {
+   "path": "locations.form.deleteEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze locatie is leeg."
     }
    ]
   },

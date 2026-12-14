@@ -74,7 +74,7 @@ struct EntitiesDeleteBodiesTests {
 
     @Test("says so when a space is empty")
     func emptySpace() {
-        #expect(SpaceSetup.spaceDeleteBody(containerCount: 0, itemCount: 0, labels: 0) == "This space is empty.")
+        #expect(SpaceSetup.spaceDeleteBody(containerCount: 0, itemCount: 0, labels: 0) == "This location is empty.")
     }
 
     @Test("spells out what a container takes with it")
