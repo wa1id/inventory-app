@@ -355,7 +355,7 @@ public actor InventoryDraftSender {
             detail = created
             await hooks.changed()
             // The screen that made it may go on now; the photo follows.
-            resolve(draft.id, with: created)
+            if draft.photoFile != nil { resolve(draft.id, with: created) }
         }
         guard let itemID = draft.itemID else { return detail }
         if let photoFile = draft.photoFile, draft.photoID == nil {

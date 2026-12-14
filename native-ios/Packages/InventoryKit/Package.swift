@@ -172,10 +172,10 @@ let package = Package(
         // Search and list reads on the 10 000-item inventory (docs/PERFORMANCE.md): regression
         // guards on CPU time, and a measure-only report behind INVENTORY_PERF=1.
         .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
-        .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
+        .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryCore", "InventoryStorage", "InventoryNetwork", "InventoryServices", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
         .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
         .testTarget(name: "LabelEditorTests", dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryStrings", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types")], resources: [.copy("Fixtures")]),
-        .testTarget(name: "InventoryPerformanceTests", dependencies: ["InventoryStorage", "InventoryAppModels", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")]),
+        .testTarget(name: "InventoryPerformanceTests", dependencies: ["InventoryStorage", "InventoryAppModels", "FeatureInventory", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")]),
     ],
     swiftLanguageModes: [.v6]
 )
