@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.entity_links SET deleted_at = now() WHERE id = $1 AND version = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6347d119851e6c9473a6e08485ca5787c7ec357193777879579b0c59f9b9952e"
+}

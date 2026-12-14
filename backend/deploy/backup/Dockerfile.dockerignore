@@ -1,0 +1,8 @@
+# Build context: backend/. BuildKit reads this file for deploy/backup/Dockerfile.
+# The image needs only the backup scripts and the roles SQL; the thuis binary
+# comes from the thuis image (THUIS_IMAGE).
+*
+!deploy/backup/bin/
+!deploy/backup/lib/
+!deploy/backup/crontab
+!deploy/postgres/initdb/01-roles.sql

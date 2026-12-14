@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT pg_get_userbyid(c.relowner) AS \"owner!\"\n           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n           WHERE n.nspname IN ('core', 'demo') OR c.relname = '_sqlx_migrations'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "owner!",
+        "type_info": "Name",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "abe491e665c7050b8ae479bca5e5a75d65af303c1e0f6db05d1a5104d7e37916"
+}

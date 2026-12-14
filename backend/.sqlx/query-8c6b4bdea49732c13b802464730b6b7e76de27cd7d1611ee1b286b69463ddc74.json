@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.auth_flows SET used_at = now() WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING browser_hash, nonce_hash, pkce_verifier, client, return_to, app_redirect_uri, app_code_challenge, app_state, invite_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "browser_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "browser_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "nonce_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "nonce_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pkce_verifier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "pkce_verifier"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "client",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "client"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "return_to",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "return_to"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "app_redirect_uri",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "app_redirect_uri"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "app_code_challenge",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "app_code_challenge"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "app_state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "app_state"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "invite_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.auth_flows",
+            "name": "invite_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "8c6b4bdea49732c13b802464730b6b7e76de27cd7d1611ee1b286b69463ddc74"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT conrelid::int8 AS \"child!\", confrelid::int8 AS \"parent!\"\n           FROM pg_constraint WHERE contype = 'f' AND conrelid <> confrelid",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "child!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "parent!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "f436195274224384b7d1b824d5122d57a1e15b21b5bbc1431553565556412a42"
+}

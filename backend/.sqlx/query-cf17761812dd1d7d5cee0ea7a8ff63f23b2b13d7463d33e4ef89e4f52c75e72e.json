@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT value FROM core.settings WHERE key = $1 AND ((user_id = $3) OR (space_id = $2) OR ($4 AND space_id IS NULL AND user_id IS NULL)) ORDER BY (user_id IS NOT NULL) DESC, (space_id IS NOT NULL) DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.settings",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cf17761812dd1d7d5cee0ea7a8ff63f23b2b13d7463d33e4ef89e4f52c75e72e"
+}

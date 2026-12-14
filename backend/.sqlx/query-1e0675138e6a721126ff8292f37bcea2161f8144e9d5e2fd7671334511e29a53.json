@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.id, s.apns_token AS \"apns_token!\", s.apns_environment\n        FROM core.sessions s\n        JOIN core.users u ON u.id = s.user_id\n        WHERE s.user_id = $1\n          AND s.kind = 'app'\n          AND s.apns_token IS NOT NULL\n          AND s.revoked_at IS NULL\n          AND (s.expires_at IS NULL OR s.expires_at > now())\n          AND u.status = 'active'\n        ORDER BY s.id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "apns_token!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "apns_token"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "apns_environment",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "apns_environment"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "1e0675138e6a721126ff8292f37bcea2161f8144e9d5e2fd7671334511e29a53"
+}

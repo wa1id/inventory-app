@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT u.is_admin, u.preset_id, pr.name AS \"preset_name?\",\n               ARRAY(SELECT k FROM unnest(coalesce(pr.permissions, '{}')) AS k ORDER BY k)\n                   AS \"preset_permissions!: Vec<String>\",\n               ARRAY(SELECT up.permission FROM core.user_permissions up\n                     WHERE up.user_id = u.id ORDER BY up.permission)\n                   AS \"extra_permissions!: Vec<String>\",\n               core.effective_permissions(u.id) AS \"held!: Vec<String>\",\n               ARRAY(SELECT p.key FROM core.permissions p\n                     WHERE p.retired_at IS NULL ORDER BY p.key) AS \"registered!: Vec<String>\"\n        FROM core.users u\n        LEFT JOIN core.presets pr ON pr.id = u.preset_id\n        WHERE u.id = $1 AND u.kind = 'person'\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_admin",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.users",
+            "name": "is_admin"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "preset_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.users",
+            "name": "preset_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "preset_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "preset_permissions!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "extra_permissions!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "held!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "registered!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "43be2b8090731b88785d5bfd0fa4fd5b3975f35aaa6ecaba4c2863b047f06fe4"
+}

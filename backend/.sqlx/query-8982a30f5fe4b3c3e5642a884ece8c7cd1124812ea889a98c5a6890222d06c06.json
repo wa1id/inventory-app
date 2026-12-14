@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT pr.id, pr.name, pr.description, pr.version, pr.updated_at,\n               ARRAY(SELECT k FROM unnest(pr.permissions) AS k ORDER BY k) AS \"permissions!: Vec<String>\",\n               ARRAY(\n                   SELECT k FROM unnest(pr.permissions) AS k\n                   WHERE EXISTS (SELECT 1 FROM core.permissions p\n                                 WHERE p.key = k AND p.retired_at IS NULL)\n                   ORDER BY k\n               ) AS \"active!: Vec<String>\",\n               (SELECT count(*) FROM core.users u\n                WHERE u.preset_id = pr.id AND u.kind = 'person') AS \"people!\"\n        FROM core.presets pr\n        WHERE ($1::uuid IS NULL OR pr.id = $1)\n        ORDER BY pr.name, pr.id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.presets",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "permissions!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "active!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "people!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8982a30f5fe4b3c3e5642a884ece8c7cd1124812ea889a98c5a6890222d06c06"
+}

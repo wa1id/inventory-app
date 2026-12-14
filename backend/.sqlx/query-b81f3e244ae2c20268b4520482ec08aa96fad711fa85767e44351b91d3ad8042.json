@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT apns_token FROM core.sessions WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "apns_token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "apns_token"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "b81f3e244ae2c20268b4520482ec08aa96fad711fa85767e44351b91d3ad8042"
+}

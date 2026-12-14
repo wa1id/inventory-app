@@ -1,0 +1,156 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT a.id, a.at, a.actor_id, u.display_name AS \"actor_name?\", a.action,\n               a.space_id, s.name AS \"space_name?\", a.entity, a.entity_id, a.via_admin,\n               a.details\n        FROM core.audit_log a\n        LEFT JOIN core.users u ON u.id = a.actor_id\n        LEFT JOIN core.spaces s ON s.id = a.space_id\n        WHERE ($1::uuid IS NULL OR a.actor_id = $1)\n          AND ($2::uuid IS NULL OR a.space_id = $2)\n          AND ($3::text IS NULL OR a.entity = $3)\n          AND ($4::uuid IS NULL OR a.entity_id = $4)\n          AND ($5::text IS NULL OR a.action = $5)\n          AND ($6::timestamptz IS NULL OR a.at >= $6)\n          AND ($7::timestamptz IS NULL OR a.at < $7)\n          AND ($8::uuid IS NULL OR a.id < $8)\n        ORDER BY a.id DESC\n        LIMIT $9\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "actor_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "actor_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "space_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.spaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "entity",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "entity"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "via_admin",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "via_admin"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.audit_log",
+            "name": "details"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "87b60095e48a8df4a94d71bbf860965c9d85f65fe206336e13f64eaf500e3c87"
+}

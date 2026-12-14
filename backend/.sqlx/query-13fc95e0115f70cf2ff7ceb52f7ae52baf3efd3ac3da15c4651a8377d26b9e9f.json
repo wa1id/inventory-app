@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT set_config('app.user_id', $1, true) AS set",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "set",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "13fc95e0115f70cf2ff7ceb52f7ae52baf3efd3ac3da15c4651a8377d26b9e9f"
+}

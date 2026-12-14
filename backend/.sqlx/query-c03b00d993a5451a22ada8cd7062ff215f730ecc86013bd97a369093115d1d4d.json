@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.sessions SET apns_token = $2 WHERE id = (SELECT id FROM core.sessions WHERE user_id = $1 AND apns_token IS NULL ORDER BY created_at DESC, id DESC LIMIT 1) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c03b00d993a5451a22ada8cd7062ff215f730ecc86013bd97a369093115d1d4d"
+}

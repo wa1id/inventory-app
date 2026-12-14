@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rolname AS \"name!\", rolsuper AS \"rolsuper!\", rolbypassrls AS \"rolbypassrls!\" FROM pg_roles\n           WHERE rolname IN ('thuis_owner', 'thuis_app') ORDER BY rolname",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Name",
+        "origin": {
+          "Table": {
+            "table": "pg_roles",
+            "name": "rolname"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rolsuper!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pg_roles",
+            "name": "rolsuper"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "rolbypassrls!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pg_roles",
+            "name": "rolbypassrls"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "6d16130a43153a761d09ed1638cf3b2774f7575b8b8b17c227bafae93555c65e"
+}

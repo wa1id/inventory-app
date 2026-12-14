@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.invites SET revoked_at = now() WHERE user_id = $1 AND purpose = 'invite' AND used_at IS NULL AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7cd48ed0a52c948c7ca26c457ebfc44c7cedd469e1c13389b6ae9170b6942795"
+}

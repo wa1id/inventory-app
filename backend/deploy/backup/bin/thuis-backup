@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# thuis-backup: the entry point of the thuis-backup image.
+#
+#   thuis-backup cron           run the schedule (the container's default)
+#   thuis-backup dump           database dump now (also every 6 hours)
+#   thuis-backup predump        dump before migrating (the thuis-predump one-shot)
+#   thuis-backup offsite        off-site copy to R2 now (also nightly 03:15)
+#   thuis-backup check          read back part of the off-site data (also Saturdays)
+#   thuis-backup restore-test   restore the newest off-site dump and verify it (also Sundays)
+#   thuis-backup init-repo      create the off-site repository (once)
+#   thuis-backup list           local dumps and off-site snapshots
+#
+# On the NAS: sudo docker exec ix-thuis-app-thuis-backup-1 thuis-backup offsite
+set -euo pipefail
+
+LIB="${THUIS_BACKUP_LIB:-/usr/local/lib/thuis-backup}"
+CRONTAB="${THUIS_BACKUP_CRONTAB:-/etc/thuis-backup/crontab}"
+
+usage() {
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+    cron)
+        echo "thuis-backup: schedule $CRONTAB (TZ=${TZ:-unset})"
+        exec supercronic -passthrough-logs "$CRONTAB"
+        ;;
+    dump | predump | offsite | check | restore-test | init-repo | list)
+        exec "$LIB/$cmd.sh" "$@"
+        ;;
+    help | -h | --help) usage ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac

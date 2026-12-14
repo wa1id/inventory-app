@@ -1,0 +1,42 @@
+[package]
+name = "thuis-api"
+description = "Thuis HTTP API: axum router, OpenAPI, problem responses, auth and ScopedDb extractors."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thuis-kernel.workspace = true
+thuis-db.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+http.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+url.workspace = true
+serde_urlencoded.workspace = true
+tokio-util.workspace = true
+futures-util.workspace = true
+tokio-stream.workspace = true
+base64.workspace = true
+# Web console: templates, Europe/Brussels times, hashed asset names.
+maud.workspace = true
+chrono-tz.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+thuis-testkit.workspace = true
+image.workspace = true

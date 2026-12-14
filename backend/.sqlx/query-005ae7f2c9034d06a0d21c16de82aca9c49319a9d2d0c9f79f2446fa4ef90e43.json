@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT set_config('thuis.bootstrap_password', $1, true) AS password_set",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "password_set",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "005ae7f2c9034d06a0d21c16de82aca9c49319a9d2d0c9f79f2446fa4ef90e43"
+}

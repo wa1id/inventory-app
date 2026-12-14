@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.files (space_id, sha256, mime, bytes) VALUES ($1, sha256('x'::bytea), 'text/plain', 1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2da4db760a4a07aa42b35c5b8412102cf400f026bd1079ab82c51cf44ee92c3a"
+}

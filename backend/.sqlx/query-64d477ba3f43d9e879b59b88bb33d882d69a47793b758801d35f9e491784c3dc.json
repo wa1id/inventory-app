@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.spaces SET name = $3 WHERE kind = 'personal' AND owner_id = $1 AND name = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "64d477ba3f43d9e879b59b88bb33d882d69a47793b758801d35f9e491784c3dc"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM core.sessions WHERE coalesce(revoked_at, expires_at) < now() - $1::int * interval '1 day'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cd5c08b71b74dae5f3a60f8db10b37978c2c052341f0740e43e4ece0033d9b2a"
+}

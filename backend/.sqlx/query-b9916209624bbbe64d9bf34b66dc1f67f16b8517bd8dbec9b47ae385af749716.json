@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.jobs SET status = 'queued', attempts = 0, run_at = now(), finished_at = NULL, started_at = NULL, cancel_requested_at = NULL, locked_until = NULL, locked_by = NULL WHERE id = $1 AND status IN ('failed', 'cancelled')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b9916209624bbbe64d9bf34b66dc1f67f16b8517bd8dbec9b47ae385af749716"
+}

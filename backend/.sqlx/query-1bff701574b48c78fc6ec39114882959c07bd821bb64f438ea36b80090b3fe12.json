@@ -1,0 +1,144 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE core.notifications\n            SET push_retry_at = now() + make_interval(secs => $2),\n                push_attempts = push_attempts + 1\n            WHERE id IN (\n                SELECT id FROM core.notifications\n                WHERE pushed_at IS NULL AND (push_retry_at IS NULL OR push_retry_at <= now())\n                ORDER BY id\n                LIMIT $1\n                FOR UPDATE SKIP LOCKED\n            )\n            RETURNING id, user_id, kind, title, body, data, loc_args, space_id, push_attempts,\n                      push_sent_sessions,\n                      (SELECT count(*) FROM core.notifications u\n                       WHERE u.user_id = notifications.user_id AND u.read_at IS NULL) AS \"unread!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "data",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "data"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "loc_args",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "loc_args"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "push_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "push_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "push_sent_sessions",
+        "type_info": "UuidArray",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "push_sent_sessions"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "unread!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1bff701574b48c78fc6ec39114882959c07bd821bb64f438ea36b80090b3fe12"
+}

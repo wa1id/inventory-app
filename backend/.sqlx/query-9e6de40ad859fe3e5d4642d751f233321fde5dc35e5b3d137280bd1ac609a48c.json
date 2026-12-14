@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.deleted_at, m.role AS \"role?\"\n        FROM core.spaces s\n        LEFT JOIN core.space_members m\n               ON m.space_id = s.id AND m.user_id = $2\n              AND (m.expires_at IS NULL OR m.expires_at > now())\n        WHERE s.id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.spaces",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "role?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.space_members",
+            "name": "role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "9e6de40ad859fe3e5d4642d751f233321fde5dc35e5b3d137280bd1ac609a48c"
+}

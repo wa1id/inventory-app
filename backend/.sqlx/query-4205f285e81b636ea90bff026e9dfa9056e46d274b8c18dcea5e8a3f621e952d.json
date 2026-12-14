@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.notifications SET title = 'Changed', pushed_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4205f285e81b636ea90bff026e9dfa9056e46d274b8c18dcea5e8a3f621e952d"
+}

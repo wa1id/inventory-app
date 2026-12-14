@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT check_name, status, last_run_at, last_ok_at, last_error, last_error_at, incident_at, details, updated_at FROM core.system_status ORDER BY check_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "check_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "check_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "last_run_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "last_run_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "last_ok_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "last_ok_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "last_error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "last_error"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "last_error_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "last_error_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "incident_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "incident_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.system_status",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5e5897335fb4192dc85b3f73ae31cb815b284cc46146ee55ac0316d532b68b22"
+}

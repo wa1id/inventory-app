@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind, unique_key AS \"key!\", space_id, created_by, max_attempts,\n                  payload ->> 'subscription' AS \"subscription!\",\n                  (payload -> 'event' ->> 'id')::uuid AS \"event!\"\n           FROM core.jobs ORDER BY unique_key",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "unique_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "max_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "max_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "subscription!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "event!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "1f12757d25cfb7e8b2445bcdc170b79f1e4e41a8bc91bd07c08d5b640a9e3721"
+}

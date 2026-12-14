@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thuis architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#0b0c0d,#eceef0);
+--muted:light-dark(#4b5057,#a4aab1);--line:light-dark(#c8cbd0,#30343a);--acc:light-dark(#e84700,#ff6a26);
+--acc-soft:light-dark(#ffe3d6,#3a2216);--code:light-dark(#ffffff,#101113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.01em}
+h3{font-size:19px;margin-top:1.6em}
+p,li{max-width:70ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:64ch}
+.note{font-size:14px;color:var(--muted)}
+.draft{display:inline-block;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 12px;margin-bottom:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:30px;font-weight:500;line-height:1.1}
+.figs b em{font-style:normal;color:var(--acc)}
+.figs span{font-size:14px;color:var(--muted)}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--ink);padding:8px max(5vw,16px);white-space:nowrap}
+nav.scroll a{color:var(--bg);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--acc);color:#000;outline:none}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+figure{margin:24px 0}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:80ch}
+.dia{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.alt .dia{background:var(--bg)}
+.dia svg{display:block;width:100%;height:auto;color:var(--ink);font-family:Geist,system-ui,sans-serif}
+.dia.wide svg{min-width:860px}
+.dia.mid svg{min-width:740px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.ask{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.ask li{background:var(--bg);padding:16px 18px;max-width:none}
+.ask li:last-child{grid-column:1/-1}
+.ask b{display:block;font-weight:500;margin-bottom:4px}
+.ask span{color:var(--muted);font-size:15px}
+.ask span i{font-style:normal;color:var(--acc)}
+.settled{margin-top:18px;font-size:15px;color:var(--muted)}
+.settled b{color:var(--ink);font-weight:500}
+.steps{list-style:none;padding:0;margin:16px 0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 48px;border-top:1px solid var(--line);max-width:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:500}
+.steps li b{font-weight:500}
+.tablewrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:14px}
+td:first-child{font-weight:500}
+tr.me td{color:var(--acc)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:13.5px/1.55 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:0}
+code{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.code{position:relative;margin:16px 0}
+.code button{position:absolute;top:8px;right:8px;font:inherit;font-size:13px;min-height:32px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.code button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bars{margin:16px 0}
+.bar{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 100px;gap:12px;align-items:center;padding:5px 0;font-size:15px}
+.bar .t{height:18px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink)}
+.bar.new .t i{background:var(--acc)}
+.bar .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0}
+.phases div{background:var(--bg);padding:16px 18px}
+.phases h3{margin:0 0 8px;font-size:18px}
+.phases ul{margin:0;padding-left:18px;font-size:15px}
+.phases p{font-size:14px;margin:10px 0 0;color:var(--muted)}
+.phases p b{color:var(--ink);font-weight:500}
+.phases .now{box-shadow:inset 0 4px 0 var(--acc)}
+.rule{font-size:clamp(18px,2vw,22px);border-left:3px solid var(--acc);padding:4px 0 4px 16px;margin:20px 0;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:var(--bg)}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:400}.stack td:empty{display:none}
+.bar{grid-template-columns:minmax(0,1fr) 90px}.bar .t{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<span class="draft">Draft for discussion · version 3 · 13 December 2026 · figures marked “about” are estimates</span>
+<h1>Thuis architecture</h1>
+<p class="lede">Thuis becomes the home platform for your household: one Rust service and one Postgres database on the NAS, with every feature a module on a shared core for sign-in, spaces, permissions, audit, jobs, files and printing. The first new module takes an A4 return label from your phone. You place the 4×6 crop over it, Thuis prints it on the Zebra, and then follows the refund until it's paid.</p>
+<div class="figs">
+<div><b>about <em>0.5 GB</em></b><span>extra RAM on the NAS, steady state</span></div>
+<div><b>4</b><span>new containers in the TrueNAS app thuis-app</span></div>
+<div><b>1 h · 24 h</b><span>worst-case data loss, local · off-site</span></div>
+<div><b>812 × 1218</b><span>dots: one 4×6 label on the GK420d at 203 dpi</span></div>
+</div>
+
+<figure>
+<div class="dia wide">
+<svg viewBox="0 0 1000 500" role="img" aria-label="System overview: the Thuis app and web console reach thuis-api on the NAS through the Cloudflare tunnel; a print agent on your computer also connects out through the tunnel and prints on the Zebra over USB; thuis-api uses Postgres, files on ZFS and Pocket ID and sends Apple push; thuis-backup sends encrypted backups off-site.">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
+</defs>
+<g font-size="13" fill="currentColor">
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<rect x="10" y="60" width="170" height="56" rx="8"/>
+<rect x="10" y="140" width="170" height="56" rx="8"/>
+<rect x="10" y="236" width="170" height="56" rx="8"/>
+<rect x="10" y="340" width="170" height="56" rx="8"/>
+</g>
+<rect x="2" y="206" width="186" height="206" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+<text x="14" y="226" opacity=".7">This computer</text>
+<text x="24" y="84" font-weight="600">Thuis on iPhone, iPad</text><text x="24" y="102" opacity=".7">SwiftUI, passkeys</text>
+<text x="24" y="164" font-weight="600">Web console</text><text x="24" y="182" opacity=".7">admin, upload, print</text>
+<text x="24" y="260" font-weight="600">Print agent</text><text x="24" y="278" opacity=".7">Rust, systemd service</text>
+<text x="24" y="364" font-weight="600">Zebra GK420d</text><text x="24" y="382" opacity=".7">USB, CUPS raw queue</text>
+<rect x="230" y="20" width="170" height="300" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+<text x="244" y="44" opacity=".7">Cloudflare</text>
+<rect x="244" y="60" width="142" height="236" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+<text x="256" y="84" font-weight="600">Tunnel</text>
+<text x="256" y="106" opacity=".75">thuis.wystudio.be</text>
+<text x="256" y="124" opacity=".75">auth.wystudio.be</text>
+<text x="256" y="150" opacity=".75">rate limits</text>
+<text x="256" y="168" opacity=".75">Access on /admin</text>
+<rect x="450" y="20" width="320" height="460" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
+<text x="464" y="44" opacity=".7">NAS · TrueNAS app thuis-app</text>
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<rect x="470" y="60" width="120" height="44" rx="8"/>
+<rect x="630" y="60" width="120" height="44" rx="8"/>
+<rect x="470" y="330" width="130" height="56" rx="8"/>
+<rect x="620" y="330" width="130" height="56" rx="8"/>
+<rect x="470" y="416" width="280" height="50" rx="8"/>
+</g>
+<text x="484" y="87" font-weight="600">cloudflared</text>
+<text x="644" y="87" font-weight="600">Pocket ID</text>
+<rect x="470" y="150" width="280" height="140" rx="8" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
+<text x="486" y="176" font-weight="600" font-size="15">thuis-api</text><text x="562" y="176" opacity=".75">Rust · axum · one binary</text>
+<text x="486" y="204" opacity=".85">Core: sign-in, spaces, permissions,</text>
+<text x="486" y="222" opacity=".85">audit, events, jobs, files, printing</text>
+<line x1="486" y1="238" x2="734" y2="238" stroke="var(--acc)" stroke-opacity=".5"/>
+<text x="486" y="260" opacity=".85">Modules: Inventory · Returns</text>
+<text x="486" y="278" opacity=".85">later: Paperless and more</text>
+<text x="484" y="354" font-weight="600">Postgres 18</text><text x="484" y="374" opacity=".7">SSD pool</text>
+<text x="634" y="354" font-weight="600">Files</text><text x="634" y="374" opacity=".7">HDD pool, ZFS</text>
+<text x="484" y="437" font-weight="600">thuis-backup</text><text x="484" y="455" opacity=".7">dumps · restic · weekly restore test</text>
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<rect x="850" y="200" width="140" height="36" rx="8"/>
+<rect x="850" y="414" width="140" height="54" rx="8"/>
+</g>
+<text x="862" y="223" font-weight="600">Apple push</text>
+<text x="862" y="437" font-weight="600">Off-site storage</text><text x="862" y="455" opacity=".7">Cloudflare R2</text>
+<g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#a1)">
+<line x1="180" y1="88" x2="242" y2="88"/>
+<line x1="180" y1="168" x2="242" y2="168"/>
+<line x1="180" y1="264" x2="242" y2="264"/>
+<line x1="95" y1="292" x2="95" y2="338"/>
+<line x1="590" y1="82" x2="628" y2="82"/>
+<line x1="530" y1="104" x2="530" y2="148"/>
+<line x1="690" y1="104" x2="690" y2="148"/>
+<line x1="535" y1="290" x2="535" y2="328"/>
+<line x1="685" y1="290" x2="685" y2="328"/>
+<line x1="535" y1="386" x2="535" y2="414"/>
+<line x1="685" y1="386" x2="685" y2="414"/>
+<line x1="750" y1="218" x2="848" y2="218"/>
+</g>
+<line x1="386" y1="82" x2="468" y2="82" stroke="var(--acc)" stroke-width="2" marker-end="url(#a2)"/>
+<line x1="750" y1="441" x2="848" y2="441" stroke="var(--acc)" stroke-width="2" marker-end="url(#a2)"/>
+<g font-size="11.5" opacity=".8">
+<text x="190" y="80">HTTPS</text><text x="190" y="160">HTTPS</text><text x="190" y="256">HTTPS</text>
+<text x="103" y="320">raw ZPL</text>
+<text x="398" y="74">outbound</text>
+<text x="594" y="74">auth</text>
+<text x="538" y="130">api</text><text x="698" y="130">OIDC</text>
+<text x="543" y="314">SQL + RLS</text><text x="693" y="314">blobs</text>
+<text x="543" y="404">dump</text><text x="693" y="404">read</text>
+<text x="760" y="210">notify</text>
+<text x="768" y="433">encrypted</text>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>The whole system. Nothing listens on the internet or the LAN. The tunnel is outbound only, and so is the print agent: it keeps one connection open to Thuis and prints each job on the Zebra through CUPS. When this computer is off, the app shows the printer as offline. The orange box is the main program you write; the print agent is the second, much smaller one. thuis-backup reports every run to thuis-api, so the console and your phone show backup health without an outside service.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#decide">Answers</a><a href="#principles">Principles</a><a href="#server">Server</a><a href="#access">Spaces &amp; access</a><a href="#data">Data</a><a href="#clients">Clients</a><a href="#returns">Returns</a><a href="#printing">Printing</a><a href="#refunds">Refunds</a><a href="#deploy">NAS</a><a href="#backups">Backups</a><a href="#migration">Migration</a><a href="#roadmap">Roadmap</a><a href="#decisions">Decisions</a><a href="#risks">Risks</a>
+</nav>
+
+<section class="band" id="decide">
+<div class="wrap">
+<h2>Every open question is answered</h2>
+<p>What you decided, and what each answer changes in the design.</p>
+<ul class="ask">
+<li><b>The Zebra stays on this computer, on USB.</b><span>A small print agent runs here and fetches jobs from Thuis. When the computer is on, labels print. When it's off, the app shows the printer as offline and nothing prints.</span></li>
+<li><b>Everyone is on iPhone.</b><span>The iPhone app is the only client people use. The web console stays a tool for you: admin, and uploading and printing labels from this computer.</span></li>
+<li><b>Off-site backups go to Cloudflare R2.</b><span>Only Thuis's own data: dumps, files and config, nothing else from the NAS. A new bucket just for restic, with its own API token that can only reach that bucket.</span></li>
+<li><b>Members don't need to see your access.</b><span>There's no access log for members. You see every space, and the normal audit log records changes, not who looked.</span></li>
+<li><b>Hostnames:</b><span><code>thuis.wystudio.be</code> for the app and console, <code>auth.wystudio.be</code> for sign-in. <code>inventory.wystudio.be</code> is retired after the cut-over.</span></li>
+</ul>
+<p class="settled"><b>Also settled:</b> the app is called Thuis, and the TrueNAS app is thuis-app. Returns means printing on the Zebra GK420d and tracking refunds; QR-code returns are out. Labels are imported on the phone or in the console, not by email. There's no outside health monitoring. Paperless comes later.</p>
+</div>
+</section>
+
+<section class="band alt" id="principles">
+<div class="wrap">
+<h2>Six rules the design keeps</h2>
+<ol class="steps">
+<li><b>One binary, one database.</b> This is a modular monolith. Modules talk through function calls and events inside one process, not over the network, which keeps it small enough for one person to run on a 4-core NAS.</li>
+<li><b>Every row belongs to a space.</b> Access always comes down to one question: may this person do this in this space? The code answers it, and Postgres row-level security answers it again.</li>
+<li><b>The core comes first and stays boring.</b> Features are modules that use the core's sign-in, permissions, audit, jobs, files and printing, and can't go around them.</li>
+<li><b>The server is the source of truth.</b> Phones keep a read cache, so the app still opens without a connection. Today's household mode already works this way.</li>
+<li><b>A backup only counts once a restore has worked.</b> A restore test runs by itself every week. If it fails, or no backup has succeeded for 26 hours, your phone tells you.</li>
+<li><b>Rust for footprint and correctness, not speed.</b> At household scale the server is idle almost all the time. What Rust gives you is about 20–60 MB of RAM, one static binary, and SQL checked when it compiles.</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="server">
+<div class="wrap">
+<h2>Inside the server: a core and modules that plug into it</h2>
+<div class="grid2">
+<div>
+<p>One Cargo workspace. The <b>core</b> owns everything every feature needs, including printing, so Inventory's QR stickers can use the Zebra later too. A <b>module</b> owns one area of the house: its own tables, routes, jobs and screens. A new feature is a new folder under <code>modules/</code> plus one line that registers it.</p>
+<div class="code"><button type="button" data-copy>Copy</button><pre>thuis/
+├─ crates/
+│  ├─ kernel/     config, db, sign-in, permissions, audit,
+│  │              events, jobs, files, notifications,
+│  │              settings, entity links
+│  ├─ db/         ScopedDb, RLS session, migrations
+│  ├─ print/      PDF render at 203 dpi, ZPL, transports
+│  ├─ api/        axum router, OpenAPI, SSE
+│  └─ testkit/    database per test, fake clock, fixtures
+├─ modules/
+│  ├─ inventory/  places, containers, items, photos, QR
+│  └─ returns/    cases, labels, crop templates, refunds
+├─ web/           console (server-rendered, htmx)
+├─ backup/        image for thuis-backup
+├─ agent/         print agent for the Zebra's computer
+└─ bin/          thuis (serve · migrate · verify · admin),
+                 thuis-print-agent</pre></div>
+</div>
+<div>
+<p>The contract every module fulfils. The core registers each module's permissions, migrations, routes, jobs and client entry points at start-up.</p>
+<div class="code"><button type="button" data-copy>Copy</button><pre>pub trait Module: Send + Sync + 'static {
+    /// Stable key used in permissions, URLs, the manifest: "returns".
+    fn key(&amp;self) -&gt; &amp;'static str;
+    /// Permissions it checks: returns.read, returns.write, returns.print.
+    fn permissions(&amp;self) -&gt; &amp;'static [Permission];
+    /// Its own Postgres schema and migrations.
+    fn migrations(&amp;self) -&gt; Migrator;
+    /// Routes under /api/v1/&lt;key&gt;. Handlers get a ScopedDb, never the pool.
+    fn routes(&amp;self) -&gt; OpenApiRouter&lt;AppState&gt;;
+    /// Background work: "remind refunds due tomorrow, 09:00 Brussels".
+    fn jobs(&amp;self) -&gt; Vec&lt;JobSpec&gt; { vec![] }
+    /// Events from other modules it reacts to.
+    fn subscriptions(&amp;self) -&gt; Vec&lt;Subscription&gt; { vec![] }
+    /// What the apps show: tab, icon, home-screen card, settings.
+    fn manifest(&amp;self, cx: &amp;Ctx) -&gt; ClientEntry;
+}</pre></div>
+</div>
+</div>
+
+<h3>What happens to one request</h3>
+<ol class="steps">
+<li><b>Edge.</b> Cloudflare applies rate limits and sends the request down the tunnel to <code>cloudflared</code>, which reaches <code>thuis-api</code> by name on its Docker network.</li>
+<li><b>Who.</b> The app sends a bearer token and the console a cookie. Both are random and stored only as hashes, as device tokens are today. The token resolves to a person and a session.</li>
+<li><b>May they.</b> <code>authz.require(user, "returns.print", space)</code> checks that the person has the permission and a high enough role in the space. The admin passes every check.</li>
+<li><b>As them.</b> Handlers only receive a <code>ScopedDb</code>. Its <code>begin()</code> sets <code>app.user_id</code> and <code>app.is_admin</code> for the transaction, so no module can query without them, and row-level security filters every row by space.</li>
+<li><b>Write, audit, announce.</b> The change, its audit entry and an outbox event are committed together.</li>
+<li><b>Fan out.</b> After the commit, the dispatcher passes the event to other modules, to open screens over SSE, and to phones over Apple push.</li>
+</ol>
+
+<h3>Stack</h3>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Concern</th><th>Choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>HTTP</td><td>axum on tokio, tower middleware</td><td>The default Rust web stack; plain functions, easy to test</td></tr>
+<tr><td>Database access</td><td>sqlx on Postgres 18</td><td>Queries checked against the schema when it compiles; no ORM layer</td></tr>
+<tr><td>Search</td><td>Full-text search in Dutch and English, plus <code>unaccent</code> and <code>pg_trgm</code></td><td>Trigrams carry the spelling correction the app already does on Home</td></tr>
+<tr><td>API contract</td><td>OpenAPI 3.1 from utoipa</td><td>Swift client from Apple's swift-openapi-generator; types for the console</td></tr>
+<tr><td>Sign-in</td><td>Pocket ID (OIDC, passkeys only), QR invites</td><td>No passwords anywhere; the same login can later cover Paperless</td></tr>
+<tr><td>Jobs</td><td>Postgres table, <code>FOR UPDATE SKIP LOCKED</code></td><td>Retries, schedules and dedupe in the same process, without Redis</td></tr>
+<tr><td>Live updates</td><td>SSE while a screen is open, Apple push otherwise</td><td>Updates only flow one way, so WebSockets aren't needed</td></tr>
+<tr><td>Labels</td><td>pdfium-render at 203 dpi, ZPL <code>^GF</code>, sent raw through CUPS by the print agent</td><td>The GK420d speaks ZPL, not IPP; raw ZPL is exact and bypasses any driver</td></tr>
+<tr><td>Secrets at rest</td><td>XChaCha20-Poly1305, key in a file outside the database</td><td>A stolen dump or backup holds no usable secrets</td></tr>
+<tr><td>Logs, metrics</td><td>tracing as JSON, a Prometheus endpoint</td><td>Readable in the TrueNAS app logs; Netdata is already running</td></tr>
+</tbody></table></div>
+<p class="note">Check crate versions when the work starts. These choices come from a desk review; nothing has been benchmarked on this NAS.</p>
+</div>
+</section>
+
+<section class="band alt" id="access">
+<div class="wrap">
+<h2>Spaces and access: whose data it is, and who may touch it</h2>
+<div class="grid2">
+<div>
+<p><b>Spaces.</b> Every person gets a personal space. The household shares a space called Home. You can add more shared spaces, for example one just for you and your partner.</p>
+<p><b>Roles in a space.</b> Each member of a space is an owner, editor or viewer.</p>
+<p><b>Permissions.</b> Each person has a preset (Partner, Kid, House-sitter) plus any extra permissions you add, such as <code>returns.print</code>. A module someone has no permission for doesn't appear in their app.</p>
+<p><b>Admin.</b> That's you. You pass every check. Your screens show your own space and the shared ones; a switch (<code>?scope=mine|shared|all</code>) shows everyone's.</p>
+<p><b>Joining.</b> You add a person in the console, and it shows a QR code that works once, for 15 minutes. They scan it, sign in through Pocket ID and create a passkey with Face ID. Check that your Pocket ID version can issue one-time login links.</p>
+</div>
+<div>
+<p class="rule">Allowed = admin, or (permission held and space role high enough). Reading needs viewer, changing needs editor, and sharing or deleting a space needs owner.</p>
+<p class="note">Naming: today's inventory “spaces” are rooms (Garage, Loft, Cellar). In Thuis a space says whose data it is, so the inventory level becomes <b>places</b> on the server. The iOS code already calls that area Places.</p>
+</div>
+</div>
+
+<h3>Who sees what, in a sample household</h3>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Person</th><th>Preset</th><th>Home space</th><th>Own space</th><th>Others' spaces</th></tr></thead>
+<tbody>
+<tr class="me"><td>You, admin</td><td>All</td><td>Owner</td><td>Owner</td><td>Everything</td></tr>
+<tr><td>Partner</td><td>Partner: Inventory, Returns, print</td><td>Editor</td><td>Owner</td><td>Nothing</td></tr>
+<tr><td>Teenager</td><td>Kid: Inventory</td><td>Viewer</td><td>Owner</td><td>Nothing</td></tr>
+<tr><td>Babysitter</td><td>House-sitter: Inventory read</td><td>Viewer, expires</td><td>None</td><td>Nothing</td></tr>
+</tbody></table></div>
+<p class="note">Sample household, to show the model.</p>
+
+<div class="grid2">
+<div>
+<h3>Core tables</h3>
+<div class="code"><button type="button" data-copy>Copy</button><pre>core.users            id, display_name, oidc_sub, is_admin,
+                      preset, status, locale
+core.invites          user_id, code_hash, expires_at, used_at
+core.sessions         user_id, device_name, platform,
+                      token_hash, apns_token, last_seen_at,
+                      revoked_at
+core.permissions      key, module, description
+core.presets          name, permissions[]
+core.user_permissions user_id, permission
+core.spaces           id, kind (personal|shared), name,
+                      owner_id
+core.space_members    space_id, user_id,
+                      role (owner|editor|viewer), expires_at
+core.entity_links     space_id, from_kind, from_id,
+                      to_kind, to_id, relation
+core.audit_log        at, actor_id, action, space_id, entity,
+                      entity_id, via_admin, details
+core.events           at, type, space_id, entity, entity_id,
+                      payload, dispatched_at
+core.jobs             kind, payload, run_at, attempts,
+                      locked_until, unique_key, last_error
+core.files            id, space_id, sha256, mime, bytes,
+                      width, height, created_by
+core.system_status    check, last_ok_at, last_error</pre></div>
+</div>
+<div>
+<h3>The database's own check</h3>
+<p>Migrations run as <code>thuis_owner</code>. The API connects as <code>thuis_app</code>, which owns no tables, so the policies always apply to it. <code>FORCE</code> closes the gap even if that ever changes.</p>
+<div class="code"><button type="button" data-copy>Copy</button><pre>CREATE FUNCTION core.can_access(space uuid, write boolean)
+RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT current_setting('app.is_admin', true) = 'on'
+      OR EXISTS (SELECT 1 FROM core.space_members m
+        WHERE m.space_id = space
+          AND m.user_id = current_setting('app.user_id')::uuid
+          AND (m.expires_at IS NULL OR m.expires_at &gt; now())
+          AND (NOT write OR m.role IN ('editor', 'owner')));
+$$;
+
+ALTER TABLE returns.cases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE returns.cases FORCE ROW LEVEL SECURITY;
+CREATE POLICY by_space_read ON returns.cases FOR SELECT
+  USING (core.can_access(space_id, false));
+CREATE POLICY by_space_write ON returns.cases FOR ALL
+  USING (core.can_access(space_id, true))
+  WITH CHECK (core.can_access(space_id, true));</pre></div>
+<p class="note">Permission checks stay in Rust, where errors can say why. Row-level security is the backstop: a viewer can't write, and nobody sees another person's rows, even through a query that forgot its filter.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="data">
+<div class="wrap">
+<h2>Data: one schema per module, the same columns everywhere</h2>
+<ul>
+<li><b>IDs are UUIDs.</b> Existing inventory IDs are already UUID v4, so they move over unchanged and printed QR labels keep working. New rows use Postgres 18's <code>uuidv7()</code>, which sorts by time.</li>
+<li><b>Every module table</b> has <code>space_id</code>, <code>created_by</code>, <code>created_at</code>, <code>updated_at</code>, <code>deleted_at</code> and <code>version</code>. Soft-deleted rows are purged after 30 days. <code>version</code> backs <code>If-Match</code>, so two phones editing the same row get a conflict instead of a silent overwrite.</li>
+<li><b>Links between modules live in the core.</b> <code>core.entity_links</code> joins any two records with a relation: a return to its label file, a return to the photo of your drop-off receipt, an item to its receipt, later a warranty. New modules link without new tables.</li>
+<li><b>Schemas:</b> <code>core</code>, <code>printing</code>, <code>inventory</code>, <code>returns</code>. Migrations live with their module and run at start-up under an advisory lock, after an automatic dump.</li>
+<li><b>Money</b> is stored as <code>amount_cents bigint</code> plus <code>currency char(3)</code>.</li>
+</ul>
+<div class="grid2">
+<div>
+<h3>Inventory, from today's tables</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Today (SQLite)</th><th>In Thuis</th></tr></thead>
+<tbody>
+<tr><td>spaces</td><td><code>inventory.places</code>, plus <code>space_id</code></td></tr>
+<tr><td>containers</td><td><code>inventory.containers</code>, short codes unchanged</td></tr>
+<tr><td>items</td><td><code>inventory.items</code></td></tr>
+<tr><td>item_photos.uri</td><td><code>item_photos.file_id</code> → <code>core.files</code></td></tr>
+<tr><td>tags (global)</td><td><code>inventory.tags</code>, one set per space</td></tr>
+<tr><td>qr_bindings</td><td>Same tokens, same <code>inventory://</code> scheme</td></tr>
+<tr><td>sync_deletions</td><td>Replaced by <code>deleted_at</code></td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>Returns and printing</h3>
+<div class="code"><button type="button" data-copy>Copy</button><pre>printing.printers  name, model (gk420d), agent_session_id,
+                   cups_queue, dpi, width_dots, length_dots,
+                   darkness, speed, last_seen_at
+printing.jobs      printer_id, space_id, source_file_id,
+                   output_file_id, idempotency_key, status,
+                   expires_at, last_error, requested_by,
+                   printed_at
+returns.cases      shop, order_ref, note, status,
+                   requested_on, drop_off_by, dropped_off_at,
+                   refund_due_on, expected_cents,
+                   refunded_cents, currency, refunded_at
+returns.labels     case_id, file_id, page, crop_x, crop_y,
+                   crop_w, crop_h (PDF points), rotation,
+                   template_id
+returns.templates  name, shop, page_w, page_h, page,
+                   crop, rotation
+returns.timeline   case_id, at, kind, details</pre></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="clients">
+<div class="wrap">
+<h2>Clients: the iPhone app builds itself from your permissions</h2>
+<div class="grid2">
+<div>
+<ul>
+<li><b>Packages.</b> InventoryKit grows into <code>AppCore</code> (session, generated API client, cache, events) plus one package per feature: <code>FeatureInventory</code>, <code>FeatureReturns</code>. <code>LabelEditor</code> is its own package, so the app and the share extension use the same editor. Strings stay shared, in English and Dutch.</li>
+<li><b>Server-driven shell.</b> <code>GET /api/v1/me</code> returns the person, their spaces, their permissions and each module's entry points, and the tab bar is built from that. A space switcher sits at the top; as admin you also get “All”.</li>
+<li><b>Sign-in.</b> Scanning an invite QR, or tapping Sign in, opens Pocket ID in <code>ASWebAuthenticationSession</code>. A passkey with Face ID confirms. The server swaps the returned code for a session token, kept in the Keychain. Sessions are listed and can be revoked, as devices can be today.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>Offline.</b> Each feature keeps a GRDB cache of what was last seen, so the app opens and reads without a connection. Writes need a connection at first.</li>
+<li><b>Live updates.</b> SSE while the app is open. Apple push for “Label printed”, “Printer offline”, “Drop off by tomorrow”, “Refund overdue” and, for you, “Backup failed”.</li>
+<li><b>Web console.</b> Served by the same binary and rendered on the server with htmx, so there's no second runtime. Everyone in the house is on iPhone, so the console is for you: people, permissions, spaces, the audit log, printers, backup status, and uploading and printing labels from this computer.</li>
+<li><b>Photo recognition</b> moves behind <code>/api/v1/recognize</code>. The provider key stays on the server, and the shared key in the app bundle goes away.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="returns">
+<div class="wrap">
+<h2>Returns: open the label, place the 4×6 frame, print</h2>
+<p>Return labels usually arrive as an A4 PDF with the shipping label in one part of the page and instructions or fold lines around it. Thuis opens the page under a fixed 4×6 frame and darkens everything outside it, like a photo crop tool. You move the page until the label sits in the frame, check the exact black-and-white result, and print.</p>
+
+<h3>Ways in</h3>
+<ul class="chips">
+<li>Open in Thuis</li><li>Share sheet</li><li>Files picker</li><li>Photos (screenshots)</li><li>Paste</li><li>iPad drag and drop</li><li>Console upload</li>
+</ul>
+<ul>
+<li><b>Open in Thuis.</b> The app declares PDF, PNG, JPEG and HEIC as document types. Thuis then appears under “Open in…” in Mail, Files and Safari downloads, and opens the file straight into the editor.</li>
+<li><b>Share extension.</b> Thuis appears in the share sheet of any app. The editor runs inside the extension, so you position and print without leaving Mail. The file and crop go straight to the server.</li>
+<li><b>In the app.</b> Returns has an Import button for Files (iCloud Drive, Downloads), Photos and the clipboard. On iPad you can drag a PDF onto Returns.</li>
+<li><b>From a computer.</b> Drag the file into the console, which shows the same frame over a page preview the server renders.</li>
+</ul>
+
+<figure>
+<div class="dia mid">
+<svg viewBox="0 0 1000 620" role="img" aria-label="The label editor on iPhone: an A4 return label under a fixed 4 by 6 frame with everything outside it darkened, buttons for page, rotate, actual size and fit, and a Print button; beside it, the exact 812 by 1218 dot black-and-white image the Zebra prints.">
+<defs>
+<pattern id="bc" width="11" height="10" patternUnits="userSpaceOnUse"><rect x="0" width="2" height="10" fill="#111"/><rect x="3" width="1" height="10" fill="#111"/><rect x="5" width="3" height="10" fill="#111"/><rect x="9" width="1" height="10" fill="#111"/></pattern>
+<pattern id="bc2" width="23.7" height="20" patternUnits="userSpaceOnUse"><rect x="0" width="4.3" height="20" fill="#000"/><rect x="6.5" width="2.2" height="20" fill="#000"/><rect x="10.8" width="6.5" height="20" fill="#000"/><rect x="19.4" width="2.2" height="20" fill="#000"/></pattern>
+<marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<rect x="30" y="10" width="290" height="600" rx="44" fill="#1b1d20"/>
+<rect x="40" y="20" width="270" height="580" rx="36" fill="#0e0f11"/>
+<text x="58" y="62" font-size="13" fill="#ff8a4c">Cancel</text>
+<text x="175" y="62" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Position label</text>
+<rect x="40" y="80" width="270" height="390" fill="#2a2c30"/>
+<rect x="60" y="100" width="230" height="325.3" fill="#fff"/>
+<g stroke="#9a9a9a" stroke-width=".8" stroke-dasharray="3 3"><line x1="175" y1="100" x2="175" y2="425.3"/><line x1="60" y1="262.6" x2="290" y2="262.6"/></g>
+<rect x="66" y="106" width="103" height="150" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="72" y="121" font-size="9" font-weight="700" fill="#111">RETOUR</text>
+<g fill="#555"><rect x="72" y="130" width="70" height="4"/><rect x="72" y="138" width="55" height="4"/><rect x="72" y="146" width="62" height="4"/></g>
+<rect x="74" y="165" width="86" height="34" fill="url(#bc)"/>
+<g fill="#333"><rect x="74" y="204" width="60" height="4"/><rect x="72" y="222" width="80" height="4"/><rect x="72" y="230" width="50" height="4"/></g>
+<g fill="#cfcfcf"><rect x="184" y="112" width="92" height="4"/><rect x="184" y="120" width="80" height="4"/><rect x="184" y="128" width="88" height="4"/><rect x="184" y="136" width="64" height="4"/><rect x="184" y="152" width="90" height="4"/><rect x="184" y="160" width="76" height="4"/><rect x="70" y="278" width="96" height="4"/><rect x="70" y="286" width="82" height="4"/><rect x="70" y="294" width="90" height="4"/><rect x="184" y="278" width="88" height="4"/><rect x="184" y="286" width="70" height="4"/><rect x="70" y="320" width="200" height="4"/><rect x="70" y="328" width="180" height="4"/></g>
+<path d="M40 80H310V470H40ZM62 98V264.9H173.3V98Z" fill="#000" fill-opacity=".62" fill-rule="evenodd"/>
+<rect x="62" y="98" width="111.3" height="166.9" fill="none" stroke="#fff" stroke-width="1.5"/>
+<g stroke="#fff" stroke-width="3.5" fill="none"><path d="M62 112V98H76"/><path d="M159.3 98H173.3V112"/><path d="M62 250.9V264.9H76"/><path d="M159.3 264.9H173.3V250.9"/></g>
+<rect x="94" y="276" width="48" height="22" rx="11" fill="#000" fill-opacity=".75"/>
+<text x="118" y="291" font-size="11" fill="#fff" text-anchor="middle">100 %</text>
+<g font-size="11.5" fill="#e6e6e6" text-anchor="middle"><text x="72" y="500">Page 1/2</text><text x="132" y="500">Rotate</text><text x="202" y="500">Actual size</text><text x="274" y="500">Fit</text></g>
+<rect x="58" y="520" width="234" height="44" rx="22" fill="#ff6a26"/>
+<text x="175" y="547" font-size="14" font-weight="600" fill="#000" text-anchor="middle">Print</text>
+<rect x="135" y="584" width="80" height="4" rx="2" fill="#fff" fill-opacity=".6"/>
+<g fill="currentColor" font-size="13">
+<line x1="330" y1="180" x2="420" y2="180" stroke="currentColor" stroke-width="1.3" marker-end="url(#e1)"/>
+<text x="336" y="172" font-size="11.5" opacity=".8">same area</text>
+<rect x="430" y="40" width="240" height="360" fill="#fff" stroke="currentColor" stroke-opacity=".5"/>
+<rect x="438.6" y="57.2" width="222" height="323.4" fill="none" stroke="#000" stroke-width="2.5"/>
+<text x="451.6" y="89.6" font-size="19.4" font-weight="700" fill="#000">RETOUR</text>
+<g fill="#000"><rect x="451.6" y="109" width="151" height="8.6"/><rect x="451.6" y="126.2" width="118.6" height="8.6"/><rect x="451.6" y="143.5" width="133.7" height="8.6"/><rect x="455.9" y="268.5" width="129.4" height="8.6"/><rect x="451.6" y="307.3" width="172.5" height="8.6"/><rect x="451.6" y="324.6" width="107.8" height="8.6"/></g>
+<rect x="455.9" y="184.5" width="185.4" height="73.3" fill="url(#bc2)"/>
+<text x="550" y="428" text-anchor="middle" opacity=".75">What the Zebra prints</text>
+<text x="700" y="70" font-weight="600">812 × 1218 dots</text><text x="700" y="90" opacity=".75">4 × 6 in at 203 dpi, black and white</text>
+<text x="700" y="140" font-weight="600">Rendered from the PDF</text><text x="700" y="160" opacity=".75">from its vectors, not a screenshot,</text><text x="700" y="178" opacity=".75">so barcodes stay sharp</text>
+<text x="700" y="228" font-weight="600">Sent as ZPL</text><text x="700" y="248" opacity=".75">one ^GF image, via the print agent</text>
+<text x="700" y="298" font-weight="600">Shown before printing</text><text x="700" y="318" opacity=".75">this exact image is the preview</text>
+<text x="700" y="368" font-weight="600">Remembered per shop</text><text x="700" y="388" opacity=".75">next time the frame starts here</text>
+</g>
+</svg>
+</div>
+<figcaption>The editor on iPhone, with sample label content. The frame is fixed at 4×6. You drag and pinch the page underneath it. Resizing the frame changes the print scale, and the percentage shows it live.</figcaption>
+</figure>
+
+<div class="grid2">
+<div>
+<h3>How the editor behaves</h3>
+<ul>
+<li><b>Where it starts.</b> First, the template saved for this shop, matched by page size and text on the page. Otherwise, the label's outline found on the page. Otherwise, the top-left quarter. After the first label from a shop, it's usually open, check, print.</li>
+<li><b>Moving.</b> Drag the page and pinch to zoom the view. Rotate turns the page in 90° steps, for labels printed sideways on A4. Page picks the page of a multi-page PDF.</li>
+<li><b>Scale.</b> <b>Actual size</b> sets 100 %: a 288 × 432 pt crop, exactly 4×6 in. <b>Fit</b> fits the frame to the label found on the page; for the usual A6 quarter of A4 (105 × 148 mm) that prints at about 97 %. Below 90 % the percentage turns orange, because thin barcode bars may stop scanning.</li>
+<li><b>Plain words on every button.</b> Controls say what happens, never which printer, protocol or paper size is behind it: Print, Fit, Rotate. Printer details live in the console's settings.</li>
+<li><b>Preview.</b> Next shows the exact 1-bit image from the server, then Print. Saving the position as the shop's template is one switch.</li>
+</ul>
+</div>
+<div>
+<h3>What the server does</h3>
+<ul>
+<li><b>Stores the original</b> in <code>core.files</code>, and the crop as data: page, rectangle in PDF points, rotation. Reprints and templates reuse it, and nothing is re-cropped by hand.</li>
+<li><b>Renders that rectangle</b> straight from the PDF with pdfium at 203 dpi to 812 × 1218, then thresholds it to black and white without dithering, so barcode edges stay hard. Photos and screenshots are scaled the same way, with a warning when they have fewer than 812 pixels across the frame.</li>
+<li><b>Fills in the case</b> from the PDF's text where it can: shop, order number, tracking number. You confirm or type the shop and amount.</li>
+<li><b>One renderer for everything.</b> The phone and the console both send a crop, and the server makes every print.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="printing">
+<div class="wrap">
+<h2>Printing: a small agent on the computer the Zebra is plugged into</h2>
+<div class="grid2">
+<div>
+<ul>
+<li><b>The printer.</b> The GK420d is a direct-thermal printer at 203 dpi (8 dots per mm) with a 104 mm print width. A 4×6 label is 812 × 1218 dots. It speaks ZPL II and EPL2, not IPP or AirPrint, so Thuis builds the ZPL itself.</li>
+<li><b>The print agent.</b> <code>thuis-print-agent</code> is a small Rust program from the same workspace. It runs as a systemd user service on this computer. It keeps one outbound HTTPS connection to <code>thuis.wystudio.be</code>: an event stream with a heartbeat every 20 seconds. That means no port is opened anywhere, and it works on any network.</li>
+<li><b>How it prints.</b> When a job arrives, the agent fetches its ZPL and sends it raw to the CUPS queue <code>ZTC-GK420d</code> that's already set up here. Then it reports the job as printed or failed. Going through CUPS avoids needing the <code>lp</code> group for <code>/dev/usb/lp6</code>, whose number can change, and leaves the queue usable by other programs.</li>
+<li><b>Its sign-in.</b> You pair it once with a code from the console. Its token can only fetch and acknowledge print jobs (<code>printing.agent</code>), and it's kept with mode 0600 in <code>~/.config/thuis/</code>.</li>
+</ul>
+</div>
+<div>
+<div class="code"><button type="button" data-copy>Copy</button><pre>^XA
+^MTD          direct thermal media
+^PW812        print width, dots
+^LL1218       label length, dots
+^MD10         darkness from printer settings
+^FO0,0^GFA,124236,124236,102,&lt;image data&gt;^FS
+^PQ1
+^XZ</pre></div>
+<ul>
+<li><b>Online or offline, nothing in between.</b> The server counts the printer as online while the agent's stream is open. The agent also reports whether CUPS sees the Zebra, so the app can tell “computer off” from “printer unplugged”. The Print button shows that state. When it's offline, the label stays saved on the case, so you can print it from there later.</li>
+<li><b>No surprise prints.</b> A job the agent doesn't pick up within 2 minutes expires. When the computer comes back, nothing prints on its own.</li>
+<li><b>Never twice by accident.</b> Each Print tap carries an idempotency key, so a double tap or a retry prints one label. Printing the same label again within ten minutes asks first.</li>
+<li><b>Shared by every module.</b> Printing lives in the core, so Inventory's QR stickers can print on the Zebra too, once smaller labels are loaded.</li>
+</ul>
+</div>
+</div>
+<p class="note">Before any code, from this computer: <code>printf '^XA^FO50,50^A0N,50,50^FDThuis^FS^XZ' | lp -d ZTC-GK420d -o raw</code>. If that prints, everything above will. Darkness and speed are printer settings in the console, and calibration is <code>~JC</code> once per roll type.</p>
+</div>
+</section>
+
+<section class="band" id="refunds">
+<div class="wrap">
+<h2>Refunds: every open return has a due date and a reminder</h2>
+<div class="grid2">
+<div>
+<ul>
+<li><b>One case per return.</b> It holds the shop, the order number, the amount you expect, the label, and the date you asked for the return (the day you imported the label, unless you change it).</li>
+<li><b>Dropped off.</b> One tap, with an optional photo of the drop-off receipt, linked to the case as proof of sending.</li>
+<li><b>Due date.</b> By default, the later of two dates: 14 days after you asked for the return, or the drop-off date. Under EU rules the shop has 14 days from your withdrawal notice, but may hold the refund until it has the parcel or your proof of sending. If a shop promises something else, you can change the default for that shop.</li>
+<li><b>Refunded.</b> You enter the amount and date. If it's less than expected, the case stays open as partly refunded.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>Reminders</b> are pushed at 09:00 Brussels time: the day before the drop-off deadline, the day before the refund is due, the day after it's overdue, then weekly.</li>
+<li><b>At a glance.</b> The top of Returns shows how much money you're waiting for and across how many returns. The list is sorted by due date, with overdue ones first.</li>
+<li><b>Whose returns.</b> A personal return lives in that person's space. A household return lives in Home, so anyone can drop off the box or mark the refund. You see all of them with the All switch.</li>
+<li><b>No carrier tracking.</b> The tracking number is kept as a link to the carrier's page. Polling tracking APIs can come later if it turns out to be missed.</li>
+</ul>
+</div>
+</div>
+<figure>
+<div class="dia mid">
+<svg viewBox="0 0 1000 230" role="img" aria-label="Return states: imported, printed, dropped off, refunded; a dropped-off return whose due date passes becomes overdue, which ends in refunded or disputed; imported or printed returns can be cancelled.">
+<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor" text-anchor="middle">
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<rect x="20" y="30" width="150" height="44" rx="22"/><rect x="250" y="30" width="150" height="44" rx="22"/><rect x="480" y="30" width="150" height="44" rx="22"/>
+<rect x="250" y="160" width="150" height="44" rx="22" stroke-dasharray="4 3"/><rect x="480" y="160" width="150" height="44" rx="22"/><rect x="830" y="160" width="150" height="44" rx="22"/>
+</g>
+<rect x="830" y="30" width="150" height="44" rx="22" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
+<text x="95" y="57">Imported</text><text x="325" y="57">Printed</text><text x="555" y="57">Dropped off</text><text x="905" y="57" font-weight="600">Refunded</text>
+<text x="325" y="187">Cancelled</text><text x="555" y="187">Overdue</text><text x="905" y="187">Disputed</text>
+<g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#b1)">
+<line x1="170" y1="52" x2="248" y2="52"/><line x1="400" y1="52" x2="478" y2="52"/><line x1="630" y1="52" x2="828" y2="52"/>
+<line x1="555" y1="74" x2="555" y2="158"/>
+<line x1="630" y1="172" x2="850" y2="78"/>
+<line x1="630" y1="192" x2="828" y2="192"/>
+<path d="M95 74V182H248"/><line x1="325" y1="74" x2="325" y2="158"/>
+</g>
+<g font-size="11.5" opacity=".8" text-anchor="start">
+<text x="640" y="44">refund arrives</text>
+<text x="563" y="112">due date passes,</text><text x="563" y="126">push to you</text>
+<text x="700" y="210">you dispute</text>
+</g>
+</g>
+</svg>
+</div>
+<figcaption>Every change of state is a timeline entry with who did it. An overdue return isn't a dead end: the shop pays, or you open a dispute.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="deploy">
+<div class="wrap">
+<h2>On the NAS: the TrueNAS app thuis-app, four containers</h2>
+<div class="grid2">
+<div>
+<ul>
+<li><b>One custom app,</b> <code>thuis-app</code>, installed from YAML: <code>thuis-api</code>, <code>thuis-db</code> (<code>postgres:18</code>), <code>pocket-id</code> and <code>thuis-backup</code>. Every image is pinned to an exact tag, never <code>latest</code>.</li>
+<li><b>Its own Postgres,</b> not Nextcloud's, so each one can be upgraded, restored and tuned on its own.</li>
+<li><b>No ports at all.</b> I checked: the TrueNAS cloudflared app runs on its own Docker network, <code>ix-cloudflared_default</code>, not the host's. A <code>127.0.0.1</code> binding, as in today's <code>compose.yaml</code>, can't be reached from the tunnel. Instead, <code>thuis-api</code> and <code>pocket-id</code> join that network, and the tunnel points at <code>http://thuis-api:8080</code> and <code>http://pocket-id:1411</code>. Check after a cloudflared app update that the network name hasn't changed.</li>
+<li><b>Cloudflare Access only on <code>/admin</code>,</b> as a second lock on the console. A native app can't do the Access login cleanly, so the API stays without it. A rate-limit rule covers <code>/api</code>.</li>
+<li><b>Releases.</b> GitHub Actions runs the tests against a real Postgres and pushes the image to GHCR; you bump the tag in the app YAML. On start-up the server asks thuis-backup for a dump, runs migrations under a lock, then serves. To roll back, set the previous tag and restore that dump.</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-top:0">Datasets</h3>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Dataset</th><th>Holds</th><th>Settings</th></tr></thead>
+<tbody>
+<tr><td><code>apps/appdata/thuis-app/postgres</code></td><td>Database</td><td>recordsize=16K, lz4, atime=off</td></tr>
+<tr><td><code>apps/appdata/thuis-app/config</code></td><td>Env files, master key (0600), Pocket ID data</td><td>Default</td></tr>
+<tr><td><code>tank/private/thuis-app/files</code></td><td>Label PDFs, photos, rendered labels</td><td>recordsize=1M, lz4</td></tr>
+<tr><td><code>tank/private/thuis-app/backups</code></td><td>Dumps</td><td>recordsize=1M, lz4</td></tr>
+</tbody></table></div>
+<p class="note">Files and dumps sit under <code>tank/private</code> on purpose: it already gets a daily snapshot kept 30 days. <code>tank/data</code> has no snapshot task.</p>
+<h3>Memory</h3>
+<div class="bars">
+<div class="bar"><span>Apps running today</span><span class="t"><i style="width:83%"></i></span><span class="v">2.5 GB</span></div>
+<div class="bar new"><span>thuis-db (limit 1 GB)</span><span class="t"><i style="width:12%"></i></span><span class="v">about 350 MB</span></div>
+<div class="bar new"><span>thuis-api (limit 512 MB)</span><span class="t"><i style="width:2%"></i></span><span class="v">about 60 MB</span></div>
+<div class="bar new"><span>pocket-id (limit 256 MB)</span><span class="t"><i style="width:2%"></i></span><span class="v">about 50 MB</span></div>
+<div class="bar new"><span>thuis-backup at night</span><span class="t"><i style="width:13%"></i></span><span class="v">about 400 MB</span></div>
+</div>
+<p class="note">Bars are drawn on a 3 GB scale. The 2.5 GB was measured on 13 December; the rest are estimates. thuis-backup idles at a few MB. The ZFS cache, about 8 GB now, gives memory back when it's needed.</p>
+</div>
+</div>
+<div class="code"><button type="button" data-copy>Copy</button><pre>name: thuis-app
+services:
+  thuis-api:
+    image: ghcr.io/&lt;you&gt;/thuis-api:0.1.0
+    env_file: /mnt/apps/appdata/thuis-app/config/thuis.env
+    volumes:
+      - /mnt/apps/appdata/thuis-app/config/master.key:/run/secrets/master.key:ro
+      - /mnt/tank/private/thuis-app/files:/data/files
+    networks: [default, tunnel]
+    depends_on: { thuis-db: { condition: service_healthy } }
+    deploy: { resources: { limits: { memory: 512M } } }
+  thuis-db:
+    image: postgres:18.7
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=40"]
+    volumes: ["/mnt/apps/appdata/thuis-app/postgres:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD", "pg_isready"], interval: 10s }
+    deploy: { resources: { limits: { memory: 1G } } }
+  thuis-backup:
+    image: ghcr.io/&lt;you&gt;/thuis-backup:0.1.0   # postgres 18 client, restic, supercronic
+    env_file: /mnt/apps/appdata/thuis-app/config/backup.env
+    volumes:
+      - /mnt/tank/private/thuis-app/backups:/backups
+      - /mnt/tank/private/thuis-app/files:/files:ro
+    deploy: { resources: { limits: { memory: 768M } } }
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:&lt;pinned&gt;
+    volumes: ["/mnt/apps/appdata/thuis-app/config/pocket-id:/app/data"]
+    networks: [default, tunnel]
+    deploy: { resources: { limits: { memory: 256M } } }
+networks:
+  tunnel:
+    name: ix-cloudflared_default
+    external: true</pre></div>
+<p class="note">A sketch to show the shape. Check the Pocket ID image path and port when installing.</p>
+</div>
+</section>
+
+<section class="band" id="backups">
+<div class="wrap">
+<h2>Backups: three copies, two kinds of disk, one off-site, tested weekly</h2>
+<p><b>Only Thuis's own data goes off-site:</b> its database dumps, its files and its config. Nothing else on the NAS is included, and the restic job is limited to the <code>thuis-app</code> folders.</p>
+<figure>
+<div class="dia mid">
+<svg viewBox="0 0 1000 280" role="img" aria-label="Backup flow: Postgres on the SSD pool is dumped to the HDD pool; dumps and files go nightly to an encrypted off-site restic repository; a weekly test restores from off-site into a throwaway database.">
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<g fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"><rect x="10" y="10" width="290" height="260" rx="10"/><rect x="355" y="10" width="290" height="260" rx="10"/><rect x="700" y="10" width="290" height="260" rx="10"/></g>
+<text x="26" y="36" opacity=".7">SSD pool · apps · hourly snapshots</text><text x="371" y="36" opacity=".7">HDD pool · tank · daily snapshots</text><text x="716" y="36" opacity=".7">Off-site · R2 or B2</text>
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="30" y="60" width="250" height="56" rx="8"/><rect x="30" y="150" width="250" height="56" rx="8"/><rect x="375" y="60" width="250" height="56" rx="8"/><rect x="375" y="150" width="250" height="56" rx="8"/><rect x="720" y="190" width="250" height="56" rx="8"/></g>
+<rect x="720" y="60" width="250" height="100" rx="8" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
+<text x="44" y="84" font-weight="600">Postgres data</text><text x="44" y="102" opacity=".7">live database</text>
+<text x="44" y="174" font-weight="600">Config, Pocket ID</text><text x="44" y="192" opacity=".7">replicated daily (exists)</text>
+<text x="389" y="84" font-weight="600">Dumps</text><text x="389" y="102" opacity=".7">every 6 hours, checksummed</text>
+<text x="389" y="174" font-weight="600">Files</text><text x="389" y="192" opacity=".7">labels, photos</text>
+<text x="734" y="84" font-weight="600">restic repository</text><text x="734" y="104" opacity=".75">encrypted before upload</text><text x="734" y="124" opacity=".75">7 daily · 4 weekly</text><text x="734" y="142" opacity=".75">12 monthly</text>
+<text x="734" y="214" font-weight="600">Restore test</text><text x="734" y="232" opacity=".7">every Sunday</text>
+<g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#c1)"><line x1="280" y1="88" x2="373" y2="88"/><line x1="845" y1="160" x2="845" y2="188"/></g>
+<g stroke="var(--acc)" stroke-width="2" fill="none" marker-end="url(#c2)"><line x1="625" y1="88" x2="718" y2="88"/><path d="M625 178H672V128H718"/></g>
+<g font-size="11.5" opacity=".8"><text x="290" y="80">pg_dump</text><text x="635" y="80">restic 03:15</text><text x="853" y="178">restore, verify</text></g>
+</g>
+</svg>
+</div>
+<figcaption>Orange marks the copy that survives the NAS itself. The test restores from off-site, not from the local dumps, so the copy that matters most is the one that gets tested.</figcaption>
+</figure>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Copy</th><th>What</th><th>When</th><th>Kept</th></tr></thead>
+<tbody>
+<tr><td>ZFS snapshots</td><td>Database and config datasets</td><td>Hourly (new task)</td><td>48 hours, plus the existing dailies kept 2 weeks</td></tr>
+<tr><td>Dumps</td><td><code>pg_dump -Fc</code>, with checksum</td><td>Every 6 hours, and before every migration</td><td>30 daily, 12 monthly</td></tr>
+<tr><td>Off-site</td><td>Dumps, files, config without secrets</td><td>03:15 nightly</td><td>7 daily, 4 weekly, 12 monthly</td></tr>
+<tr><td>Integrity check</td><td><code>restic check</code>, reading 5% of the data</td><td>Saturdays</td><td>Result only</td></tr>
+<tr><td>Restore test</td><td>Latest off-site dump into a throwaway Postgres, then <code>thuis verify</code></td><td>Sundays</td><td>Result only</td></tr>
+</tbody></table></div>
+<h3>Watching it without an outside service</h3>
+<ul>
+<li><b>Every run reports in.</b> thuis-backup posts each result to <code>thuis-api</code> over the app's internal network, and it lands in <code>core.system_status</code>.</li>
+<li><b>You hear about failures.</b> A failed run, a failed restore test, or no successful off-site backup for 26 hours sends a push to you. The console's System page shows the last snapshot task, dump, off-site upload and test, and has a “Back up now” button.</li>
+<li><b>TrueNAS keeps its own alerts</b> for disks, pools and snapshot tasks.</li>
+<li><b>The trade-off you chose:</b> if the whole NAS is off, nothing inside it can tell you. Your app will show that it can't reach the server, and that's the only signal.</li>
+</ul>
+<p><b>Keys stay out of backups.</b> The restic password and the master key live in your password manager and on a printed recovery sheet.</p>
+<h3>When something goes wrong</h3>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Event</th><th>Recovery</th></tr></thead>
+<tbody>
+<tr><td>Bad update or deleted data</td><td>Roll the dataset back to an hourly snapshot, or restore one table from a dump into a side schema and copy back what's needed.</td></tr>
+<tr><td>NAS dies</td><td>On any Linux box with Docker: restic restore, start the same compose file, <code>pg_restore</code>, point the tunnel at the new box. Target: about 2 hours.</td></tr>
+<tr><td>Lost admin passkey</td><td>Run <code>ssh nas</code>, then <code>thuis admin login-link</code>, which prints a one-time link, as the invite-code command does today. Register a second passkey on a hardware key on day one.</td></tr>
+<tr><td>Phone stolen</td><td>Revoke its session in the console. Passkeys on it stay behind Face ID.</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="migration">
+<div class="wrap">
+<h2>Migration: Voorraad becomes Thuis, with no data left behind</h2>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Part</th><th>Today</th><th>In Thuis</th></tr></thead>
+<tbody>
+<tr><td>Name</td><td>Voorraad</td><td>Thuis. Bundle id <code>com.wystudio.inventory</code> and the <code>inventory://</code> scheme stay, so it updates in place and printed QR labels keep working.</td></tr>
+<tr><td>Source of truth</td><td>Each phone's SQLite, or the Node household server</td><td>thuis-api and Postgres</td></tr>
+<tr><td>Accounts</td><td>None: recovery code, household code, device tokens</td><td>People with passkeys, a session per device</td></tr>
+<tr><td>Sharing</td><td>One shared inventory, all devices equal</td><td>Spaces, roles, permissions, an admin</td></tr>
+<tr><td>Backups</td><td>Phone snapshots to R2 through the Worker</td><td>Server backups and off-site restic; the R2 account is reused</td></tr>
+<tr><td>Recognition</td><td>Vercel, shared key in the app bundle</td><td>Behind <code>/api/v1/recognize</code>, key on the server</td></tr>
+<tr><td>Platforms</td><td>React Native, Android, iOS</td><td>Native iOS and the web console</td></tr>
+</tbody></table></div>
+<ol class="steps">
+<li><b>Household server.</b> Its SQLite file is imported into the Home space, with IDs kept.</li>
+<li><b>Each phone.</b> After a person signs in once, the app offers to move its on-device inventory into their personal space or into Home. This reuses today's “copy into household” import, with IDs kept and photos uploaded.</li>
+<li><b>R2 recovery-code backups.</b> Imported on request, after which the Worker is retired.</li>
+<li><b>No compatibility layer for the old <code>/v1</code> API.</b> The app is TestFlight-only, so one native release switches to the new API. In <code>DECISIONS.md</code>, the name decision changes to Thuis, and U12 (parity with the TypeScript data layer) is replaced by the server's OpenAPI contract.</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="roadmap">
+<div class="wrap">
+<h2>Roadmap: the core first, then one module at a time</h2>
+<div class="phases">
+<div class="now"><h3>Phase 0 · Prepare</h3><ul><li>R2 bucket and restic repository, for Thuis data only</li><li>Datasets, Pocket ID, hostnames</li><li>Test label from this computer to the Zebra (printed on 13 December)</li></ul><p><b>Done when:</b> a restic backup to R2 has been restored once.</p></div>
+<div><h3>Phase 1 · Core</h3><ul><li>Workspace, Postgres, migrations, RLS</li><li>Sign-in, QR invites, people, presets, spaces, audit</li><li>Jobs, events, files, printing, OpenAPI</li><li>thuis-backup, System page, failure pushes</li><li>Console, CI to GHCR</li></ul><p><b>Done when:</b> you and one member sign in on iPhone, you grant a permission, and a restore test passes.</p></div>
+<div><h3>Phase 2 · Inventory moves in</h3><ul><li>Inventory module and import</li><li>The app, renamed Thuis, on the new API with a read cache</li><li>Photos to files, recognition behind the API</li></ul><p><b>Done when:</b> all inventory is on the server, and the Node household server and the Worker are off.</p></div>
+<div><h3>Phase 3 · Returns</h3><ul><li>Open in Thuis, share extension, import</li><li>Label editor, templates per shop</li><li>Render, ZPL, print agent</li><li>Cases, due dates, reminders</li></ul><p><b>Done when:</b> a real A4 label goes from Mail to a scannable 4×6 label off the Zebra, and its refund is tracked until it's paid.</p></div>
+</div>
+<p>Phases 2 and 3 can swap if you want returns sooner: the core is their only prerequisite. <b>Later, on the same foundation:</b> Paperless (connection, links from items and returns, archiving labels and refund proof), warranties, subscriptions, maintenance schedules, shopping lists, importing labels from email, and carrier tracking.</p>
+</div>
+</section>
+
+<section class="band alt" id="decisions">
+<div class="wrap">
+<h2>Decisions</h2>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Decision</th><th>Choice</th><th>Instead of</th><th>Because</th></tr></thead>
+<tbody>
+<tr><td>Shape</td><td>Modular monolith, one binary</td><td>Microservices</td><td>One person, one NAS; modules still have hard boundaries</td></tr>
+<tr><td>Language</td><td>Rust: axum, tokio, sqlx</td><td>TypeScript (today's servers), Go</td><td>Your choice; small RAM footprint, one static binary, checked SQL</td></tr>
+<tr><td>Database</td><td>Postgres 18, its own instance</td><td>SQLite with Litestream; sharing Nextcloud's Postgres</td><td>RLS, Dutch full-text search, trigram search, job queue, uuidv7; independent of Nextcloud</td></tr>
+<tr><td>Sign-in</td><td>Pocket ID passkeys, QR invites</td><td>Passkeys built into the API; passwords; Authentik</td><td>No password handling in your code; family single sign-on later. The built-in option stays the fallback.</td></tr>
+<tr><td>Permissions</td><td>Presets plus extra permissions, space roles, RLS with read and write policies</td><td>Cedar, OpenFGA, Casbin; deny overrides</td><td>About five people; simple to reason about and to test</td></tr>
+<tr><td>Label import</td><td>Open in Thuis, share sheet, files, photos, console</td><td>Email forwarding</td><td>You always position the crop anyway; email can be added later</td></tr>
+<tr><td>Cropping</td><td>Crop stored as data, rendered on the server</td><td>Rendering on the phone</td><td>One renderer for phone and console; barcodes come from vectors; reprints and templates for free</td></tr>
+<tr><td>Printing</td><td>ZPL built by Thuis, printed by an agent on the computer the Zebra is plugged into</td><td>Moving the Zebra to the NAS or a Raspberry Pi; sharing it over the LAN</td><td>The Zebra stays where it is. The agent only connects out, so no ports open, and it prints only while this computer is on, as you want.</td></tr>
+<tr><td>Monitoring</td><td>Inside Thuis: status table, console, push; TrueNAS alerts</td><td>Healthchecks.io</td><td>Your choice. Trade-off: no alert if the whole NAS is off.</td></tr>
+<tr><td>Backups</td><td>Separate thuis-backup container</td><td>Backup code in the API</td><td><code>pg_dump</code> must match Postgres 18, and backup tools stay out of the API image</td></tr>
+<tr><td>Network</td><td>Join cloudflared's Docker network</td><td>Host ports</td><td>Nothing listens on the LAN or the internet</td></tr>
+<tr><td>Web</td><td>Console in the binary, htmx</td><td>A separate single-page app</td><td>No second runtime; everyone is on iPhone, so it stays a tool for you</td></tr>
+<tr><td>Paperless</td><td>Later module</td><td>Now</td><td>Not needed yet; <code>core.entity_links</code> keeps it easy to add</td></tr>
+<tr><td>Migration</td><td>One cut-over release</td><td>A compatibility layer for the <code>/v1</code> API</td><td>TestFlight only, no App Store users to protect</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="risks">
+<div class="wrap">
+<h2>Risks</h2>
+<div class="tablewrap"><table class="stack">
+<thead><tr><th>Risk</th><th>What limits it</th></tr></thead>
+<tbody>
+<tr><td>A barcode doesn't scan after cropping</td><td>Rendering from the PDF's vectors at the printer's 203 dpi, no dithering, scale shown live with a warning below 90 %, the exact 1-bit preview before printing</td></tr>
+<tr><td>This computer is off when you want to print</td><td>The app shows the printer offline before you tap Print, the label stays on the case to print later, and unclaimed jobs expire after 2 minutes, so nothing prints by surprise</td></tr>
+<tr><td>Zebra out of labels or uncalibrated</td><td>A test-label button in the console, and <code>~JC</code> once per roll type</td></tr>
+<tr><td>No alert when the whole NAS is off</td><td>Accepted. The app shows when it can't reach the server; everything short of that pushes to you.</td></tr>
+<tr><td>One NAS is one point of failure</td><td>Off-site copy tested weekly, a 2-hour runbook, and the app's read cache for last-seen data</td></tr>
+<tr><td>Remote access depends on Cloudflare</td><td>A LAN hostname through local DNS can come later</td></tr>
+<tr><td>Solo upkeep and scope creep</td><td>Modules can't go around the core; every phase ships something you use</td></tr>
+<tr><td>Rust iterates slower than TypeScript</td><td>A module template and the testkit make each new module mostly fill-in work</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<footer class="band alt">
+<div class="wrap">Version 3: the Zebra stays on this computer behind a print agent, everyone is on iPhone, off-site goes to R2, members get no access log, and only Thuis's own data goes off-site. Version 2 took in your answers and the stronger points of the HomeHub plan: stricter row-level security, ScopedDb, printing in the core, cross-module links, refunds counted from drop-off, a separate backup container with weekly restore tests, presets and QR invites. Based on the repository at commit 6347cd5 (with uncommitted work) and a read-only look at the NAS on 13 December 2026. The NAS sees no Zebra on its USB ports, and cloudflared runs on <code>ix-cloudflared_default</code>. On this computer (Ubuntu 26.04) the GK420d is USB device <code>0a5f:0080</code> with the CUPS queue <code>ZTC-GK420d</code>.</div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      const t = b.parentElement.querySelector('pre').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>

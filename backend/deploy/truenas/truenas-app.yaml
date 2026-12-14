@@ -1,0 +1,11 @@
+# Paste this into TrueNAS: Apps > Discover Apps > Install via YAML,
+# name "thuis-app". The real compose file and its settings live on the config
+# dataset, so they are snapshotted and backed up with it:
+#   /mnt/apps/appdata/thuis-app/config/compose.yaml   (deploy/truenas/compose.yaml)
+#   /mnt/apps/appdata/thuis-app/config/thuis.env      (from deploy/truenas/.env.example)
+# TrueNAS 25.10 needs the empty services key next to include.
+include:
+  - path: /mnt/apps/appdata/thuis-app/config/compose.yaml
+    env_file:
+      - /mnt/apps/appdata/thuis-app/config/thuis.env
+services: {}

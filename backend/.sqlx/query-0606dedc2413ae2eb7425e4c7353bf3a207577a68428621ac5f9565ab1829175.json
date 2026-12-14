@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.files SET mime = 'text/plain'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "0606dedc2413ae2eb7425e4c7353bf3a207577a68428621ac5f9565ab1829175"
+}

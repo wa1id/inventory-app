@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.entity_kinds (kind, table_name) VALUES ('core.user', 'core.users')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "39646e06a49db6fdfa234dfda8236e9eb6f5bade49e2ef9cebd6b79882557607"
+}

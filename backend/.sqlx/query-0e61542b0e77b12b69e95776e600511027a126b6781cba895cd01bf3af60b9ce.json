@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT set_config('app.system', 'on', true) AS system, set_config('app.user_id', '', true) AS user_id, set_config('app.is_admin', 'on', true) AS is_admin",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "system",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "is_admin",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0e61542b0e77b12b69e95776e600511027a126b6781cba895cd01bf3af60b9ce"
+}

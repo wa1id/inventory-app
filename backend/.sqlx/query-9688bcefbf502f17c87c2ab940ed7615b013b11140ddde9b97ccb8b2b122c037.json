@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.system_status SET status = 'failed', last_error = $2, last_error_at = $3, incident_at = $3 WHERE check_name = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9688bcefbf502f17c87c2ab940ed7615b013b11140ddde9b97ccb8b2b122c037"
+}

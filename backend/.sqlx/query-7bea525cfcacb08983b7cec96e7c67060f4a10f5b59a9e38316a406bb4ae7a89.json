@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.files SET original_name = 'stolen' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7bea525cfcacb08983b7cec96e7c67060f4a10f5b59a9e38316a406bb4ae7a89"
+}

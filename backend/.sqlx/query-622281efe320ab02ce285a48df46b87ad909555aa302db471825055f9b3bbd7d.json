@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.sessions SET apns_token = NULL, apns_environment = NULL WHERE apns_token = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "622281efe320ab02ce285a48df46b87ad909555aa302db471825055f9b3bbd7d"
+}

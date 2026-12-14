@@ -1,0 +1,43 @@
+[package]
+name = "thuis-print-agent"
+description = "Runs on the computer with the label printer: takes the household's print jobs from the Thuis server and prints them through CUPS."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "thuis-print-agent"
+path = "src/main.rs"
+
+# Deliberately not thuis-kernel or thuis-db: the agent is a small HTTPS
+# client (rustls only, no OpenSSL) that speaks the printing API.
+[dependencies]
+chrono.workspace = true
+clap.workspace = true
+getrandom.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process"] }
+tokio-util.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+sqlx.workspace = true
+http.workspace = true
+thuis-kernel.workspace = true
+thuis-testkit.workspace = true

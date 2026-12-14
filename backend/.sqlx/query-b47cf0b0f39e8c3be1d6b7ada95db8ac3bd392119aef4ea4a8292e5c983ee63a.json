@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO core.sessions\n            (user_id, kind, token_hash, device_name, platform, scopes,\n             idle_timeout_seconds, max_expires_at, expires_at)\n        SELECT $1, $2, $3, $4, $5, $6, $7::int, m.max_at,\n               CASE WHEN $7::int IS NULL AND m.max_at IS NULL THEN $8::timestamptz\n                    WHEN $7::int IS NULL THEN m.max_at\n                    ELSE LEAST(now() + $7::int * interval '1 second',\n                               coalesce(m.max_at, 'infinity'::timestamptz))\n               END\n        FROM (SELECT now() + $9::bigint * interval '1 second' AS max_at) m\n        RETURNING id, expires_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.sessions",
+            "name": "expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bytea",
+        "Text",
+        "Text",
+        "TextArray",
+        "Int4",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "b47cf0b0f39e8c3be1d6b7ada95db8ac3bd392119aef4ea4a8292e5c983ee63a"
+}

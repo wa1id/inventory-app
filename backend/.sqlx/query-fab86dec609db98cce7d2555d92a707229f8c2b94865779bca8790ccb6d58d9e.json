@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE core.jobs\n        SET status = CASE\n                WHEN cancel_requested_at IS NOT NULL THEN 'cancelled'\n                WHEN attempts >= max_attempts THEN 'failed'\n                ELSE 'queued' END,\n            finished_at = CASE\n                WHEN cancel_requested_at IS NOT NULL OR attempts >= max_attempts THEN now() END,\n            run_at = now(),\n            locked_until = NULL,\n            locked_by = NULL,\n            last_error = 'the worker running it stopped responding'\n        WHERE status = 'running' AND locked_until < now()\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "fab86dec609db98cce7d2555d92a707229f8c2b94865779bca8790ccb6d58d9e"
+}

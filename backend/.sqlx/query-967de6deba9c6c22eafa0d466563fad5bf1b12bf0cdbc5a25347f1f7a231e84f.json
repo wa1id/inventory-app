@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.user_permissions (user_id, permission, granted_by) VALUES ($1, $2, $3) ON CONFLICT (user_id, permission) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "967de6deba9c6c22eafa0d466563fad5bf1b12bf0cdbc5a25347f1f7a231e84f"
+}

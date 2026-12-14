@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.notifications SET push_retry_at = now(), push_attempts = 4 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5cbdaeee155a826eaf4f97811a458852ef32c0029378ff8cfb00800380f91bd3"
+}

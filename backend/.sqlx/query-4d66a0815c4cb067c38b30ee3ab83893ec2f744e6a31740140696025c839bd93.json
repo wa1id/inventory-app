@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.jobs SET status = 'cancelled', finished_at = now(), locked_until = NULL, locked_by = NULL, last_error = $3 WHERE id = $1 AND locked_by = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d66a0815c4cb067c38b30ee3ab83893ec2f744e6a31740140696025c839bd93"
+}

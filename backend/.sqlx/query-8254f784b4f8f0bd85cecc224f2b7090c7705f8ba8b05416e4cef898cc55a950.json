@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.entity_links (space_id, from_kind, from_id, to_kind, to_id, relation) VALUES ($1, 'demo.note', gen_random_uuid(), 'core.file', $2, 'attachment') RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.entity_links",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8254f784b4f8f0bd85cecc224f2b7090c7705f8ba8b05416e4cef898cc55a950"
+}

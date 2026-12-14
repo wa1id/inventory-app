@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.notifications SET pushed_at = now(), push_result = 'skipped' WHERE pushed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "174a1f14d6de0d2fa494aaaca22c01e72d0916974b44d43d7530b6672f169f5a"
+}

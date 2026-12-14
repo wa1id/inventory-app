@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT table_name, read_permission, write_permission FROM core.entity_kinds WHERE kind = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "table_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "table_name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "read_permission",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "read_permission"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "write_permission",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "write_permission"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "c674b858e4b77fb3d4a0b37169a9b13701c5a8543ac9188a68048b95e111a2c6"
+}

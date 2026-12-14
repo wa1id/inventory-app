@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.users SET display_name = coalesce($2, display_name), locale = coalesce($3, locale), preset_id = CASE WHEN $4 THEN $5 ELSE preset_id END WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aaba03d796ab0f5df43e25975f54cad8488c98723d7f1b36387277b35bd58f40"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.permissions SET retired_at = now() WHERE retired_at IS NULL AND NOT (key = ANY ($1::text[]))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a3a42305ca5af6c02ebb4213ef8c33fc41594a91cc931b567db7f48afa6dcb9f"
+}

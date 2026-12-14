@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.role FROM core.space_members m JOIN core.spaces s ON s.id = m.space_id WHERE m.space_id = $1 AND m.user_id = $2 AND (m.expires_at IS NULL OR m.expires_at > now()) AND s.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.space_members",
+            "name": "role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "136ad28f92e642c47733673a66596ae19c8366b0856f586aeede6fa015768f62"
+}

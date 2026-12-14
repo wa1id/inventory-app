@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.events (id, type, space_id, entity, entity_id, recipient_id, payload, actor_id) VALUES ($1, $2, $3, $4, $5, $6, $7, coalesce($8, core.current_user_id()))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cc7794c206410f4f7ee2f091661a4a27220d21356319e0d8b2be5bab04a7b87b"
+}

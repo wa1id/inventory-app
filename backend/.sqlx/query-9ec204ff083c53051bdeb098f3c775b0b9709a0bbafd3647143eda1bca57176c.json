@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE core.notifications SET read_at = coalesce(read_at, now())\n        WHERE id = $1 AND user_id = $2\n        RETURNING (read_at = now()) AS \"changed!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "changed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9ec204ff083c53051bdeb098f3c775b0b9709a0bbafd3647143eda1bca57176c"
+}

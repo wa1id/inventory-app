@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT NOT EXISTS (\n                   SELECT 1 FROM core.sessions s JOIN core.users u ON u.id = s.user_id\n                   WHERE s.id = $1 AND s.revoked_at IS NULL\n                     AND (s.expires_at IS NULL OR s.expires_at > now())\n                     AND u.status = 'active'\n               )\n            OR EXISTS (SELECT 1 FROM core.sessions WHERE id = $1 AND user_id = $2)\n            OR EXISTS (\n                   SELECT 1 FROM core.users\n                   WHERE id = $2 AND is_admin AND status = 'active'\n               ) AS \"allowed!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "allowed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "40d438d08cb7ec10cb539ac8471b9a3d9cb3f9548f3fa7e959cae69134cc94fe"
+}

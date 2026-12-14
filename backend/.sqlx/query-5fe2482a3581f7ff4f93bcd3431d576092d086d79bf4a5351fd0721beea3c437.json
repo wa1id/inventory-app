@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT push_result, push_attempts, pushed_at, push_error FROM core.notifications WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "push_result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "push_result"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "push_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "push_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pushed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "pushed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "push_error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.notifications",
+            "name": "push_error"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "5fe2482a3581f7ff4f93bcd3431d576092d086d79bf4a5351fd0721beea3c437"
+}

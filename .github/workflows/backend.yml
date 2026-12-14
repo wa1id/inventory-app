@@ -1,0 +1,220 @@
+# Thuis backend CI (the Expo app's ci.yml and release.yml are separate).
+# backend/deploy/ci/check-deploy.sh checks that every action here is pinned.
+#
+#   test    backend/scripts/ci.sh (fmt, clippy -D warnings, .sqlx freshness,
+#           tests) against a postgres:18 service
+#   deploy  backend/deploy/ci/check-deploy.sh (shellcheck, compose config, pins)
+#   images  on main only, after both: builds and pushes
+#           ghcr.io/<owner>/thuis:sha-<short> and ghcr.io/<owner>/thuis-backup:sha-<short>
+#
+# Every action is pinned by commit SHA (the tag is in the comment). Update
+# them together, e.g. with Dependabot or `gh api repos/<action>/commits/<tag>`.
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_BUILD_JOBS: "4"
+  # The same toolchain as deploy/docker/Dockerfile (rust:1.97.1).
+  RUST_TOOLCHAIN: "1.97.1"
+  SQLX_CLI_VERSION: "0.9.1"
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # The same image as thuis-db in deploy/truenas/compose.yaml.
+        image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+          --shm-size 256m
+    env:
+      # The service's superuser: scripts/ci.sh hands it to scripts/db-bootstrap.sh.
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install psql 18
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-18
+          psql --version
+
+      - name: Tune the test database
+        # Each test makes its own database: allow many connections and skip
+        # durability (a CI database is thrown away). Services take no command
+        # line, so ALTER SYSTEM and a restart.
+        env:
+          SERVICE_ID: ${{ job.services.postgres.id }}
+        run: |
+          for setting in "max_connections = 300" "fsync = off" "synchronous_commit = off" "full_page_writes = off"; do
+            psql -v ON_ERROR_STOP=1 -qc "ALTER SYSTEM SET $setting"
+          done
+          docker restart "$SERVICE_ID"
+          for _ in $(seq 1 60); do pg_isready -q && break; sleep 1; done
+          psql -Atc "SHOW max_connections"
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend -> target
+          cache-bin: "false"
+
+      - name: Cache sqlx-cli
+        id: sqlx-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/sqlx
+            ~/.cargo/bin/cargo-sqlx
+          key: sqlx-cli-${{ env.SQLX_CLI_VERSION }}-${{ runner.os }}-rust-${{ env.RUST_TOOLCHAIN }}
+
+      - name: Install sqlx-cli
+        if: steps.sqlx-cache.outputs.cache-hit != 'true'
+        run: cargo install sqlx-cli --version "$SQLX_CLI_VERSION" --no-default-features --features postgres,rustls --locked
+
+      - name: scripts/ci.sh
+        run: scripts/ci.sh
+
+  deploy:
+    name: deploy checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: deploy/ci/check-deploy.sh
+        run: deploy/ci/check-deploy.sh
+
+  images:
+    name: images
+    needs: [test, deploy]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Image names
+        id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          tag="sha-${GITHUB_SHA::7}"
+          echo "thuis=ghcr.io/$owner/thuis:$tag" >>"$GITHUB_OUTPUT"
+          echo "backup=ghcr.io/$owner/thuis-backup:$tag" >>"$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push thuis
+        id: thuis
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          file: backend/deploy/docker/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            CARGO_BUILD_JOBS=4
+          tags: ${{ steps.names.outputs.thuis }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=thuis
+          push: true
+          cache-from: type=gha,scope=thuis
+          cache-to: type=gha,scope=thuis,mode=max
+
+      - name: Build and push thuis-backup
+        id: backup
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          file: backend/deploy/backup/Dockerfile
+          platforms: linux/amd64
+          # The binary for `thuis verify` comes from the image just pushed,
+          # pinned by its digest.
+          build-args: |
+            THUIS_IMAGE=${{ steps.names.outputs.thuis }}@${{ steps.thuis.outputs.digest }}
+          tags: ${{ steps.names.outputs.backup }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=thuis-backup
+          push: true
+          cache-from: type=gha,scope=thuis-backup
+          cache-to: type=gha,scope=thuis-backup,mode=max
+
+      - name: Summary
+        env:
+          THUIS: ${{ steps.names.outputs.thuis }}
+          THUIS_DIGEST: ${{ steps.thuis.outputs.digest }}
+          BACKUP: ${{ steps.names.outputs.backup }}
+          BACKUP_DIGEST: ${{ steps.backup.outputs.digest }}
+        run: |
+          {
+            echo "### Images"
+            echo
+            echo "For thuis.env on the NAS (see backend/deploy/README.md, \"Upgrading\"):"
+            echo
+            echo '```'
+            echo "THUIS_IMAGE=$THUIS@$THUIS_DIGEST"
+            echo "THUIS_BACKUP_IMAGE=$BACKUP@$BACKUP_DIGEST"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"

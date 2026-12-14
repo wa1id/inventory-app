@@ -1,0 +1,15 @@
+# Build context: backend/. BuildKit reads this file for deploy/docker/Dockerfile
+# (a Dockerfile-specific ignore file wins over a .dockerignore at the root).
+# Everything cargo needs stays in; build output, docs and deploy files go.
+target/
+**/target/
+.git
+.github
+**/*.swp
+docs/
+scripts/
+deploy/backup/
+deploy/ci/
+deploy/docker/
+deploy/truenas/
+deploy/README.md

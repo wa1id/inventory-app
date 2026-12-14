@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pg_get_userbyid(relowner) AS \"owner!\", relrowsecurity, relforcerowsecurity\n           FROM pg_class WHERE oid = 'core.files'::regclass",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "owner!",
+        "type_info": "Name",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "relrowsecurity",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pg_class",
+            "name": "relrowsecurity"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "relforcerowsecurity",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pg_class",
+            "name": "relforcerowsecurity"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "e96ed91ba2e9bf8f012f29fd5a9421ffd61b96873f13425af7ab83475cd62b42"
+}

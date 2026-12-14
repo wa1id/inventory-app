@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE core.jobs\n        SET status = CASE WHEN status = 'queued' THEN 'cancelled' ELSE status END,\n            finished_at = CASE WHEN status = 'queued' THEN now() ELSE finished_at END,\n            cancel_requested_at = now()\n        WHERE id = $1 AND status IN ('queued', 'running') AND cancel_requested_at IS NULL\n        RETURNING status\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "382d1328d147fd1b41fa7341c0f09d59e9dcbe4cfcbae285cfeb38179ba590a1"
+}

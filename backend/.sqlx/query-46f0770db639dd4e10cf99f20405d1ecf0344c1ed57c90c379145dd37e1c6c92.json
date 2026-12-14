@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.oid::int8 AS \"oid!\", n.nspname::text AS \"schema!\", c.relname::text AS \"table!\",\n               EXISTS (SELECT 1 FROM pg_attribute a\n                       WHERE a.attrelid = c.oid AND a.attname = 'id'\n                         AND a.atttypid = 'uuid'::regtype AND NOT a.attisdropped) AS \"has_id!\",\n               EXISTS (SELECT 1 FROM pg_attribute a\n                       WHERE a.attrelid = c.oid AND a.attname = 'space_id'\n                         AND a.atttypid = 'uuid'::regtype AND NOT a.attisdropped) AS \"has_space!\"\n        FROM pg_class c\n        JOIN pg_namespace n ON n.oid = c.relnamespace\n        JOIN pg_attribute d ON d.attrelid = c.oid AND d.attname = 'deleted_at' AND NOT d.attisdropped\n        WHERE c.relkind IN ('r', 'p')\n          AND NOT c.relispartition\n          AND d.atttypid = 'timestamptz'::regtype\n          AND n.nspname NOT IN ('pg_catalog', 'information_schema')\n          AND n.nspname NOT LIKE 'pg\\_%'\n          AND has_table_privilege(c.oid, 'DELETE')\n        ORDER BY n.nspname, c.relname\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "oid!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "schema!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "table!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "has_id!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "has_space!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "46f0770db639dd4e10cf99f20405d1ecf0344c1ed57c90c379145dd37e1c6c92"
+}

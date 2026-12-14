@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.space_members (space_id, user_id, role, created_by) VALUES ($1, $2, 'owner', $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1527181bad9a3e35b138211feaaec491feecc0c6081095cd1fb4727925cc05f6"
+}

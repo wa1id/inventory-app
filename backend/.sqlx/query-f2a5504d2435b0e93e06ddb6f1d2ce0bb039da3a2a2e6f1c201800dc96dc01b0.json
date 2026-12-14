@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.sessions SET apns_token = $2, apns_environment = $3 WHERE id = $1 AND kind = 'app' AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2a5504d2435b0e93e06ddb6f1d2ce0bb039da3a2a2e6f1c201800dc96dc01b0"
+}

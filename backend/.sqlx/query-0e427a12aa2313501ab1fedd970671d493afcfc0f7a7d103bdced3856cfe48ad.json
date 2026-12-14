@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.system_status (check_name, created_at) VALUES ($1, $2) ON CONFLICT (check_name) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e427a12aa2313501ab1fedd970671d493afcfc0f7a7d103bdced3856cfe48ad"
+}

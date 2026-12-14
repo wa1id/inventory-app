@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM core.jobs WHERE schedule = 'demo.daily'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "97ccd57cbd088d886e5812f343cb667346460e9890dbc2da69d89fd00b8dc5c6"
+}

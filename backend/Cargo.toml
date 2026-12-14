@@ -1,0 +1,135 @@
+[workspace]
+resolver = "3"
+# Kernel crates and binaries. Feature modules live in modules/<key>/; add
+# "modules/*" here together with the first one (Cargo rejects a glob that
+# matches nothing).
+members = ["crates/*", "bins/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+# Our crates
+thuis-kernel = { path = "crates/kernel" }
+thuis-db = { path = "crates/db" }
+thuis-api = { path = "crates/api" }
+thuis-testkit = { path = "crates/testkit" }
+
+# Runtime and HTTP
+# fs and io-util: file storage (platform); multipart: uploads (platform).
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "fs", "io-util"] }
+tokio-stream = "0.1.19"
+tokio-util = { version = "0.7.20", features = ["io"] }
+axum = { version = "0.8.9", features = ["macros", "multipart"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["request-id", "trace", "sensitive-headers", "catch-panic", "limit"] }
+http = "1.6.0"
+
+# Database: no TLS (the database is only reachable on the app's Docker network),
+# compile-time checked macros, embedded migrations.
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros", "migrate", "uuid", "chrono", "json"] }
+
+# OpenAPI 3.1
+utoipa = { version = "6.0.0", features = ["uuid", "chrono"] }
+utoipa-axum = "0.3.0"
+
+# Web console (crates/api/src/console): compile-time checked HTML templates.
+maud = { version = "0.28.0", features = ["axum"] }
+
+# Data
+# chrono-tz: Europe/Brussels for schedules (events) and test labels (printing).
+chrono-tz = "0.10.4"
+# Printing: PNG/JPEG label images (no rayon, no other formats).
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+uuid = { version = "1.29.3", features = ["v7", "serde"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde", "std"] }
+url = "2.5.9"
+
+# Errors, logs, CLI
+thiserror = "2.0.21"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "fmt"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+
+# The print agent (bins/thuis-print-agent): its TOML config. It shares
+# reqwest (HTTPS with rustls only, http2) with identity below.
+toml = "1.2.3"
+
+# Secrets and tokens
+sha2 = "0.11.3"
+base64 = "0.23.1"
+getrandom = "0.4.4"
+
+# Sign-in (identity): OIDC with Pocket ID, invite QR codes. reqwest and
+# jsonwebtoken share one crypto library (aws-lc-rs); TLS roots come from the
+# system (ca-certificates in the image).
+aws-lc-rs = "1.20.0"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
+qrcode = { version = "0.15.0", default-features = false, features = ["std", "svg"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "form", "http2"] }
+serde_urlencoded = "0.7.1"
+
+# Platform: secrets at rest (XChaCha20-Poly1305), streaming file bodies,
+# filename encoding, free disk space (statvfs, safe bindings).
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+futures-util = "0.3.34"
+percent-encoding = "2.3.2"
+rustix = { version = "1.1.6", features = ["fs"] }
+zeroize = "1.9.2"
+
+# Events, jobs, push (events area): SSE streams, schedules in
+# Europe/Brussels, Apple push over HTTP/2 with an ES256 provider token.
+bytes = "1.12.2"
+http-body-util = "0.1.5"
+hyper-rustls = { version = "0.27.10", default-features = false, features = ["http2", "ring", "tls12", "webpki-tokio"] }
+hyper-util = { version = "0.1.22", features = ["client-legacy", "http2", "tokio"] }
+p256 = { version = "0.14.0", features = ["ecdsa", "pem", "pkcs8"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unused_qualifications = "warn"
+
+# "Pedantic-lite": individual pedantic/restriction lints that catch real bugs
+# or enforce project rules, without the style-only noise of clippy::pedantic.
+# CI runs clippy with -D warnings, so every `warn` here fails the build.
+[workspace.lints.clippy]
+# Project rules: no panics in non-test code (tests are exempt via clippy.toml).
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+# Logs go through tracing; the CLI opts out where it prints results.
+print_stdout = "warn"
+print_stderr = "warn"
+# Numeric conversions that silently lose data.
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+cast_lossless = "warn"
+checked_conversions = "warn"
+# Readability lints that are cheap to satisfy and keep the code uniform.
+manual_let_else = "warn"
+semicolon_if_nothing_returned = "warn"
+uninlined_format_args = "warn"
+redundant_closure_for_method_calls = "warn"
+implicit_clone = "warn"
+cloned_instead_of_copied = "warn"
+str_to_string = "warn"
+map_unwrap_or = "warn"
+unnested_or_patterns = "warn"
+ref_option = "warn"
+large_types_passed_by_value = "warn"
+needless_raw_string_hashes = "warn"
+inefficient_to_string = "warn"
+# Async footguns.
+large_futures = "warn"

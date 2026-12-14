@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT current_user AS \"who!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "who!",
+        "type_info": "Name",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9a2b49060669c2fdc4cde757e9d9481df1d097c60e128e0f5bc943f291073dda"
+}

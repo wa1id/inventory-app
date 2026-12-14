@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.events (type, space_id, recipient_id) VALUES ('demo.x.y', $1, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d3e38fa215ae3399a2574808097f1b7a08edae6d6bc4b28ea1f9eab91e795792"
+}

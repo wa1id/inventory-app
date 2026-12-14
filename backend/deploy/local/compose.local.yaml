@@ -1,0 +1,39 @@
+# Local test of deploy/truenas/compose.yaml, without the NAS, Cloudflare or
+# R2: run-local-test.sh uses it as an override, under the project name
+# thuis-ops-test. Ports only on 127.0.0.1 (18180 API, 18181 Pocket ID), a
+# local restic repository instead of R2, and a report sink that checks the
+# backup-report contract instead of the real endpoint.
+
+services:
+  thuis-api:
+    ports:
+      - "127.0.0.1:${THUIS_LOCAL_API_PORT:-18180}:8080"
+
+  pocket-id:
+    ports:
+      - "127.0.0.1:${THUIS_LOCAL_POCKET_ID_PORT:-18181}:1411"
+
+  thuis-backup:
+    volumes:
+      - ${THUIS_LOCAL_RESTIC_DIR:?}:/restic-repo
+    depends_on:
+      report-sink:
+        condition: service_started
+
+  thuis-predump:
+    depends_on:
+      report-sink:
+        condition: service_started
+
+  report-sink:
+    image: python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+    user: "${THUIS_UID}:${THUIS_GID}"
+    command: ["python3", "-u", "/sink/report-sink.py"]
+    environment:
+      SINK_TOKEN: ${THUIS_LOCAL_AGENT_TOKEN:?}
+    volumes:
+      - ./report-sink.py:/sink/report-sink.py:ro
+      - ${THUIS_LOCAL_SINK_DIR:?}:/out
+    read_only: true
+    networks:
+      - internal

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM core.user_permissions WHERE user_id = $1 AND permission = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "89bb9ad049727276d335bda95e7e1ad3a6f0d6e5561e09cc67c976c5fdd7eedd"
+}

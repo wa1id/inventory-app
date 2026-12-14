@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.entity_kinds SET table_name = 'core.users'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "b85c306e87e1b002785cf2a3924bced014930229a344b5e897297974abdf48b1"
+}

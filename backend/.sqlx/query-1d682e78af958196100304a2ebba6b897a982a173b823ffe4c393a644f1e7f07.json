@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT status, claimed_session_id FROM printing.print_jobs WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "claimed_session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "claimed_session_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "1d682e78af958196100304a2ebba6b897a982a173b823ffe4c393a644f1e7f07"
+}

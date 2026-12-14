@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.notifications SET pushed_at = now(), push_result = $2, push_error = $3, push_retry_at = NULL, push_sent_sessions = $4 WHERE id = $1 AND pushed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "80b605833078b484097332f5ad689a3bcc6104e6f3ea092f38f58eea471bd4a1"
+}

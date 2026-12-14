@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id FROM core.files f WHERE f.deleted_at < now() - make_interval(days => $1) OR EXISTS (SELECT 1 FROM core.spaces s WHERE s.id = f.space_id AND s.deleted_at < now() - make_interval(days => $1))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8f2af78780264866b99e954d8189222d4950e5a3003725335b1f5e5eee4ce9ff"
+}

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT scheduled_for AS \"at!\" FROM core.jobs\n               WHERE schedule = $1 AND scheduled_for > $2 AND status = 'queued'\n               ORDER BY scheduled_for",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "core.jobs",
+            "name": "scheduled_for"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "9a6a09874770e29b876faeb122e18e7777b8b01217a1907885a8a50a523673a8"
+}

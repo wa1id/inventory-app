@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        WITH declared AS (\n            SELECT d.key, d.module, d.description\n            FROM unnest($1::text[], $2::text[], $3::text[]) AS d(key, module, description)\n        ), upserted AS (\n            INSERT INTO core.permissions AS p (key, module, description)\n            SELECT key, module, description FROM declared\n            ON CONFLICT (key) DO UPDATE\n                SET module = EXCLUDED.module,\n                    description = EXCLUDED.description,\n                    retired_at = NULL\n                WHERE (p.module, p.description, p.retired_at)\n                      IS DISTINCT FROM (EXCLUDED.module, EXCLUDED.description, NULL::timestamptz)\n            RETURNING (xmax = 0) AS inserted\n        )\n        SELECT count(*) FILTER (WHERE inserted) AS \"added!\",\n               count(*) FILTER (WHERE NOT inserted) AS \"updated!\"\n        FROM upserted\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "added!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "updated!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "4ae311cf2f5ca990f00cc1570cf6c7525774038ccd51c5a4be33bfb119dedaf3"
+}

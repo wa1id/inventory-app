@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM core.files\n               WHERE sha256 = $1\n                 AND (deleted_at IS NULL OR deleted_at > now() - make_interval(days => $2))\n           ) AS \"referenced!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "referenced!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1be28ebafeebd101fcfce4c3342c8840fea5a426fa754fe57158939d443205e0"
+}

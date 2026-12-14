@@ -1,0 +1,16 @@
+# thuis-backup schedule (supercronic). Times are Europe/Brussels: the image
+# sets TZ. A job is never started again while its previous run is still going,
+# and the jobs that share a resource also wait for each other (lock files in
+# /backups/.state/locks).
+
+# Every 6 hours: dump every database into /backups/dumps.
+5 0,6,12,18 * * * thuis-backup dump
+
+# Nightly 03:15: off-site copy to R2 (restic), then 7 daily, 4 weekly, 12 monthly.
+15 3 * * * thuis-backup offsite
+
+# Saturdays 05:15: read back 5% of the off-site data.
+15 5 * * 6 thuis-backup check
+
+# Sundays 05:15: restore the newest off-site dump into a throwaway PostgreSQL and run thuis verify.
+15 5 * * 0 thuis-backup restore-test

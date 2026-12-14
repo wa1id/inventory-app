@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE printing.print_jobs SET payload = NULL WHERE payload IS NOT NULL AND status IN ('printed', 'failed', 'expired', 'cancelled') AND created_at < now() - interval '7 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "c69ce69d99fc491c683852ae77621217aaac4815645e0e70f2f165f5e37ec73e"
+}

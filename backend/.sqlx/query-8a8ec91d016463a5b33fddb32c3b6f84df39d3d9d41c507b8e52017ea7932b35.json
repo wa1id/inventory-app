@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM core.invites i JOIN core.users u ON u.id = i.user_id\n               WHERE i.code_hash = $1 AND i.purpose = 'login_link'\n                 AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()\n                 AND u.status = 'active' AND u.kind = 'person'\n           ) AS \"open!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "open!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8a8ec91d016463a5b33fddb32c3b6f84df39d3d9d41c507b8e52017ea7932b35"
+}

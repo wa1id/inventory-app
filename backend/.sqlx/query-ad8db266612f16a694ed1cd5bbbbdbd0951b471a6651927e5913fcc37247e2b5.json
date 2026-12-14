@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n               SELECT 1 FROM core.invites\n               WHERE id = $1 AND purpose = 'invite' AND used_at IS NULL\n                 AND revoked_at IS NULL AND expires_at > now()\n           ) AS \"open!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "open!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ad8db266612f16a694ed1cd5bbbbdbd0951b471a6651927e5913fcc37247e2b5"
+}

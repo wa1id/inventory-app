@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.files (space_id, sha256, mime, bytes) VALUES ($1, sha256(gen_random_uuid()::text::bytea), 'application/pdf', 1024) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "61ae10bc2e1bea4bc59ba3ec62f7e16047f10f3b0f1c86eaf76e1e6ee5fcef7c"
+}

@@ -1,0 +1,203 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT j.id, j.space_id, j.printer_id,\n               CASE WHEN j.status = 'queued' AND j.expires_at <= now() THEN 'expired' ELSE j.status END AS \"status!\",\n               j.source_type, j.copies, j.error, j.created_by, j.created_at, j.expires_at, j.sent_at,\n               j.finished_at, j.version, j.request_sha256,\n               u.display_name AS \"created_by_name?\", s.name AS \"space_name?\"\n        FROM printing.print_jobs j\n        LEFT JOIN core.users u ON u.id = j.created_by\n        LEFT JOIN core.spaces s ON s.id = j.space_id\n        ORDER BY j.id DESC\n        LIMIT $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "printer_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "printer_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "source_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "source_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "copies",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "copies"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "error"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "sent_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "sent_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "request_sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "printing.print_jobs",
+            "name": "request_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_by_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "space_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.spaces",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a7a15f5219f051f492fc12be85ba271424e0cf0402c85b5e3ecef3352cee333e"
+}

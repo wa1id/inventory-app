@@ -1,0 +1,13 @@
+# Workspace-local Cargo settings. Real environment variables win over [env].
+
+[build]
+# Keep memory sane on a shared dev machine.
+jobs = 8
+
+[env]
+# sqlx query macros check SQL against this database while compiling (online
+# mode). `scripts/dev-db.sh start` creates and migrates it. CI and Docker builds
+# set SQLX_OFFLINE=true and use the committed .sqlx/ cache instead.
+DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:55433/thuis_dev"
+# thuis_testkit creates one database per test through this superuser URL.
+THUIS_TEST_DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:55433/postgres"

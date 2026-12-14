@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE core.sessions\n        SET last_seen_at = now(),\n            expires_at = CASE\n                WHEN idle_timeout_seconds IS NULL THEN expires_at\n                ELSE LEAST(now() + idle_timeout_seconds * interval '1 second',\n                           coalesce(max_expires_at, 'infinity'::timestamptz))\n            END\n        WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < now() - interval '1 minute')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "88b614f7efc190db56b723093985fe1de3c661ec6e812d64ac2a9cbcfe5f5411"
+}

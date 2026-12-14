@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT EXISTS (\n            SELECT 1 FROM core.sessions s JOIN core.users u ON u.id = s.user_id\n            WHERE s.id = $1 AND s.kind = 'agent' AND s.revoked_at IS NULL\n              AND (s.expires_at IS NULL OR s.expires_at > now())\n              AND u.status = 'active'\n        ) AS \"active!\"\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a907c39f06e2fa1c12354dc8976f8233e65604b675cb6ee7dc0f9be1f7150f35"
+}

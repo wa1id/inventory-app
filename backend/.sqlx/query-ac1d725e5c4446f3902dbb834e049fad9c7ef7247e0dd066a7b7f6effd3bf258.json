@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.jobs SET status = 'queued', run_at = now() + make_interval(secs => $4), locked_until = NULL, locked_by = NULL, last_error = $3 WHERE id = $1 AND locked_by = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ac1d725e5c4446f3902dbb834e049fad9c7ef7247e0dd066a7b7f6effd3bf258"
+}
