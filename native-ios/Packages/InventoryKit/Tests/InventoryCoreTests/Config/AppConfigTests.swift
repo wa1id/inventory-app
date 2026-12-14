@@ -381,41 +381,30 @@ struct AppConfigParityTests {
 /// Optional includes (`Secrets.xcconfig`, `Local.xcconfig`) are gitignored and skipped.
 @Suite("AppConfig build settings (Config/*.xcconfig, App/Resources/Info.plist)", .enabled(if: BuildFiles.present))
 struct AppConfigBuildSettingsTests {
-    @Test("Info.plist sets every key from its INV_ build setting")
+    @Test("build 18's INV keys are gone from Info.plist and the xcconfigs (inventory, migration.md)")
     func infoPlistKeys() throws {
         let plist = try BuildFiles.infoPlist()
-        let expected: [AppConfig.InfoKey: String] = [
-            .environment: "INV_APP_ENV",
-            .recognitionURL: "INV_RECOGNITION_URL",
-            .recognitionKey: "INV_RECOGNITION_KEY",
-            .recognitionTimeoutMs: "INV_RECOGNITION_TIMEOUT_MS",
-            .syncURL: "INV_SYNC_URL",
-            .syncKey: "INV_SYNC_KEY",
-            .syncTimeoutMs: "INV_SYNC_TIMEOUT_MS",
-            .householdOrigin: "INV_HOUSEHOLD_ORIGIN",
-        ]
         for key in AppConfig.InfoKey.allCases {
-            #expect(plist[key.rawValue] as? String == "$(\(expected[key] ?? ""))", "\(key.rawValue)")
+            #expect(plist[key.rawValue] == nil, "\(key.rawValue)")
         }
+        #expect(plist.keys.filter { $0.hasPrefix("INV") }.isEmpty)
+        #expect(plist["THUISOrigin"] as? String == "$(THUIS_ORIGIN)")
     }
 
-    @Test("the https:/$()/ form resolves to https:// and every configuration parses", arguments: [
-        ("Debug", AppConfig.Environment.development),
-        ("Preview", .preview),
-        ("Release", .production),
+    @Test("every configuration parses to no endpoint and no key, and points at the Thuis server", arguments: [
+        "Debug", "Preview", "Release",
     ])
-    func configurations(name: String, environment: AppConfig.Environment) throws {
-        let parsed = AppConfig(infoDictionary: try BuildFiles.expandedInfo(configuration: name))
-        #expect(parsed.environment == environment)
-        // DECISIONS U1: every configuration, Preview included, uses the production endpoints.
-        #expect(parsed.recognitionEndpoint == "https://server-wy-studio.vercel.app/api/recognize")
-        #expect(parsed.syncEndpoint == "https://inventory-sync.wyachou95.workers.dev")
-        #expect(parsed.householdOrigin == AppConfig.defaultHouseholdOrigin)
-        #expect(parsed.recognitionTimeoutMs == 15_000)
-        #expect(parsed.syncTimeoutMs == 60_000)
-        // The committed files never carry the keys (Secrets.xcconfig does).
+    func configurations(name: String) throws {
+        let info = try BuildFiles.expandedInfo(configuration: name)
+        let parsed = AppConfig(infoDictionary: info)
+        // Nothing left for Vercel recognition, the Worker backup or the household server.
+        #expect(parsed.recognitionEndpoint == nil)
+        #expect(parsed.syncEndpoint == nil)
         #expect(parsed.recognitionKey == nil)
         #expect(parsed.syncKey == nil)
+        #expect(info["THUISOrigin"] as? String == "https://thuis.wystudio.be")
+        let settings = try BuildFiles.settings("\(name).xcconfig")
+        #expect(settings.keys.filter { $0.hasPrefix("INV_") && $0 != "INFOPLIST_PREPROCESSOR_DEFINITIONS" }.isEmpty, "\(settings.keys.sorted())")
     }
 }
 
