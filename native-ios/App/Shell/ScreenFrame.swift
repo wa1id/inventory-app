@@ -1,8 +1,9 @@
+import AppCore
 import SwiftUI
 import InventoryAppModels
 
 /// The frame of every screen (RN ScreenFrame.tsx; 09 §7.4): the system background, the
-/// connection banner above the content (in a top inset, outside any scroll view, so it cannot
+/// offline line (Thuis, cache-and-sync.md "Offline") or today's household connection banner above the content (in a top inset, outside any scroll view, so it cannot
 /// scroll away), the content in a readable column of at most 640 pt centred on iPad (U4), and an
 /// optional bottom bar pinned under the content.
 ///
@@ -41,7 +42,10 @@ struct ScreenFrame<Content: View, Bottom: View>: View {
     private let content: Content
     private let bottomBar: Bottom
 
-    @Environment(AppContainer.self) private var app
+    /// Today's inventory app (absent on Thuis's own screens).
+    @Environment(AppContainer.self) private var app: AppContainer?
+    /// Thuis's reachability (absent in previews of today's screens).
+    @Environment(Connectivity.self) private var connectivity: Connectivity?
     @Environment(\.shellReadableColumn) private var stackKeepsColumn
 
     /// - Parameter banner: the connection banner; on by default except for `camera`.
@@ -77,7 +81,11 @@ struct ScreenFrame<Content: View, Bottom: View>: View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
                 if showsBanner {
-                    ConnectionBanner(state: app.connection.state, retry: { app.connection.retry() })
+                    if let connectivity, !connectivity.isOnline {
+                        OfflineLine()
+                    } else if let app {
+                        ConnectionBanner(state: app.connection.state, retry: { app.connection.retry() })
+                    }
                 }
             }
             // In the shell's stacks the safe area already keeps the content to the column.

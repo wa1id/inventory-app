@@ -14710,6 +14710,408 @@
         }
       }
     },
+    "thuis.account.admin" : {
+      "comment" : "The admin's line under their name. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheert Thuis"
+          }
+        }
+      }
+    },
+    "thuis.account.button" : {
+      "comment" : "VoiceOver label of the initials button in every toolbar. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account, %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account, %@"
+          }
+        }
+      }
+    },
+    "thuis.account.copy" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiëren"
+          }
+        }
+      }
+    },
+    "thuis.account.joinInvite" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with an invite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meedoen met een uitnodiging"
+          }
+        }
+      }
+    },
+    "thuis.account.oldBackupCode" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your old backup code"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je oude back-upcode"
+          }
+        }
+      }
+    },
+    "thuis.account.oldBackupCodeBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give this code to the person who runs Thuis to bring your old backup over."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef deze code aan de persoon die Thuis beheert, zodat je oude back-up kan worden overgezet."
+          }
+        }
+      }
+    },
+    "thuis.account.passkeys" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys"
+          }
+        }
+      }
+    },
+    "thuis.account.passkeysHint" : {
+      "comment" : "Under Passkeys. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add or manage the passkeys you sign in with"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg passkeys toe of beheer de passkeys waarmee je je aanmeldt"
+          }
+        }
+      }
+    },
+    "thuis.account.privacy" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "thuis.account.roles.editor" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can edit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan bewerken"
+          }
+        }
+      }
+    },
+    "thuis.account.roles.owner" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenaar"
+          }
+        }
+      }
+    },
+    "thuis.account.roles.viewer" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View only"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen bekijken"
+          }
+        }
+      }
+    },
+    "thuis.account.sessions" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessies"
+          }
+        }
+      }
+    },
+    "thuis.account.signOut" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afmelden"
+          }
+        }
+      }
+    },
+    "thuis.account.signOutBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone’s copy is removed. Everything stays in Thuis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kopie op deze telefoon wordt verwijderd. Alles blijft in Thuis."
+          }
+        }
+      }
+    },
+    "thuis.account.signOutTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afmelden?"
+          }
+        }
+      }
+    },
+    "thuis.account.spaces" : {
+      "comment" : "The section with the person's spaces. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruimtes"
+          }
+        }
+      }
+    },
+    "thuis.account.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
+    },
+    "thuis.account.unsent" : {
+      "comment" : "Unsent items before signing out (the drafts question, cache-and-sync.md). Native only (native/thuis.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item hasn’t been sent yet. They stay on this phone and are sent when you sign in again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items haven’t been sent yet. They stay on this phone and are sent when you sign in again."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item is nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "thuis.account.until" : {
+      "comment" : "Until a date (a membership that ends). Native only (native/thuis.ts). Arguments: date (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot %@"
+          }
+        }
+      }
+    },
+    "thuis.account.version" : {
+      "comment" : "The app's version at the bottom. Native only (native/thuis.ts). Arguments: version (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis %@"
+          }
+        }
+      }
+    },
     "thuis.appName" : {
       "comment" : "The app's name, on the sign-in screen and in Account. Native only (native/thuis.ts).",
       "extractionState" : "manual",
@@ -14718,6 +15120,2118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        }
+      }
+    },
+    "thuis.home.markAllRead" : {
+      "comment" : "Marks every notification read. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all as read"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles als gelezen markeren"
+          }
+        }
+      }
+    },
+    "thuis.home.noNotifications" : {
+      "comment" : "No notifications at all. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing new."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets nieuws."
+          }
+        }
+      }
+    },
+    "thuis.home.notifications" : {
+      "comment" : "The notifications section's heading. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen"
+          }
+        }
+      }
+    },
+    "thuis.home.notificationsFailed" : {
+      "comment" : "The notifications could not be loaded. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications couldn’t load."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De meldingen konden niet worden geladen."
+          }
+        }
+      }
+    },
+    "thuis.home.title" : {
+      "comment" : "Home's navigation title. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        }
+      }
+    },
+    "thuis.home.unread" : {
+      "comment" : "VoiceOver: an unread notification. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongelezen"
+          }
+        }
+      }
+    },
+    "thuis.home.unreadCount" : {
+      "comment" : "VoiceOver label of the unread count on the Home tab. Native only (native/thuis.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unread notification"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unread notifications"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ongelezen melding"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ongelezen meldingen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "thuis.invite.notAnInvite" : {
+      "comment" : "A QR code that is not an invite to this household's Thuis. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This QR code isn’t a Thuis invite."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze QR-code is geen uitnodiging voor Thuis."
+          }
+        }
+      }
+    },
+    "thuis.invite.scanTitle" : {
+      "comment" : "The scanner's title pill. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the invite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan de uitnodiging"
+          }
+        }
+      }
+    },
+    "thuis.invite.switchBody" : {
+      "comment" : "The body of that question. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is signed in on this phone. To join with this invite, %2$@ is signed out first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt %1$@ eerst afgemeld."
+          }
+        }
+      }
+    },
+    "thuis.invite.switchConfirm" : {
+      "comment" : "Its confirm button. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out and continue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afmelden en doorgaan"
+          }
+        }
+      }
+    },
+    "thuis.invite.switchTitle" : {
+      "comment" : "Someone else is signed in when an invite is opened. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out first?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerst afmelden?"
+          }
+        }
+      }
+    },
+    "thuis.needsInternet" : {
+      "comment" : "A write refused offline. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs internet. Try again when you’re online."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiervoor is internet nodig. Probeer het opnieuw als je online bent."
+          }
+        }
+      }
+    },
+    "thuis.notifications.identity.personJoined.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They signed in for the first time."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor het eerst aangemeld."
+          }
+        }
+      }
+    },
+    "thuis.notifications.identity.personJoined.title" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ joined Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doet mee met Thuis"
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobExpired.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The printer was off. Print again when it’s on."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De printer stond uit. Druk opnieuw af als hij aan staat."
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobExpired.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not printed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet afgedrukt"
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobFailed.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the printer and try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kijk de printer na en probeer opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobFailed.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label didn’t print"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label niet afgedrukt"
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobPrinted.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your label is ready at the printer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je label ligt bij de printer."
+          }
+        }
+      }
+    },
+    "thuis.notifications.printing.jobPrinted.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label printed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label afgedrukt"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.dropOffDue.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: display (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.dropOffDue.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop off by tomorrow"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen afgeven"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundDue.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: display (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundDue.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund due tomorrow"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling morgen verwacht"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundDueYesterday.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: display (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · due yesterday"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · gisteren verwacht"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundDueYesterday.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund overdue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling te laat"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundOverdue.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: display (text), daysLate (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ days late"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ dagen te laat"
+          }
+        }
+      }
+    },
+    "thuis.notifications.returns.refundOverdue.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund overdue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling te laat"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupFailed.body" : {
+      "comment" : "`job` is one of `thuis.notifications.system.jobs`. Native only (native/thuis.ts). Arguments: job (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ did not finish."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@ is niet voltooid."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupFailed.bodyCheck" : {
+      "comment" : "The backup check's own wording. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup check found a problem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De back-upcontrole heeft een probleem gevonden."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupFailed.bodyRestoreTest" : {
+      "comment" : "The restore test's own wording. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weekly restore test did not pass."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wekelijkse hersteltest is niet gelukt."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupFailed.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup failed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back-up mislukt"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupOverdue.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: job (text), hours (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %1$@ has finished in the last %2$@ hours."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is in de afgelopen %2$@ uur geen %1$@ voltooid."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupOverdue.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup overdue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back-up te laat"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupRecovered.body" : {
+      "comment" : "Native only (native/thuis.ts). Arguments: job (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ worked again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@ werkt weer."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.backupRecovered.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups are working again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back-ups werken weer"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.details" : {
+      "comment" : "Under a system notification, when it is opened. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the console on a computer for details."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de beheerpagina op een computer voor meer details."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.check" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup check"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "back-upcontrole"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.dump" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "database backup"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "databaseback-up"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.offsite" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "off-site backup"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "externe back-up"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.other" : {
+      "comment" : "A job this build does not know. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "back-up"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.predump" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup before the update"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "back-up voor de update"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.jobs.restoreTest" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restore test"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hersteltest"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.storageLow.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less than 10% of the space for files is free."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minder dan 10% van de opslag voor bestanden is vrij."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.storageLow.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage almost full"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag bijna vol"
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.storageRecovered.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is enough free space for files again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is weer genoeg vrije opslag voor bestanden."
+          }
+        }
+      }
+    },
+    "thuis.notifications.system.storageRecovered.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage is fine again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag is weer in orde"
+          }
+        }
+      }
+    },
+    "thuis.notifications.unknown" : {
+      "comment" : "A kind this build has no words for, in Dutch (English shows the server's own text). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something needs your attention"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is iets dat je aandacht vraagt"
+          }
+        }
+      }
+    },
+    "thuis.offline" : {
+      "comment" : "The line at the top of every screen while offline (cache-and-sync.md, \"Offline\"). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline. Showing what’s on this phone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent offline. Je ziet wat er op deze telefoon staat."
+          }
+        }
+      }
+    },
+    "thuis.ok" : {
+      "comment" : "The button that closes a message. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "thuis.opening" : {
+      "comment" : "The caption under the mark while the app opens (after 400 ms). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening Thuis…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis openen…"
+          }
+        }
+      }
+    },
+    "thuis.passkey.body" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a passkey so you can sign in again next time."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg een passkey toe, zodat je je de volgende keer weer kunt aanmelden."
+          }
+        }
+      }
+    },
+    "thuis.passkey.continue" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doorgaan"
+          }
+        }
+      }
+    },
+    "thuis.passkey.later" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "thuis.passkey.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a passkey"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkey toevoegen"
+          }
+        }
+      }
+    },
+    "thuis.privacy.homeBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your household’s things, photos, return labels and amounts are stored on the household’s own Thuis server, which someone in your household runs."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De spullen, foto’s, retourlabels en bedragen van je huishouden staan op de eigen Thuis-server van het huishouden, die iemand in je huishouden beheert."
+          }
+        }
+      }
+    },
+    "thuis.privacy.homeTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept by your household"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard door je huishouden"
+          }
+        }
+      }
+    },
+    "thuis.privacy.intro" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Thuis keeps, and where."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Thuis bewaart, en waar."
+          }
+        }
+      }
+    },
+    "thuis.privacy.labelsBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return labels carry names and addresses. They stay on your household’s Thuis server."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op retourlabels staan namen en adressen. Ze blijven op de Thuis-server van je huishouden."
+          }
+        }
+      }
+    },
+    "thuis.privacy.labelsTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return labels"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retourlabels"
+          }
+        }
+      }
+    },
+    "thuis.privacy.phoneBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone keeps a copy so Thuis opens fast and works offline. The copy is removed when you sign out."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon bewaart een kopie, zodat Thuis snel opent en offline werkt. De kopie wordt verwijderd als je je afmeldt."
+          }
+        }
+      }
+    },
+    "thuis.privacy.phoneTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy on this phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een kopie op deze telefoon"
+          }
+        }
+      }
+    },
+    "thuis.privacy.photosBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you ask for a suggestion, the photo goes through your household’s Thuis server to the recognition service your household set up."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je om een suggestie vraagt, gaat de foto via de Thuis-server van je huishouden naar de herkenningsdienst die je huishouden heeft ingesteld."
+          }
+        }
+      }
+    },
+    "thuis.privacy.photosTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo suggestions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotosuggesties"
+          }
+        }
+      }
+    },
+    "thuis.privacy.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "thuis.privacy.trackingBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is used for advertising or tracking."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets wordt gebruikt voor advertenties of tracking."
+          }
+        }
+      }
+    },
+    "thuis.privacy.trackingTitle" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tracking"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen tracking"
+          }
+        }
+      }
+    },
+    "thuis.problems.conflict" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be done right now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit kan nu niet."
+          }
+        }
+      }
+    },
+    "thuis.problems.forbidden" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t do this here."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat kan hier niet."
+          }
+        }
+      }
+    },
+    "thuis.problems.internal" : {
+      "comment" : "500, 428 (a bug), 405 and any code this build does not know. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er ging iets mis. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.problems.invalid" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something here isn’t right. Check it and try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier klopt iets niet. Kijk het na en probeer opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.problems.notFound" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This was removed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is verwijderd."
+          }
+        }
+      }
+    },
+    "thuis.problems.payloadTooLarge" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is too big."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand is te groot."
+          }
+        }
+      }
+    },
+    "thuis.problems.preconditionFailed" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changed on another device. Here is the latest."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is op een ander apparaat gewijzigd. Dit is de nieuwste versie."
+          }
+        }
+      }
+    },
+    "thuis.problems.tooManyRequests" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Try again in a minute."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel pogingen. Probeer het over een minuut opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.problems.unauthenticated" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were signed out. Sign in again to continue."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+          }
+        }
+      }
+    },
+    "thuis.problems.unavailable" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis is not reachable right now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis is nu niet bereikbaar."
+          }
+        }
+      }
+    },
+    "thuis.problems.unsupportedMediaType" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kind of file can’t be used here."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit soort bestand kan hier niet worden gebruikt."
+          }
+        }
+      }
+    },
+    "thuis.routing.returnsOff" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return labels aren’t turned on for you. Ask the person who runs Thuis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retourlabels staan niet aan voor jou. Vraag het aan de persoon die Thuis beheert."
+          }
+        }
+      }
+    },
+    "thuis.sessions.app" : {
+      "comment" : "An app session without a device name. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone or tablet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefoon of tablet"
+          }
+        }
+      }
+    },
+    "thuis.sessions.browser" : {
+      "comment" : "A session in a web browser (the console). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web browser"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webbrowser"
+          }
+        }
+      }
+    },
+    "thuis.sessions.footer" : {
+      "comment" : "Under the list. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out this phone from Account."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon meld je af via Account."
+          }
+        }
+      }
+    },
+    "thuis.sessions.lastUsed" : {
+      "comment" : "When it was last used. Native only (native/thuis.ts). Arguments: when (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst gebruikt %@"
+          }
+        }
+      }
+    },
+    "thuis.sessions.loadFailed" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions couldn’t load."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sessies konden niet worden geladen."
+          }
+        }
+      }
+    },
+    "thuis.sessions.signOut" : {
+      "comment" : "Signs out one other session. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afmelden"
+          }
+        }
+      }
+    },
+    "thuis.sessions.signOutBody" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has to sign in again to use Thuis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daar moet je je opnieuw aanmelden om Thuis te gebruiken."
+          }
+        }
+      }
+    },
+    "thuis.sessions.signOutTitle" : {
+      "comment" : "Confirm before signing out another session. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out %@?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ afmelden?"
+          }
+        }
+      }
+    },
+    "thuis.sessions.thisPhone" : {
+      "comment" : "This phone's own session. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon"
+          }
+        }
+      }
+    },
+    "thuis.sessions.title" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessies"
+          }
+        }
+      }
+    },
+    "thuis.signIn.button" : {
+      "comment" : "The one button. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden"
+          }
+        }
+      }
+    },
+    "thuis.signIn.buttonHint" : {
+      "comment" : "VoiceOver hint on Sign in. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the sign-in page of your household"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de aanmeldpagina van je huishouden"
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.accessDenied" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in was cancelled."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden is geannuleerd."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.accountDisabled" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account is turned off. Ask the person who runs Thuis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit account staat uit. Vraag het aan de persoon die Thuis beheert."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.accountInUse" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This passkey belongs to someone else in the household."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze passkey hoort bij iemand anders in het huishouden."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.expired" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in took too long. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden duurde te lang. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.inviteInvalid" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invite has expired or was already used. Ask for a new one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.notInvited" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit account hoort nog niet bij het huishouden. Vraag de persoon die Thuis beheert om een uitnodiging."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.signInFailed" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in didn’t work. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden is niet gelukt. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.temporarilyUnavailable" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis can’t sign you in right now. Try again in a few minutes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis kan je nu niet aanmelden. Probeer het over een paar minuten opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.signIn.failed.wrongAccount" : {
+      "comment" : "Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed in with a different account than the invite was for."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt je aangemeld met een ander account dan waarvoor de uitnodiging was."
+          }
+        }
+      }
+    },
+    "thuis.signIn.invite" : {
+      "comment" : "The link under the button that opens the invite scanner. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got an invite? Scan the QR code."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een uitnodiging gekregen? Scan de QR-code."
+          }
+        }
+      }
+    },
+    "thuis.signIn.legacySafe" : {
+      "comment" : "Shown to someone who used Voorraad on this phone (migration.md). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your inventory on this phone is safe. You can add it to Thuis after signing in."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je voorraad op deze telefoon blijft bewaard. Je kunt hem na het aanmelden aan Thuis toevoegen."
+          }
+        }
+      }
+    },
+    "thuis.signIn.sessionEnded" : {
+      "comment" : "After a 401: the session ended (expired, signed out elsewhere, removed). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were signed out. Sign in again to continue."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+          }
+        }
+      }
+    },
+    "thuis.signIn.signingIn" : {
+      "comment" : "While the code is exchanged. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden…"
+          }
+        }
+      }
+    },
+    "thuis.signIn.tagline" : {
+      "comment" : "One line under the name. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your household’s things and returns, in one place."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De spullen en retouren van je huishouden, op één plek."
+          }
+        }
+      }
+    },
+    "thuis.signIn.tooManyTries" : {
+      "comment" : "A 429 on the token exchange. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Try again in a minute."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel pogingen. Probeer het over een minuut opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.signIn.unreachable" : {
+      "comment" : "A transport error during sign-in. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t reach Thuis. Check your connection."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis is niet bereikbaar. Controleer je verbinding."
+          }
+        }
+      }
+    },
+    "thuis.spaces.allSpaces" : {
+      "comment" : "Every space in the household (the admin only). Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All spaces"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle ruimtes"
+          }
+        }
+      }
+    },
+    "thuis.spaces.allSpacesHint" : {
+      "comment" : "Under All spaces. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes other people’s personal spaces."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook de persoonlijke ruimtes van anderen."
+          }
+        }
+      }
+    },
+    "thuis.spaces.gone" : {
+      "comment" : "A toast when the chosen space is no longer one of theirs. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn’t available any more. Showing My spaces."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+          }
+        }
+      }
+    },
+    "thuis.spaces.mySpaces" : {
+      "comment" : "The person's own space and every shared one: the default. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My spaces"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijn ruimtes"
+          }
+        }
+      }
+    },
+    "thuis.spaces.showing" : {
+      "comment" : "VoiceOver value of the switcher: what is shown now. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wordt getoond"
+          }
+        }
+      }
+    },
+    "thuis.spaces.switcher" : {
+      "comment" : "VoiceOver label of the switcher. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruimtes"
+          }
+        }
+      }
+    },
+    "thuis.spaces.viewOnly" : {
+      "comment" : "After a space's name when the person may only look. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View only"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen bekijken"
+          }
+        }
+      }
+    },
+    "thuis.tabs.home" : {
+      "comment" : "The overview tab. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
           }
         },
         "nl" : {

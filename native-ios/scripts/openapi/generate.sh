@@ -11,7 +11,8 @@
 #    checkout had changes), so a stale client is easy to spot;
 # 2. scripts/mac.sh shell syncs this checkout to the Mac and runs swift-openapi-generator there
 #    (pinned in scripts/openapi/Package.swift), into Packages/InventoryKit/Sources/ThuisAPI/Generated;
-# 3. the generated files are copied back here. Commit thuis.json and Generated/ together.
+# 3. the generated files are copied back here, and outputs.mjs lists their operation outputs for
+#    AppCore (`.value { }`). Commit thuis.json, Generated/ and that list together.
 #
 # Reads the server's document only; never starts or changes the server. A worktree may use the
 # main checkout's binary read-only: --thuis /home/walid/inventory-app/backend/target/debug/thuis.
@@ -68,4 +69,6 @@ rm -f "$NATIVE_DIR/$GENERATED"/*.swift
 scp -q "$MAC_HOST:$REMOTE_NATIVE/$GENERATED/*.swift" \
   "$NATIVE_DIR/$GENERATED/"
 wc -l "$NATIVE_DIR/$GENERATED"/*.swift
-echo "[openapi] done: commit openapi/thuis.json and $GENERATED together"
+# AppCore's list of the outputs that have `.value { }` (Sources/AppCore/API/OperationOutput.swift).
+node "$NATIVE_DIR/scripts/openapi/outputs.mjs"
+echo "[openapi] done: commit openapi/thuis.json, $GENERATED and AppCore/API/ThuisOperationOutputs.generated.swift together"

@@ -11,7 +11,12 @@
   - other user content: the backup snapshot (spaces, containers, items, notes, tags), the household
     inventory, and the typed name sent with a photo as a recognition hint;
   - user ID: the backup account id derived from the recovery code;
-  - device ID: the household's id and token for this phone.
+  - device ID: the household's id and token for this phone; for Thuis, the session's device name
+    (Account > Sessions) and, later, the push token;
+  - name (Thuis, build 19): the person's display name on the household's Thuis server, and the
+    names on return labels;
+  - purchase history: return orders, shops and amounts kept on the household's Thuis server;
+  - physical address: the addresses printed on return labels, uploaded to that server.
 
   Required-reason APIs our code calls. GRDB 7.11.1 ships its own manifest (GRDB_GRDB.bundle,
   declaring none); libwebp-Xcode 1.6.0 ships none and its sources call none of these APIs.
@@ -67,6 +72,42 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhysicalAddress</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

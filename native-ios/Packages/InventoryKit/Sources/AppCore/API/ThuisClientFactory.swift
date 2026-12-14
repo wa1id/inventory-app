@@ -17,20 +17,24 @@ public protocol SessionTokenProvider: Sendable {
 /// `Client` from here and never builds a `Client` or a transport itself.
 public enum ThuisClientFactory {
     /// The live client: URLSession (streaming), the session, the language and the app version.
+    /// `connectivity` hears every request's outcome (the offline line, cache-and-sync.md).
     public static func make(
         config: ThuisConfig,
         session: any SessionTokenProvider,
         appVersion: String,
+        connectivity: Connectivity? = nil,
         transport: any ClientTransport = URLSessionTransport()
     ) -> Client {
-        Client(
+        var middlewares: [any ClientMiddleware] = [
+            ThuisHeadersMiddleware(language: config.language, appVersion: appVersion),
+            BearerAuthMiddleware(session: session),
+        ]
+        if let connectivity { middlewares.append(ConnectivityMiddleware(connectivity: connectivity)) }
+        return Client(
             serverURL: config.origin,
             configuration: Configuration(dateTranscoder: ThuisDateTranscoder()),
             transport: transport,
-            middlewares: [
-                ThuisHeadersMiddleware(language: config.language, appVersion: appVersion),
-                BearerAuthMiddleware(session: session),
-            ]
+            middlewares: middlewares
         )
     }
 }

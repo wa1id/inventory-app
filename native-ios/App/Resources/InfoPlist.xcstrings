@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad"
+            "value" : "Thuis"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad"
+            "value" : "Thuis"
           }
         }
       }
@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad"
+            "value" : "Thuis"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad"
+            "value" : "Thuis"
           }
         }
       }
@@ -44,13 +44,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers."
+            "value" : "Thuis uses the camera so you can photograph items and return labels, and scan QR labels."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad gebruikt de camera zodat je items die je toevoegt kunt fotograferen en de QR-labels op je opbergplekken kunt scannen."
+            "value" : "Thuis gebruikt de camera zodat je items en retourlabels kunt fotograferen en QR-labels kunt scannen."
           }
         }
       }
@@ -62,13 +62,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad can import a photo from your library to illustrate an item you are adding."
+            "value" : "Thuis can use a photo from your library: a picture of an item or a return label."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voorraad kan een foto uit je bibliotheek importeren bij een item dat je toevoegt."
+            "value" : "Thuis kan een foto uit je bibliotheek gebruiken: een foto van een item of een retourlabel."
           }
         }
       }

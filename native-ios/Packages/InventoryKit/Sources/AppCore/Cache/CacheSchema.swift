@@ -20,13 +20,16 @@ public final class ThuisCache: Sendable {
     public let writer: any DatabaseWriter
 
     /// Opens (creating as needed) the cache with core's own tables and `schemas`, in that order.
+    /// Core's schema is always first; listing it (or any area twice) again changes nothing.
     public init(writer: any DatabaseWriter, schemas: [any CacheSchema.Type]) throws {
         self.writer = writer
+        var seen: Set<String> = [CoreCacheSchema.area]
+        let areas = schemas.filter { seen.insert($0.area).inserted }
         var migrator = DatabaseMigrator()
         CoreCacheSchema.registerMigrations(in: &migrator)
-        for schema in schemas { schema.registerMigrations(in: &migrator) }
+        for schema in areas { schema.registerMigrations(in: &migrator) }
         try migrator.migrate(writer)
-        self.schemas = schemas
+        self.schemas = areas
     }
 
     private let schemas: [any CacheSchema.Type]

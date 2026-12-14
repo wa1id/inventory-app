@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "5d1c2b3a-7e6f-4a8b-9c0d-1e2f3a4b5c6d", "user_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11", "kind": "app", "device_name": "iPhone", "platform": "ios", "current": true, "push_enabled": false, "scopes": [], "created_at": "2026-11-02T10:00:00Z", "last_seen_at": "2026-12-14T09:05:00Z", "expires_at": null },
+    { "id": "5d1c2b3a-7e6f-4a8b-9c0d-1e2f3a4b5c6e", "user_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11", "kind": "app", "device_name": "iPad", "platform": "ipados", "current": false, "push_enabled": false, "scopes": [], "created_at": "2026-10-20T10:00:00Z", "last_seen_at": "2026-12-10T20:15:00Z", "expires_at": null },
+    { "id": "5d1c2b3a-7e6f-4a8b-9c0d-1e2f3a4b5c6f", "user_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11", "kind": "web", "device_name": null, "platform": null, "current": false, "push_enabled": false, "scopes": [], "created_at": "2026-12-01T10:00:00Z", "last_seen_at": "2026-12-13T21:40:00Z", "expires_at": null }
+  ],
+  "next_after": null
+}

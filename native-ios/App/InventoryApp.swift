@@ -1,21 +1,20 @@
 import SwiftUI
-import InventoryAppModels
 
-/// The app: one composition root for the process, the boot gate as the window's content, the
-/// scene phase routed to the app models, deep links to the router and Home Screen quick actions
-/// through the scene delegate (09 §13.2, §6; 06 §3.6; DECISIONS U5).
+/// Thuis: one composition root for the process (``ThuisContainer``), the session's root view as
+/// the window's content, the scene phase routed to the session's features, every URL to core's
+/// router and Home Screen quick actions through the scene delegate (docs/thuis/core.md).
 @main
 struct InventoryApp: App {
     @UIApplicationDelegateAdaptor(ShellAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
-    @State private var app: AppContainer
+    @State private var container: ThuisContainer
 
     init() {
-        // No I/O here: boot runs from the root view's task (09 §3.2 step 0).
-        let app = Self.makeContainer()
-        _app = State(initialValue: app)
-        let router = app.router
-        ShellQuickActionInbox.shared.attach { router.performQuickAction(type: $0) }
+        // No I/O here: the Keychain and the cache are read from the root view's task.
+        let container = ThuisContainer.live()
+        _container = State(initialValue: container)
+        let router = container.router
+        ShellQuickActionInbox.shared.attach { router.quickAction($0) }
     }
 
     var body: some Scene {
@@ -31,35 +30,13 @@ struct InventoryApp: App {
             #endif
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            app.activityChanged(AppActivity(phase))
+            container.activityChanged(phase)
         }
     }
 
     private var root: some View {
-        RootView()
-            .shellEnvironment(app)
-            .onOpenURL { url in app.router.open(url) }
-    }
-
-    @MainActor
-    private static func makeContainer() -> AppContainer {
-        let platform = ShellPlatform.live()
-        #if DEBUG
-        // `-demo YES`: the sample inventory in memory, for screenshots (see ShellDemo).
-        if let demo = ShellDemo.makeContainer(platform: platform) { return demo }
-        #endif
-        return AppContainer.live(platform: platform)
-    }
-}
-
-extension AppActivity {
-    /// SwiftUI's scene phase as the models see it.
-    init(_ phase: ScenePhase) {
-        switch phase {
-        case .active: self = .active
-        case .background: self = .background
-        case .inactive: self = .inactive
-        @unknown default: self = .inactive
-        }
+        ThuisRootView()
+            .environment(container)
+            .onOpenURL { url in container.router.open(url) }
     }
 }

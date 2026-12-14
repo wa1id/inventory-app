@@ -1,0 +1,16 @@
+{
+  "user": { "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11", "display_name": "Sam Peeters", "is_admin": true, "locale": "en" },
+  "session": { "id": "5d1c2b3a-7e6f-4a8b-9c0d-1e2f3a4b5c6d", "kind": "app" },
+  "spaces": [
+    { "id": "1a2b3c4d-0000-4000-8000-000000000001", "kind": "personal", "name": "Sam", "role": "owner", "expires_at": null },
+    { "id": "1a2b3c4d-0000-4000-8000-000000000002", "kind": "shared", "name": "Home", "role": "owner", "expires_at": null },
+    { "id": "1a2b3c4d-0000-4000-8000-000000000003", "kind": "shared", "name": "Garage", "role": "editor", "expires_at": null },
+    { "id": "1a2b3c4d-0000-4000-8000-000000000004", "kind": "shared", "name": "Holiday cabin", "role": "viewer", "expires_at": "2027-08-31T22:00:00Z" }
+  ],
+  "permissions": ["inventory.read", "inventory.write", "returns.print", "returns.read", "returns.write"],
+  "modules": [
+    { "key": "inventory", "title": "Inventory", "icon": "shippingbox", "order": 10, "home_card": true },
+    { "key": "returns", "title": "Returns", "icon": "shippingbox.and.arrow.backward", "order": 20, "home_card": true }
+  ],
+  "scopes": ["mine", "shared", "all"]
+}

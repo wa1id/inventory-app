@@ -25,8 +25,8 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_APPROACHABLE_CONCURRENCY: NO
     DEVELOPMENT_TEAM: 4BQ3BX3UHK
-    MARKETING_VERSION: 0.2.0
-    CURRENT_PROJECT_VERSION: 18
+    MARKETING_VERSION: 0.3.0
+    CURRENT_PROJECT_VERSION: 19
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -63,6 +63,13 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
+      # Demo mode's recorded JSON is for Debug only (docs/thuis/dev-loop.md, "Demo mode");
+      # check-release.sh asserts none of it is in the bundle.
+      configs:
+        Preview:
+          EXCLUDED_SOURCE_FILE_NAMES: "*/Demo/Fixtures/*"
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: "*/Demo/Fixtures/*"
     dependencies:
       - package: InventoryKit
         products:

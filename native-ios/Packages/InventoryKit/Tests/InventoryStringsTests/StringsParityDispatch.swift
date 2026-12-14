@@ -694,6 +694,143 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "labelEditor.title": return L10n.LabelEditor.title
     case "returns.tabTitle": return L10n.Returns.tabTitle
     case "thuis.appName": return L10n.Thuis.appName
+    case "thuis.opening": return L10n.Thuis.opening
+    case "thuis.ok": return L10n.Thuis.ok
+    case "thuis.signIn.tagline": return L10n.Thuis.SignIn.tagline
+    case "thuis.signIn.button": return L10n.Thuis.SignIn.button
+    case "thuis.signIn.buttonHint": return L10n.Thuis.SignIn.buttonHint
+    case "thuis.signIn.invite": return L10n.Thuis.SignIn.invite
+    case "thuis.signIn.legacySafe": return L10n.Thuis.SignIn.legacySafe
+    case "thuis.signIn.sessionEnded": return L10n.Thuis.SignIn.sessionEnded
+    case "thuis.signIn.signingIn": return L10n.Thuis.SignIn.signingIn
+    case "thuis.signIn.unreachable": return L10n.Thuis.SignIn.unreachable
+    case "thuis.signIn.tooManyTries": return L10n.Thuis.SignIn.tooManyTries
+    case "thuis.signIn.failed.notInvited": return L10n.Thuis.SignIn.Failed.notInvited
+    case "thuis.signIn.failed.inviteInvalid": return L10n.Thuis.SignIn.Failed.inviteInvalid
+    case "thuis.signIn.failed.accountDisabled": return L10n.Thuis.SignIn.Failed.accountDisabled
+    case "thuis.signIn.failed.accountInUse": return L10n.Thuis.SignIn.Failed.accountInUse
+    case "thuis.signIn.failed.wrongAccount": return L10n.Thuis.SignIn.Failed.wrongAccount
+    case "thuis.signIn.failed.accessDenied": return L10n.Thuis.SignIn.Failed.accessDenied
+    case "thuis.signIn.failed.expired": return L10n.Thuis.SignIn.Failed.expired
+    case "thuis.signIn.failed.signInFailed": return L10n.Thuis.SignIn.Failed.signInFailed
+    case "thuis.signIn.failed.temporarilyUnavailable": return L10n.Thuis.SignIn.Failed.temporarilyUnavailable
+    case "thuis.invite.scanTitle": return L10n.Thuis.Invite.scanTitle
+    case "thuis.invite.notAnInvite": return L10n.Thuis.Invite.notAnInvite
+    case "thuis.invite.switchTitle": return L10n.Thuis.Invite.switchTitle
+    case "thuis.invite.switchBody": return L10n.Thuis.Invite.switchBody(name: try args.string(0))
+    case "thuis.invite.switchConfirm": return L10n.Thuis.Invite.switchConfirm
+    case "thuis.passkey.title": return L10n.Thuis.Passkey.title
+    case "thuis.passkey.body": return L10n.Thuis.Passkey.body
+    case "thuis.passkey.continue": return L10n.Thuis.Passkey.`continue`
+    case "thuis.passkey.later": return L10n.Thuis.Passkey.later
+    case "thuis.tabs.home": return L10n.Thuis.Tabs.home
+    case "thuis.home.title": return L10n.Thuis.Home.title
+    case "thuis.home.notifications": return L10n.Thuis.Home.notifications
+    case "thuis.home.noNotifications": return L10n.Thuis.Home.noNotifications
+    case "thuis.home.markAllRead": return L10n.Thuis.Home.markAllRead
+    case "thuis.home.unread": return L10n.Thuis.Home.unread
+    case "thuis.home.notificationsFailed": return L10n.Thuis.Home.notificationsFailed
+    case "thuis.home.unreadCount": return L10n.Thuis.Home.unreadCount(count: try args.int(0))
+    case "thuis.notifications.printing.jobPrinted.title": return L10n.Thuis.Notifications.Printing.JobPrinted.title
+    case "thuis.notifications.printing.jobPrinted.body": return L10n.Thuis.Notifications.Printing.JobPrinted.body
+    case "thuis.notifications.printing.jobExpired.title": return L10n.Thuis.Notifications.Printing.JobExpired.title
+    case "thuis.notifications.printing.jobExpired.body": return L10n.Thuis.Notifications.Printing.JobExpired.body
+    case "thuis.notifications.printing.jobFailed.title": return L10n.Thuis.Notifications.Printing.JobFailed.title
+    case "thuis.notifications.printing.jobFailed.body": return L10n.Thuis.Notifications.Printing.JobFailed.body
+    case "thuis.notifications.returns.dropOffDue.title": return L10n.Thuis.Notifications.Returns.DropOffDue.title
+    case "thuis.notifications.returns.dropOffDue.body": return L10n.Thuis.Notifications.Returns.DropOffDue.body(display: try args.string(0))
+    case "thuis.notifications.returns.refundDue.title": return L10n.Thuis.Notifications.Returns.RefundDue.title
+    case "thuis.notifications.returns.refundDue.body": return L10n.Thuis.Notifications.Returns.RefundDue.body(display: try args.string(0))
+    case "thuis.notifications.returns.refundDueYesterday.title": return L10n.Thuis.Notifications.Returns.RefundDueYesterday.title
+    case "thuis.notifications.returns.refundDueYesterday.body": return L10n.Thuis.Notifications.Returns.RefundDueYesterday.body(display: try args.string(0))
+    case "thuis.notifications.returns.refundOverdue.title": return L10n.Thuis.Notifications.Returns.RefundOverdue.title
+    case "thuis.notifications.returns.refundOverdue.body": return L10n.Thuis.Notifications.Returns.RefundOverdue.body(display: try args.string(0), daysLate: try args.string(1))
+    case "thuis.notifications.identity.personJoined.title": return L10n.Thuis.Notifications.Identity.PersonJoined.title(name: try args.string(0))
+    case "thuis.notifications.identity.personJoined.body": return L10n.Thuis.Notifications.Identity.PersonJoined.body
+    case "thuis.notifications.system.backupFailed.title": return L10n.Thuis.Notifications.System.BackupFailed.title
+    case "thuis.notifications.system.backupFailed.body": return L10n.Thuis.Notifications.System.BackupFailed.body(job: try args.string(0))
+    case "thuis.notifications.system.backupFailed.bodyCheck": return L10n.Thuis.Notifications.System.BackupFailed.bodyCheck
+    case "thuis.notifications.system.backupFailed.bodyRestoreTest": return L10n.Thuis.Notifications.System.BackupFailed.bodyRestoreTest
+    case "thuis.notifications.system.backupOverdue.title": return L10n.Thuis.Notifications.System.BackupOverdue.title
+    case "thuis.notifications.system.backupOverdue.body": return L10n.Thuis.Notifications.System.BackupOverdue.body(job: try args.string(0), hours: try args.string(1))
+    case "thuis.notifications.system.backupRecovered.title": return L10n.Thuis.Notifications.System.BackupRecovered.title
+    case "thuis.notifications.system.backupRecovered.body": return L10n.Thuis.Notifications.System.BackupRecovered.body(job: try args.string(0))
+    case "thuis.notifications.system.storageLow.title": return L10n.Thuis.Notifications.System.StorageLow.title
+    case "thuis.notifications.system.storageLow.body": return L10n.Thuis.Notifications.System.StorageLow.body
+    case "thuis.notifications.system.storageRecovered.title": return L10n.Thuis.Notifications.System.StorageRecovered.title
+    case "thuis.notifications.system.storageRecovered.body": return L10n.Thuis.Notifications.System.StorageRecovered.body
+    case "thuis.notifications.system.jobs.dump": return L10n.Thuis.Notifications.System.Jobs.dump
+    case "thuis.notifications.system.jobs.predump": return L10n.Thuis.Notifications.System.Jobs.predump
+    case "thuis.notifications.system.jobs.offsite": return L10n.Thuis.Notifications.System.Jobs.offsite
+    case "thuis.notifications.system.jobs.check": return L10n.Thuis.Notifications.System.Jobs.check
+    case "thuis.notifications.system.jobs.restoreTest": return L10n.Thuis.Notifications.System.Jobs.restoreTest
+    case "thuis.notifications.system.jobs.other": return L10n.Thuis.Notifications.System.Jobs.other
+    case "thuis.notifications.system.details": return L10n.Thuis.Notifications.System.details
+    case "thuis.notifications.unknown": return L10n.Thuis.Notifications.unknown
+    case "thuis.spaces.mySpaces": return L10n.Thuis.Spaces.mySpaces
+    case "thuis.spaces.allSpaces": return L10n.Thuis.Spaces.allSpaces
+    case "thuis.spaces.allSpacesHint": return L10n.Thuis.Spaces.allSpacesHint
+    case "thuis.spaces.viewOnly": return L10n.Thuis.Spaces.viewOnly
+    case "thuis.spaces.switcher": return L10n.Thuis.Spaces.switcher
+    case "thuis.spaces.showing": return L10n.Thuis.Spaces.showing(name: try args.string(0))
+    case "thuis.spaces.gone": return L10n.Thuis.Spaces.gone(name: try args.string(0))
+    case "thuis.offline": return L10n.Thuis.offline
+    case "thuis.needsInternet": return L10n.Thuis.needsInternet
+    case "thuis.account.title": return L10n.Thuis.Account.title
+    case "thuis.account.button": return L10n.Thuis.Account.button(name: try args.string(0))
+    case "thuis.account.spaces": return L10n.Thuis.Account.spaces
+    case "thuis.account.admin": return L10n.Thuis.Account.admin
+    case "thuis.account.roles.owner": return L10n.Thuis.Account.Roles.owner
+    case "thuis.account.roles.editor": return L10n.Thuis.Account.Roles.editor
+    case "thuis.account.roles.viewer": return L10n.Thuis.Account.Roles.viewer
+    case "thuis.account.until": return L10n.Thuis.Account.until(date: try args.string(0))
+    case "thuis.account.sessions": return L10n.Thuis.Account.sessions
+    case "thuis.account.passkeys": return L10n.Thuis.Account.passkeys
+    case "thuis.account.passkeysHint": return L10n.Thuis.Account.passkeysHint
+    case "thuis.account.privacy": return L10n.Thuis.Account.privacy
+    case "thuis.account.oldBackupCode": return L10n.Thuis.Account.oldBackupCode
+    case "thuis.account.oldBackupCodeBody": return L10n.Thuis.Account.oldBackupCodeBody
+    case "thuis.account.copy": return L10n.Thuis.Account.copy
+    case "thuis.account.joinInvite": return L10n.Thuis.Account.joinInvite
+    case "thuis.account.signOut": return L10n.Thuis.Account.signOut
+    case "thuis.account.signOutTitle": return L10n.Thuis.Account.signOutTitle
+    case "thuis.account.signOutBody": return L10n.Thuis.Account.signOutBody
+    case "thuis.account.unsent": return L10n.Thuis.Account.unsent(count: try args.int(0))
+    case "thuis.account.version": return L10n.Thuis.Account.version(version: try args.string(0))
+    case "thuis.sessions.title": return L10n.Thuis.Sessions.title
+    case "thuis.sessions.thisPhone": return L10n.Thuis.Sessions.thisPhone
+    case "thuis.sessions.browser": return L10n.Thuis.Sessions.browser
+    case "thuis.sessions.app": return L10n.Thuis.Sessions.app
+    case "thuis.sessions.lastUsed": return L10n.Thuis.Sessions.lastUsed(when: try args.string(0))
+    case "thuis.sessions.signOut": return L10n.Thuis.Sessions.signOut
+    case "thuis.sessions.signOutTitle": return L10n.Thuis.Sessions.signOutTitle(name: try args.string(0))
+    case "thuis.sessions.signOutBody": return L10n.Thuis.Sessions.signOutBody
+    case "thuis.sessions.footer": return L10n.Thuis.Sessions.footer
+    case "thuis.sessions.loadFailed": return L10n.Thuis.Sessions.loadFailed
+    case "thuis.privacy.title": return L10n.Thuis.Privacy.title
+    case "thuis.privacy.intro": return L10n.Thuis.Privacy.intro
+    case "thuis.privacy.homeTitle": return L10n.Thuis.Privacy.homeTitle
+    case "thuis.privacy.homeBody": return L10n.Thuis.Privacy.homeBody
+    case "thuis.privacy.phoneTitle": return L10n.Thuis.Privacy.phoneTitle
+    case "thuis.privacy.phoneBody": return L10n.Thuis.Privacy.phoneBody
+    case "thuis.privacy.labelsTitle": return L10n.Thuis.Privacy.labelsTitle
+    case "thuis.privacy.labelsBody": return L10n.Thuis.Privacy.labelsBody
+    case "thuis.privacy.photosTitle": return L10n.Thuis.Privacy.photosTitle
+    case "thuis.privacy.photosBody": return L10n.Thuis.Privacy.photosBody
+    case "thuis.privacy.trackingTitle": return L10n.Thuis.Privacy.trackingTitle
+    case "thuis.privacy.trackingBody": return L10n.Thuis.Privacy.trackingBody
+    case "thuis.routing.returnsOff": return L10n.Thuis.Routing.returnsOff
+    case "thuis.problems.unauthenticated": return L10n.Thuis.Problems.unauthenticated
+    case "thuis.problems.forbidden": return L10n.Thuis.Problems.forbidden
+    case "thuis.problems.notFound": return L10n.Thuis.Problems.notFound
+    case "thuis.problems.conflict": return L10n.Thuis.Problems.conflict
+    case "thuis.problems.preconditionFailed": return L10n.Thuis.Problems.preconditionFailed
+    case "thuis.problems.payloadTooLarge": return L10n.Thuis.Problems.payloadTooLarge
+    case "thuis.problems.unsupportedMediaType": return L10n.Thuis.Problems.unsupportedMediaType
+    case "thuis.problems.invalid": return L10n.Thuis.Problems.invalid
+    case "thuis.problems.tooManyRequests": return L10n.Thuis.Problems.tooManyRequests
+    case "thuis.problems.unavailable": return L10n.Thuis.Problems.unavailable
+    case "thuis.problems.internal": return L10n.Thuis.Problems.`internal`
     default: throw ParityError.unknownPath(path)
     }
 }

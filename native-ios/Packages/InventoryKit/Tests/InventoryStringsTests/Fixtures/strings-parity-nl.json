@@ -47947,6 +47947,3872 @@
      "expected": "Thuis"
     }
    ]
+  },
+  {
+   "path": "thuis.opening",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis openen…"
+    }
+   ]
+  },
+  {
+   "path": "thuis.ok",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "OK"
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.tagline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De spullen en retouren van je huishouden, op één plek."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.button",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Aanmelden"
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.buttonHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opent de aanmeldpagina van je huishouden"
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.invite",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een uitnodiging gekregen? Scan de QR-code."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.legacySafe",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je voorraad op deze telefoon blijft bewaard. Je kunt hem na het aanmelden aan Thuis toevoegen."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.sessionEnded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.signingIn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Aanmelden…"
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.unreachable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis is niet bereikbaar. Controleer je verbinding."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.tooManyTries",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Te veel pogingen. Probeer het over een minuut opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.notInvited",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit account hoort nog niet bij het huishouden. Vraag de persoon die Thuis beheert om een uitnodiging."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.inviteInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.accountDisabled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit account staat uit. Vraag het aan de persoon die Thuis beheert."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.accountInUse",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze passkey hoort bij iemand anders in het huishouden."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.wrongAccount",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je hebt je aangemeld met een ander account dan waarvoor de uitnodiging was."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.accessDenied",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Aanmelden is geannuleerd."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.expired",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Aanmelden duurde te lang. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.signInFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Aanmelden is niet gelukt. Probeer het opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.signIn.failed.temporarilyUnavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis kan je nu niet aanmelden. Probeer het over een paar minuten opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.scanTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Scan de uitnodiging"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.notAnInvite",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze QR-code is geen uitnodiging voor Thuis."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.switchTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Eerst afmelden?"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.switchBody",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt Garage eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt  eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt Spare “keys” — 100% & <b>*bold*</b> eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt %@ %1$@ %lld %d %% eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt Ünïcödé ß İ eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt 🛋️ Sofa eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt two\nlines eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt   padded   eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt שלום עולם eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt مرحبا eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt Box שלום 12 eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt nul\u0000inside eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt line para end eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt ‮right-to-left‬ eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt ́leading mark eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt back\\slash \"double\" 'single' eerst afgemeld."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt %n%s%x%p % eerst afgemeld."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.switchConfirm",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Afmelden en doorgaan"
+    }
+   ]
+  },
+  {
+   "path": "thuis.passkey.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Passkey toevoegen"
+    }
+   ]
+  },
+  {
+   "path": "thuis.passkey.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voeg een passkey toe, zodat je je de volgende keer weer kunt aanmelden."
+    }
+   ]
+  },
+  {
+   "path": "thuis.passkey.continue",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Doorgaan"
+    }
+   ]
+  },
+  {
+   "path": "thuis.passkey.later",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Later"
+    }
+   ]
+  },
+  {
+   "path": "thuis.tabs.home",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis"
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis"
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.notifications",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Meldingen"
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.noNotifications",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niets nieuws."
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.markAllRead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Alles als gelezen markeren"
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.unread",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Ongelezen"
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.notificationsFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De meldingen konden niet worden geladen."
+    }
+   ]
+  },
+  {
+   "path": "thuis.home.unreadCount",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 ongelezen melding"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 ongelezen meldingen"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 ongelezen meldingen"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobPrinted.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label afgedrukt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobPrinted.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je label ligt bij de printer."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobExpired.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niet afgedrukt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobExpired.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De printer stond uit. Druk opnieuw af als hij aan staat."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobFailed.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label niet afgedrukt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.printing.jobFailed.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kijk de printer na en probeer opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.dropOffDue.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Morgen afgeven"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.dropOffDue.body",
+   "kind": "function",
+   "params": [
+    "display: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": ""
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundDue.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Terugbetaling morgen verwacht"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundDue.body",
+   "kind": "function",
+   "params": [
+    "display: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": ""
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundDueYesterday.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Terugbetaling te laat"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundDueYesterday.body",
+   "kind": "function",
+   "params": [
+    "display: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' · gisteren verwacht"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % · gisteren verwacht"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundOverdue.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Terugbetaling te laat"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.returns.refundOverdue.body",
+   "kind": "function",
+   "params": [
+    "display: string",
+    "daysLate: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage · Garage dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Garage ·  dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Garage · שלום dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": " · Garage dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": " ·  dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": " · 100% %@ *x* dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": " · שלום dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "100% %@ *x* · Garage dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "100% %@ *x* ·  dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "100% %@ *x* · שלום dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "שלום · Garage dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "שלום ·  dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* dagen te laat"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "שלום · שלום dagen te laat"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.identity.personJoined.title",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' doet mee met Thuis"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % doet mee met Thuis"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.identity.personJoined.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voor het eerst aangemeld."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupFailed.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Back-up mislukt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupFailed.body",
+   "kind": "function",
+   "params": [
+    "job: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "De Garage is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "De  is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "De Spare “keys” — 100% & <b>*bold*</b> is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "De %@ %1$@ %lld %d %% is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "De Ünïcödé ß İ is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "De 🛋️ Sofa is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "De two\nlines is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "De   padded   is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "De שלום עולם is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "De مرحبا is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "De Box שלום 12 is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "De nul\u0000inside is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "De line para end is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "De ‮right-to-left‬ is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "De ́leading mark is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "De back\\slash \"double\" 'single' is niet voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "De %n%s%x%p % is niet voltooid."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupFailed.bodyCheck",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De back-upcontrole heeft een probleem gevonden."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupFailed.bodyRestoreTest",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De wekelijkse hersteltest is niet gelukt."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupOverdue.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Back-up te laat"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupOverdue.body",
+   "kind": "function",
+   "params": [
+    "job: string",
+    "hours: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Er is in de afgelopen Garage uur geen Garage voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Er is in de afgelopen  uur geen Garage voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Er is in de afgelopen 100% %@ *x* uur geen Garage voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Er is in de afgelopen שלום uur geen Garage voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Er is in de afgelopen Garage uur geen  voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Er is in de afgelopen  uur geen  voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Er is in de afgelopen 100% %@ *x* uur geen  voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Er is in de afgelopen שלום uur geen  voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Er is in de afgelopen Garage uur geen 100% %@ *x* voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Er is in de afgelopen  uur geen 100% %@ *x* voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Er is in de afgelopen 100% %@ *x* uur geen 100% %@ *x* voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Er is in de afgelopen שלום uur geen 100% %@ *x* voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Er is in de afgelopen Garage uur geen שלום voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Er is in de afgelopen  uur geen שלום voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Er is in de afgelopen 100% %@ *x* uur geen שלום voltooid."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Er is in de afgelopen שלום uur geen שלום voltooid."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupRecovered.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Back-ups werken weer"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.backupRecovered.body",
+   "kind": "function",
+   "params": [
+    "job: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "De Garage werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "De  werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "De Spare “keys” — 100% & <b>*bold*</b> werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "De %@ %1$@ %lld %d %% werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "De Ünïcödé ß İ werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "De 🛋️ Sofa werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "De two\nlines werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "De   padded   werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "De שלום עולם werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "De مرحبا werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "De Box שלום 12 werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "De nul\u0000inside werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "De line para end werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "De ‮right-to-left‬ werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "De ́leading mark werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "De back\\slash \"double\" 'single' werkt weer."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "De %n%s%x%p % werkt weer."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.storageLow.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opslag bijna vol"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.storageLow.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Minder dan 10% van de opslag voor bestanden is vrij."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.storageRecovered.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opslag is weer in orde"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.storageRecovered.body",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er is weer genoeg vrije opslag voor bestanden."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.dump",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "databaseback-up"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.predump",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "back-up voor de update"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.offsite",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "externe back-up"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.check",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "back-upcontrole"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.restoreTest",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "hersteltest"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.jobs.other",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "back-up"
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.system.details",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open de beheerpagina op een computer voor meer details."
+    }
+   ]
+  },
+  {
+   "path": "thuis.notifications.unknown",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er is iets dat je aandacht vraagt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.mySpaces",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Mijn ruimtes"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.allSpaces",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Alle ruimtes"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.allSpacesHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Ook de persoonlijke ruimtes van anderen."
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.viewOnly",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Alleen bekijken"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.switcher",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Ruimtes"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.showing",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' wordt getoond"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % wordt getoond"
+    }
+   ]
+  },
+  {
+   "path": "thuis.spaces.gone",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % is niet meer beschikbaar. Mijn ruimtes wordt getoond."
+    }
+   ]
+  },
+  {
+   "path": "thuis.offline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je bent offline. Je ziet wat er op deze telefoon staat."
+    }
+   ]
+  },
+  {
+   "path": "thuis.needsInternet",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Hiervoor is internet nodig. Probeer het opnieuw als je online bent."
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Account"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.button",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Account, Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Account, "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Account, Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Account, %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Account, Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Account, 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Account, two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Account,   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Account, שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Account, مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Account, Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Account, nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Account, line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Account, ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Account, ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Account, back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Account, %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.spaces",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Ruimtes"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.admin",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Beheert Thuis"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.roles.owner",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Eigenaar"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.roles.editor",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kan bewerken"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.roles.viewer",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Alleen bekijken"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.until",
+   "kind": "function",
+   "params": [
+    "date: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Tot Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Tot "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Tot Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Tot %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Tot Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Tot 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Tot two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Tot   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Tot שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Tot مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Tot Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Tot nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Tot line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Tot ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Tot ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Tot back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Tot %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.sessions",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sessies"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.passkeys",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Passkeys"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.passkeysHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voeg passkeys toe of beheer de passkeys waarmee je je aanmeldt"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.privacy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Privacy"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.oldBackupCode",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je oude back-upcode"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.oldBackupCodeBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Geef deze code aan de persoon die Thuis beheert, zodat je oude back-up kan worden overgezet."
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.copy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kopiëren"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.joinInvite",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Meedoen met een uitnodiging"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.signOut",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Afmelden"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.signOutTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Afmelden?"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.signOutBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De kopie op deze telefoon wordt verwijderd. Alles blijft in Thuis."
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.unsent",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 item is nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 items zijn nog niet verstuurd. Ze blijven op deze telefoon en worden verstuurd als je je weer aanmeldt."
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.version",
+   "kind": "function",
+   "params": [
+    "version: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Thuis Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Thuis "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Thuis Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Thuis %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Thuis Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Thuis 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Thuis two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Thuis   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Thuis שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Thuis مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Thuis Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Thuis nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Thuis line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Thuis ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Thuis ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Thuis back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Thuis %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sessies"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.thisPhone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze telefoon"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.browser",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Webbrowser"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.app",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Telefoon of tablet"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.lastUsed",
+   "kind": "function",
+   "params": [
+    "when: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Laatst gebruikt Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Laatst gebruikt "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Laatst gebruikt Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Laatst gebruikt %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Laatst gebruikt Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Laatst gebruikt 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Laatst gebruikt two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Laatst gebruikt   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Laatst gebruikt שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Laatst gebruikt مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Laatst gebruikt Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Laatst gebruikt nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Laatst gebruikt line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Laatst gebruikt ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Laatst gebruikt ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Laatst gebruikt back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Laatst gebruikt %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.signOut",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Afmelden"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.signOutTitle",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' afmelden?"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % afmelden?"
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.signOutBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Daar moet je je opnieuw aanmelden om Thuis te gebruiken."
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.footer",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze telefoon meld je af via Account."
+    }
+   ]
+  },
+  {
+   "path": "thuis.sessions.loadFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De sessies konden niet worden geladen."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Privacy"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.intro",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Wat Thuis bewaart, en waar."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.homeTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Bewaard door je huishouden"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.homeBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De spullen, foto’s, retourlabels en bedragen van je huishouden staan op de eigen Thuis-server van het huishouden, die iemand in je huishouden beheert."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.phoneTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Een kopie op deze telefoon"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.phoneBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze telefoon bewaart een kopie, zodat Thuis snel opent en offline werkt. De kopie wordt verwijderd als je je afmeldt."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.labelsTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Retourlabels"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.labelsBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Op retourlabels staan namen en adressen. Ze blijven op de Thuis-server van je huishouden."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.photosTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Fotosuggesties"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.photosBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Als je om een suggestie vraagt, gaat de foto via de Thuis-server van je huishouden naar de herkenningsdienst die je huishouden heeft ingesteld."
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.trackingTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Geen tracking"
+    }
+   ]
+  },
+  {
+   "path": "thuis.privacy.trackingBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Niets wordt gebruikt voor advertenties of tracking."
+    }
+   ]
+  },
+  {
+   "path": "thuis.routing.returnsOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Retourlabels staan niet aan voor jou. Vraag het aan de persoon die Thuis beheert."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.unauthenticated",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.forbidden",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dat kan hier niet."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.notFound",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit is verwijderd."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.conflict",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit kan nu niet."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.preconditionFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit is op een ander apparaat gewijzigd. Dit is de nieuwste versie."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.payloadTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit bestand is te groot."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.unsupportedMediaType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dit soort bestand kan hier niet worden gebruikt."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.invalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Hier klopt iets niet. Kijk het na en probeer opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.tooManyRequests",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Te veel pogingen. Probeer het over een minuut opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.unavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis is nu niet bereikbaar."
+    }
+   ]
+  },
+  {
+   "path": "thuis.problems.internal",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er ging iets mis. Probeer het opnieuw."
+    }
+   ]
   }
  ],
  "ago": [

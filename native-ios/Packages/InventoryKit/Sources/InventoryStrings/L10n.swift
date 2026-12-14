@@ -2904,6 +2904,669 @@ public enum L10n {
         /// The app's name, on the sign-in screen and in Account. Native only (native/thuis.ts).
         /// "Thuis"
         public static var appName: String { L10nRuntime.text("thuis.appName", "Thuis") }
+
+        /// The caption under the mark while the app opens (after 400 ms). Native only (native/thuis.ts).
+        /// "Opening Thuis…"
+        public static var opening: String { L10nRuntime.text("thuis.opening", "Opening Thuis…") }
+
+        /// The button that closes a message. Native only (native/thuis.ts).
+        /// "OK"
+        public static var ok: String { L10nRuntime.text("thuis.ok", "OK") }
+
+        /// The sign-in screen (docs/thuis/sign-in.md, "First run").
+        public enum SignIn {
+            /// One line under the name. Native only (native/thuis.ts).
+            /// "Your household’s things and returns, in one place."
+            public static var tagline: String { L10nRuntime.text("thuis.signIn.tagline", "Your household’s things and returns, in one place.") }
+
+            /// The one button. Native only (native/thuis.ts).
+            /// "Sign in"
+            public static var button: String { L10nRuntime.text("thuis.signIn.button", "Sign in") }
+
+            /// VoiceOver hint on Sign in. Native only (native/thuis.ts).
+            /// "Opens the sign-in page of your household"
+            public static var buttonHint: String { L10nRuntime.text("thuis.signIn.buttonHint", "Opens the sign-in page of your household") }
+
+            /// The link under the button that opens the invite scanner. Native only (native/thuis.ts).
+            /// "Got an invite? Scan the QR code."
+            public static var invite: String { L10nRuntime.text("thuis.signIn.invite", "Got an invite? Scan the QR code.") }
+
+            /// Shown to someone who used Voorraad on this phone (migration.md). Native only (native/thuis.ts).
+            /// "Your inventory on this phone is safe. You can add it to Thuis after signing in."
+            public static var legacySafe: String { L10nRuntime.text("thuis.signIn.legacySafe", "Your inventory on this phone is safe. You can add it to Thuis after signing in.") }
+
+            /// After a 401: the session ended (expired, signed out elsewhere, removed). Native only (native/thuis.ts).
+            /// "You were signed out. Sign in again to continue."
+            public static var sessionEnded: String { L10nRuntime.text("thuis.signIn.sessionEnded", "You were signed out. Sign in again to continue.") }
+
+            /// While the code is exchanged. Native only (native/thuis.ts).
+            /// "Signing in…"
+            public static var signingIn: String { L10nRuntime.text("thuis.signIn.signingIn", "Signing in…") }
+
+            /// A transport error during sign-in. Native only (native/thuis.ts).
+            /// "Can’t reach Thuis. Check your connection."
+            public static var unreachable: String { L10nRuntime.text("thuis.signIn.unreachable", "Can’t reach Thuis. Check your connection.") }
+
+            /// A 429 on the token exchange. Native only (native/thuis.ts).
+            /// "Too many tries. Try again in a minute."
+            public static var tooManyTries: String { L10nRuntime.text("thuis.signIn.tooManyTries", "Too many tries. Try again in a minute.") }
+
+            /// The callback's `error=` values (SignInFailure).
+            public enum Failed {
+                /// Native only (native/thuis.ts).
+                /// "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite."
+                public static var notInvited: String { L10nRuntime.text("thuis.signIn.failed.notInvited", "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite.") }
+
+                /// Native only (native/thuis.ts).
+                /// "This invite has expired or was already used. Ask for a new one."
+                public static var inviteInvalid: String { L10nRuntime.text("thuis.signIn.failed.inviteInvalid", "This invite has expired or was already used. Ask for a new one.") }
+
+                /// Native only (native/thuis.ts).
+                /// "This account is turned off. Ask the person who runs Thuis."
+                public static var accountDisabled: String { L10nRuntime.text("thuis.signIn.failed.accountDisabled", "This account is turned off. Ask the person who runs Thuis.") }
+
+                /// Native only (native/thuis.ts).
+                /// "This passkey belongs to someone else in the household."
+                public static var accountInUse: String { L10nRuntime.text("thuis.signIn.failed.accountInUse", "This passkey belongs to someone else in the household.") }
+
+                /// Native only (native/thuis.ts).
+                /// "You signed in with a different account than the invite was for."
+                public static var wrongAccount: String { L10nRuntime.text("thuis.signIn.failed.wrongAccount", "You signed in with a different account than the invite was for.") }
+
+                /// Native only (native/thuis.ts).
+                /// "Sign-in was cancelled."
+                public static var accessDenied: String { L10nRuntime.text("thuis.signIn.failed.accessDenied", "Sign-in was cancelled.") }
+
+                /// Native only (native/thuis.ts).
+                /// "Sign-in took too long. Try again."
+                public static var expired: String { L10nRuntime.text("thuis.signIn.failed.expired", "Sign-in took too long. Try again.") }
+
+                /// Native only (native/thuis.ts).
+                /// "Signing in didn’t work. Try again."
+                public static var signInFailed: String { L10nRuntime.text("thuis.signIn.failed.signInFailed", "Signing in didn’t work. Try again.") }
+
+                /// Native only (native/thuis.ts).
+                /// "Thuis can’t sign you in right now. Try again in a few minutes."
+                public static var temporarilyUnavailable: String { L10nRuntime.text("thuis.signIn.failed.temporarilyUnavailable", "Thuis can’t sign you in right now. Try again in a few minutes.") }
+            }
+        }
+
+        /// Scanning an invite's QR code (sign-in screen, Account > Join with an invite).
+        public enum Invite {
+            /// The scanner's title pill. Native only (native/thuis.ts).
+            /// "Scan the invite"
+            public static var scanTitle: String { L10nRuntime.text("thuis.invite.scanTitle", "Scan the invite") }
+
+            /// A QR code that is not an invite to this household's Thuis. Native only (native/thuis.ts).
+            /// "This QR code isn’t a Thuis invite."
+            public static var notAnInvite: String { L10nRuntime.text("thuis.invite.notAnInvite", "This QR code isn’t a Thuis invite.") }
+
+            /// Someone else is signed in when an invite is opened. Native only (native/thuis.ts).
+            /// "Sign out first?"
+            public static var switchTitle: String { L10nRuntime.text("thuis.invite.switchTitle", "Sign out first?") }
+
+            /// The body of that question. Native only (native/thuis.ts).
+            /// "{name} is signed in on this phone. To join with this invite, {name} is signed out first."
+            public static func switchBody(name: String) -> String {
+                L10nRuntime.format("thuis.invite.switchBody", "%1$@ is signed in on this phone. To join with this invite, %2$@ is signed out first.", [name, name])
+            }
+
+            /// Its confirm button. Native only (native/thuis.ts).
+            /// "Sign out and continue"
+            public static var switchConfirm: String { L10nRuntime.text("thuis.invite.switchConfirm", "Sign out and continue") }
+        }
+
+        /// The passkey prompt after a newcomer's first sign-in, and Account's Passkeys row.
+        public enum Passkey {
+            /// Native only (native/thuis.ts).
+            /// "Add a passkey"
+            public static var title: String { L10nRuntime.text("thuis.passkey.title", "Add a passkey") }
+
+            /// Native only (native/thuis.ts).
+            /// "Add a passkey so you can sign in again next time."
+            public static var body: String { L10nRuntime.text("thuis.passkey.body", "Add a passkey so you can sign in again next time.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Continue"
+            public static var `continue`: String { L10nRuntime.text("thuis.passkey.continue", "Continue") }
+
+            /// Native only (native/thuis.ts).
+            /// "Later"
+            public static var later: String { L10nRuntime.text("thuis.passkey.later", "Later") }
+        }
+
+        /// The tab bar. Module tabs use each module's own title (inventory.tabTitle, returns.tabTitle).
+        public enum Tabs {
+            /// The overview tab. Native only (native/thuis.ts).
+            /// "Home"
+            public static var home: String { L10nRuntime.text("thuis.tabs.home", "Home") }
+        }
+
+        /// Home: the overview with each module's card and the notifications.
+        public enum Home {
+            /// Home's navigation title. Native only (native/thuis.ts).
+            /// "Thuis"
+            public static var title: String { L10nRuntime.text("thuis.home.title", "Thuis") }
+
+            /// The notifications section's heading. Native only (native/thuis.ts).
+            /// "Notifications"
+            public static var notifications: String { L10nRuntime.text("thuis.home.notifications", "Notifications") }
+
+            /// No notifications at all. Native only (native/thuis.ts).
+            /// "Nothing new."
+            public static var noNotifications: String { L10nRuntime.text("thuis.home.noNotifications", "Nothing new.") }
+
+            /// Marks every notification read. Native only (native/thuis.ts).
+            /// "Mark all as read"
+            public static var markAllRead: String { L10nRuntime.text("thuis.home.markAllRead", "Mark all as read") }
+
+            /// VoiceOver: an unread notification. Native only (native/thuis.ts).
+            /// "Unread"
+            public static var unread: String { L10nRuntime.text("thuis.home.unread", "Unread") }
+
+            /// The notifications could not be loaded. Native only (native/thuis.ts).
+            /// "Notifications couldn’t load."
+            public static var notificationsFailed: String { L10nRuntime.text("thuis.home.notificationsFailed", "Notifications couldn’t load.") }
+
+            /// VoiceOver label of the unread count on the Home tab. Native only (native/thuis.ts).
+            /// "{count} unread notifications"
+            public static func unreadCount(count: Int) -> String {
+                L10nRuntime.plural("thuis.home.unreadCount", one: "%lld unread notification", other: "%lld unread notifications", count)
+            }
+        }
+
+        /// The app's own text for each notification kind (README "Notification kinds"), worded as in backend/docs/contracts/README.md and the kernel's notices. `display` and the other arguments are the notification's `loc_args`.
+        public enum Notifications {
+            public enum Printing {
+                public enum JobPrinted {
+                    /// Native only (native/thuis.ts).
+                    /// "Label printed"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.printing.jobPrinted.title", "Label printed") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "Your label is ready at the printer."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.printing.jobPrinted.body", "Your label is ready at the printer.") }
+                }
+
+                public enum JobExpired {
+                    /// Native only (native/thuis.ts).
+                    /// "Not printed"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.printing.jobExpired.title", "Not printed") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "The printer was off. Print again when it’s on."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.printing.jobExpired.body", "The printer was off. Print again when it’s on.") }
+                }
+
+                public enum JobFailed {
+                    /// Native only (native/thuis.ts).
+                    /// "The label didn’t print"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.printing.jobFailed.title", "The label didn’t print") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "Check the printer and try again."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.printing.jobFailed.body", "Check the printer and try again.") }
+                }
+            }
+
+            public enum Returns {
+                public enum DropOffDue {
+                    /// Native only (native/thuis.ts).
+                    /// "Drop off by tomorrow"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.dropOffDue.title", "Drop off by tomorrow") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "{display}"
+                    public static func body(display: String) -> String {
+                        L10nRuntime.format("thuis.notifications.returns.dropOffDue.body", "%@", [display])
+                    }
+                }
+
+                public enum RefundDue {
+                    /// Native only (native/thuis.ts).
+                    /// "Refund due tomorrow"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundDue.title", "Refund due tomorrow") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "{display}"
+                    public static func body(display: String) -> String {
+                        L10nRuntime.format("thuis.notifications.returns.refundDue.body", "%@", [display])
+                    }
+                }
+
+                public enum RefundDueYesterday {
+                    /// Native only (native/thuis.ts).
+                    /// "Refund overdue"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundDueYesterday.title", "Refund overdue") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "{display} · due yesterday"
+                    public static func body(display: String) -> String {
+                        L10nRuntime.format("thuis.notifications.returns.refundDueYesterday.body", "%@ · due yesterday", [display])
+                    }
+                }
+
+                public enum RefundOverdue {
+                    /// Native only (native/thuis.ts).
+                    /// "Refund overdue"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundOverdue.title", "Refund overdue") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "{display} · {daysLate} days late"
+                    public static func body(display: String, daysLate: String) -> String {
+                        L10nRuntime.format("thuis.notifications.returns.refundOverdue.body", "%1$@ · %2$@ days late", [display, daysLate])
+                    }
+                }
+            }
+
+            public enum Identity {
+                public enum PersonJoined {
+                    /// Native only (native/thuis.ts).
+                    /// "{name} joined Thuis"
+                    public static func title(name: String) -> String {
+                        L10nRuntime.format("thuis.notifications.identity.personJoined.title", "%@ joined Thuis", [name])
+                    }
+
+                    /// Native only (native/thuis.ts).
+                    /// "They signed in for the first time."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.identity.personJoined.body", "They signed in for the first time.") }
+                }
+            }
+
+            public enum System {
+                public enum BackupFailed {
+                    /// Native only (native/thuis.ts).
+                    /// "Backup failed"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.system.backupFailed.title", "Backup failed") }
+
+                    /// `job` is one of `thuis.notifications.system.jobs`. Native only (native/thuis.ts).
+                    /// "The {job} did not finish."
+                    public static func body(job: String) -> String {
+                        L10nRuntime.format("thuis.notifications.system.backupFailed.body", "The %@ did not finish.", [job])
+                    }
+
+                    /// The backup check's own wording. Native only (native/thuis.ts).
+                    /// "The backup check found a problem."
+                    public static var bodyCheck: String { L10nRuntime.text("thuis.notifications.system.backupFailed.bodyCheck", "The backup check found a problem.") }
+
+                    /// The restore test's own wording. Native only (native/thuis.ts).
+                    /// "The weekly restore test did not pass."
+                    public static var bodyRestoreTest: String { L10nRuntime.text("thuis.notifications.system.backupFailed.bodyRestoreTest", "The weekly restore test did not pass.") }
+                }
+
+                public enum BackupOverdue {
+                    /// Native only (native/thuis.ts).
+                    /// "Backup overdue"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.system.backupOverdue.title", "Backup overdue") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "No {job} has finished in the last {hours} hours."
+                    public static func body(job: String, hours: String) -> String {
+                        L10nRuntime.format("thuis.notifications.system.backupOverdue.body", "No %1$@ has finished in the last %2$@ hours.", [job, hours])
+                    }
+                }
+
+                public enum BackupRecovered {
+                    /// Native only (native/thuis.ts).
+                    /// "Backups are working again"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.system.backupRecovered.title", "Backups are working again") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "The {job} worked again."
+                    public static func body(job: String) -> String {
+                        L10nRuntime.format("thuis.notifications.system.backupRecovered.body", "The %@ worked again.", [job])
+                    }
+                }
+
+                public enum StorageLow {
+                    /// Native only (native/thuis.ts).
+                    /// "Storage almost full"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.system.storageLow.title", "Storage almost full") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "Less than 10% of the space for files is free."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.system.storageLow.body", "Less than 10% of the space for files is free.") }
+                }
+
+                public enum StorageRecovered {
+                    /// Native only (native/thuis.ts).
+                    /// "Storage is fine again"
+                    public static var title: String { L10nRuntime.text("thuis.notifications.system.storageRecovered.title", "Storage is fine again") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "There is enough free space for files again."
+                    public static var body: String { L10nRuntime.text("thuis.notifications.system.storageRecovered.body", "There is enough free space for files again.") }
+                }
+
+                /// The backup jobs (`data.job`) in words.
+                public enum Jobs {
+                    /// Native only (native/thuis.ts).
+                    /// "database backup"
+                    public static var dump: String { L10nRuntime.text("thuis.notifications.system.jobs.dump", "database backup") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "backup before the update"
+                    public static var predump: String { L10nRuntime.text("thuis.notifications.system.jobs.predump", "backup before the update") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "off-site backup"
+                    public static var offsite: String { L10nRuntime.text("thuis.notifications.system.jobs.offsite", "off-site backup") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "backup check"
+                    public static var check: String { L10nRuntime.text("thuis.notifications.system.jobs.check", "backup check") }
+
+                    /// Native only (native/thuis.ts).
+                    /// "restore test"
+                    public static var restoreTest: String { L10nRuntime.text("thuis.notifications.system.jobs.restoreTest", "restore test") }
+
+                    /// A job this build does not know. Native only (native/thuis.ts).
+                    /// "backup"
+                    public static var other: String { L10nRuntime.text("thuis.notifications.system.jobs.other", "backup") }
+                }
+
+                /// Under a system notification, when it is opened. Native only (native/thuis.ts).
+                /// "Open the console on a computer for details."
+                public static var details: String { L10nRuntime.text("thuis.notifications.system.details", "Open the console on a computer for details.") }
+            }
+
+            /// A kind this build has no words for, in Dutch (English shows the server's own text). Native only (native/thuis.ts).
+            /// "Something needs your attention"
+            public static var unknown: String { L10nRuntime.text("thuis.notifications.unknown", "Something needs your attention") }
+        }
+
+        /// The space switcher (core.md, "Space switcher").
+        public enum Spaces {
+            /// The person's own space and every shared one: the default. Native only (native/thuis.ts).
+            /// "My spaces"
+            public static var mySpaces: String { L10nRuntime.text("thuis.spaces.mySpaces", "My spaces") }
+
+            /// Every space in the household (the admin only). Native only (native/thuis.ts).
+            /// "All spaces"
+            public static var allSpaces: String { L10nRuntime.text("thuis.spaces.allSpaces", "All spaces") }
+
+            /// Under All spaces. Native only (native/thuis.ts).
+            /// "Includes other people’s personal spaces."
+            public static var allSpacesHint: String { L10nRuntime.text("thuis.spaces.allSpacesHint", "Includes other people’s personal spaces.") }
+
+            /// After a space's name when the person may only look. Native only (native/thuis.ts).
+            /// "View only"
+            public static var viewOnly: String { L10nRuntime.text("thuis.spaces.viewOnly", "View only") }
+
+            /// VoiceOver label of the switcher. Native only (native/thuis.ts).
+            /// "Spaces"
+            public static var switcher: String { L10nRuntime.text("thuis.spaces.switcher", "Spaces") }
+
+            /// VoiceOver value of the switcher: what is shown now. Native only (native/thuis.ts).
+            /// "Showing {name}"
+            public static func showing(name: String) -> String {
+                L10nRuntime.format("thuis.spaces.showing", "Showing %@", [name])
+            }
+
+            /// A toast when the chosen space is no longer one of theirs. Native only (native/thuis.ts).
+            /// "{name} isn’t available any more. Showing My spaces."
+            public static func gone(name: String) -> String {
+                L10nRuntime.format("thuis.spaces.gone", "%@ isn’t available any more. Showing My spaces.", [name])
+            }
+        }
+
+        /// The line at the top of every screen while offline (cache-and-sync.md, "Offline"). Native only (native/thuis.ts).
+        /// "You’re offline. Showing what’s on this phone."
+        public static var offline: String { L10nRuntime.text("thuis.offline", "You’re offline. Showing what’s on this phone.") }
+
+        /// A write refused offline. Native only (native/thuis.ts).
+        /// "Needs internet. Try again when you’re online."
+        public static var needsInternet: String { L10nRuntime.text("thuis.needsInternet", "Needs internet. Try again when you’re online.") }
+
+        /// Account (core.md, "Account").
+        public enum Account {
+            /// Native only (native/thuis.ts).
+            /// "Account"
+            public static var title: String { L10nRuntime.text("thuis.account.title", "Account") }
+
+            /// VoiceOver label of the initials button in every toolbar. Native only (native/thuis.ts).
+            /// "Account, {name}"
+            public static func button(name: String) -> String {
+                L10nRuntime.format("thuis.account.button", "Account, %@", [name])
+            }
+
+            /// The section with the person's spaces. Native only (native/thuis.ts).
+            /// "Spaces"
+            public static var spaces: String { L10nRuntime.text("thuis.account.spaces", "Spaces") }
+
+            /// The admin's line under their name. Native only (native/thuis.ts).
+            /// "Runs Thuis"
+            public static var admin: String { L10nRuntime.text("thuis.account.admin", "Runs Thuis") }
+
+            /// Roles in a space.
+            public enum Roles {
+                /// Native only (native/thuis.ts).
+                /// "Owner"
+                public static var owner: String { L10nRuntime.text("thuis.account.roles.owner", "Owner") }
+
+                /// Native only (native/thuis.ts).
+                /// "Can edit"
+                public static var editor: String { L10nRuntime.text("thuis.account.roles.editor", "Can edit") }
+
+                /// Native only (native/thuis.ts).
+                /// "View only"
+                public static var viewer: String { L10nRuntime.text("thuis.account.roles.viewer", "View only") }
+            }
+
+            /// Until a date (a membership that ends). Native only (native/thuis.ts).
+            /// "Until {date}"
+            public static func until(date: String) -> String {
+                L10nRuntime.format("thuis.account.until", "Until %@", [date])
+            }
+
+            /// Native only (native/thuis.ts).
+            /// "Sessions"
+            public static var sessions: String { L10nRuntime.text("thuis.account.sessions", "Sessions") }
+
+            /// Native only (native/thuis.ts).
+            /// "Passkeys"
+            public static var passkeys: String { L10nRuntime.text("thuis.account.passkeys", "Passkeys") }
+
+            /// Under Passkeys. Native only (native/thuis.ts).
+            /// "Add or manage the passkeys you sign in with"
+            public static var passkeysHint: String { L10nRuntime.text("thuis.account.passkeysHint", "Add or manage the passkeys you sign in with") }
+
+            /// Native only (native/thuis.ts).
+            /// "Privacy"
+            public static var privacy: String { L10nRuntime.text("thuis.account.privacy", "Privacy") }
+
+            /// Native only (native/thuis.ts).
+            /// "Your old backup code"
+            public static var oldBackupCode: String { L10nRuntime.text("thuis.account.oldBackupCode", "Your old backup code") }
+
+            /// Native only (native/thuis.ts).
+            /// "Give this code to the person who runs Thuis to bring your old backup over."
+            public static var oldBackupCodeBody: String { L10nRuntime.text("thuis.account.oldBackupCodeBody", "Give this code to the person who runs Thuis to bring your old backup over.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Copy"
+            public static var copy: String { L10nRuntime.text("thuis.account.copy", "Copy") }
+
+            /// Native only (native/thuis.ts).
+            /// "Join with an invite"
+            public static var joinInvite: String { L10nRuntime.text("thuis.account.joinInvite", "Join with an invite") }
+
+            /// Native only (native/thuis.ts).
+            /// "Sign out"
+            public static var signOut: String { L10nRuntime.text("thuis.account.signOut", "Sign out") }
+
+            /// Native only (native/thuis.ts).
+            /// "Sign out?"
+            public static var signOutTitle: String { L10nRuntime.text("thuis.account.signOutTitle", "Sign out?") }
+
+            /// Native only (native/thuis.ts).
+            /// "This phone’s copy is removed. Everything stays in Thuis."
+            public static var signOutBody: String { L10nRuntime.text("thuis.account.signOutBody", "This phone’s copy is removed. Everything stays in Thuis.") }
+
+            /// Unsent items before signing out (the drafts question, cache-and-sync.md). Native only (native/thuis.ts).
+            /// "{count} items haven’t been sent yet. They stay on this phone and are sent when you sign in again."
+            public static func unsent(count: Int) -> String {
+                L10nRuntime.plural("thuis.account.unsent", one: "%lld item hasn’t been sent yet. They stay on this phone and are sent when you sign in again.", other: "%lld items haven’t been sent yet. They stay on this phone and are sent when you sign in again.", count)
+            }
+
+            /// The app's version at the bottom. Native only (native/thuis.ts).
+            /// "Thuis {version}"
+            public static func version(version: String) -> String {
+                L10nRuntime.format("thuis.account.version", "Thuis %@", [version])
+            }
+        }
+
+        /// Account > Sessions.
+        public enum Sessions {
+            /// Native only (native/thuis.ts).
+            /// "Sessions"
+            public static var title: String { L10nRuntime.text("thuis.sessions.title", "Sessions") }
+
+            /// This phone's own session. Native only (native/thuis.ts).
+            /// "This phone"
+            public static var thisPhone: String { L10nRuntime.text("thuis.sessions.thisPhone", "This phone") }
+
+            /// A session in a web browser (the console). Native only (native/thuis.ts).
+            /// "Web browser"
+            public static var browser: String { L10nRuntime.text("thuis.sessions.browser", "Web browser") }
+
+            /// An app session without a device name. Native only (native/thuis.ts).
+            /// "Phone or tablet"
+            public static var app: String { L10nRuntime.text("thuis.sessions.app", "Phone or tablet") }
+
+            /// When it was last used. Native only (native/thuis.ts).
+            /// "Last used {when}"
+            public static func lastUsed(when: String) -> String {
+                L10nRuntime.format("thuis.sessions.lastUsed", "Last used %@", [when])
+            }
+
+            /// Signs out one other session. Native only (native/thuis.ts).
+            /// "Sign out"
+            public static var signOut: String { L10nRuntime.text("thuis.sessions.signOut", "Sign out") }
+
+            /// Confirm before signing out another session. Native only (native/thuis.ts).
+            /// "Sign out {name}?"
+            public static func signOutTitle(name: String) -> String {
+                L10nRuntime.format("thuis.sessions.signOutTitle", "Sign out %@?", [name])
+            }
+
+            /// Native only (native/thuis.ts).
+            /// "It has to sign in again to use Thuis."
+            public static var signOutBody: String { L10nRuntime.text("thuis.sessions.signOutBody", "It has to sign in again to use Thuis.") }
+
+            /// Under the list. Native only (native/thuis.ts).
+            /// "Sign out this phone from Account."
+            public static var footer: String { L10nRuntime.text("thuis.sessions.footer", "Sign out this phone from Account.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Sessions couldn’t load."
+            public static var loadFailed: String { L10nRuntime.text("thuis.sessions.loadFailed", "Sessions couldn’t load.") }
+        }
+
+        /// Account > Privacy: what Thuis keeps and where (core.md, "Account").
+        public enum Privacy {
+            /// Native only (native/thuis.ts).
+            /// "Privacy"
+            public static var title: String { L10nRuntime.text("thuis.privacy.title", "Privacy") }
+
+            /// Native only (native/thuis.ts).
+            /// "What Thuis keeps, and where."
+            public static var intro: String { L10nRuntime.text("thuis.privacy.intro", "What Thuis keeps, and where.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Kept by your household"
+            public static var homeTitle: String { L10nRuntime.text("thuis.privacy.homeTitle", "Kept by your household") }
+
+            /// Native only (native/thuis.ts).
+            /// "Your household’s things, photos, return labels and amounts are stored on the household’s own Thuis server, which someone in your household runs."
+            public static var homeBody: String { L10nRuntime.text("thuis.privacy.homeBody", "Your household’s things, photos, return labels and amounts are stored on the household’s own Thuis server, which someone in your household runs.") }
+
+            /// Native only (native/thuis.ts).
+            /// "A copy on this phone"
+            public static var phoneTitle: String { L10nRuntime.text("thuis.privacy.phoneTitle", "A copy on this phone") }
+
+            /// Native only (native/thuis.ts).
+            /// "This phone keeps a copy so Thuis opens fast and works offline. The copy is removed when you sign out."
+            public static var phoneBody: String { L10nRuntime.text("thuis.privacy.phoneBody", "This phone keeps a copy so Thuis opens fast and works offline. The copy is removed when you sign out.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Return labels"
+            public static var labelsTitle: String { L10nRuntime.text("thuis.privacy.labelsTitle", "Return labels") }
+
+            /// Native only (native/thuis.ts).
+            /// "Return labels carry names and addresses. They stay on your household’s Thuis server."
+            public static var labelsBody: String { L10nRuntime.text("thuis.privacy.labelsBody", "Return labels carry names and addresses. They stay on your household’s Thuis server.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Photo suggestions"
+            public static var photosTitle: String { L10nRuntime.text("thuis.privacy.photosTitle", "Photo suggestions") }
+
+            /// Native only (native/thuis.ts).
+            /// "When you ask for a suggestion, the photo goes through your household’s Thuis server to the recognition service your household set up."
+            public static var photosBody: String { L10nRuntime.text("thuis.privacy.photosBody", "When you ask for a suggestion, the photo goes through your household’s Thuis server to the recognition service your household set up.") }
+
+            /// Native only (native/thuis.ts).
+            /// "No tracking"
+            public static var trackingTitle: String { L10nRuntime.text("thuis.privacy.trackingTitle", "No tracking") }
+
+            /// Native only (native/thuis.ts).
+            /// "Nothing is used for advertising or tracking."
+            public static var trackingBody: String { L10nRuntime.text("thuis.privacy.trackingBody", "Nothing is used for advertising or tracking.") }
+        }
+
+        /// Files opened in Thuis and links (core.md, "Routing").
+        public enum Routing {
+            /// Native only (native/thuis.ts).
+            /// "Return labels aren’t turned on for you. Ask the person who runs Thuis."
+            public static var returnsOff: String { L10nRuntime.text("thuis.routing.returnsOff", "Return labels aren’t turned on for you. Ask the person who runs Thuis.") }
+        }
+
+        /// Texts for a refusal without a reason this build knows, by its code (api-client.md, "Problems").
+        public enum Problems {
+            /// Native only (native/thuis.ts).
+            /// "You were signed out. Sign in again to continue."
+            public static var unauthenticated: String { L10nRuntime.text("thuis.problems.unauthenticated", "You were signed out. Sign in again to continue.") }
+
+            /// Native only (native/thuis.ts).
+            /// "You can’t do this here."
+            public static var forbidden: String { L10nRuntime.text("thuis.problems.forbidden", "You can’t do this here.") }
+
+            /// Native only (native/thuis.ts).
+            /// "This was removed."
+            public static var notFound: String { L10nRuntime.text("thuis.problems.notFound", "This was removed.") }
+
+            /// Native only (native/thuis.ts).
+            /// "This can’t be done right now."
+            public static var conflict: String { L10nRuntime.text("thuis.problems.conflict", "This can’t be done right now.") }
+
+            /// Native only (native/thuis.ts).
+            /// "This changed on another device. Here is the latest."
+            public static var preconditionFailed: String { L10nRuntime.text("thuis.problems.preconditionFailed", "This changed on another device. Here is the latest.") }
+
+            /// Native only (native/thuis.ts).
+            /// "This file is too big."
+            public static var payloadTooLarge: String { L10nRuntime.text("thuis.problems.payloadTooLarge", "This file is too big.") }
+
+            /// Native only (native/thuis.ts).
+            /// "This kind of file can’t be used here."
+            public static var unsupportedMediaType: String { L10nRuntime.text("thuis.problems.unsupportedMediaType", "This kind of file can’t be used here.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Something here isn’t right. Check it and try again."
+            public static var invalid: String { L10nRuntime.text("thuis.problems.invalid", "Something here isn’t right. Check it and try again.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Too many tries. Try again in a minute."
+            public static var tooManyRequests: String { L10nRuntime.text("thuis.problems.tooManyRequests", "Too many tries. Try again in a minute.") }
+
+            /// Native only (native/thuis.ts).
+            /// "Thuis is not reachable right now."
+            public static var unavailable: String { L10nRuntime.text("thuis.problems.unavailable", "Thuis is not reachable right now.") }
+
+            /// 500, 428 (a bug), 405 and any code this build does not know. Native only (native/thuis.ts).
+            /// "Something went wrong. Try again."
+            public static var `internal`: String { L10nRuntime.text("thuis.problems.internal", "Something went wrong. Try again.") }
+        }
     }
 }
 

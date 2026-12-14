@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Voorraad</string>
+	<string>Thuis</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Voorraad</string>
+	<string>Thuis</string>
 	<!-- English and Dutch. The copy is in Localizable.xcstrings (InventoryStrings); the strings of
 	     this file (the name, the usage strings, the Quick Snap title) are in InfoPlist.xcstrings.
 	     No apostrophes in these comments: the file goes through the C preprocessor. -->
@@ -35,6 +35,8 @@
 			<array>
 				<string>inventory</string>
 				<string>com.wystudio.inventory</string>
+				<!-- The sign-in callback, invites and returns links (docs/thuis/core.md, Routing) -->
+				<string>thuis</string>
 			</array>
 		</dict>
 	</array>
@@ -56,12 +58,14 @@
 	</dict>
 #if INV_DEBUG_LOCAL_NETWORK
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This development build of Voorraad can connect to a test server on your local network.</string>
+	<string>This development build of Thuis can connect to a test server on your local network.</string>
 #endif
 	<key>NSCameraUsageDescription</key>
-	<string>Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.</string>
+	<string>Thuis uses the camera so you can photograph items and return labels, and scan QR labels.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Voorraad can import a photo from your library to illustrate an item you are adding.</string>
+	<string>Thuis can use a photo from your library: a picture of an item or a return label.</string>
+	<!-- label editor: document types -->
+	<!-- end label editor: document types -->
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -98,6 +102,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- The Thuis server (Config/Shared.xcconfig). Release code never reads it: Release always talks
+	     to ThuisConfig.productionOrigin; Debug accepts a development origin only (dev-loop.md). -->
+	<key>THUISOrigin</key>
+	<string>$(THUIS_ORIGIN)</string>
+	<!-- The INV keys below belong to the build 18 clients (recognition, the Worker backup, the
+	     household) that the inventory tab of today still runs; they go in the commit that retires
+	     those clients (docs/thuis/core.md, Rename and config). check-release fails until then. -->
 	<key>INVAppEnvironment</key>
 	<string>$(INV_APP_ENV)</string>
 	<key>INVRecognitionURL</key>

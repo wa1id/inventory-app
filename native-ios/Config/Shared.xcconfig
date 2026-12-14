@@ -17,3 +17,8 @@ INV_HOUSEHOLD_ORIGIN =
 // production environment. Empty means the header is omitted.
 INV_RECOGNITION_KEY =
 INV_SYNC_KEY =
+
+// The Thuis server (docs/thuis/core.md, "Rename and config"). Release code always uses
+// ThuisConfig.productionOrigin; a Debug build reads this (as THUISOrigin) only when it is a
+// development origin, e.g. `THUIS_ORIGIN = http:/$()/localhost:18180` in Local.xcconfig.
+THUIS_ORIGIN = https:/$()/thuis.wystudio.be
