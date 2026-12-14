@@ -123,6 +123,7 @@ pub struct Strings {
     pub field_expected_hint: &'static str,
     pub field_requested_on: &'static str,
     pub field_drop_off_by: &'static str,
+    pub field_drop_off_by_from_shop: &'static str,
     pub field_refund_days: &'static str,
     pub field_refund_days_hint: fn(i32) -> String,
     pub field_dropped_off_on: &'static str,
@@ -452,6 +453,7 @@ pub static EN: Strings = Strings {
     field_expected_hint: "In euros, like 59.95. Leave empty when you don't know yet.",
     field_requested_on: "Return asked for on",
     field_drop_off_by: "Drop off by",
+    field_drop_off_by_from_shop: "From the shop's drop-off days: it moves when the shop or the day the return was asked for changes. Pick another day to keep one.",
     field_refund_days: "Refund within (days)",
     field_refund_days_hint: |days| {
         format!("Leave empty to use the shop's: {days} days after the return was asked for.")

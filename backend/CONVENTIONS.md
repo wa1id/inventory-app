@@ -1547,7 +1547,11 @@ How to use the platform from another area or a module:
   * The state machine lives in `rules.rs` (pure, unit-tested): `check`
     refuses a transition with 409, a sentence and a reason; `actions`
     lists what is allowed (`ReturnsCase.actions`, so apps and console
-    never offer a button the server refuses); a shop may refund before
+    never offer a button the server refuses): for the person the row was
+    read for, so `CaseRow::into_case` takes the `Actor` and the row
+    carries `core.can_access(space, true)`; `rules::Rights` is the
+    permission and role half (`returns.write`; `returns.print` and
+    `printing.print`), as `authz::require` checks them; a shop may refund before
     the drop-off, so "still to drop off" is `needs_drop_off` (status and
     `dropped_off_on`), never the status alone; every accepted one is a
     timeline row with the actor, plus an audit row and an event. A partial
@@ -1557,7 +1561,16 @@ How to use the platform from another area or a module:
     days, and never fall before the drop-off. A drop-off deadline is
     either set by a person (`drop_off_by_set`) or derived from the shop,
     and a derived one follows the shop, the request day and the shop's
-    `drop_off_days`.
+    `drop_off_days`. Only a `drop_off_by` in the request sets it, so a
+    form that shows the day sends it only when changed (the console
+    compares with the `drop_off_by_was` it rendered); 4004 marked the
+    days stored before 4001 that differ from the derived one as set.
+  * `GET /cases` pages with its own `ReturnsCasePage`: `next_after` is an
+    opaque string, the last id for `sort=id` and the last place in the
+    order (`due.<rank>.<day>.<id>`) for `sort=due`, so a case that moves
+    or goes between pages skips nothing; any other `after` is 422
+    `returns.list_restart`. The console pages through it itself
+    (`all_pages` wants `Page<T>`).
   * Labels: the upload is sniffed (PDF, PNG, JPEG; 20 MB; checked from
     `Content-Length` and again while reading) and stored as a core file;
     the frame comes from a matching template, else the renderer's
@@ -1591,7 +1604,9 @@ How to use the platform from another area or a module:
     in the contracts README) go to the owner of a personal case, or in a
     shared space to the case's owner and the person who added it, each
     only while active, a member (unexpired) or the admin, and holding
-    `returns.read`.
+    `returns.read`; when neither can be told, to every such member of the
+    space. A reminder nobody got is rolled back (no `reminders_sent` row,
+    no timeline entry), so a later run that day can still send it.
   * Permissions: `returns.read` (lists, details, previews, summary),
     `returns.write` (everything that changes), `returns.print`. Writes in
     a space also need an editor role (RLS); the admin may act in anyone's

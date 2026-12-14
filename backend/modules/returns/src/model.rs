@@ -154,7 +154,8 @@ pub struct ReturnsPerson {
     pub display_name: String,
 }
 
-/// What a person may do with a case now (`ReturnsCase.actions`).
+/// Something the person asking may do with a case now
+/// (`ReturnsCase.actions`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ReturnsAction {
@@ -195,8 +196,11 @@ pub struct ReturnsCase {
     pub carrier: Option<ReturnsCarrier>,
     /// Where it is.
     pub status: ReturnsStatus,
-    /// What the person may do now, from the status table (the apps show
-    /// these buttons and no others; the server still checks each one).
+    /// What the person asking may do now: the status table, their
+    /// permissions (`returns.write`; `returns.print` and `printing.print`
+    /// for `print`) and their role in the space (editor or owner; the admin
+    /// always). Empty for a viewer. The apps show these buttons and no
+    /// others; the server still checks each one.
     pub actions: Vec<ReturnsAction>,
     /// The parcel still has to be handed in: imported, printed, or partly
     /// refunded before the drop-off.
@@ -1343,7 +1347,7 @@ impl ReturnsCaseSort {
 }
 
 /// `GET /cases` query.
-#[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
+#[derive(Debug, Clone, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct CaseListQuery {
     /// `mine`, `shared` or `all` (default: your personal space and the
@@ -1357,8 +1361,22 @@ pub struct CaseListQuery {
     pub sort: Option<ReturnsCaseSort>,
     /// Page size, 1-200 (default 50).
     pub limit: Option<u32>,
-    /// The previous page's `next_after` (in either order).
-    pub after: Option<Uuid>,
+    /// The previous page's `next_after`, exactly as it came (with the same
+    /// `sort`). Anything else is 422 `returns.list_restart`: load the first
+    /// page again.
+    pub after: Option<String>,
+}
+
+/// One page of `GET /cases`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct ReturnsCasePage {
+    /// The cases, in the order asked for.
+    pub items: Vec<ReturnsCase>,
+    /// Pass it as `after` for the next page; `null` on the last page.
+    /// Opaque: for `sort=id` the last case's id, for `sort=due` the place
+    /// in the order where this page ended (not only the case), so a case
+    /// that changes or goes away between pages moves nothing else.
+    pub next_after: Option<String>,
 }
 
 /// `?scope&space_id&limit&after` of the template and shop lists.

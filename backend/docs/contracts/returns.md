@@ -88,7 +88,7 @@ Shops are created on the fly when a case names a new shop.
 | `status` | `text NOT NULL DEFAULT 'imported'` | `IN ('imported', 'printed', 'dropped_off', 'refunded', 'partly_refunded', 'disputed', 'cancelled')` |
 | `requested_on` | `date NOT NULL` | the day the return was requested (default: today in Brussels) |
 | `drop_off_by` | `date` | deadline to hand the parcel in |
-| `drop_off_by_set` | `boolean NOT NULL DEFAULT false` | a person chose `drop_off_by` (migration 4001); otherwise the server derives it (Due dates) |
+| `drop_off_by_set` | `boolean NOT NULL DEFAULT false` | a person chose `drop_off_by` (migration 4001; days stored before it that differ from the derived one are marked chosen by 4004); otherwise the server derives it (Due dates) |
 | `printed_at` | `timestamptz` | first time a label of this case came out of the printer |
 | `dropped_off_on` | `date` | |
 | `refund_days` | `integer` | NULL (use the shop's, else 14) or 1-365 |
@@ -232,8 +232,12 @@ Any other combination: **409** `conflict` with a plain detail ("This return
 is already refunded.") and a `reason` (`returns.already_refunded`,
 `returns.already_dropped_off`, `returns.already_disputed`,
 `returns.drop_off_first`, `returns.cancelled`, `returns.still_open`,
-`returns.not_allowed`). `ReturnsCase.actions` lists what is allowed now,
-so the apps show those buttons and no others. Every transition writes a timeline entry, an audit
+`returns.not_allowed`). `ReturnsCase.actions` lists what the person
+asking may do now: the transitions this table allows when they hold
+`returns.write`, and `print` (open, with a label) when they hold
+`returns.print` and `printing.print`, both only with an editor or owner
+role in the space (the admin always); a viewer gets `[]`. The apps show
+those buttons and no others. Every transition writes a timeline entry, an audit
 row (`returns.case.<action>`) and an event (`returns.case.<to status>`, or
 `.reopened`). A PATCH that changes `expected_amount_cents` on a
 `refunded`/`partly_refunded` case moves it between those two by the same
@@ -257,7 +261,12 @@ rule.
   and when the shop's `drop_off_days` change (for its open cases that
   still need the drop-off and were not set by a person, in the shop
   update's transaction, each with a `returns.case.updated` event).
-  `clear: ["drop_off_by"]` goes back to the derived day.
+  `clear: ["drop_off_by"]` goes back to the derived day. Only a
+  `drop_off_by` in the request sets it: a client that shows the day in an
+  edit form sends it only when the person changed it (the console keeps
+  the day it showed in `drop_off_by_was` and compares). Days stored before
+  migration 4001 that differ from `requested_on + drop_off_days` count as
+  chosen (migration 4004), so a later edit never replaces or erases them.
 * The server recomputes `refund_due_on` whenever `requested_on`,
   `dropped_off_on`, `refund_days` or the shop changes, and, when a shop's
   `refund_days` changes, for that shop's open cases without their own
@@ -285,6 +294,10 @@ timeline's `reminder_kind` stay `refund_overdue` for both.
   added it (`created_by`), each only while active, holding `returns.read`
   and a member with an unexpired membership (or the admin). Not every
   member: a household of four gets one reminder per parcel, not four.
+  When neither of the two can be told any more (left, membership ran
+  out, disabled, lost `returns.read`), every active member of the space
+  with an unexpired membership and `returns.read` (or admin) gets it
+  instead, so a shared return is never left unchased.
   `notifications::notify` skips anyone who can no longer see the space or
   is deactivated.
 * **Idempotent per case and day**: `INSERT INTO returns.reminders_sent
@@ -292,7 +305,12 @@ timeline's `reminder_kind` stay `refund_overdue` for both.
   the insert happened, in the same transaction (one transaction per case),
   with a `reminder_sent` timeline entry. A retry, a catch-up run after
   downtime (the kernel's 6-hour catch-up) or a second process sends
-  nothing twice. A missed day is not sent later.
+  nothing twice. A missed day is not sent later. When nobody could be
+  notified (a personal space whose owner is disabled, a shared space
+  without anyone who may read returns), the transaction is rolled back:
+  no `reminders_sent` row and no `reminder_sent` entry, so the timeline
+  never says a reminder went out that nobody got, and a later run that
+  day sends it if someone can get it by then.
 * Content: kind, English fallback, loc-args and `data` as in the README
   table (`display` = `"<title> · <shop>"`, or `"<title> · <order
   number>"` when the title is the shop's name; `days_late` = `D -
@@ -335,7 +353,8 @@ ReturnsAction     "drop_off" | "refund" | "dispute" | "cancel" | "reopen" | "pri
 ReturnsCase {
   id, space_id, owner_id, owner: ReturnsPerson, title, shop: ReturnsShopRef|null,
   order_ref|null, tracking_number|null, carrier: ReturnsCarrier|null, status: ReturnsStatus,
-  actions: [ReturnsAction],            // what may be done now, in this order
+  actions: [ReturnsAction],            // what the person asking may do now, in this order
+                                       // (status, permissions, space role; [] for a viewer)
   needs_drop_off: bool,                // see States
   overdue: bool, days_overdue: int|null,
   requested_on: date, drop_off_by: date|null, drop_off_by_set: bool,
@@ -350,6 +369,7 @@ ReturnsCase {
   created_by, created_at, updated_at, deleted_at, version
 }
 ReturnsCaseDetail { case: ReturnsCase, label: ReturnsLabel|null, already_imported: bool }
+ReturnsCasePage   { items: [ReturnsCase], next_after: string|null }   // GET /cases; next_after opaque
 
 ReturnsRect       { x, y, width, height }                    // crop-space points
 ReturnsCropInput  { page_index, rect: ReturnsRect, rotation: int }   // 0 | 90 | 180 | 270
@@ -401,7 +421,7 @@ inventory.md "API rules".
 
 | Method | Path | Operation id | Needs | Request | Response |
 |---|---|---|---|---|---|
-| GET | `/cases` | `returns_case_list` | read | `?scope&space_id&status=open\|done\|overdue\|all\|<status>&sort=id\|due&limit&after` (default `open`, `id`) | 200 `Page<ReturnsCase>` |
+| GET | `/cases` | `returns_case_list` | read | `?scope&space_id&status=open\|done\|overdue\|all\|<status>&sort=id\|due&limit&after` (default `open`, `id`; `after` is the previous page's `next_after`, as it came) | 200 `ReturnsCasePage` |
 | POST | `/cases/import` | `returns_case_import` | write | raw PDF/PNG/JPEG body, `?space_id&title`, `X-File-Name` | 201 `ReturnsCaseDetail` (200 with `already_imported: true` for the same file) |
 | POST | `/cases` | `returns_case_create` | write | `ReturnsCaseCreate` | 201 `ReturnsCaseDetail` |
 | GET | `/cases/{case_id}` | `returns_case_get` | read | | 200 `ReturnsCaseDetail` |
@@ -449,9 +469,21 @@ ReturnsCaseField  "shop" | "order_ref" | "tracking_number" | "carrier" | "drop_o
 first (`refund_due_on`); then open cases by their next due day (the
 drop-off deadline while `needs_drop_off`, else `refund_due_on`); then open
 cases without a day; then finished cases, last finished first; ties by
-id. `after` pages through it like the default order (the server finds
-the `after` case's place). `sort=id` (the default) is the stable id order
-sync-like clients page with.
+id. `sort=id` (the default) is the stable id order sync-like clients page
+with.
+
+**Paging** (`ReturnsCasePage`): pass `next_after` back as `after`
+unchanged, with the same `sort`; it is opaque. For `sort=id` it is the
+last case's id (as `Page<T>` elsewhere). For `sort=due` it is the place in
+the order where the page ended (`due.<rank>.<day>.<id>`), not the case:
+when the last case of a page changes (dropped off, so a later day;
+refunded or cancelled, so out of the `open` list) or goes away before the
+next page, the next page still starts right after that place and skips
+nothing. A case that changed between pages can show up again at its new
+place: keep the newest copy by `id`. An `after` that is not a `next_after`
+of this order (a bare id with `sort=due`, a `sort=due` place with
+`sort=id`, anything unreadable) is 422 `returns.list_restart`: load the
+first page again.
 
 **Templates from the app** ("Remember for Zalando"): `name` defaults to the
 shop's name; `replace_shop_positions: true` deletes the shop's other
@@ -652,6 +684,7 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.currency_fixed` | 422 | `field`, `currency` | another currency after money came back |
 | `returns.owner_invalid`, `returns.personal_owner`, `returns.owner_admin_only` | 422 | `field` | `owner_id` rules |
 | `returns.not_dropped_off`, `returns.not_refunded` | 422 | `field` | correcting a day the case does not have |
+| `returns.list_restart` | 422 | `field` (`after`) | `GET /cases` with an `after` that is not a `next_after` of that `sort`: load the first page again |
 | `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` | the receipt file |
 | `returns.receipt_in_use` | 422 | `field` | the receipt is not a new upload of the person's own (another member's file, a label file, a file linked to something, another case's receipt) |
 | `returns.shop_exists` | 409 | | a shop of that name in the space |
@@ -718,9 +751,11 @@ household admin, calling the same functions as the API above:
   while it hasn't; a printer or print computer that is off
   says so on the button and the label stays on the return), the money,
   what happened next (dropped off with an optional receipt photo, money
-  received, dispute, cancel, reopen, each offered only when `rules::check`
-  allows it), the details (shop, order number, amount, tracking with a
-  link to the carrier's page, dates, refund days, notes) and the
+  received, dispute, cancel, reopen, each offered only when the case's
+  `actions` has it), the details (shop, order number, amount, tracking with a
+  link to the carrier's page, dates, refund days, notes; a drop-off day
+  from the shop says so, and is sent only when changed, so saving the form
+  keeps it following the shop) and the
   timeline with who did what (names, not ids).
 * **Position the label** (`/{id}/label`): the fixed 4 × 6 frame over the
   page picture (`max_px` 1600), everything outside it darkened; drag,
@@ -764,7 +799,10 @@ at integration), where the text above leaves room:
   goes back to where it was (table above).
 * **Reminder recipients.** In a shared space, the case's owner and the
   person who added it (each only with `returns.read` and an unexpired
-  membership, or the admin). An earlier build sent every member a copy.
+  membership, or the admin); when neither can be told, every member who
+  may read returns there. An earlier build sent every member a copy; the
+  one after it sent nobody anything once both had gone, and still wrote
+  "Reminder sent" on the timeline.
 * **Fixtures** live in `modules/returns/tests/api/common.rs` (one test
   binary, one template database), not in testkit, so testkit does not
   depend on modules.

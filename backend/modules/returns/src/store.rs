@@ -9,7 +9,7 @@ use thuis_kernel::audit::{self, AuditEntry};
 use thuis_kernel::db::ScopedTx;
 use thuis_kernel::events::{self, NewEvent};
 use thuis_kernel::files::{self, ContentHash, FileRecord, FileStore};
-use thuis_kernel::{Actor, Error, Result};
+use thuis_kernel::{Actor, Error, Result, printing};
 use thuis_render::limits::FRAME_WIDTH_PT;
 use thuis_render::template::Signature;
 use thuis_render::{Crop, Fields, Rect, Warning};
@@ -83,6 +83,9 @@ pub(crate) struct CaseRow {
     pub updated_at: DateTime<Utc>,
     pub deleted_at: Option<DateTime<Utc>>,
     pub version: i32,
+    /// The person reading it may write in the case's space (an editor or
+    /// owner there, or the admin: `core.can_access(space, true)`).
+    pub can_write: bool,
 }
 
 impl CaseRow {
@@ -96,8 +99,21 @@ impl CaseRow {
         rules::effective_refund_days(self.refund_days, self.shop_refund_days)
     }
 
-    /// The API view, with overdue computed for `today`.
-    pub fn into_case(self, today: NaiveDate) -> Result<ReturnsCase> {
+    /// What `actor`, the person this row was read for, may do with the
+    /// case: the same checks `authz::require` makes for each action.
+    pub fn rights(&self, actor: &Actor) -> rules::Rights {
+        rules::Rights {
+            write: self.can_write && actor.has_permission(crate::WRITE),
+            print: self.can_write
+                && actor.has_permission(crate::PRINT_PERMISSION)
+                && actor.has_permission(printing::PRINT),
+        }
+    }
+
+    /// The API view for `actor` (the person this row was read for), with
+    /// overdue computed for `today` and the actions they may take.
+    pub fn into_case(self, today: NaiveDate, actor: &Actor) -> Result<ReturnsCase> {
+        let rights = self.rights(actor);
         let status = self.status()?;
         let days_overdue = rules::days_overdue(status, self.refund_due_on, today);
         let last_print = match (
@@ -139,7 +155,7 @@ impl CaseRow {
                 id: self.owner_id,
                 display_name: self.owner_name.clone(),
             },
-            actions: rules::actions(status, dropped_off, self.label_id.is_some()),
+            actions: rules::actions(status, dropped_off, self.label_id.is_some(), rights),
             needs_drop_off: rules::needs_drop_off(status, dropped_off),
             refund_days: self.effective_refund_days(),
             shop: match (self.shop_id, self.shop_name) {
@@ -208,7 +224,8 @@ pub(crate) async fn case_rows(tx: &mut ScopedTx, ids: &[Uuid]) -> Result<Vec<Cas
                     WHERE t.space_id = c.space_id AND t.case_id = c.id
                       AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at
                )) AS "print_current?",
-               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version
+               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version,
+               core.can_access(c.space_id, true) AS "can_write!"
         FROM returns.cases c
         LEFT JOIN core.users o ON o.id = c.owner_id
         LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id

@@ -732,7 +732,15 @@ fn details_card(cx: &Console, t: &Strings, view: &View) -> Html {
                     }
                     div.field {
                         label for="f-drop-by" { (t.field_drop_off_by) }
-                        input #f-drop-by type="date" name="drop_off_by" value=[day_input(c.drop_off_by)];
+                        // The day as shown: saving it unchanged leaves a
+                        // day from the shop following the shop.
+                        input type="hidden" name="drop_off_by_was" value=[day_input(c.drop_off_by)];
+                        @if c.drop_off_by.is_some() && !c.drop_off_by_set {
+                            input #f-drop-by type="date" name="drop_off_by" value=[day_input(c.drop_off_by)] aria-describedby="f-drop-by-hint";
+                            p.hint #f-drop-by-hint { (t.field_drop_off_by_from_shop) }
+                        } @else {
+                            input #f-drop-by type="date" name="drop_off_by" value=[day_input(c.drop_off_by)];
+                        }
                     }
                     div.field {
                         label for="f-days" { (t.field_refund_days) }
@@ -870,7 +878,13 @@ pub async fn save(cx: Console, Path(raw): Path<String>, form: Fields) -> Console
             .flatten()
             .ok_or_else(|| refused(t.err_day))?,
     );
+    // The drop-off day goes only when the person changed it: the form
+    // always holds the day shown, and sending a day from the shop back
+    // would make it one the person chose, which no longer follows the
+    // shop or the request day.
+    let shown = parse_day(form.text("drop_off_by_was")).map_err(|()| ConsoleError::stale_form())?;
     match parse_day(form.text("drop_off_by")).map_err(|()| refused(t.err_day))? {
+        day if day == shown => {}
         Some(day) => input.drop_off_by = Some(day),
         None => clear.push(ReturnsCaseField::DropOffBy),
     }

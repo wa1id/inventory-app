@@ -993,6 +993,100 @@ async fn the_details_and_what_happened_next() {
     assert!(text.contains("This return is closed"));
 }
 
+/// The details form always holds the drop-off day it shows. Saved
+/// unchanged, a day from the shop stays one (it keeps following the shop and
+/// the request day); only a day the admin types, or empties, is sent.
+#[tokio::test]
+async fn saving_the_details_keeps_a_drop_off_day_from_the_shop() {
+    let c = Console::new().await;
+    let app = &c.h.app;
+    let shop = app
+        .send(
+            Method::POST,
+            &api("/shops"),
+            Some(&c.h.admin_token),
+            Some(&json!({ "space_id": c.h.home, "name": "Zalando", "drop_off_days": 7 })),
+        )
+        .await;
+    assert_eq!(shop.status, StatusCode::CREATED, "{}", shop.text());
+    let made = created(
+        app,
+        &c.h.admin_token,
+        c.h.home,
+        json!({ "title": "Boots", "shop_name": "Zalando", "requested_on": "2026-12-01" }),
+    )
+    .await;
+    let id = case_id(&made);
+    let base = format!("{BASE}/{id}");
+    assert_eq!(made["case"]["drop_off_by"], "2026-12-08");
+    assert_eq!(made["case"]["drop_off_by_set"], false);
+
+    // The page shows the day, where it comes from, and keeps what it showed.
+    let page = c.get(&base).await;
+    assert_page(&page, "a day from the shop");
+    let html = page.text();
+    assert!(
+        html.contains(r#"name="drop_off_by_was" value="2026-12-08""#),
+        "{html}"
+    );
+    assert!(
+        html.contains("From the shop&#39;s drop-off days")
+            || html.contains("From the shop's drop-off days")
+    );
+
+    // The form as the browser sends it, with the drop-off day as shown.
+    let (c, base) = (&c, base.as_str());
+    let save = |requested: &'static str,
+                drop_off: &'static str,
+                was: &'static str,
+                notes: &'static str| {
+        async move {
+            let v = c.version(id).await;
+            let r = c
+                .post(
+                    base,
+                    &[
+                        ("version", &v),
+                        ("title", "Boots"),
+                        ("shop", "Zalando"),
+                        ("order_ref", ""),
+                        ("tracking_number", ""),
+                        ("carrier", ""),
+                        ("expected", ""),
+                        ("requested_on", requested),
+                        ("drop_off_by", drop_off),
+                        ("drop_off_by_was", was),
+                        ("refund_days", ""),
+                        ("notes", notes),
+                    ],
+                )
+                .await;
+            assert_redirect(&r, &format!("{base}?done=saved"));
+            c.case(id).await["case"].clone()
+        }
+    };
+    // Only the notes changed: still the shop's day.
+    let case = save("2026-12-01", "2026-12-08", "2026-12-08", "Too small.").await;
+    assert_eq!(case["notes"], "Too small.");
+    assert_eq!(case["drop_off_by"], "2026-12-08");
+    assert_eq!(case["drop_off_by_set"], false);
+    // The request day corrected: the shop's day follows it.
+    let case = save("2026-12-03", "2026-12-08", "2026-12-08", "Too small.").await;
+    assert_eq!(case["drop_off_by"], "2026-12-10");
+    assert_eq!(case["drop_off_by_set"], false);
+    // A day typed in stays.
+    let case = save("2026-12-03", "2026-12-24", "2026-12-10", "Too small.").await;
+    assert_eq!(case["drop_off_by"], "2026-12-24");
+    assert_eq!(case["drop_off_by_set"], true);
+    let case = save("2026-12-04", "2026-12-24", "2026-12-24", "Too small.").await;
+    assert_eq!(case["drop_off_by"], "2026-12-24");
+    assert_eq!(case["drop_off_by_set"], true);
+    // Emptied: the shop's day again.
+    let case = save("2026-12-04", "", "2026-12-24", "Too small.").await;
+    assert_eq!(case["drop_off_by"], "2026-12-11");
+    assert_eq!(case["drop_off_by_set"], false);
+}
+
 #[tokio::test]
 async fn shops_and_positions() {
     let c = Console::new().await;

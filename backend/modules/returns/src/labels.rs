@@ -534,7 +534,7 @@ pub async fn import_case(
     let mut tx = db.begin().await?;
     authz::require(&mut tx, actor, Some(WRITE), space_id, Access::Write).await?;
     if let Some((_, case_id)) = same_file(&mut tx, space_id, &hash, None).await? {
-        let detail = cases::detail(&mut tx, case_id, today, true).await?;
+        let detail = cases::detail(&mut tx, actor, case_id, today, true).await?;
         tx.commit().await?;
         return Ok(Imported {
             detail,
@@ -552,7 +552,7 @@ pub async fn import_case(
     let decision = authz::require(&mut tx, actor, Some(WRITE), space_id, Access::Write).await?;
     files::store::lock(&mut tx, &hash).await?;
     if let Some((_, case_id)) = same_file(&mut tx, space_id, &hash, None).await? {
-        let detail = cases::detail(&mut tx, case_id, today, true).await?;
+        let detail = cases::detail(&mut tx, actor, case_id, today, true).await?;
         tx.commit().await?;
         return Ok(Imported {
             detail,
@@ -656,7 +656,7 @@ pub async fn import_case(
         ReturnsStatus::Imported,
     )
     .await?;
-    let detail = cases::detail(&mut tx, case_id, today, false).await?;
+    let detail = cases::detail(&mut tx, actor, case_id, today, false).await?;
     tx.commit().await?;
     Ok(Imported {
         detail,

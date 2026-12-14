@@ -24,10 +24,10 @@ use thuis_kernel::{Access, Actor, Error, Page, PageQuery, Result, authz};
 use uuid::Uuid;
 
 use crate::model::{
-    CaseListQuery, ReturnsCancel, ReturnsCarrier, ReturnsCase, ReturnsCaseCreate,
-    ReturnsCaseDetail, ReturnsCaseField, ReturnsCaseUpdate, ReturnsDispute, ReturnsDropOff,
-    ReturnsPerson, ReturnsReceipt, ReturnsRefund, ReturnsStatus, ReturnsTimelineEntry,
-    ReturnsTimelineKind, TimelineDetails,
+    CaseListQuery, ReturnsCancel, ReturnsCarrier, ReturnsCaseCreate, ReturnsCaseDetail,
+    ReturnsCaseField, ReturnsCasePage, ReturnsCaseSort, ReturnsCaseUpdate, ReturnsDispute,
+    ReturnsDropOff, ReturnsPerson, ReturnsReceipt, ReturnsRefund, ReturnsStatus,
+    ReturnsTimelineEntry, ReturnsTimelineKind, TimelineDetails,
 };
 use crate::rules::{self, Action};
 use crate::store::{self, CASE, CaseRow, RECEIPT};
@@ -136,9 +136,11 @@ fn note(raw: Option<String>) -> Result<Option<String>> {
 // Reading
 // ---------------------------------------------------------------------------
 
-/// A case with its current label, as the person `tx` acts for sees it.
+/// A case with its current label, as `actor` (the person `tx` acts for)
+/// sees it.
 pub(crate) async fn detail(
     tx: &mut ScopedTx,
+    actor: &Actor,
     case_id: Uuid,
     today: NaiveDate,
     already_imported: bool,
@@ -153,7 +155,7 @@ pub(crate) async fn detail(
         None => None,
     };
     Ok(ReturnsCaseDetail {
-        case: row.into_case(today)?,
+        case: row.into_case(today, actor)?,
         label,
         already_imported,
     })
@@ -182,33 +184,92 @@ pub async fn get_case(
 ) -> Result<ReturnsCaseDetail> {
     let mut tx = db.begin().await?;
     authorized(&mut tx, actor, case_id, READ, Access::Read).await?;
-    let detail = detail(&mut tx, case_id, rules::today(now), false).await?;
+    let detail = detail(&mut tx, actor, case_id, rules::today(now), false).await?;
     tx.commit().await?;
     Ok(detail)
 }
 
+/// Where a page of `GET /cases` ended: what its `next_after` says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ListPosition {
+    /// `sort=id`: after this case.
+    Id(Uuid),
+    /// `sort=due`: after this place in the order (rank, day key, id), not
+    /// after the case itself, whose place may have moved since.
+    Due { rank: i32, key: i32, id: Uuid },
+}
+
+impl ListPosition {
+    /// The `next_after` text: the id, or `due.<rank>.<key>.<id>`.
+    fn token(self) -> String {
+        match self {
+            Self::Id(id) => id.to_string(),
+            Self::Due { rank, key, id } => format!("due.{rank}.{key}.{id}"),
+        }
+    }
+
+    /// The position an `after` names in the `sort` order; 422
+    /// `returns.list_restart` for anything a page of that order did not
+    /// hand out (a bare id with `sort=due`, a token of the other order).
+    fn parse(raw: &str, sort: ReturnsCaseSort) -> Result<Self> {
+        let parsed = match sort {
+            ReturnsCaseSort::Id => raw.parse().ok().map(Self::Id),
+            ReturnsCaseSort::Due => raw.strip_prefix("due.").and_then(|rest| {
+                let mut parts = rest.splitn(3, '.');
+                let rank = parts
+                    .next()?
+                    .parse::<i32>()
+                    .ok()
+                    .filter(|r| (0..=3).contains(r))?;
+                let key = parts.next()?.parse().ok()?;
+                let id = parts.next()?.parse().ok()?;
+                Some(Self::Due { rank, key, id })
+            }),
+        };
+        parsed.ok_or_else(|| {
+            errors::invalid(
+                "returns.list_restart",
+                "after",
+                "after is not where a page of this list ended; load the first page again",
+            )
+        })
+    }
+}
+
 /// Live cases of live spaces in scope (`returns.read`; row-level security
-/// decides which spaces), by `id` or by due day (`?sort=due`, keyset on
-/// the rank, the day and the id; `after` is the last id either way).
+/// decides which spaces), by `id` or by due day (`?sort=due`). Both are
+/// keyset pages: `next_after` carries the last id, or for `sort=due` the
+/// last place in the order (rank, day, id), so the next page starts right
+/// after it even when that case changed or went away meanwhile.
 pub async fn list_cases(
     db: &ScopedDb,
     actor: &Actor,
     now: DateTime<Utc>,
     query: &CaseListQuery,
-) -> Result<Page<ReturnsCase>> {
+) -> Result<ReturnsCasePage> {
     actor.require_permission(READ)?;
     let today = rules::today(now);
     let page = PageQuery {
         limit: query.limit,
-        after: query.after,
+        after: None,
     };
     let filter = query.status.unwrap_or_default();
     let sort = query.sort.unwrap_or_default();
+    let after = query
+        .after
+        .as_deref()
+        .map(|raw| ListPosition::parse(raw, sort))
+        .transpose()?;
+    let (after_id, after_rank, after_key) = match after {
+        None => (None, None, None),
+        Some(ListPosition::Id(id)) => (Some(id), None, None),
+        Some(ListPosition::Due { rank, key, id }) => (Some(id), Some(rank), Some(key)),
+    };
     let mut tx = db.begin().await?;
     // `rank`, `key` for `due`: 0 late refunds (the longest late first),
     // 1 open with a next due day (that day), 2 open without one, 3 done
     // (newest first: minus the day it closed). Days count from 2000-01-01.
-    let ids = sqlx::query_scalar!(
+    let mut keyed = sqlx::query!(
         r#"
         WITH keyed AS (
             SELECT c.id,
@@ -239,7 +300,7 @@ pub async fn list_cases(
                        END AS due
             ) d
         )
-        SELECT c.id
+        SELECT c.id, k.rank AS "rank!", k.key AS "key!"
         FROM returns.cases c
         JOIN keyed k ON k.id = c.id
         JOIN core.spaces sp ON sp.id = c.space_id AND sp.deleted_at IS NULL
@@ -256,8 +317,8 @@ pub async fn list_cases(
                 ELSE c.status = $3
               END
           AND ($5::uuid IS NULL OR CASE
-                WHEN $7::text = 'due' THEN (k.rank, k.key, c.id) >
-                     (SELECT a.rank, a.key, a.id FROM keyed a WHERE a.id = $5)
+                WHEN $7::text = 'due'
+                  THEN (k.rank, k.key, c.id) > ($8::integer, $9::integer, $5::uuid)
                 ELSE c.id > $5
               END)
         ORDER BY k.rank, k.key, c.id
@@ -267,19 +328,36 @@ pub async fn list_cases(
         query.space_id,
         filter.as_str(),
         today,
-        page.after,
+        after_id,
         page.fetch_limit(),
         sort.as_str(),
+        after_rank,
+        after_key,
     )
     .fetch_all(&mut *tx)
     .await?;
+    let limit = usize::try_from(page.limit()).unwrap_or(usize::MAX);
+    let more = keyed.len() > limit;
+    keyed.truncate(limit);
+    let next_after = keyed.last().filter(|_| more).map(|last| {
+        match sort {
+            ReturnsCaseSort::Id => ListPosition::Id(last.id),
+            ReturnsCaseSort::Due => ListPosition::Due {
+                rank: last.rank,
+                key: last.key,
+                id: last.id,
+            },
+        }
+        .token()
+    });
+    let ids: Vec<Uuid> = keyed.iter().map(|k| k.id).collect();
     let rows = store::case_rows(&mut tx, &ids).await?;
     tx.commit().await?;
-    let cases = rows
+    let items = rows
         .into_iter()
-        .map(|r| r.into_case(today))
+        .map(|r| r.into_case(today, actor))
         .collect::<Result<Vec<_>>>()?;
-    Ok(Page::from_rows(cases, &page, |c| c.id))
+    Ok(ReturnsCasePage { items, next_after })
 }
 
 /// A case's timeline, oldest first (`returns.read`, viewer).
@@ -454,7 +532,7 @@ pub async fn create_case(
         ReturnsStatus::Imported,
     )
     .await?;
-    let detail = detail(&mut tx, created.id, today, false).await?;
+    let detail = detail(&mut tx, actor, created.id, today, false).await?;
     tx.commit().await?;
     Ok(detail)
 }
@@ -715,7 +793,7 @@ pub async fn update_case(
     );
 
     if changed.is_empty() {
-        let detail = detail(&mut tx, case_id, today, false).await?;
+        let detail = detail(&mut tx, actor, case_id, today, false).await?;
         tx.commit().await?;
         return Ok(detail);
     }
@@ -788,7 +866,7 @@ pub async fn update_case(
         to,
     )
     .await?;
-    let detail = detail(&mut tx, case_id, today, false).await?;
+    let detail = detail(&mut tx, actor, case_id, today, false).await?;
     tx.commit().await?;
     Ok(detail)
 }
@@ -873,7 +951,7 @@ pub async fn restore_case(
         ReturnsStatus::parse(&row.status)?,
     )
     .await?;
-    let detail = detail(&mut tx, case_id, rules::today(now), false).await?;
+    let detail = detail(&mut tx, actor, case_id, rules::today(now), false).await?;
     tx.commit().await?;
     Ok(detail)
 }
@@ -900,6 +978,7 @@ async fn begin_action(
 #[allow(clippy::too_many_arguments)]
 async fn finish_action(
     mut tx: ScopedTx,
+    actor: &Actor,
     row: &CaseRow,
     decision: &Decision,
     now: DateTime<Utc>,
@@ -923,7 +1002,7 @@ async fn finish_action(
     )
     .await?;
     store::emit_case(&mut tx, event, row.space_id, row.id, version, to).await?;
-    let detail = detail(&mut tx, row.id, rules::today(now), false).await?;
+    let detail = detail(&mut tx, actor, row.id, rules::today(now), false).await?;
     tx.commit().await?;
     Ok(detail)
 }
@@ -1044,6 +1123,7 @@ pub async fn drop_off(
     }
     finish_action(
         tx,
+        actor,
         &row,
         &decision,
         now,
@@ -1137,6 +1217,7 @@ pub async fn refund(
     };
     finish_action(
         tx,
+        actor,
         &row,
         &decision,
         now,
@@ -1191,6 +1272,7 @@ pub async fn dispute(
     .await?;
     finish_action(
         tx,
+        actor,
         &row,
         &decision,
         now,
@@ -1236,6 +1318,7 @@ pub async fn cancel(
     .await?;
     finish_action(
         tx,
+        actor,
         &row,
         &decision,
         now,
@@ -1282,6 +1365,7 @@ pub async fn reopen(
     .await?;
     finish_action(
         tx,
+        actor,
         &row,
         &decision,
         now,
@@ -1332,7 +1416,7 @@ pub async fn set_receipt(
         row.status()?,
     )
     .await?;
-    let detail = detail(&mut tx, case_id, rules::today(now), false).await?;
+    let detail = detail(&mut tx, actor, case_id, rules::today(now), false).await?;
     tx.commit().await?;
     Ok(detail)
 }
@@ -1416,17 +1500,17 @@ pub(crate) fn detail_response(status: StatusCode, detail: ReturnsCaseDetail) -> 
     security(("bearer" = []), ("session_cookie" = [])),
     params(CaseListQuery),
     responses(
-        (status = 200, description = "A page of cases", body = Page<ReturnsCase>),
+        (status = 200, description = "A page of cases", body = ReturnsCasePage),
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No returns.read", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "A bad filter", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "A bad filter, or an `after` that is not where a page of this order ended (`returns.list_restart`: load the first page again)", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn case_list(
     State(state): State<AppState>,
     Auth(actor): Auth,
     Db(db): Db,
     Query(query): Query<CaseListQuery>,
-) -> ApiResult<Json<Page<ReturnsCase>>> {
+) -> ApiResult<Json<ReturnsCasePage>> {
     Ok(Json(
         list_cases(&db, &actor, state.clock().now(), &query).await?,
     ))
@@ -1754,4 +1838,67 @@ pub async fn case_timeline(
     Query(page): Query<PageQuery>,
 ) -> ApiResult<Json<Page<ReturnsTimelineEntry>>> {
     Ok(Json(timeline(&db, &actor, case_id, &page).await?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_positions_come_back_as_they_went_out() {
+        let id = Uuid::now_v7();
+        for position in [
+            ListPosition::Id(id),
+            ListPosition::Due {
+                rank: 1,
+                key: 9846,
+                id,
+            },
+            ListPosition::Due {
+                rank: 3,
+                key: -9846,
+                id,
+            },
+        ] {
+            let sort = match position {
+                ListPosition::Id(_) => ReturnsCaseSort::Id,
+                ListPosition::Due { .. } => ReturnsCaseSort::Due,
+            };
+            assert_eq!(
+                ListPosition::parse(&position.token(), sort).unwrap(),
+                position
+            );
+        }
+        // `sort=id` pages are the plain ids they always were.
+        assert_eq!(ListPosition::Id(id).token(), id.to_string());
+    }
+
+    #[test]
+    fn a_position_from_elsewhere_restarts_the_list() {
+        let id = Uuid::now_v7();
+        let due = ListPosition::Due {
+            rank: 1,
+            key: 9846,
+            id,
+        }
+        .token();
+        for (raw, sort) in [
+            // A bare id is no place in the due order.
+            (id.to_string(), ReturnsCaseSort::Due),
+            // A due place is no id.
+            (due, ReturnsCaseSort::Id),
+            ("due.7.1.x".to_owned(), ReturnsCaseSort::Due),
+            (format!("due.4.1.{id}"), ReturnsCaseSort::Due),
+            (format!("due.1.{id}"), ReturnsCaseSort::Due),
+            ("nonsense".to_owned(), ReturnsCaseSort::Id),
+        ] {
+            let refused = ListPosition::parse(&raw, sort).unwrap_err();
+            assert_eq!(
+                refused.reason_of().map(|r| r.key.as_str()),
+                Some("returns.list_restart"),
+                "{raw}"
+            );
+            assert!(matches!(refused.base(), Error::Invalid(_)), "{raw}");
+        }
+    }
 }

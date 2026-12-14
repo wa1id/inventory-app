@@ -9,7 +9,7 @@ use maud::{Html, html};
 use serde::Deserialize;
 use thuis_api::AppState;
 use thuis_api::console::layout::{self, Tone};
-use thuis_api::console::{Console, ConsoleError, ConsoleResult, all_pages, time};
+use thuis_api::console::{Console, ConsoleError, ConsoleResult, time};
 use thuis_kernel::SpaceScope;
 use thuis_kernel::files::FileStore;
 use uuid::Uuid;
@@ -136,8 +136,12 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
     let money = summary(db, actor, now, Some(SpaceScope::All))
         .await
         .map_err(plain)?;
-    let cases = all_pages(|q| async move {
-        list_cases(
+    // Every page in `sort=due` order (as `all_pages`, with the list's own
+    // cursor).
+    let mut cases = Vec::new();
+    let mut after: Option<String> = None;
+    for _ in 0..20 {
+        let page = list_cases(
             db,
             actor,
             now,
@@ -146,14 +150,18 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
                 space_id: space,
                 status: Some(which.filter()),
                 sort: Some(ReturnsCaseSort::Due),
-                limit: q.limit,
-                after: q.after,
+                limit: Some(100),
+                after: after.take(),
             },
         )
         .await
-    })
-    .await
-    .map_err(plain)?;
+        .map_err(plain)?;
+        cases.extend(page.items);
+        match page.next_after {
+            Some(next) => after = Some(next),
+            None => break,
+        }
+    }
 
     let link = |s: Show, sp: Option<Uuid>| {
         let mut out = format!("{BASE}?show={}", s.key());

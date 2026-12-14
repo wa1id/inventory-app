@@ -242,16 +242,46 @@ pub fn check(action: Action, from: ReturnsStatus, dropped_off: bool) -> Result<(
     })
 }
 
-/// What a person may do with a case now (`ReturnsCase.actions`): the
-/// actions [`check`] and [`reopen_to`] allow, then `print` while the case is
-/// open and has a label.
-pub fn actions(status: ReturnsStatus, dropped_off: bool, has_label: bool) -> Vec<ReturnsAction> {
-    let mut actions: Vec<ReturnsAction> = Action::ALL
-        .into_iter()
-        .filter(|a| check(*a, status, dropped_off).is_ok())
-        .map(Action::api)
-        .collect();
-    if is_open(status) && has_label {
+/// What the person asking may change in a case's space, as the server
+/// checks it (`authz::require`): the permission, and an editor or owner
+/// role there (the admin always).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Rights {
+    /// `returns.write` and the role: drop off, refund, dispute, cancel,
+    /// reopen.
+    pub write: bool,
+    /// `returns.print` and `printing.print` and the role: print.
+    pub print: bool,
+}
+
+impl Rights {
+    /// Everything (the household admin).
+    pub const ALL: Self = Self {
+        write: true,
+        print: true,
+    };
+}
+
+/// What the person asking may do with a case now (`ReturnsCase.actions`):
+/// with `rights.write`, the actions [`check`] and [`reopen_to`] allow; with
+/// `rights.print`, `print` while the case is open and has a label. A viewer,
+/// or someone without the permissions, gets an empty list.
+pub fn actions(
+    status: ReturnsStatus,
+    dropped_off: bool,
+    has_label: bool,
+    rights: Rights,
+) -> Vec<ReturnsAction> {
+    let mut actions: Vec<ReturnsAction> = if rights.write {
+        Action::ALL
+            .into_iter()
+            .filter(|a| check(*a, status, dropped_off).is_ok())
+            .map(Action::api)
+            .collect()
+    } else {
+        Vec::new()
+    };
+    if rights.print && is_open(status) && has_label {
         actions.push(ReturnsAction::Print);
     }
     actions
@@ -559,7 +589,7 @@ mod tests {
             Some(ReturnsReminderKind::DropOffDue)
         );
         assert_eq!(
-            actions(S::PartlyRefunded, false, true),
+            actions(S::PartlyRefunded, false, true, Rights::ALL),
             vec![
                 ReturnsAction::DropOff,
                 ReturnsAction::Refund,
@@ -572,7 +602,7 @@ mod tests {
     #[test]
     fn actions_follow_the_table() {
         assert_eq!(
-            actions(S::Imported, false, false),
+            actions(S::Imported, false, false, Rights::ALL),
             vec![
                 ReturnsAction::DropOff,
                 ReturnsAction::Refund,
@@ -580,7 +610,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            actions(S::DroppedOff, true, true),
+            actions(S::DroppedOff, true, true, Rights::ALL),
             vec![
                 ReturnsAction::Refund,
                 ReturnsAction::Dispute,
@@ -589,12 +619,44 @@ mod tests {
             ]
         );
         assert_eq!(
-            actions(S::Refunded, true, true),
+            actions(S::Refunded, true, true, Rights::ALL),
             vec![ReturnsAction::Reopen]
         );
         assert_eq!(
-            actions(S::Cancelled, false, true),
+            actions(S::Cancelled, false, true, Rights::ALL),
             vec![ReturnsAction::Reopen]
+        );
+    }
+
+    #[test]
+    fn actions_follow_what_the_person_may_do() {
+        // A viewer, or someone without the permissions: nothing to offer.
+        for status in [S::Imported, S::DroppedOff, S::Refunded, S::Cancelled] {
+            assert!(actions(status, false, true, Rights::default()).is_empty());
+        }
+        // Allowed to print, not to change the case.
+        let print = Rights {
+            write: false,
+            print: true,
+        };
+        assert_eq!(
+            actions(S::Printed, false, true, print),
+            vec![ReturnsAction::Print]
+        );
+        assert!(actions(S::Printed, false, false, print).is_empty());
+        assert!(actions(S::Refunded, true, true, print).is_empty());
+        // Allowed to change it, not to print.
+        let write = Rights {
+            write: true,
+            print: false,
+        };
+        assert_eq!(
+            actions(S::Printed, false, true, write),
+            vec![
+                ReturnsAction::DropOff,
+                ReturnsAction::Refund,
+                ReturnsAction::Cancel
+            ]
         );
     }
 

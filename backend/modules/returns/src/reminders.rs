@@ -3,11 +3,17 @@
 //!
 //! Idempotent per case, kind and day: a `returns.reminders_sent` row is
 //! inserted first, and only the transaction that inserted it notifies.
+//! When nobody could be told, that transaction is rolled back: no row, no
+//! "Reminder sent" on the timeline, and a later run that day may still
+//! send it.
 //!
 //! Who gets it: the owner of a personal space; in a shared space the
 //! person handling the return (`owner_id`) and whoever added it, when
 //! that is someone else, as long as they can still see returns there.
-//! The others see the case in the list and the summary, without a push.
+//! The others see the case in the list and the summary, without a push,
+//! unless neither of those two can be told any more (gone, expired,
+//! disabled, no `returns.read`): then every member who can see returns
+//! there is, so a shared return is never left without anyone chasing it.
 
 use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::json;
@@ -30,7 +36,7 @@ pub const SCHEDULE: &str = "0 9 * * *";
 pub struct Report {
     /// Cases due a reminder today.
     pub due: usize,
-    /// Reminders sent now (not sent before today).
+    /// Reminders sent now (not sent before today) to at least one person.
     pub sent: usize,
     /// Notifications written (one per recipient).
     pub notifications: usize,
@@ -166,20 +172,26 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
         let recipients: Vec<Uuid> = if case.space_kind == "personal" {
             recipients
         } else {
-            // The person handling it and whoever added it.
+            // The person handling it and whoever added it (a member, or the
+            // admin); when neither can be told, every member who can see
+            // returns in the space.
             let people = [case.owner_id, case.created_by];
             sqlx::query_scalar!(
                 r#"
-                SELECT u.id
-                FROM core.users u
-                WHERE u.id = ANY ($3)
-                  AND u.status = 'active' AND u.kind = 'person'
-                  AND (u.is_admin OR 'returns.read' = ANY (core.effective_permissions(u.id)))
-                  AND (u.is_admin OR EXISTS (
-                        SELECT 1 FROM core.space_members m
-                        WHERE m.space_id = $1 AND m.user_id = u.id
-                          AND (m.expires_at IS NULL OR m.expires_at > $2)))
-                ORDER BY u.id
+                WITH eligible AS (
+                    SELECT u.id, u.id = ANY ($3) AS named
+                    FROM core.users u
+                    WHERE u.status = 'active' AND u.kind = 'person'
+                      AND (u.is_admin OR 'returns.read' = ANY (core.effective_permissions(u.id)))
+                      AND ((u.is_admin AND u.id = ANY ($3)) OR EXISTS (
+                            SELECT 1 FROM core.space_members m
+                            WHERE m.space_id = $1 AND m.user_id = u.id
+                              AND (m.expires_at IS NULL OR m.expires_at > $2)))
+                )
+                SELECT e.id AS "id!"
+                FROM eligible e
+                WHERE e.named OR NOT EXISTS (SELECT 1 FROM eligible n WHERE n.named)
+                ORDER BY e.id
                 "#,
                 case.space_id,
                 now,
@@ -202,14 +214,23 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
             .loc_args(args)
             .data(json!({ "case_id": case.id, "space_id": case.space_id }))
             .in_space(case.space_id);
+        let mut told = 0;
         for person in recipients {
             if notifications::notify(&mut tx, person, &notification)
                 .await?
                 .is_some()
             {
-                report.notifications += 1;
+                told += 1;
             }
         }
+        if told == 0 {
+            // Nobody to tell: record nothing, so the timeline never says a
+            // reminder went out that nobody got.
+            tx.rollback().await?;
+            tracing::warn!(case_id = %case.id, kind = kind.as_str(), "a return reminder had nobody to go to");
+            continue;
+        }
+        report.notifications += told;
         store::timeline(
             &mut tx,
             case.space_id,

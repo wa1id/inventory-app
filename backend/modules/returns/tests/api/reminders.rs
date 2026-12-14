@@ -355,6 +355,93 @@ async fn reminders_go_to_the_person_handling_it_and_who_added_it() {
     assert_eq!(drop.0, ["Boots · Zalando"]);
 }
 
+/// A Home return whose handler and adder can no longer be told (here: the
+/// editor's membership ran out) still reminds someone: every member who can
+/// see returns in Home.
+#[tokio::test]
+async fn a_return_whose_people_are_gone_reminds_the_space() {
+    let h = household().await;
+    let c = cases(&h).await;
+    sqlx::query(
+        "UPDATE core.space_members SET expires_at = now() - interval '1 day' \
+         WHERE space_id = $1 AND user_id = $2",
+    )
+    .bind(h.home)
+    .bind(h.editor.id)
+    .execute(h.app.db.superuser())
+    .await
+    .unwrap();
+    let report = run_at(&h, nine(2027, 3, 28)).await;
+    assert_eq!(report.sent, 3);
+    // Boots (drop off) and Coat (refund due) are Home returns: the members
+    // who may read returns there hear about them, not the editor, nor the
+    // member without returns permissions.
+    for person in [h.admin.id, h.owner.id, h.viewer.id] {
+        let got = received(&h, person).await;
+        assert!(
+            got.contains(&("returns.drop_off_due".to_owned(), c.drop_off.to_string())),
+            "{person}: {got:?}"
+        );
+        assert!(
+            got.contains(&("returns.refund_due".to_owned(), c.refund_due.to_string())),
+            "{person}: {got:?}"
+        );
+    }
+    for person in [h.plain.id, h.outsider.id] {
+        assert!(received(&h, person).await.is_empty(), "{person}");
+    }
+    // The editor still gets the one in their own space.
+    assert_eq!(
+        received(&h, h.editor.id).await,
+        [("returns.drop_off_due".to_owned(), c.personal.to_string())]
+    );
+}
+
+/// A reminder nobody can get is not recorded: no "Reminder sent" on the
+/// timeline, and a later run that day sends it once someone can.
+#[tokio::test]
+async fn a_reminder_nobody_can_get_is_not_recorded() {
+    let h = household().await;
+    let c = cases(&h).await;
+    // The editor's own space: its owner is disabled.
+    sqlx::query("UPDATE core.users SET status = 'disabled' WHERE id = $1")
+        .bind(h.editor.id)
+        .execute(h.app.db.superuser())
+        .await
+        .unwrap();
+    let report = run_at(&h, nine(2027, 3, 28)).await;
+    assert_eq!(report.due, 3);
+    // The two Home returns went to Home's members; the personal one to nobody.
+    assert_eq!(report.sent, 2);
+    let db = &h.app.db;
+    let recorded = |id: Uuid| async move {
+        sqlx::query_scalar::<_, i64>(
+            "SELECT (SELECT count(*) FROM returns.reminders_sent WHERE case_id = $1) \
+                  + (SELECT count(*) FROM returns.timeline \
+                      WHERE case_id = $1 AND kind = 'reminder_sent')",
+        )
+        .bind(id)
+        .fetch_one(db.superuser())
+        .await
+        .unwrap()
+    };
+    assert_eq!(recorded(c.personal).await, 0);
+    assert_eq!(recorded(c.drop_off).await, 2);
+    // Back, and the job runs again that day (a catch-up): now it goes.
+    sqlx::query("UPDATE core.users SET status = 'active' WHERE id = $1")
+        .bind(h.editor.id)
+        .execute(h.app.db.superuser())
+        .await
+        .unwrap();
+    let again = run_at(&h, nine(2027, 3, 28)).await;
+    assert_eq!(again.sent, 1);
+    assert_eq!(recorded(c.personal).await, 2);
+    assert_eq!(
+        received(&h, h.editor.id).await,
+        [("returns.drop_off_due".to_owned(), c.personal.to_string())]
+    );
+}
+
 /// Money that came before the parcel was handed in: the drop-off reminder
 /// still comes.
 #[tokio::test]

@@ -1427,6 +1427,105 @@ async fn the_drop_off_day_follows_the_shop_until_someone_sets_it() {
     assert_eq!(cleared["case"]["drop_off_by_set"], false);
 }
 
+/// Drop-off days people chose before migration 4001 (which counted every
+/// stored day as one from the shop) are marked as chosen by 4004, so a
+/// moved request day or new shop days no longer replace or erase them.
+#[tokio::test]
+async fn drop_off_days_chosen_before_4001_stay() {
+    let h = household().await;
+    let app = &h.app;
+    let token = h.editor_token.as_str();
+    let zalando = app
+        .send(
+            Method::POST,
+            &api("/shops"),
+            Some(token),
+            Some(&json!({ "space_id": h.home, "name": "Zalando", "drop_off_days": 7 })),
+        )
+        .await;
+    assert_eq!(zalando.status, StatusCode::CREATED, "{}", zalando.text());
+    let zalando = zalando.value();
+    let home = h.home;
+    let make = |body: Value| async move { case_id(&created(app, token, home, body).await) };
+    // bol has no drop-off days: a day there was always typed by someone.
+    let chosen_bol = make(json!({
+        "shop_name": "bol", "requested_on": "2026-12-01", "drop_off_by": "2026-12-20"
+    }))
+    .await;
+    let chosen_zalando = make(json!({
+        "shop_name": "Zalando", "requested_on": "2026-12-01", "drop_off_by": "2026-12-30"
+    }))
+    .await;
+    let derived = make(json!({ "shop_name": "Zalando", "requested_on": "2026-12-01" })).await;
+    let none = make(json!({ "shop_name": "bol", "requested_on": "2026-12-01" })).await;
+    // As stored before 4001: nothing counted as chosen.
+    sqlx::query("UPDATE returns.cases SET drop_off_by_set = false")
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    // The migration, as the runner runs it.
+    let mut owner = app.db.owner_connection().await;
+    sqlx::raw_sql(include_str!(
+        "../../migrations/4004_returns_drop_off_days_people_chose.sql"
+    ))
+    .execute(&mut owner)
+    .await
+    .unwrap();
+    for (id, chosen, day) in [
+        (chosen_bol, true, json!("2026-12-20")),
+        (chosen_zalando, true, json!("2026-12-30")),
+        (derived, false, json!("2026-12-08")),
+        (none, false, Value::Null),
+    ] {
+        let case = get_case(&h, token, id).await;
+        assert_eq!(case["case"]["drop_off_by_set"], chosen, "{id}");
+        assert_eq!(case["case"]["drop_off_by"], day, "{id}");
+    }
+    // A moved request day: the chosen days stay, the shop's one follows.
+    for (id, wanted) in [
+        (chosen_bol, "2026-12-20"),
+        (chosen_zalando, "2026-12-30"),
+        (derived, "2026-12-10"),
+    ] {
+        let current = get_case(&h, token, id).await;
+        let moved = act(
+            app,
+            token,
+            Method::PATCH,
+            &format!("/cases/{id}"),
+            version(&current),
+            Some(json!({ "requested_on": "2026-12-03" })),
+        )
+        .await;
+        assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+        assert_eq!(moved.value()["case"]["drop_off_by"], wanted, "{id}");
+    }
+    // New shop days: the same.
+    let changed = app
+        .send_if_match(
+            Method::PATCH,
+            &api(&format!("/shops/{}", zalando["id"].as_str().unwrap())),
+            token,
+            i32::try_from(zalando["version"].as_i64().unwrap()).unwrap(),
+            Some(&json!({ "drop_off_days": 10 })),
+        )
+        .await;
+    assert_eq!(changed.status, StatusCode::OK, "{}", changed.text());
+    let household = &h;
+    let read = |id: Uuid| async move {
+        get_case(household, token, id).await["case"]["drop_off_by"].clone()
+    };
+    assert_eq!(read(chosen_zalando).await, "2026-12-30");
+    assert_eq!(read(derived).await, "2026-12-13");
+    // And the migration left no policy behind.
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM pg_policies WHERE policyname LIKE '%backfill%'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
+}
+
 /// `?sort=due`: late refunds first (longest late first), then the next due
 /// day, then open ones without a day, then finished ones newest first,
 /// paged with `after` like the default order.
@@ -1506,25 +1605,204 @@ async fn the_list_sorts_by_due_day_page_by_page() {
             very_late, late, drop_soon, due_soon, drop_later, no_day, done
         ],
     );
-    // Each case says what can be done with it.
-    let page = app
-        .get_as(&api("/cases?status=all&sort=due"), &h.viewer_token)
-        .await
-        .value();
-    let actions = |id: Uuid| -> Vec<String> {
-        page["items"]
+    // Each case says what the person asking can do with it: the editor
+    // everything the state allows, the viewer nothing.
+    for (token, viewer) in [(&h.editor_token, false), (&h.viewer_token, true)] {
+        let page = app
+            .get_as(&api("/cases?status=all&sort=due"), token)
+            .await
+            .value();
+        let actions = |id: Uuid| -> Vec<String> {
+            page["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|c| c["id"] == id.to_string())
+                .unwrap()["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|a| a.as_str().unwrap().to_owned())
+                .collect()
+        };
+        if viewer {
+            for id in [no_day, late, done] {
+                assert!(actions(id).is_empty(), "{:?}", actions(id));
+            }
+        } else {
+            assert_eq!(actions(no_day), ["drop_off", "refund", "cancel"]);
+            assert_eq!(actions(late), ["refund", "dispute", "cancel"]);
+            assert_eq!(actions(done), ["reopen"]);
+        }
+    }
+}
+
+/// `sort=due` pages continue where the last page ended, even when the case
+/// it ended on moves (dropped off: a later day) or leaves the list
+/// (cancelled) before the next page: nothing in between is skipped.
+#[tokio::test]
+async fn due_pages_continue_after_the_last_case_moves() {
+    let h = household().await;
+    let app = &h.app;
+    h.app.clock.set(
+        chrono::DateTime::parse_from_rfc3339("2026-12-14T10:00:00+01:00")
+            .unwrap()
+            .with_timezone(&chrono::Utc),
+    );
+    let token = h.editor_token.as_str();
+    let mut ids = Vec::new();
+    for (title, day) in [
+        ("A", "2026-12-15"),
+        ("B", "2026-12-16"),
+        ("C", "2026-12-18"),
+        ("D", "2026-12-20"),
+        ("E", "2026-12-22"),
+    ] {
+        let made = created(
+            app,
+            token,
+            h.home,
+            json!({ "title": title, "drop_off_by": day }),
+        )
+        .await;
+        ids.push(case_id(&made));
+    }
+    let [a, b, c, d, e] = ids[..] else {
+        unreachable!()
+    };
+    let page = |after: Option<String>| async move {
+        let mut path = "/cases?status=open&sort=due&limit=2".to_owned();
+        if let Some(after) = after {
+            path.push_str(&format!("&after={after}"));
+        }
+        let page = app.get_as(&api(&path), token).await;
+        assert_eq!(page.status, StatusCode::OK, "{}", page.text());
+        let page = page.value();
+        let items: Vec<Uuid> = page["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["id"].as_str().unwrap().parse().unwrap())
+            .collect();
+        (items, page["next_after"].as_str().map(str::to_owned))
+    };
+
+    let (first, next) = page(None).await;
+    assert_eq!(first, [a, b]);
+    // The person drops B off, the last row they see: its next day is now
+    // the refund, on 28 December.
+    let dropped = act(
+        app,
+        token,
+        Method::POST,
+        &format!("/cases/{b}/drop-off"),
+        1,
+        Some(json!({ "dropped_off_on": "2026-12-14" })),
+    )
+    .await;
+    assert_eq!(dropped.status, StatusCode::OK, "{}", dropped.text());
+    assert_eq!(dropped.value()["case"]["refund_due_on"], "2026-12-28");
+    let (second, next) = page(next).await;
+    assert_eq!(second, [c, d]);
+    // And cancels D: it leaves the open list.
+    let cancelled = act(
+        app,
+        token,
+        Method::POST,
+        &format!("/cases/{d}/cancel"),
+        1,
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(cancelled.status, StatusCode::OK, "{}", cancelled.text());
+    let (third, next) = page(next).await;
+    // E is still there; B comes again at its new place.
+    assert_eq!(third, [e, b]);
+    assert_eq!(next, None);
+
+    // A bare id is no place in the due order, and a due place no id: start
+    // again.
+    for path in [
+        format!("/cases?sort=due&after={a}"),
+        format!("/cases?sort=id&after={}", page(None).await.1.unwrap()),
+        "/cases?sort=due&after=due.9.0.x".to_owned(),
+    ] {
+        let refused = app.get_as(&api(&path), token).await;
+        assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+        assert_eq!(refused.value()["reason"], "returns.list_restart", "{path}");
+    }
+}
+
+/// `actions` is what the person asking may do: the state table, their
+/// permissions and their role in the space, as the server checks them.
+#[tokio::test]
+async fn actions_are_what_the_person_asking_may_do() {
+    let h = household().await;
+    let app = &h.app;
+    let made = imported(app, &h.editor_token, h.home, "actions").await;
+    let id = case_id(&made);
+    // An editor of Home who may change returns but not print them, and one
+    // who may print them but not change them.
+    let writer = app.db.user("Frank").await;
+    let printer = app.db.user("Gina").await;
+    for (person, permissions) in [
+        (&writer, &["returns.read", "returns.write"][..]),
+        (
+            &printer,
+            &["returns.read", "returns.print", "printing.print"][..],
+        ),
+    ] {
+        app.db
+            .add_member(h.home, person.id, thuis_kernel::SpaceRole::Editor, None)
+            .await;
+        for permission in permissions {
+            app.db.grant_permission(person.id, permission).await;
+        }
+    }
+    let writer_token = app.db.session(writer.id).await;
+    let printer_token = app.db.session(printer.id).await;
+    let everything = vec!["drop_off", "refund", "cancel", "print"];
+    for (token, wanted) in [
+        (&h.admin_token, everything.clone()),
+        (&h.owner_token, everything.clone()),
+        (&h.editor_token, everything),
+        (&h.viewer_token, vec![]),
+        (&writer_token, vec!["drop_off", "refund", "cancel"]),
+        (&printer_token, vec!["print"]),
+    ] {
+        let detail = get_case(&h, token, id).await;
+        assert_eq!(detail["case"]["actions"], json!(wanted), "the case");
+        let list = app
+            .get_as(&api("/cases?status=open&sort=due"), token)
+            .await
+            .value();
+        let listed = list["items"]
             .as_array()
             .unwrap()
             .iter()
             .find(|c| c["id"] == id.to_string())
-            .unwrap()["actions"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|a| a.as_str().unwrap().to_owned())
-            .collect()
-    };
-    assert_eq!(actions(no_day), ["drop_off", "refund", "cancel"]);
-    assert_eq!(actions(late), ["refund", "dispute", "cancel"]);
-    assert_eq!(actions(done), ["reopen"]);
+            .unwrap();
+        assert_eq!(listed["actions"], json!(wanted), "the list");
+    }
+    // And the server refuses what is not offered.
+    for token in [&h.viewer_token, &printer_token] {
+        let refused = act(
+            app,
+            token,
+            Method::POST,
+            &format!("/cases/{id}/drop-off"),
+            version(&made),
+            Some(json!({})),
+        )
+        .await;
+        assert_problem(&refused, StatusCode::FORBIDDEN, "forbidden");
+    }
+    let refused = print(app, &writer_token, id, Some("writer-1"), json!({})).await;
+    assert_problem(&refused, StatusCode::FORBIDDEN, "forbidden");
+    // In their own personal space the viewer of Home may do it all.
+    let mine = created(app, &h.viewer_token, h.viewer.personal_space, json!({})).await;
+    assert_eq!(
+        mine["case"]["actions"],
+        json!(["drop_off", "refund", "cancel"])
+    );
 }

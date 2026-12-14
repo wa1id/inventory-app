@@ -188,7 +188,10 @@ English fallback for it.
 A case in a shared space: the person handling it (`owner_id`) and the
 person who added it (`created_by`), when they are active, may read
 returns there (`returns.read`) and are still members with an unexpired
-membership, or are the admin. Not every member of the space. `data` is `{"case_id", "space_id"}` for every returns kind; the
+membership, or are the admin. Not every member of the space, unless
+neither of those two can be told any more: then every member who may
+read returns there. A reminder nobody could get is not recorded (no
+"Reminder sent" on the case's timeline). `data` is `{"case_id", "space_id"}` for every returns kind; the
 printing kinds carry `{"job_id", "space_id"}` and the app finds the case
 through `GET /api/v1/returns/prints?print_job_id=<job_id>` (the print
 carries `case_id`); the case's `last_print` and `GET
