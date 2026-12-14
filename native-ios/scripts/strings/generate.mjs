@@ -73,7 +73,11 @@ function argValue(name) {
  * shaped like strings.ts (`export const strings = { … }`) and merged into the
  * strings.ts tree at its own paths.
  */
-const NATIVE_AREAS = ['home', 'account', 'labels', 'places', 'item', 'add', 'capture'];
+const NATIVE_AREAS = [
+  'home', 'account', 'labels', 'places', 'item', 'add', 'capture',
+  // Thuis (native-ios/docs/thuis/README.md, "Strings"): one file per area, one top-level group each.
+  'thuis', 'inventory', 'returns', 'labelEditor',
+];
 const NATIVE_DIR = path.resolve(argValue('--native-dir') ?? path.join(HERE, 'native'));
 
 /**

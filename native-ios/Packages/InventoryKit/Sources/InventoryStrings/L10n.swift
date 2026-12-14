@@ -2881,6 +2881,30 @@ public enum L10n {
             L10nRuntime.format("onboarding.joinedBody", "Everything stored in %@ is on this phone now.", [household])
         }
     }
+
+    public enum Inventory {
+        /// The Inventory tab's title when the server has not sent one. Native only (native/inventory.ts).
+        /// "Inventory"
+        public static var tabTitle: String { L10nRuntime.text("inventory.tabTitle", "Inventory") }
+    }
+
+    public enum LabelEditor {
+        /// The crop editor's title. Native only (native/labelEditor.ts).
+        /// "Label"
+        public static var title: String { L10nRuntime.text("labelEditor.title", "Label") }
+    }
+
+    public enum Returns {
+        /// The Returns tab's title when the server has not sent one. Native only (native/returns.ts).
+        /// "Returns"
+        public static var tabTitle: String { L10nRuntime.text("returns.tabTitle", "Returns") }
+    }
+
+    public enum Thuis {
+        /// The app's name, on the sign-in screen and in Account. Native only (native/thuis.ts).
+        /// "Thuis"
+        public static var appName: String { L10nRuntime.text("thuis.appName", "Thuis") }
+    }
 }
 
 extension Format {

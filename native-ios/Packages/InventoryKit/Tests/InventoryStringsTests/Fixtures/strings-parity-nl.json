@@ -47907,6 +47907,46 @@
      "expected": "Alles wat in %n%s%x%p % is opgeslagen, staat nu op deze telefoon."
     }
    ]
+  },
+  {
+   "path": "inventory.tabTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voorraad"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label"
+    }
+   ]
+  },
+  {
+   "path": "returns.tabTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Retouren"
+    }
+   ]
+  },
+  {
+   "path": "thuis.appName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis"
+    }
+   ]
   }
  ],
  "ago": [

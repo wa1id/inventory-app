@@ -387,6 +387,7 @@
   "household.server",
   "household.thisPhone",
   "household.thisPhoneIs",
+  "inventory.tabTitle",
   "item.alreadyDeleted",
   "item.alreadyDeletedUnnamed",
   "item.delete",
@@ -441,6 +442,7 @@
   "join.refused",
   "join.submit",
   "join.wrongLength",
+  "labelEditor.title",
   "link.already",
   "link.checking",
   "link.linked",
@@ -591,6 +593,7 @@
   "quantity.notSavedNamed.other",
   "quantity.notSavedOffline",
   "quantity.typeNumber",
+  "returns.tabTitle",
   "review.allNamed",
   "review.deleteBodyLocal",
   "review.deleteBodyPaired",
@@ -765,6 +768,7 @@
   "tabs.scan",
   "tabs.spaces",
   "tabs.waitingA11y",
+  "thuis.appName",
   "where.dropZone",
   "where.keptIn",
   "where.notFiledNote",
@@ -48677,6 +48681,46 @@
       }
      ],
      "expected": "Everything stored in %n%s%x%p % is on this phone now."
+    }
+   ]
+  },
+  {
+   "path": "inventory.tabTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Inventory"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label"
+    }
+   ]
+  },
+  {
+   "path": "returns.tabTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Returns"
+    }
+   ]
+  },
+  {
+   "path": "thuis.appName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis"
     }
    ]
   }

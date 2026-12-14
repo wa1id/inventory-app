@@ -72,6 +72,40 @@ targets:
           - InventoryNetwork
           - InventoryServices
           - InventoryAppModels
+          # Thuis (docs/thuis/README.md, "Areas").
+          - ThuisAPI
+          - AppCore
+          - FeatureInventory
+          - FeatureReturns
+          - LabelEditor
+          - LabelEditorUI
+      # The share extension, embedded in the app (docs/thuis/label-editor.md).
+      - target: ThuisShare
+
+  # "Thuis" in the share sheet for a return label (PDF or image). Owner: label editor; its
+  # signing and entitlements: core (docs/thuis/release.md).
+  ThuisShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+    settings:
+      base:
+        PRODUCT_NAME: ThuisShare
+        PRODUCT_BUNDLE_IDENTIFIER: com.wystudio.inventory.share
+        INFOPLIST_FILE: ShareExtension/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/ThuisShare.entitlements
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: YES
+    dependencies:
+      - package: InventoryKit
+        products:
+          - InventoryStrings
+          - AppCore
+          - ThuisAPI
+          - LabelEditor
+          - LabelEditorUI
 
   InventoryTests:
     type: bundle.unit-test

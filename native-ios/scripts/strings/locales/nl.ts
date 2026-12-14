@@ -1068,4 +1068,24 @@ export const strings = {
     joinedTitle: 'Je bent erbij',
     joinedBody: (household: string) => `Alles wat in ${household} is opgeslagen, staat nu op deze telefoon.`,
   },
+  // --- Thuis area: core (native/thuis.ts). Only core edits between these markers. ---
+  thuis: {
+    appName: 'Thuis',
+  },
+  // --- end core ---
+  // --- Thuis area: inventory (native/inventory.ts). Only inventory edits between these markers. ---
+  inventory: {
+    tabTitle: 'Voorraad',
+  },
+  // --- end inventory ---
+  // --- Thuis area: returns (native/returns.ts). Only returns edits between these markers. ---
+  returns: {
+    tabTitle: 'Retouren',
+  },
+  // --- end returns ---
+  // --- Thuis area: label editor (native/labelEditor.ts). Only label editor edits between these markers. ---
+  labelEditor: {
+    title: 'Label',
+  },
+  // --- end label editor ---
 };

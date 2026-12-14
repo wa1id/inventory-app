@@ -7450,6 +7450,24 @@
         }
       }
     },
+    "inventory.tabTitle" : {
+      "comment" : "The Inventory tab's title when the server has not sent one. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventory"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorraad"
+          }
+        }
+      }
+    },
     "item.alreadyDeleted" : {
       "comment" : "Arguments: name (text).",
       "extractionState" : "manual",
@@ -8413,6 +8431,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De code heeft 26 letters en cijfers. Deze heeft er %lld."
+          }
+        }
+      }
+    },
+    "labelEditor.title" : {
+      "comment" : "The crop editor's title. Native only (native/labelEditor.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
           }
         }
       }
@@ -11009,6 +11045,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typ een getal"
+          }
+        }
+      }
+    },
+    "returns.tabTitle" : {
+      "comment" : "The Returns tab's title when the server has not sent one. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retouren"
           }
         }
       }
@@ -14652,6 +14706,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld in de wachtrij"
+          }
+        }
+      }
+    },
+    "thuis.appName" : {
+      "comment" : "The app's name, on the sign-in screen and in Account. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
           }
         }
       }

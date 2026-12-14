@@ -1,0 +1,70 @@
+import Foundation
+import Synchronization
+
+/// An app session from `POST /api/v1/auth/token` (docs/thuis/sign-in.md).
+///
+/// The token is the only secret the app holds for Thuis. It lives in the Keychain
+/// (``SessionStore``), never in UserDefaults, the cache, logs or telemetry.
+public struct ThuisSession: Sendable, Hashable, Codable {
+    /// The bearer token (`Authorization: Bearer <token>`).
+    public var token: String
+    /// The session's id, for "Sign out this phone" and the session list.
+    public var sessionID: String
+    /// Who signed in.
+    public var userID: String
+    /// When it ends unless used again (the server slides it to 90 days after last use). Advisory:
+    /// the server's 401 is what ends a session, never this date.
+    public var expiresAt: Date?
+
+    public init(token: String, sessionID: String, userID: String, expiresAt: Date?) {
+        self.token = token
+        self.sessionID = sessionID
+        self.userID = userID
+        self.expiresAt = expiresAt
+    }
+}
+
+/// Where the session is kept. The live store writes one Keychain item that the share extension
+/// can read too (docs/thuis/label-editor.md, "Share extension"); tests use ``InMemorySessionStore``.
+public protocol SessionStore: Sendable {
+    /// The stored session, or nil when signed out.
+    func load() throws -> ThuisSession?
+    /// Replaces the stored session.
+    func save(_ session: ThuisSession) throws
+    /// Forgets the session (sign-out, revoked, disabled). Never throws: a failure to delete is
+    /// logged and the in-memory state is signed out anyway.
+    func clear()
+}
+
+/// A session store in memory, for tests and previews.
+public final class InMemorySessionStore: SessionStore {
+    private let state: Mutex<ThuisSession?>
+
+    public init(_ session: ThuisSession? = nil) {
+        state = Mutex(session)
+    }
+
+    public func load() throws -> ThuisSession? { state.withLock { $0 } }
+    public func save(_ session: ThuisSession) throws { state.withLock { $0 = session } }
+    public func clear() { state.withLock { $0 = nil } }
+}
+
+/// Why the app is signed out, for the sign-in screen's message (docs/thuis/sign-in.md, "Lifecycle").
+public enum SignedOutReason: Sendable, Hashable {
+    /// First run, or the person signed out themselves.
+    case none
+    /// The server answered 401 (expired after 90 days unused, or revoked from another device or
+    /// the console). The cache is kept until a different person signs in.
+    case sessionEnded
+    /// The account was deactivated (401 after `identity.person_deactivated`, or the sign-in
+    /// callback's `account_disabled`).
+    case accountDisabled
+}
+
+/// The session as the app shell sees it.
+public enum SessionState: Sendable, Hashable {
+    /// Reading the Keychain at launch.
+    case loading
+    case signedOut(SignedOutReason)
+    case signedIn(ThuisSession)
+}

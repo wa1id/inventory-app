@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<!-- Empty in the skeleton. Core adds the shared keychain group here and in
+     App/Resources/Inventory.entitlements together (docs/thuis/core.md, "Session sharing"). -->
+<plist version="1.0">
+<dict/>
+</plist>

@@ -690,6 +690,10 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "onboarding.back": return L10n.Onboarding.back
     case "onboarding.joinedTitle": return L10n.Onboarding.joinedTitle
     case "onboarding.joinedBody": return L10n.Onboarding.joinedBody(household: try args.string(0))
+    case "inventory.tabTitle": return L10n.Inventory.tabTitle
+    case "labelEditor.title": return L10n.LabelEditor.title
+    case "returns.tabTitle": return L10n.Returns.tabTitle
+    case "thuis.appName": return L10n.Thuis.appName
     default: throw ParityError.unknownPath(path)
     }
 }

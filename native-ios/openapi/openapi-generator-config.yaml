@@ -1,0 +1,9 @@
+# swift-openapi-generator configuration for the Thuis API client (docs/thuis/api-client.md).
+# Input: openapi/thuis.json (prepared by scripts/openapi/prepare.mjs from `thuis openapi`).
+# Output: Packages/InventoryKit/Sources/ThuisAPI/Generated/{Types,Client}.swift (checked in).
+generate:
+  - types
+  - client
+accessModifier: public
+# inventory_item_create -> inventoryItemCreate, InventoryItemDetail stays as named.
+namingStrategy: idiomatic
