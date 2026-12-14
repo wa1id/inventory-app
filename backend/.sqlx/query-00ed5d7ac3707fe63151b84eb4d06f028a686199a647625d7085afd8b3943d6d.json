@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT operation, request_sha256, entity_id, response_status, response_version, response_body FROM inventory.request_keys WHERE created_by = $1 AND idempotency_key = $2 AND created_at > now() - make_interval(days => $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "operation",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "operation"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "request_sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "request_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "response_status",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "response_status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "response_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "response_version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "response_body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "response_body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "00ed5d7ac3707fe63151b84eb4d06f028a686199a647625d7085afd8b3943d6d"
+}

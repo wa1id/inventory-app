@@ -31,6 +31,7 @@ pub struct Health {
 
 /// Liveness: answers without touching the database.
 #[utoipa::path(get, path = "/healthz", tag = "system", operation_id = "system_health_get",
+    extensions(("x-thuis-audience" = json!("probe"))),
     responses((status = 200, description = "The process is up", body = Health)))]
 pub async fn healthz() -> Json<Health> {
     Json(Health {
@@ -59,6 +60,7 @@ pub struct Readiness {
 /// Readiness: database reachable, migrations applied, and no newer version
 /// has run on the database.
 #[utoipa::path(get, path = "/readyz", tag = "system", operation_id = "system_readiness_get",
+    extensions(("x-thuis-audience" = json!("probe"))),
     responses(
         (status = 200, description = "Ready to serve", body = Readiness),
         (status = 503, description = "Not ready", body = Readiness),

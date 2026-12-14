@@ -40,6 +40,7 @@ pub async fn get_status(Auth(actor): Auth, Db(db): Db) -> ApiResult<Json<SystemS
 /// (`thuis admin agent-token --name backup --scope system.backup_report`).
 #[utoipa::path(post, path = "/system/backup-reports", tag = "platform",
     operation_id = "platform_system_backup_report",
+    extensions(("x-thuis-audience" = json!("agent"))),
     security(("bearer" = [])),
     request_body = BackupReport,
     responses(

@@ -114,6 +114,44 @@ pub async fn create_with_lifetime(
     insert(tx, new, idle, absolute).await
 }
 
+/// Creates an iPhone or iPad app session for `user_id`, the way sign-in
+/// does (`POST /api/v1/auth/token`): [`Lifetime::app`], no scopes, and the
+/// device name and platform the app sent, cleaned ([`clean_label`]: 80 and
+/// 40 characters). `thuis admin app-session` makes the same session
+/// ([`app_sessions::mint`](super::app_sessions::mint)). The caller has
+/// checked that the person is active.
+pub async fn create_app(
+    tx: &mut SystemTx,
+    user_id: Uuid,
+    device_name: Option<&str>,
+    platform: Option<&str>,
+) -> Result<CreatedSession> {
+    let device_name = device_name.and_then(|d| clean_label(d, 80));
+    let platform = platform.and_then(|p| clean_label(p, 40));
+    create_with_lifetime(
+        tx,
+        &NewSession {
+            user_id,
+            kind: SessionKind::App,
+            device_name: device_name.as_deref(),
+            platform: platform.as_deref(),
+            expires_at: None,
+            scopes: &[],
+        },
+        Lifetime::app(),
+    )
+    .await
+}
+
+/// A label a client sent ("Sam's iPhone", "ios") as it is stored: control
+/// characters dropped, at most `max` characters, trimmed; `None` when
+/// nothing is left.
+pub fn clean_label(raw: &str, max: usize) -> Option<String> {
+    let cleaned: String = raw.chars().filter(|c| !c.is_control()).take(max).collect();
+    let cleaned = cleaned.trim();
+    (!cleaned.is_empty()).then(|| cleaned.to_owned())
+}
+
 async fn insert(
     tx: &mut SystemTx,
     new: &NewSession<'_>,
@@ -566,6 +604,16 @@ pub async fn purge_ended(tx: &mut SystemTx, days: i32) -> Result<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn labels_are_cleaned() {
+        assert_eq!(
+            clean_label("  Sam's iPhone\n", 80).as_deref(),
+            Some("Sam's iPhone")
+        );
+        assert_eq!(clean_label("\u{7}", 80), None);
+        assert_eq!(clean_label("abcdef", 3).as_deref(), Some("abc"));
+    }
 
     #[test]
     fn lifetimes_per_kind() {

@@ -149,6 +149,21 @@ fn print_openapi() -> Result<(), CliError> {
             duplicates.join("; ")
         )));
     }
+    let unresolved = thuis_api::openapi::unresolved_references(&document);
+    if !unresolved.is_empty() {
+        return Err(CliError::OpenApi(format!(
+            "references to nothing in the document: {}",
+            unresolved.join(", ")
+        )));
+    }
+    let audiences = thuis_api::openapi::unknown_audiences(&document);
+    if !audiences.is_empty() {
+        return Err(CliError::OpenApi(format!(
+            "unknown audiences (use {}): {}",
+            thuis_api::openapi::audience::ALL.join(", "),
+            audiences.join("; ")
+        )));
+    }
     println!("{}", serde_json::to_string_pretty(&document)?);
     Ok(())
 }
@@ -172,6 +187,113 @@ mod tests {
             thuis_api::openapi::duplicate_operation_ids(&document),
             Vec::<String>::new()
         );
+    }
+
+    /// Every `$ref` points at something in the document (the iPhone
+    /// client's generator stops on one that does not).
+    #[test]
+    fn every_reference_in_the_production_openapi_document_resolves() {
+        let modules = crate::registry::modules().unwrap();
+        let document = thuis_api::openapi_document(&modules);
+        assert_eq!(
+            thuis_api::openapi::unresolved_references(&document),
+            Vec::<String>::new()
+        );
+        // The two query-only enums of GET /returns/cases are published.
+        let schemas = &document.components.as_ref().unwrap().schemas;
+        for name in ["ReturnsCaseFilter", "ReturnsCaseSort", "SpaceScope"] {
+            assert!(schemas.contains_key(name), "{name} is not published");
+        }
+    }
+
+    /// The operations the apps never call carry `x-thuis-audience`, with
+    /// the same operation ids as before; every other operation has none.
+    #[test]
+    fn operations_the_apps_never_call_say_who_they_are_for() {
+        let modules = crate::registry::modules().unwrap();
+        let document = thuis_api::openapi_document(&modules);
+        assert_eq!(
+            thuis_api::openapi::unknown_audiences(&document),
+            Vec::<String>::new()
+        );
+        let expected: std::collections::BTreeMap<String, String> = [
+            ("events_jobs_cancel", "console"),
+            ("events_jobs_get", "console"),
+            ("events_jobs_list", "console"),
+            ("events_jobs_retry", "console"),
+            ("identity_auth_callback", "browser"),
+            ("identity_auth_csrf", "console"),
+            ("identity_auth_login", "browser"),
+            ("identity_auth_logout_form", "console"),
+            ("identity_invite_confirm", "browser"),
+            ("identity_invite_open", "browser"),
+            ("identity_login_link_show", "browser"),
+            ("identity_login_link_use", "browser"),
+            ("platform_audit_list", "console"),
+            ("platform_system_backup_report", "agent"),
+            ("printing_agent_heartbeat", "agent"),
+            ("printing_agent_jobs_claim", "agent"),
+            ("printing_agent_jobs_result", "agent"),
+            ("printing_agent_stream", "agent"),
+            ("system_health_get", "probe"),
+            ("system_readiness_get", "probe"),
+        ]
+        .into_iter()
+        .map(|(id, audience)| (id.to_owned(), audience.to_owned()))
+        .collect();
+        assert_eq!(thuis_api::openapi::audiences(&document), expected);
+
+        // Every route an agent credential uses is marked `agent`, so a new
+        // one cannot slip into the app's client unmarked.
+        let json = serde_json::to_value(&document).unwrap();
+        for (path, item) in json["paths"].as_object().unwrap() {
+            let agent_path = path.starts_with("/api/v1/printing/agent/")
+                || path == "/api/v1/system/backup-reports";
+            for (method, operation) in item.as_object().unwrap() {
+                let audience = operation.get("x-thuis-audience");
+                if agent_path {
+                    assert_eq!(
+                        audience,
+                        Some(&serde_json::json!("agent")),
+                        "{method} {path}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn parses_the_app_session_command() {
+        let id = "0192f0c1-0000-7000-8000-000000000001";
+        let cli = Cli::parse_from([
+            "thuis",
+            "admin",
+            "app-session",
+            "--user",
+            id,
+            "--device-name",
+            "Dev iPhone",
+        ]);
+        let Command::Admin {
+            command: AdminCommand::AppSession { user, device_name },
+        } = cli.command
+        else {
+            panic!("wrong command");
+        };
+        assert_eq!(user.to_string(), id);
+        assert_eq!(device_name.as_deref(), Some("Dev iPhone"));
+        let cli = Cli::parse_from(["thuis", "admin", "app-session", "--user", id]);
+        assert!(matches!(
+            cli.command,
+            Command::Admin {
+                command: AdminCommand::AppSession {
+                    device_name: None,
+                    ..
+                }
+            }
+        ));
+        // --user is required.
+        assert!(Cli::try_parse_from(["thuis", "admin", "app-session"]).is_err());
     }
 
     #[test]

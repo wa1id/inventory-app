@@ -210,9 +210,10 @@ notifications above: returns sends no copy of them.
 | Kind | Module | Schedule (Europe/Brussels) | What |
 |---|---|---|---|
 | `inventory.prune_departures` | inventory | `10 4 * * *` | deletes `inventory.departures` rows older than 30 days |
+| `inventory.prune_request_keys` | inventory | `20 4 * * *` | deletes `inventory.request_keys` (item and photo `Idempotency-Key`s) older than 30 days |
 | `returns.reminders` | returns | `0 9 * * *` | drop-off and refund reminders (idempotent per case, kind and day) |
 
-Both act as the system identity (`acting::system()`).
+All act as the system identity (`acting::system()`).
 
 ## Operation ids, schema names, the Swift generator
 
@@ -223,6 +224,14 @@ Both act as the system identity (`acting::system()`).
   `restore`, `move`, or a plain action word (`print`, `drop_off`,
   `refund`, `pull`, `resolve`, `bind`). Each contract lists every id;
   `thuis openapi` fails on duplicates.
+* **Every `$ref` in the document resolves**: a query enum used only in
+  `IntoParams` (`ReturnsCaseFilter`, `ReturnsCaseSort`) is published as a
+  component by the module's router (CONVENTIONS.md §6, "Every `$ref`
+  resolves"); `thuis openapi` refuses a `$ref` to nothing.
+* **Operations the apps must not call carry `x-thuis-audience`**
+  (`agent`, `console`, `browser` or `probe`; CONVENTIONS.md §6). A client
+  generator drops every operation that has it, whatever its value; their
+  operation ids are unchanged. No module operation has one today.
 * **Every schema a module defines starts with the module's name in
   PascalCase** (`InventoryItem`, `ReturnsCase`, `RecognizeSuggestion`):
   all modules share one `components.schemas` namespace and the Swift

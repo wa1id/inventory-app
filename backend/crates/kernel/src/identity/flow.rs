@@ -651,21 +651,9 @@ impl Identity {
             tx.commit().await?;
             return Err(Error::forbidden("this account is switched off"));
         };
-        let device_name = request.device_name.and_then(|d| clean_label(d, 80));
-        let platform = request.platform.and_then(|p| clean_label(p, 40));
-        let session = session::create_with_lifetime(
-            &mut tx,
-            &NewSession {
-                user_id: row.user_id,
-                kind: SessionKind::App,
-                device_name: device_name.as_deref(),
-                platform: platform.as_deref(),
-                expires_at: None,
-                scopes: &[],
-            },
-            Lifetime::app(),
-        )
-        .await?;
+        let session =
+            session::create_app(&mut tx, row.user_id, request.device_name, request.platform)
+                .await?;
         tx.commit().await?;
         let passkey_setup_url = match (&self.oidc, row.passkey_setup) {
             (Some(oidc), true) => Some(pocket_id::passkey_setup_url(oidc.issuer())),
@@ -823,12 +811,6 @@ fn app_location(redirect_uri: &str, params: &[(&str, &str)], state: Option<&str>
 
 /// A short label from the client: trimmed, control characters removed,
 /// at most `max` characters; `None` when nothing is left.
-fn clean_label(raw: &str, max: usize) -> Option<String> {
-    let cleaned: String = raw.chars().filter(|c| !c.is_control()).take(max).collect();
-    let cleaned = cleaned.trim();
-    (!cleaned.is_empty()).then(|| cleaned.to_owned())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -852,15 +834,5 @@ mod tests {
         assert!(tag.bytes().all(|b| b.is_ascii_hexdigit()));
         assert_eq!(tag, state_tag("abc"));
         assert_ne!(tag, state_tag("abd"));
-    }
-
-    #[test]
-    fn labels_are_cleaned() {
-        assert_eq!(
-            clean_label("  Sam's iPhone\n", 80).as_deref(),
-            Some("Sam's iPhone")
-        );
-        assert_eq!(clean_label("\u{7}", 80), None);
-        assert_eq!(clean_label("abcdef", 3).as_deref(), Some("abc"));
     }
 }

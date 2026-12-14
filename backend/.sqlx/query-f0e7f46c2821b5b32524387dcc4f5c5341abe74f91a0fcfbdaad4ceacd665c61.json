@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory.request_keys (space_id, idempotency_key, operation, request_sha256) VALUES ($1, $2, $3, $4) ON CONFLICT ON CONSTRAINT request_keys_per_person DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.request_keys",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f0e7f46c2821b5b32524387dcc4f5c5341abe74f91a0fcfbdaad4ceacd665c61"
+}

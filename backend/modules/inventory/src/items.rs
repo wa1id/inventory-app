@@ -15,9 +15,10 @@ use crate::model::{
     InventoryItemList, InventoryItemMove, InventoryItemUpdate, ItemFilter, RecentQuery,
     SpaceFilter,
 };
+use crate::request_keys::{self, IdempotencyKey, Operation};
 use crate::rows::{self, ItemFilter as RowFilter};
 use crate::support::{
-    self, check_version, entity, found, require_live, require_read, require_write, with_etag,
+    self, WRITE, check_version, entity, found, require_live, require_read, require_write, with_etag,
 };
 use crate::{cascade, dropzone, moves, tags, text};
 
@@ -172,20 +173,32 @@ pub async fn counts(
 }
 
 /// Makes an item, in a container or the space's drop zone, with its tags.
+/// With an `Idempotency-Key`, sending the same request again answers with
+/// the first answer and makes nothing.
 #[utoipa::path(post, path = "/items", tag = "inventory", operation_id = "item_create",
     security(("bearer" = []), ("session_cookie" = [])),
+    params(("Idempotency-Key" = Option<String>, Header,
+            description = "Optional: a new random value per item (a UUID), 1-200 visible ASCII characters. \
+                           The same request with the same key again (a retry after a lost answer) answers \
+                           with the first answer (status, body, ETag) and makes nothing; the key counts for \
+                           30 days, per person.")),
     request_body = InventoryItemCreate,
     responses(
-        (status = 201, description = "Made", body = InventoryItemDetail,
-         headers(("ETag" = String, description = "The row version, for If-Match"))),
+        (status = 201, description = "Made (or, for a known key, made by the first request)", body = InventoryItemDetail,
+         headers(
+            ("ETag" = String, description = "The row version, for If-Match"),
+            ("Idempotent-Replayed" = String, description = "`true` when the answer is the first request's under this Idempotency-Key"),
+         )),
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No inventory.write, or you cannot change things in this space", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such live container you can see", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "A field breaks a rule, or neither container_id nor space_id", body = Problem, content_type = "application/problem+json"),
+        (status = 409, description = "The Idempotency-Key made an item you can no longer see (`inventory.key_reused`)", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "A field breaks a rule, neither container_id nor space_id, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn create(
     Auth(actor): Auth,
     Db(db): Db,
+    IdempotencyKey(key): IdempotencyKey,
     Json(body): Json<InventoryItemCreate>,
 ) -> ApiResult<Response> {
     let name = body
@@ -198,6 +211,30 @@ pub async fn create(
     let notes = text::optional(body.notes.as_deref(), "notes", NOTES_MAX)?;
     let quantity = valid_quantity(body.quantity.unwrap_or(1))?;
     let tag_names = tags::tag_names(body.tags.as_deref().unwrap_or_default())?;
+
+    // The request as checked: what the key's fingerprint covers.
+    let keyed = key.as_deref().map(|key| {
+        let request = json!({
+            "container_id": body.container_id,
+            "space_id": body.space_id,
+            "name": name,
+            "category": category,
+            "quantity": quantity,
+            "notes": notes,
+            "tags": tag_names.iter().map(|(name, _)| name).collect::<Vec<_>>(),
+        });
+        let fingerprint =
+            request_keys::fingerprint(Operation::ItemCreate, &[request.to_string().as_bytes()]);
+        (key, fingerprint)
+    });
+    if let Some((key, fingerprint)) = &keyed {
+        actor.require_permission(WRITE)?;
+        if let Some(earlier) = request_keys::find(&db, &actor, key).await? {
+            return Ok(
+                request_keys::replay(&db, earlier, Operation::ItemCreate, fingerprint).await?,
+            );
+        }
+    }
 
     let mut tx = db.begin().await?;
     let (space_id, container_id, decision) = match (body.container_id, body.space_id) {
@@ -220,6 +257,33 @@ pub async fn create(
         (None, None) => {
             return Err(Error::invalid("give container_id, or space_id for the drop zone").into());
         }
+    };
+    let claim = match &keyed {
+        Some((key, fingerprint)) => {
+            let claimed = request_keys::claim(
+                &mut tx,
+                &actor,
+                space_id,
+                key,
+                Operation::ItemCreate,
+                fingerprint,
+            )
+            .await?;
+            let Some(claim) = claimed else {
+                // Another request with this key came first: its answer.
+                tx.rollback().await?;
+                return Ok(request_keys::after_lost_claim(
+                    &db,
+                    &actor,
+                    key,
+                    Operation::ItemCreate,
+                    fingerprint,
+                )
+                .await?);
+            };
+            Some(claim)
+        }
+        None => None,
     };
     let tag_refs = tags::find_or_create(&mut tx, space_id, &tag_names).await?;
     let doc = text::item_doc(
@@ -261,8 +325,16 @@ pub async fn create(
         event_payload(&item),
     )
     .await?;
+    let response = match claim {
+        Some(claim) => {
+            let body = serde_json::to_string(&item).map_err(|e| Error::internal(e.to_string()))?;
+            request_keys::complete(&mut tx, claim, id, StatusCode::CREATED, item.version, body)
+                .await?
+        }
+        None => with_etag(StatusCode::CREATED, item.version, item),
+    };
     tx.commit().await?;
-    Ok(with_etag(StatusCode::CREATED, item.version, item))
+    Ok(response)
 }
 
 /// One item with where it is, its tags and photos (also a deleted one, for

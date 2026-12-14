@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM inventory.request_keys WHERE created_by = $1 AND idempotency_key = $2 AND created_at <= now() - make_interval(days => $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "49b9832d8ffbff0b0a2dc61290ee10623458441eb906b9a4177ddc37dccb7270"
+}

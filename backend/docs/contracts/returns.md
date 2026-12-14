@@ -469,6 +469,10 @@ ReturnsCaseField  "shop" | "order_ref" | "tracking_number" | "carrier" | "drop_o
                   | "refund_days" | "expected_amount_cents" | "notes"
 ```
 
+`status` and `sort` are the published enums `ReturnsCaseFilter` and
+`ReturnsCaseSort` (components of the OpenAPI document, so the generated
+client has them as types).
+
 **`sort=due`** (what the apps' list shows): late refunds first, longest late
 first (`refund_due_on`); then open cases by their next due day (the
 drop-off deadline while `needs_drop_off`, else `refund_due_on`); then open

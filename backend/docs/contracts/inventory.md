@@ -31,6 +31,8 @@ items) becomes one drop-zone place and container **per space**.
   decision to `audit::record(..).via(&decision)`.
 * Jobs: `inventory.prune_departures`, `10 4 * * *`, as the system: `DELETE
   FROM inventory.departures WHERE created_at < now() - interval '30 days'`.
+  `inventory.prune_request_keys`, `20 4 * * *`, as the system: deletes
+  `inventory.request_keys` older than 30 days ("Idempotency-Key").
 * Entity kinds (in migration 3000, for links): `('inventory.item',
   'inventory.items', 'inventory.read', 'inventory.write')`,
   `('inventory.container', 'inventory.containers', 'inventory.read',
@@ -247,6 +249,34 @@ the old space must drop them from their cache; see "Sync".
 Indexes `departures_sync`, `departures_age (created_at)`. Pruned after 30
 days by `inventory.prune_departures`.
 
+### `inventory.request_keys`
+
+Migration 3003. The `Idempotency-Key`s of item and photo creates (see
+"Idempotency-Key"): what was asked and the first answer. Bookkeeping, not
+inventory: no `updated_at`, `deleted_at`, `version` or `sync_xid` (never
+synced, never purged by `system.purge`, never changed after its
+transaction).
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | `uuid` | `uuidv7()` |
+| `space_id` | `uuid NOT NULL` | the space of what was made; `ON DELETE CASCADE` |
+| `idempotency_key` | `text NOT NULL` | 1-200 visible ASCII (`^[!-~]{1,200}$`) |
+| `operation` | `text NOT NULL` | `item_create` or `photo_create` |
+| `request_sha256` | `bytea NOT NULL` | 32 bytes: the request as checked |
+| `entity_id` | `uuid` | the item or photo made |
+| `response_status` | `smallint` | 201 |
+| `response_version` | `integer` | for the `ETag` |
+| `response_body` | `text` | the response body, byte for byte |
+| `created_by`, `created_at` | | as everywhere (`core.stamp_created_by()`) |
+
+The four answer columns are all NULL (claimed, in the making transaction)
+or all set (`request_keys_answer`). `request_keys_per_person UNIQUE
+(created_by, idempotency_key)`: per person, not per space, as printing's
+`print_jobs` (a person can only ever meet their own keys); index
+`request_keys_age (created_at)`. RLS: `by_space_read` /
+`by_space_write`. Pruned after 30 days by `inventory.prune_request_keys`.
+
 ### Drop zone
 
 Each space has at most one live drop-zone place (`kind = 'drop_zone'`,
@@ -324,6 +354,9 @@ and the native app, versions 1-7):
 * Text input is trimmed; an empty string for an optional field means
   "none" (NULL). PATCH bodies change only the fields present; `clear:
   [..]` lists nullable fields to set to NULL.
+* `POST /items` and `POST /items/{item_id}/photos` take an optional
+  `Idempotency-Key` header (see "Idempotency-Key"), so a draft sent again
+  after a lost answer is not made twice.
 * Writes that change rows emit one event per root entity (README) and an
   audit row per action (`inventory.<entity>.<what>`, e.g.
   `inventory.item.moved`, with the space and ids in `details`, never names
@@ -401,14 +434,14 @@ Published operation ids (`inventory_` + what the code writes):
 | GET | `/items` | `inventory_item_list` | read | `?scope&space_id&container_id&unsorted=true&limit&after` | 200 `Page<InventoryItemDetail>` |
 | GET | `/items/recent` | `inventory_item_recent` | read | `?scope&limit=1..100` (40) | 200 `InventoryItemList {items: [InventoryItemDetail]}` newest `created_at` first, drop zone included |
 | GET | `/items/counts` | `inventory_item_counts` | read | `?scope&space_id` | 200 `InventoryItemCounts {total, unsorted}` |
-| POST | `/items` | `inventory_item_create` | write | `InventoryItemCreate` | 201 `InventoryItemDetail` |
+| POST | `/items` | `inventory_item_create` | write | `InventoryItemCreate`; header `Idempotency-Key` optional | 201 `InventoryItemDetail` (a replay: the first answer, `Idempotent-Replayed: true`) |
 | GET | `/items/{item_id}` | `inventory_item_get` | read | | 200 `InventoryItemDetail` |
 | PATCH | `/items/{item_id}` | `inventory_item_update` | write, If-Match | `InventoryItemUpdate` | 200 `InventoryItemDetail` |
 | DELETE | `/items/{item_id}` | `inventory_item_delete` | write, If-Match | | 204 |
 | POST | `/items/{item_id}/restore` | `inventory_item_restore` | write, If-Match | | 200 `InventoryItemDetail` |
 | POST | `/items/{item_id}/move` | `inventory_item_move` | write (both spaces), If-Match | `InventoryItemMove {container_id}` | 200 `InventoryItemDetail` |
 | GET | `/items/{item_id}/photos` | `inventory_photo_list` | read | | 200 `InventoryPhotoList {photos: [InventoryPhoto]}` (cover first) |
-| POST | `/items/{item_id}/photos` | `inventory_photo_create` | write | raw image body, `X-File-Name` optional | 201 `InventoryPhoto` |
+| POST | `/items/{item_id}/photos` | `inventory_photo_create` | write | raw image body, `X-File-Name` optional; header `Idempotency-Key` optional | 201 `InventoryPhoto` (a replay: the first answer, `Idempotent-Replayed: true`) |
 | GET | `/photos/{photo_id}` | `inventory_photo_get` | read | | 200 `InventoryPhoto` |
 | PATCH | `/photos/{photo_id}` | `inventory_photo_update` | write, If-Match | `InventoryPhotoUpdate {position}` | 200 `InventoryPhoto` |
 | DELETE | `/photos/{photo_id}` | `inventory_photo_delete` | write, If-Match | | 204 |
@@ -471,6 +504,66 @@ InventoryScanOutcome "bound" | "unknown" | "invalid"
 * `item_list` with `unsorted=true` lists drop-zone items; `item_counts`
   counts live items and those in drop zones.
 
+## Idempotency-Key
+
+`inventory_item_create` and `inventory_photo_create` take an optional
+`Idempotency-Key` header, as printing's `POST /printing/jobs` and returns'
+print do: the app sends a new random value (a UUID) with each draft and
+the same value when it sends that draft again after a lost answer or a
+crash (iPhone docs, cache-and-sync.md, "Sending a draft"). Without the
+header a create is as it always was. Code: `modules/inventory/src/request_keys.rs`.
+
+* **Key**: 1-200 visible ASCII characters (surrounding spaces are
+  trimmed). Otherwise 422 `invalid`, reason `inventory.key_invalid`,
+  `params.field` = `Idempotency-Key`, `params.max` = `200`. Checked before
+  anything else, with `inventory.write` (403 without it).
+* **Per person and key**: another person's key with the same value is
+  unrelated. A key means one request of one person, whatever it made;
+  using a key for an item create and then for a photo (or the other way)
+  is "another request".
+* **Same request** (the same operation and, once checked, the same
+  fields: `container_id`, `space_id`, the trimmed `name`, `category`,
+  `quantity` (1 when absent), `notes`, the tag names after
+  de-duplication; for a photo the item, the `X-File-Name` and the
+  picture's SHA-256): the **first answer** again, byte for byte: the same
+  status (201), body and `ETag`, plus `Idempotent-Replayed: true`. Nothing
+  is made, audited or announced. This holds after the item or photo was
+  changed or deleted (a soft-deleted row is still visible): the answer
+  says what the request made; `GET` (or sync) says what it is now.
+* **Another request under the key**: 422 `invalid`, reason
+  `inventory.key_reused`, `params.field` = `Idempotency-Key`; nothing is
+  made. The app sends a new key.
+* **A key whose item or photo the person can no longer see** (it moved
+  to a space they cannot see): 409 `conflict`, reason
+  `inventory.key_reused`. When the person lost the space the key was used
+  in (they left it, it was deleted), the key is out of their sight too:
+  the request is checked as a new one and refused there (404 for a
+  container or item they cannot see), and a request for somewhere they can
+  still write is 409 `inventory.key_reused`. This is printing's rule: a
+  key never tells anything about a space the person cannot see.
+* **When the key is taken**: in the transaction that makes the row, after
+  the request's checks and, for a photo, after every byte arrived. A
+  request that fails before (a refusal, an upload cut off: 422, an empty
+  body: 422, not a picture: 415, too large: 413) takes nothing, and the
+  same key may be sent again. For a photo, the body is read (and hashed)
+  before a replay too: a replay whose upload is cut off is refused as an
+  upload (422) and leaves the first answer in place. The checks after the
+  upload (the item still live, the 20-photo limit) come after the key, so
+  a request that ran alongside the first one answers with it rather than
+  meeting the photo the first one added.
+* **At the same time**: a second request with the key while the first is
+  still running waits for it (the unique index) and then answers as
+  above: one item or photo either way.
+* **Expiry**: a key counts for **30 days** from its first use. After that
+  the same key makes a new item or photo (and is taken again); the
+  `inventory.prune_request_keys` job deletes keys older than 30 days every
+  night at 04:20. A soft-deleted item or photo is purged after 30 days
+  too, so a replay never meets a purged row.
+
+Reasons (contracts README, "Reasons on problems"): `inventory.key_invalid`
+(422), `inventory.key_reused` (422 another request; 409 something you can
+no longer see).
+
 ## Photos
 
 * **Upload** (`inventory_photo_create`): the raw image in the body
@@ -481,7 +574,8 @@ InventoryScanOutcome "bound" | "unknown" | "invalid"
   `FileStore::stage` the stream, `files::create` in the item's space,
   insert the photo row (`position` = max + 1) in the same transaction. Not
   an image: 415. Over 20 photos: 409. The response has `has_content:
-  true`, no thumbnail yet.
+  true`, no thumbnail yet. With an `Idempotency-Key`, the key is taken
+  only once every byte arrived ("Idempotency-Key").
 * **Thumbnail** (`inventory_photo_thumbnail_put`): 320 px (the app makes
   it; the server does not decode WebP or HEIC), at most **1 MiB**, same
   types; replaces an earlier thumbnail (the old file row is soft-deleted).

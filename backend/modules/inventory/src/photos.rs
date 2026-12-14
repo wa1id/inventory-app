@@ -18,10 +18,11 @@ use uuid::Uuid;
 
 use crate::items;
 use crate::model::{InventoryPhoto, InventoryPhotoList, InventoryPhotoUpdate};
+use crate::request_keys::{self, IdempotencyKey, Operation};
 use crate::rows;
 use crate::support::{
-    self, check_version, declared_length, entity, found, require_live, require_read, require_write,
-    with_etag,
+    self, WRITE, check_version, declared_length, entity, found, require_live, require_read,
+    require_write, with_etag,
 };
 
 /// Largest full picture.
@@ -124,36 +125,76 @@ pub async fn list(
 
 /// Adds a photo to an item: the picture itself is the body (JPEG, PNG,
 /// WebP or HEIC, at most 10 MiB). It goes after the item's other photos.
+/// With an `Idempotency-Key`, sending the same picture for the same item
+/// again answers with the first answer and adds nothing.
 #[utoipa::path(post, path = "/items/{item_id}/photos", tag = "inventory", operation_id = "photo_create",
     security(("bearer" = []), ("session_cookie" = [])),
     params(("item_id" = Uuid, Path, description = "Item id"),
+        ("Idempotency-Key" = Option<String>, Header,
+         description = "Optional: a new random value per photo (a UUID), 1-200 visible ASCII characters. \
+                        The same picture for the same item with the same key again (a retry after a lost \
+                        answer) answers with the first answer (status, body, ETag) and adds nothing; the \
+                        key counts for 30 days, per person. It is taken only once every byte arrived: \
+                        after an upload that was cut off, send the same key again."),
         ("X-File-Name" = Option<String>, Header,
          description = "The picture's name, percent-encoded UTF-8. Optional."),
         ("Content-Length" = Option<u64>, Header, description = "The size, checked before reading")),
     request_body(content = Vec<u8>, content_type = "application/octet-stream",
         description = "The picture's bytes"),
     responses(
-        (status = 201, description = "Added", body = InventoryPhoto,
-         headers(("ETag" = String, description = "The row version, for If-Match"))),
+        (status = 201, description = "Added (or, for a known key, added by the first request)", body = InventoryPhoto,
+         headers(
+            ("ETag" = String, description = "The row version, for If-Match"),
+            ("Idempotent-Replayed" = String, description = "`true` when the answer is the first request's under this Idempotency-Key"),
+         )),
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No inventory.write, or you cannot change things in this space", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such live item you can see", body = Problem, content_type = "application/problem+json"),
-        (status = 409, description = "The item has 20 photos already", body = Problem, content_type = "application/problem+json"),
+        (status = 409, description = "The item has 20 photos already, or the Idempotency-Key added a photo you can no longer see (`inventory.key_reused`)", body = Problem, content_type = "application/problem+json"),
         (status = 413, description = "Over 10 MiB", body = Problem, content_type = "application/problem+json"),
         (status = 415, description = "Not a picture", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "Empty, interrupted, or a bad name header", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "Empty, interrupted, a bad name header, a bad Idempotency-Key (`inventory.key_invalid`), or the key was used for another request (`inventory.key_reused`)", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn create(
     State(state): State<AppState>,
     Auth(actor): Auth,
     Db(db): Db,
     Path(item_id): Path<Uuid>,
+    IdempotencyKey(key): IdempotencyKey,
     headers: HeaderMap,
     body: Body,
 ) -> ApiResult<Response> {
     let store: Arc<FileStore> = state.services().require::<FileStore>()?;
     let store = store_with_limit(&store, MAX_PHOTO_BYTES);
     let file_name = file_name(&headers)?;
+    let fingerprint = |staged: &StagedBlob| {
+        request_keys::fingerprint(
+            Operation::PhotoCreate,
+            &[
+                item_id.as_bytes(),
+                file_name.as_deref().unwrap_or_default().as_bytes(),
+                &[u8::from(file_name.is_some())],
+                staged.hash().as_bytes(),
+            ],
+        )
+    };
+
+    // The same key again: compare the request, answer as the first time.
+    // Before the item's checks, so a photo of an item deleted since still
+    // gets its answer; the bytes are read only for the same operation.
+    if let Some(key) = key.as_deref() {
+        actor.require_permission(WRITE)?;
+        if let Some(earlier) = request_keys::find(&db, &actor, key).await? {
+            if !earlier.is(Operation::PhotoCreate) {
+                return Err(request_keys::reused_for_another_request().into());
+            }
+            let staged = stage_image(&store, &headers, body).await?;
+            let fingerprint = fingerprint(&staged);
+            return Ok(
+                request_keys::replay(&db, earlier, Operation::PhotoCreate, &fingerprint).await?,
+            );
+        }
+    }
 
     // Check before reading a byte; not held while the body streams in.
     let mut tx = db.begin().await?;
@@ -166,8 +207,39 @@ pub async fn create(
 
     let mut tx = db.begin().await?;
     let item = items::get_detail(&mut tx, item_id).await?;
-    require_live("item", item.deleted_at)?;
     let decision = require_write(&mut tx, &actor, item.space_id).await?;
+    // The key is taken here, once every byte arrived: an upload cut off
+    // leaves it free. Before the other checks, so a second request with the
+    // key (which waits here for the first) answers from it rather than
+    // finding the photo it made (the 20-photo limit).
+    let claim = match key.as_deref() {
+        Some(key) => {
+            let fingerprint = fingerprint(&staged);
+            let claimed = request_keys::claim(
+                &mut tx,
+                &actor,
+                item.space_id,
+                key,
+                Operation::PhotoCreate,
+                &fingerprint,
+            )
+            .await?;
+            let Some(claim) = claimed else {
+                tx.rollback().await?;
+                return Ok(request_keys::after_lost_claim(
+                    &db,
+                    &actor,
+                    key,
+                    Operation::PhotoCreate,
+                    &fingerprint,
+                )
+                .await?);
+            };
+            Some(claim)
+        }
+        None => None,
+    };
+    require_live("item", item.deleted_at)?;
     let count = live_count(&mut tx, item.space_id, item_id).await?;
     if count >= MAX_PER_ITEM {
         return Err(Error::conflict(format!(
@@ -205,8 +277,16 @@ pub async fn create(
         event_payload(&photo),
     )
     .await?;
+    let response = match claim {
+        Some(claim) => {
+            let body = serde_json::to_string(&photo).map_err(|e| Error::internal(e.to_string()))?;
+            request_keys::complete(&mut tx, claim, id, StatusCode::CREATED, photo.version, body)
+                .await?
+        }
+        None => with_etag(StatusCode::CREATED, photo.version, photo),
+    };
     tx.commit().await?;
-    Ok(with_etag(StatusCode::CREATED, photo.version, photo))
+    Ok(response)
 }
 
 async fn live_count(conn: &mut ScopedTx, space_id: Uuid, item_id: Uuid) -> Result<i64> {

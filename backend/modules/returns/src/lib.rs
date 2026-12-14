@@ -41,6 +41,7 @@ use thuis_kernel::{
     ClientEntry, ConsolePages, ManifestContext, Module, ModuleMigrations, Permission,
 };
 use thuis_render::Renderer;
+use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -66,6 +67,15 @@ pub const MIGRATION_RANGE: std::ops::RangeInclusive<i64> = 4000..=4999;
 
 /// The name of the subscription to `printing.job_updated`.
 pub const PRINT_STATUS: &str = "print_status";
+
+/// Schemas that only query parameters use (`GET /cases?status=&sort=`).
+/// utoipa writes a `$ref` for them but collects schemas from bodies only,
+/// so the module publishes them here; `thuis openapi` refuses a document
+/// with a reference that points at nothing
+/// (`thuis_api::openapi::unresolved_references`).
+#[derive(OpenApi)]
+#[openapi(components(schemas(model::ReturnsCaseFilter, model::ReturnsCaseSort)))]
+struct QuerySchemas;
 
 /// The returns module (key `returns`).
 #[derive(Debug, Clone)]
@@ -108,7 +118,7 @@ impl Module<AppState> for ReturnsModule {
     }
 
     fn routes(&self) -> OpenApiRouter<AppState> {
-        OpenApiRouter::new()
+        OpenApiRouter::with_openapi(QuerySchemas::openapi())
             .routes(routes!(cases::case_list, cases::case_create))
             .routes(routes!(labels::case_import))
             .routes(routes!(

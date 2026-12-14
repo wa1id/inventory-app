@@ -93,6 +93,11 @@ curl -s localhost:8080/readyz
 curl -s localhost:8080/api/openapi.json | head
 # The admin console: open the link this prints, in the browser to use.
 cargo run -p thuis -- admin login-link          # then http://127.0.0.1:8080/admin
+# A bearer token for the iPhone app or curl, without signing in through
+# Pocket ID: the app session POST /api/v1/auth/token would make for that
+# person (active, linked or not; audited). Only the token goes to stdout.
+TOKEN=$(cargo run -q -p thuis -- admin app-session --user <id> --device-name "Simulator")
+curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/api/v1/me
 # (scripts/dev-seed.sh makes a separate, filled database to look around in.)
 
 # 6. Check: migrations applied, row counts, and that the API's database
@@ -251,6 +256,9 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 
 ## Endpoints
 
+Operations the apps must not call carry `x-thuis-audience` in the OpenAPI
+document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
+
 | Method | Path | |
 |---|---|---|
 | GET | `/healthz` | liveness: the process is up |
@@ -314,8 +322,8 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | GET, PATCH, DELETE | `/api/v1/inventory/places/{id}`, `/containers/{id}`, `/items/{id}`, `/photos/{id}`, `/tags/{id}` (no GET) | one row (deleted ones too, for undo); changes need `If-Match: "<version>"` (428 without, 412 when someone else changed it) |
 | POST | `/api/v1/inventory/{places,containers,items}/{id}/restore`, `/{id}/move` | undo a delete (with everything deleted with it); move within or between spaces (ids, tags, photos and QR labels kept) |
 | GET | `/api/v1/inventory/{places,containers}/{id}/deletion-impact` | what a delete would take with it |
-| GET, POST | `/api/v1/inventory/items`, `/items/recent`, `/items/counts` | items (`?container_id`, `?unsorted=true` for the drop zone), the newest, totals; a new item (no container: the space's drop zone) |
-| GET, POST | `/api/v1/inventory/items/{id}/photos` | an item's photos (cover first); add one (raw image body, 10 MiB) |
+| GET, POST | `/api/v1/inventory/items`, `/items/recent`, `/items/counts` | items (`?container_id`, `?unsorted=true` for the drop zone), the newest, totals; a new item (no container: the space's drop zone; optional `Idempotency-Key`: the same request again answers as the first time, for 30 days) |
+| GET, POST | `/api/v1/inventory/items/{id}/photos` | an item's photos (cover first); add one (raw image body, 10 MiB; optional `Idempotency-Key`, as for items) |
 | PUT | `/api/v1/inventory/photos/{id}/content`, `/thumbnail` | an imported photo's picture (once; the same bytes again is a no-op), a thumbnail (1 MiB) |
 | POST, DELETE | `/api/v1/inventory/containers/{id}/qr` | a new QR label for a container; take its label off |
 | POST | `/api/v1/inventory/qr/resolve`, `/qr/bindings` | what a scanned label points to; link a scanned label to a container |

@@ -14,6 +14,7 @@ pub(super) fn routes() -> OpenApiRouter<AppState> {
 
 /// Who changed what, newest first. Only the admin can read it.
 #[utoipa::path(get, path = "/audit", tag = "platform", operation_id = "platform_audit_list",
+    extensions(("x-thuis-audience" = json!("console"))),
     security(("bearer" = []), ("session_cookie" = [])),
     params(AuditFilter, PageQuery),
     responses(

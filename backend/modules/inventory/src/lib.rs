@@ -4,7 +4,8 @@
 //!
 //! Routes live under `/api/v1/inventory`; every read needs
 //! `inventory.read`, every write `inventory.write` and editor access to the
-//! row's space (row-level security checks again on every row).
+//! row's space (row-level security checks again on every row). Item and
+//! photo creates take an optional `Idempotency-Key` ([`request_keys`]).
 
 pub mod cascade;
 pub mod cli;
@@ -18,6 +19,7 @@ pub mod moves;
 pub mod photos;
 pub mod places;
 pub mod qr;
+pub mod request_keys;
 pub mod rows;
 pub mod search;
 pub mod support;
@@ -118,7 +120,11 @@ impl Module<AppState> for InventoryModule {
     }
 
     fn jobs(&self) -> Vec<JobSpec> {
-        vec![JobSpec::new("inventory.prune_departures", prune_departures).schedule("10 4 * * *")]
+        vec![
+            JobSpec::new("inventory.prune_departures", prune_departures).schedule("10 4 * * *"),
+            JobSpec::new(request_keys::PRUNE_JOB, request_keys::prune)
+                .schedule(request_keys::PRUNE_SCHEDULE),
+        ]
     }
 }
 

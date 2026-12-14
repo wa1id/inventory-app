@@ -427,7 +427,30 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON returns.cases TO thuis_app;
   (`body = Problem, content_type = "application/problem+json"`).
   Request and response types derive `ToSchema`.
   `cargo run -p thuis -- openapi` prints the document and fails on missing
-  or duplicate operation ids; the iOS client is generated from it.
+  or duplicate operation ids, on a `$ref` to nothing and on an unknown
+  `x-thuis-audience`; the iOS client is generated from it.
+* **Every `$ref` resolves.** utoipa publishes the schemas of request and
+  response bodies only. A type used only by `IntoParams` (a query enum
+  such as `ReturnsCaseFilter`) gets a `$ref` but no component: publish it
+  from the router, `OpenApiRouter::with_openapi(QuerySchemas::openapi())`
+  with `#[derive(OpenApi)] #[openapi(components(schemas(..)))] struct
+  QuerySchemas;` (see `modules/returns/src/lib.rs`).
+  `thuis_api::openapi::unresolved_references` finds them; the `thuis`
+  binary's tests and `thuis openapi` refuse them.
+* **Operations the apps must not call say who they are for**, with the
+  extension `x-thuis-audience` on the operation (`extensions(("x-thuis-audience"
+  = json!("agent")))` in `#[utoipa::path]`, after `operation_id`). The
+  values (`thuis_api::openapi::audience`):
+  `agent` (print agent, `thuis-backup`: agent tokens only), `console` (the
+  web console only: the job queue, the audit log, the sign-out form, the
+  CSRF token), `browser` (pages of the sign-in flow a browser opens:
+  `/auth/login`, `/auth/callback`, invites, login links), `probe`
+  (`/healthz`, `/readyz`). An operation without it is for the apps (and
+  the console). Operation ids stay as they are; a client generator drops
+  every operation with the extension. Admin-only operations the iPhone app
+  offers to the admin (people, presets, invites, space restore and purge)
+  are app operations and carry no audience. The `thuis` binary's test
+  lists every tagged operation, so adding one means saying who it is for.
 * JSON is snake_case (serde default for Rust fields). Ids are UUID strings.
   Times are RFC 3339 UTC. Enums are lowercase snake strings.
 * Lists use `thuis_kernel::PageQuery` (`?limit=1..200&after=<id>`) and return
@@ -700,7 +723,7 @@ Shared files and how to touch them:
 | `Cargo.toml` (root) `[workspace.dependencies]` | Add a line, keep it sorted, and never change another area's dependency version without asking. Adding a feature to an existing line is fine (additive only). `axum/multipart` and `tokio/fs,io-util` are already on. |
 | `Cargo.lock` | Changes with any dependency edit; on a conflict, take either side and run `cargo build` to regenerate. |
 | `crates/*/Cargo.toml` | Add the dependencies your area needs. |
-| `bins/thuis/src/admin.rs` | One `AdminCommand` variant and one match arm per area command (identity: `login-link`, `invite`, `agent-token`; inventory: `inventory ...`). Put the logic in your area's kernel or module code. |
+| `bins/thuis/src/admin.rs` | One `AdminCommand` variant and one match arm per area command (identity: `login-link`, `invite`, `agent-token`, `app-session`; inventory: `inventory ...`). Put the logic in your area's kernel or module code. |
 | `bins/thuis/src/registry.rs` | One `.register(..)` line per module in `build`, in tab-bar order (inventory, returns, recognize). Settings from the environment only in `serving_from` (`thuis serve`); `modules()` reads none. The label renderer is built here (`label_renderer`) and handed to `serve` for its start-up check (`render_check.rs`). |
 | `crates/testkit/src/app.rs` | Add helpers; don't change existing signatures. `request_stream` exists for SSE. |
 | `crates/kernel/src/module.rs` | The events area may change the derives on `JobSpec`, `Subscription` and `ModuleInfo` when it adds handlers. The recognize module added `Module::shows_in_apps` (default `true`). Nothing else. |
@@ -837,6 +860,21 @@ Area notes the foundation already depends on:
     default (scopes must be agent scopes the owner holds; the admin holds
     all), listed under `GET /api/v1/sessions`, revoked with `DELETE
     /api/v1/sessions/{id}`.
+  * **App sessions from the command line** (development, a simulator, an
+    app test against a real server): `thuis admin app-session --user <id>
+    [--device-name <name>]` (kernel: `app_sessions::mint`) makes the
+    session `POST /api/v1/auth/token` makes after sign-in
+    (`session::create_app`: kind `app`, no scopes, 90 days after its last
+    use) for an active person, whether or not they are linked to Pocket
+    ID, and prints only the token on stdout (the session id and how to
+    revoke it go to stderr), so `TOKEN=$(thuis admin app-session --user
+    <id>)` works. The device name is cleaned as the app's is (80
+    characters); the platform stays empty. Refused: a deactivated person
+    (403), someone who has not accepted their invite and the system
+    identity (422), an unknown id (404). Audited as
+    `identity.app_session.created` by the system identity (`details:
+    {user_id, device_name, via: "command_line"}`, never the token); listed
+    and revoked like any session.
   * **CSRF** (cookie sessions; enforced in `Auth`/`Db`, nothing to do in
     handlers): an unsafe method with the cookie needs `Origin` =
     `THUIS_PUBLIC_ORIGIN` (or, without `Origin`, a `Referer` on it) and
@@ -872,7 +910,8 @@ Area notes the foundation already depends on:
     (JSON), with `Retry-After`.
   * **Audit actions**: `identity.invite.created`, `.invite.revoked`,
     `.invite.redeemed`, `.session.revoked`, `.agent_token.created`,
-    `.login_link.created`, `.login_link.used` (command-line actions name
+    `.app_session.created`, `.login_link.created`, `.login_link.used`
+    (command-line actions name
     the system identity with `details.via = "command_line"`).
   * **Settings** (loaded in the start hook from `boot.env`):
 
@@ -1319,6 +1358,19 @@ How to use the platform from another area or a module:
     space from the same blob, map tags by `normalized_name`, give clashing
     short codes a new one, and write `departures` (pruned after 30 days by
     the `inventory.prune_departures` job, 04:10).
+  * `Idempotency-Key` on item and photo creates (`request_keys.rs`,
+    `inventory.request_keys`, migration 3003; contract: inventory.md,
+    "Idempotency-Key"): printing's rules, per person and key, 30 days.
+    The key is claimed (`INSERT .. ON CONFLICT DO NOTHING`) in the
+    transaction that makes the row, after the checks and (photos) after
+    the last byte, and completed there with the exact response body, so
+    a replay answers byte for byte and a failed or cut-off request leaves
+    the key free. The table is bookkeeping: no `version`, `deleted_at` or
+    `sync_xid` (not synced, not purged by `system.purge`); the
+    `inventory.prune_request_keys` job (04:20) deletes keys older than 30
+    days. A new keyed create uses the same `claim` / `complete` /
+    `replay` helpers and a new `operation` value (a migration widens the
+    CHECK).
   * Sync (`GET /inventory/sync`): keyset pages by id per table in
     `REPEATABLE READ, READ ONLY` transactions; the cursor is base64url JSON
     `{v, x (pg_snapshot_xmin), s (spaces), q (scope), d (database oid), t}`.

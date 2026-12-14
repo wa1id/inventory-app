@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.request_keys SET entity_id = $2, response_status = $3, response_version = $4, response_body = $5 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int2",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ea53a8d640fa9fb237b9a34a29e5ffa9b4934e01f4b3d4f0f21b4209dab8cd3f"
+}

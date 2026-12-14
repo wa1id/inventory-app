@@ -14,6 +14,8 @@
 //!   token validation). [`pocket_id`]: Pocket ID's admin API (optional).
 //! * [`invites`]: QR invites (15 minutes, single use) and break-glass login
 //!   links. [`agents`]: agent credentials (print agent, thuis-backup).
+//!   [`app_sessions`]: app sessions made on the command line (`thuis admin
+//!   app-session`), for the app's development loop and support.
 //! * [`csrf`]: per-session CSRF tokens and the origin check for cookie
 //!   sessions. [`redirect`]: safe return paths. [`ratelimit`]: per-IP token
 //!   bucket for the public sign-in routes. [`qr`]: QR images.
@@ -24,6 +26,7 @@
 //! spawns the sweeper (expired sign-ins and codes, old sessions).
 
 pub mod agents;
+pub mod app_sessions;
 pub mod config;
 pub mod csrf;
 pub mod flow;

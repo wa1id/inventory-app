@@ -1691,6 +1691,179 @@ async fn agent_tokens_hold_only_their_scopes() {
     tx.commit().await.unwrap();
 }
 
+/// `thuis admin app-session`: the session `POST /api/v1/auth/token` makes,
+/// for an active person whether or not they ever signed in with Pocket ID.
+#[tokio::test]
+async fn app_sessions_from_the_command_line_are_the_ones_sign_in_makes() {
+    let oidc = MockOidc::start().await;
+    let app = app_with(oidc.env()).await;
+    let walid = app.db.admin("Walid").await;
+    let sam = app.db.user("Sam").await;
+    app.db.bind_subject(sam.id, "sub-sam").await;
+    // Made with `thuis admin create-user`: active, never signed in.
+    let dev = app.db.user("Dev Returns").await;
+
+    // Sam signs in on the iPhone, as a reference.
+    oidc.sign_in_as("sub-sam");
+    let mut browser = Browser::new(&app, &oidc);
+    let (verifier, challenge) = pkce_pair();
+    let to = app_redirect(&mut browser, &challenge, "st").await;
+    let swapped = swap(&app, &query_param(&to, "code").unwrap(), &verifier).await;
+    assert_eq!(swapped.status, StatusCode::OK, "{}", swapped.text());
+    let signed_in: Uuid = swapped.value()["session_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+
+    let mint = |user_id: Uuid, device_name: Option<&'static str>| {
+        let db = app.db.system();
+        async move {
+            let mut tx = db.begin().await.unwrap();
+            let minted = identity::app_sessions::mint(
+                &mut tx,
+                &identity::app_sessions::NewAppSession {
+                    user_id,
+                    device_name,
+                },
+            )
+            .await;
+            tx.commit().await.unwrap();
+            minted
+        }
+    };
+    let for_sam = mint(sam.id, Some("  Dev iPhone\u{7}  ")).await.unwrap();
+    let for_dev = mint(dev.id, None).await.unwrap();
+    assert_eq!(for_dev.display_name, "Dev Returns");
+    assert_eq!(for_dev.user_id, dev.id);
+
+    // The same kind of row as a sign-in's: an app session without scopes
+    // that slides 90 days after its last use.
+    let mut conn = app.db.superuser_connection().await;
+    let shape = "SELECT kind, scopes, idle_timeout_seconds, max_expires_at IS NULL, \
+                        expires_at BETWEEN now() + interval '90 days' - interval '1 minute' \
+                                       AND now() + interval '90 days', revoked_at IS NULL \
+                 FROM core.sessions WHERE id = $1";
+    type Shape = (String, Vec<String>, Option<i32>, bool, bool, bool);
+    let reference: Shape = sqlx::query_as(shape)
+        .bind(signed_in)
+        .fetch_one(&mut conn)
+        .await
+        .unwrap();
+    assert_eq!(
+        reference,
+        ("app".into(), vec![], Some(90 * 24 * 3600), true, true, true)
+    );
+    for minted in [&for_sam, &for_dev] {
+        let row: Shape = sqlx::query_as(shape)
+            .bind(minted.session.id)
+            .fetch_one(&mut conn)
+            .await
+            .unwrap();
+        assert_eq!(row, reference);
+    }
+
+    // The tokens work as bearer sessions (and only as bearer).
+    for (minted, person) in [(&for_sam, sam.id), (&for_dev, dev.id)] {
+        let token = minted.session.token.expose();
+        assert!(token.starts_with("thuis_s_"));
+        let me = app.get_as("/api/v1/me", token).await;
+        assert_eq!(me.status, StatusCode::OK, "{}", me.text());
+        assert_eq!(me.value()["user"]["id"], person.to_string());
+        assert_eq!(me.value()["session"]["kind"], "app");
+        assert_eq!(
+            app.get_with_cookie("/api/v1/me", token).await.status,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    // Listed with the person's devices under the cleaned name.
+    let listed = app
+        .get_as("/api/v1/sessions", for_sam.session.token.expose())
+        .await
+        .value();
+    let row = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["id"] == for_sam.session.id.to_string())
+        .unwrap()
+        .clone();
+    assert_eq!(row["device_name"], "Dev iPhone");
+    assert_eq!(row["kind"], "app");
+    assert!(row["platform"].is_null());
+
+    // One audit row each, by the system identity from the command line;
+    // never the token.
+    let audited: Vec<(Uuid, Option<Uuid>, Value)> = sqlx::query_as(
+        "SELECT entity_id, actor_id, details FROM core.audit_log \
+         WHERE action = 'identity.app_session.created' ORDER BY at",
+    )
+    .fetch_all(&mut conn)
+    .await
+    .unwrap();
+    assert_eq!(audited.len(), 2);
+    assert_eq!(audited[0].0, for_sam.session.id);
+    assert_eq!(audited[0].1, Some(SYSTEM_USER_ID));
+    assert_eq!(
+        audited[0].2,
+        json!({"user_id": sam.id, "device_name": "Dev iPhone", "via": "command_line"})
+    );
+    assert_eq!(audited[1].2["device_name"], Value::Null);
+    let all_details: Vec<Value> = sqlx::query_scalar("SELECT details FROM core.audit_log")
+        .fetch_all(&mut conn)
+        .await
+        .unwrap();
+    for minted in [&for_sam, &for_dev] {
+        assert!(
+            all_details
+                .iter()
+                .all(|d| !d.to_string().contains(minted.session.token.expose()))
+        );
+    }
+
+    // Refused: someone deactivated (and their sessions stay revoked), someone
+    // who has not accepted their invite, the system identity, nobody.
+    app.db.deactivate(sam.id).await;
+    let refused = mint(sam.id, None).await.unwrap_err();
+    assert!(
+        matches!(refused.base(), thuis_kernel::Error::Forbidden(_)),
+        "{refused:?}"
+    );
+    assert!(refused.to_string().contains("deactivated"), "{refused}");
+    assert_eq!(
+        app.get_as("/api/v1/me", for_sam.session.token.expose())
+            .await
+            .status,
+        StatusCode::UNAUTHORIZED
+    );
+    let kim = app.db.user("Kim").await;
+    app.db.set_status(kim.id, "invited").await;
+    let refused = mint(kim.id, None).await.unwrap_err();
+    assert!(
+        matches!(refused.base(), thuis_kernel::Error::Invalid(_)),
+        "{refused:?}"
+    );
+    let refused = mint(SYSTEM_USER_ID, None).await.unwrap_err();
+    assert!(
+        matches!(refused.base(), thuis_kernel::Error::Invalid(_)),
+        "{refused:?}"
+    );
+    let refused = mint(Uuid::now_v7(), None).await.unwrap_err();
+    assert!(
+        matches!(refused.base(), thuis_kernel::Error::NotFound(_)),
+        "{refused:?}"
+    );
+    let made: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM core.audit_log WHERE action = 'identity.app_session.created'",
+    )
+    .fetch_one(&mut conn)
+    .await
+    .unwrap();
+    assert_eq!(made, 2);
+    // The admin is a person like any other.
+    assert!(mint(walid.id, Some("Walid's simulator")).await.is_ok());
+}
+
 #[tokio::test]
 async fn public_sign_in_routes_are_rate_limited_per_address() {
     let oidc = MockOidc::start().await;

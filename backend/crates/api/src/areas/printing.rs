@@ -280,6 +280,7 @@ pub async fn printer_status(Auth(actor): Auth, Db(db): Db) -> ApiResult<Json<Pri
 /// that another person's working agent serves is refused (409), unless this
 /// agent belongs to the admin.
 #[utoipa::path(post, path = "/printing/agent/heartbeat", tag = "printing", operation_id = "printing_agent_heartbeat",
+    extensions(("x-thuis-audience" = json!("agent"))),
     security(("bearer" = [])),
     request_body = Heartbeat,
     responses(
@@ -317,6 +318,7 @@ pub struct AgentHello {
 /// keeps it open and marks the printer as seen. It ends when the session is
 /// revoked or the server stops; reconnect with backoff.
 #[utoipa::path(get, path = "/printing/agent/stream", tag = "printing", operation_id = "printing_agent_stream",
+    extensions(("x-thuis-audience" = json!("agent"))),
     security(("bearer" = [])),
     responses(
         (status = 200, description = "Server-sent events; `job` events carry an AgentJob", body = AgentJob,
@@ -435,6 +437,7 @@ async fn feed(
 /// Take a job before printing it. Exactly one claim wins; an expired,
 /// cancelled or already taken job is refused, and must not be printed.
 #[utoipa::path(post, path = "/printing/agent/jobs/{id}/claim", tag = "printing", operation_id = "printing_agent_jobs_claim",
+    extensions(("x-thuis-audience" = json!("agent"))),
     security(("bearer" = [])),
     params(("id" = Uuid, Path, description = "Job id")),
     responses(
@@ -456,6 +459,7 @@ pub async fn agent_claim(
 
 /// Report how a claimed job went. Repeating the same report is fine.
 #[utoipa::path(post, path = "/printing/agent/jobs/{id}/result", tag = "printing", operation_id = "printing_agent_jobs_result",
+    extensions(("x-thuis-audience" = json!("agent"))),
     security(("bearer" = [])),
     params(("id" = Uuid, Path, description = "Job id")),
     request_body = JobResult,

@@ -5,7 +5,7 @@ use thuis_kernel::acting::{self, SYSTEM_USER_ID};
 use thuis_kernel::config::{DbConfig, Env, HttpConfig, LogConfig, StorageConfig};
 use thuis_kernel::files::{FileStore, FilesConfig};
 use thuis_kernel::identity::invites::{self, Invitee, SpaceGrant};
-use thuis_kernel::identity::{agents, qr};
+use thuis_kernel::identity::{agents, app_sessions, qr};
 use thuis_kernel::ids::Uuid;
 use thuis_kernel::people::{self, NewUser};
 
@@ -68,6 +68,17 @@ pub enum AdminCommand {
         /// Whose credential (default: the household admin).
         #[arg(long)]
         user: Option<Uuid>,
+    },
+    /// Make an app session for a person, as signing in on the iPhone does
+    /// (`POST /api/v1/auth/token`), and print only its token, once. For the
+    /// app's development loop and support: the person must be active.
+    AppSession {
+        /// Whose session.
+        #[arg(long)]
+        user: Uuid,
+        /// Shown in their session list ("Dev iPhone"), at most 80 characters.
+        #[arg(long)]
+        device_name: Option<String>,
     },
     /// The inventory: import today's household server or a phone backup.
     #[command(subcommand)]
@@ -166,6 +177,25 @@ pub async fn run(command: AdminCommand) -> Result<(), CliError> {
             println!("owner:   {}", agent.user_id);
             println!("token (shown once; revoke with DELETE /api/v1/sessions/<session>):");
             println!("{}", agent.session.token.expose());
+        }
+        AdminCommand::AppSession { user, device_name } => {
+            let mut tx = db.system().begin().await?;
+            let minted = app_sessions::mint(
+                &mut tx,
+                &app_sessions::NewAppSession {
+                    user_id: user,
+                    device_name: device_name.as_deref(),
+                },
+            )
+            .await?;
+            tx.commit().await?;
+            // Only the token on stdout, so `$(thuis admin app-session ..)`
+            // captures it; the rest is for the person at the terminal.
+            eprintln!(
+                "app session {} for {} ({}); revoke with DELETE /api/v1/sessions/{}",
+                minted.session.id, minted.display_name, minted.user_id, minted.session.id
+            );
+            println!("{}", minted.session.token.expose());
         }
         AdminCommand::Inventory(command) => {
             let storage = StorageConfig::load(&Env)?;

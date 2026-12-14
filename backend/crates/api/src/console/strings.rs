@@ -846,6 +846,7 @@ fn en_action_name(action: &str) -> Option<&'static str> {
         "identity.login_link.used" => "Signed in with a link",
         "identity.session.revoked" => "Signed out a device",
         "identity.agent_token.created" => "Connected a computer",
+        "identity.app_session.created" => "Signed in an app from the server",
         "space.created" => "Made a space",
         "space.renamed" => "Renamed a space",
         "space.deleted" => "Deleted a space",

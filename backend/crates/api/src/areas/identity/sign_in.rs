@@ -184,6 +184,7 @@ async fn begin(
 /// short-lived cookie that ties the callback to this browser.
 #[utoipa::path(get, path = "/auth/login", tag = tags::IDENTITY,
     operation_id = "identity_auth_login",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(LoginQuery),
     responses(
         (status = 303, description = "To Pocket ID"),
@@ -212,6 +213,7 @@ pub async fn login(
 /// app (`client=app`, the same parameters as `/auth/login`) skips the page.
 #[utoipa::path(get, path = "/invite/{code}", tag = tags::IDENTITY,
     operation_id = "identity_invite_open",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(("code" = String, Path, description = "The invite code"), LoginQuery),
     responses(
         (status = 200, description = "A newcomer's invite with Pocket ID's admin API on: the Continue page", content_type = "text/html"),
@@ -257,6 +259,7 @@ pub async fn open_invite(
 /// The post must come from the invite's own page (`Origin`).
 #[utoipa::path(post, path = "/invite/{code}", tag = tags::IDENTITY,
     operation_id = "identity_invite_confirm",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(("code" = String, Path, description = "The invite code"), LoginQuery),
     responses(
         (status = 303, description = "To Pocket ID's one-time code page, with the invite's cookie"),
@@ -312,6 +315,7 @@ fn opening<'a>(headers: &'a HeaderMap, code: &'a str, secure: bool) -> Opening<'
 /// `expired`, `sign_in_failed`, `temporarily_unavailable`.
 #[utoipa::path(get, path = "/auth/callback", tag = tags::IDENTITY,
     operation_id = "identity_auth_callback",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(CallbackQuery),
     responses(
         (status = 303, description = "Signed in (web: with the session cookie), or back to the app"),
@@ -373,6 +377,7 @@ pub async fn callback(
 /// "Sign in" button. Opening the link does not use it up (link previews).
 #[utoipa::path(get, path = "/auth/link/{code}", tag = tags::IDENTITY,
     operation_id = "identity_login_link_show",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(("code" = String, Path, description = "The login-link code")),
     responses(
         (status = 200, description = "The confirmation page", content_type = "text/html"),
@@ -415,6 +420,7 @@ pub async fn show_login_link(
 /// page (`Origin`).
 #[utoipa::path(post, path = "/auth/link/{code}", tag = tags::IDENTITY,
     operation_id = "identity_login_link_use",
+    extensions(("x-thuis-audience" = json!("browser"))),
     params(("code" = String, Path, description = "The login-link code")),
     responses(
         (status = 303, description = "Signed in: to the console, with the session cookie"),
@@ -481,6 +487,7 @@ pub struct SignOutForm {
 /// this session, removes the cookie and goes to `/`.
 #[utoipa::path(post, path = "/auth/logout", tag = tags::IDENTITY,
     operation_id = "identity_auth_logout_form",
+    extensions(("x-thuis-audience" = json!("console"))),
     security(("session_cookie" = [])),
     request_body(content = SignOutForm, content_type = "application/x-www-form-urlencoded"),
     responses(
@@ -637,6 +644,7 @@ pub struct CsrfResponse {
 /// need one (they get one anyway).
 #[utoipa::path(get, path = "/auth/csrf", tag = tags::IDENTITY,
     operation_id = "identity_auth_csrf",
+    extensions(("x-thuis-audience" = json!("console"))),
     security(("session_cookie" = []), ("bearer" = [])),
     responses(
         (status = 200, description = "The token", body = CsrfResponse),

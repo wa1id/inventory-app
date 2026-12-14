@@ -240,6 +240,7 @@ pub async fn read_all_notifications(Db(db): Db) -> ApiResult<Json<MarkedRead>> {
 /// Background jobs, newest first (admin only): `?status=failed` lists what
 /// needs attention.
 #[utoipa::path(get, path = "/jobs", tag = tags::EVENTS, operation_id = "events_jobs_list",
+    extensions(("x-thuis-audience" = json!("console"))),
     params(
         ("status" = Option<JobStatus>, Query, description = "Only jobs in this state"),
         ("kind" = Option<String>, Query, description = "Only jobs of this kind"),
@@ -266,6 +267,7 @@ pub async fn list_jobs(
 
 /// One background job (admin only).
 #[utoipa::path(get, path = "/jobs/{id}", tag = tags::EVENTS, operation_id = "events_jobs_get",
+    extensions(("x-thuis-audience" = json!("console"))),
     params(("id" = Uuid, Path, description = "Job id")),
     security(("bearer" = []), ("session_cookie" = [])),
     responses(
@@ -289,6 +291,7 @@ pub async fn get_job(
 /// Runs a failed or cancelled job again, with fresh attempts (admin only).
 #[utoipa::path(post, path = "/jobs/{id}/retry", tag = tags::EVENTS,
     operation_id = "events_jobs_retry",
+    extensions(("x-thuis-audience" = json!("console"))),
     params(("id" = Uuid, Path, description = "Job id")),
     security(("bearer" = []), ("session_cookie" = [])),
     responses(
@@ -314,6 +317,7 @@ pub async fn retry_job(
 /// Cancels a waiting job, or asks a running one to stop (admin only).
 #[utoipa::path(post, path = "/jobs/{id}/cancel", tag = tags::EVENTS,
     operation_id = "events_jobs_cancel",
+    extensions(("x-thuis-audience" = json!("console"))),
     params(("id" = Uuid, Path, description = "Job id")),
     security(("bearer" = []), ("session_cookie" = [])),
     responses(
