@@ -267,20 +267,84 @@ pub async fn create(
     Ok(fetch_row(tx, id).await?.into())
 }
 
-/// Marks an upload as belonging to a record kind (a receipt linked to a
-/// return): from now on that kind's permissions guard it too. A file that
-/// already belongs to a kind keeps it. The caller has checked its own
-/// permission and that the person may write in the file's space.
-pub async fn adopt(tx: &mut ScopedTx, id: Uuid, owner: &str) -> Result<()> {
-    sqlx::query!(
-        "UPDATE core.files SET owner_kind = $2 \
-         WHERE id = $1 AND owner_kind IS NULL AND deleted_at IS NULL",
-        id,
-        owner,
+/// Takes an upload for a record kind (a receipt linked to a return): from
+/// now on that kind's permissions guard it too, for good. Only a file made
+/// for it can be taken: one the acting person uploaded, that nothing links
+/// to yet, and that is plain (or already of `owner`, as a module's own
+/// upload is). `false` for any other file (someone else's upload, a file in
+/// use, one of another kind): it stays as it is, so a module can never take
+/// a member's file away from them. The caller has checked its own
+/// permission, the space, and that the file is not one of its own records'
+/// files already (returns: not a label's).
+///
+/// The file's row stays locked until the transaction ends, so two records
+/// cannot take the same upload at once.
+pub async fn adopt(tx: &mut ScopedTx, actor: &Actor, id: Uuid, owner: &str) -> Result<bool> {
+    let Some(file) = sqlx::query!(
+        "SELECT owner_kind, created_by FROM core.files \
+         WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+        id
     )
-    .execute(&mut **tx)
+    .fetch_optional(&mut **tx)
+    .await?
+    else {
+        return Ok(false);
+    };
+    if file.created_by != Some(actor.user_id())
+        || file.owner_kind.as_deref().is_some_and(|kind| kind != owner)
+    {
+        return Ok(false);
+    }
+    // A separate statement after the lock: it sees links committed by a
+    // transaction that held the lock first.
+    let linked = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM core.entity_links
+                WHERE deleted_at IS NULL
+                  AND ((to_kind = $2 AND to_id = $1) OR (from_kind = $2 AND from_id = $1))
+           ) AS "linked!""#,
+        id,
+        ENTITY,
+    )
+    .fetch_one(&mut **tx)
     .await?;
-    Ok(())
+    if linked {
+        return Ok(false);
+    }
+    if file.owner_kind.is_none() {
+        sqlx::query!(
+            "UPDATE core.files SET owner_kind = $2 WHERE id = $1 AND owner_kind IS NULL",
+            id,
+            owner,
+        )
+        .execute(&mut **tx)
+        .await?;
+    }
+    Ok(true)
+}
+
+/// The record kind a file belongs to, and that kind's read permission.
+pub(crate) struct Owner {
+    pub kind: String,
+    pub read_permission: Option<String>,
+}
+
+/// The owner of a live file the person can see (`None`: no such file, or a
+/// plain one). For the links API, which treats such a file as its kind's.
+pub(crate) async fn owner_of(conn: &mut sqlx::PgConnection, id: Uuid) -> Result<Option<Owner>> {
+    let row = sqlx::query!(
+        r#"SELECT f.owner_kind AS "kind!", k.read_permission AS "read_permission?"
+           FROM core.files f
+           JOIN core.entity_kinds k ON k.kind = f.owner_kind
+           WHERE f.id = $1 AND f.deleted_at IS NULL"#,
+        id
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(row.map(|r| Owner {
+        kind: r.kind,
+        read_permission: r.read_permission,
+    }))
 }
 
 /// The Rust-side check before an upload is read: the person may write in

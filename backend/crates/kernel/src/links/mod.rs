@@ -36,7 +36,11 @@
 //!
 //! The HTTP API (`/api/v1/links`) uses [`create`], [`list`] and [`delete`],
 //! which also check the kinds' `read_permission` / `write_permission` and
-//! write audit rows.
+//! write audit rows. A file that belongs to a module (`core.files.owner_kind`)
+//! counts as that kind there: the API needs the kind's read permission to
+//! show its links and never links or unlinks it (422); the module does,
+//! through its own routes. So a module can trust a link to one of its files:
+//! its own code made it.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -51,6 +55,7 @@ use crate::audit::{self, AuditEntry};
 use crate::authz;
 use crate::boot::Boot;
 use crate::error::{Error, Result};
+use crate::files;
 use crate::page::{Page, PageQuery};
 use crate::permission::is_snake_segment;
 
@@ -301,10 +306,39 @@ fn require_kind_permission(actor: &Actor, permission: Option<&String>) -> Result
     }
 }
 
+/// The API's rule for a file that belongs to a module (`owner_kind`, a
+/// return's label or receipt, an item photo): it is that kind's, so the
+/// links API neither links nor unlinks it. Its module does, through its own
+/// routes and rules (a receipt through `PUT /returns/cases/{id}/receipt`).
+/// 404 for someone who may not see the kind (as `/files` answers), 422 for
+/// the others. A plain file and every other record pass.
+async fn refuse_module_file(tx: &mut ScopedTx, actor: &Actor, end: &EntityRef) -> Result<()> {
+    if end.kind != files::ENTITY {
+        return Ok(());
+    }
+    let Some(owner) = files::owner_of(tx, end.id).await? else {
+        return Ok(());
+    };
+    if owner
+        .read_permission
+        .as_deref()
+        .is_some_and(|p| !actor.has_permission(p))
+    {
+        return Err(Error::not_found(files::ENTITY));
+    }
+    Err(Error::invalid(format!(
+        "this file belongs to {}: link or unlink it through that module",
+        owner.kind
+    )))
+}
+
 /// `POST /api/v1/links`: [`link`] plus the kinds' write permissions, a
 /// Rust-side write check on the space, and an audit row (`link.created`).
+/// A file that belongs to a module is refused ([`refuse_module_file`]).
 pub async fn create(tx: &mut ScopedTx, actor: &Actor, new: &NewLink) -> Result<(Link, bool)> {
     let (from_kind, to_kind, space_id) = resolve(tx, new).await?;
+    refuse_module_file(tx, actor, &new.from).await?;
+    refuse_module_file(tx, actor, &new.to).await?;
     require_kind_permission(actor, from_kind.write_permission.as_ref())?;
     require_kind_permission(actor, to_kind.write_permission.as_ref())?;
     let decision = authz::require(tx, actor, None, space_id, Access::Write).await?;
@@ -346,7 +380,8 @@ pub struct LinksQuery {
 
 /// `GET /api/v1/links`: the record must be visible (404) and the person must
 /// hold its kind's read permission; links whose other end needs a read
-/// permission they lack are left out.
+/// permission they lack are left out. A file that belongs to a module needs
+/// its kind's read permission, at either end (as on `/files`).
 pub async fn list(
     tx: &mut ScopedTx,
     actor: &Actor,
@@ -358,6 +393,15 @@ pub async fn list(
     if space_of(tx, &k, query.id).await?.is_none() {
         return Err(Error::not_found(query.kind.clone()));
     }
+    if query.kind == files::ENTITY
+        && let Some(owner) = files::owner_of(tx, query.id).await?
+        && owner
+            .read_permission
+            .as_deref()
+            .is_some_and(|p| !actor.has_permission(p))
+    {
+        return Err(Error::not_found(files::ENTITY));
+    }
     let permissions: Vec<String> = actor.permissions().iter().cloned().collect();
     let rows = sqlx::query_as!(
         Row,
@@ -367,9 +411,16 @@ pub async fn list(
          JOIN core.entity_kinds other \
            ON other.kind = CASE WHEN l.from_kind = $1 AND l.from_id = $2 \
                                 THEN l.to_kind ELSE l.from_kind END \
+         LEFT JOIN core.files other_file \
+           ON other.kind = 'core.file' \
+          AND other_file.id = CASE WHEN l.from_kind = $1 AND l.from_id = $2 \
+                                   THEN l.to_id ELSE l.from_id END \
+         LEFT JOIN core.entity_kinds file_owner ON file_owner.kind = other_file.owner_kind \
          WHERE l.deleted_at IS NULL \
            AND ((l.from_kind = $1 AND l.from_id = $2) OR (l.to_kind = $1 AND l.to_id = $2)) \
            AND ($3 OR other.read_permission IS NULL OR other.read_permission = ANY($4)) \
+           AND ($3 OR file_owner.read_permission IS NULL \
+                OR file_owner.read_permission = ANY($4)) \
            AND ($5::uuid IS NULL OR l.id > $5) \
          ORDER BY l.id LIMIT $6",
         query.kind,
@@ -386,7 +437,9 @@ pub async fn list(
 }
 
 /// `DELETE /api/v1/links/{id}`: the kinds' write permissions, write access to
-/// the space, and the version (`If-Match`). Audited as `link.deleted`.
+/// the space, and the version (`If-Match`). Audited as `link.deleted`. A
+/// link of a file that belongs to a module is its module's to remove
+/// ([`refuse_module_file`]).
 pub async fn delete(tx: &mut ScopedTx, actor: &Actor, id: Uuid, version: i32) -> Result<()> {
     let row = sqlx::query_as!(
         Row,
@@ -399,6 +452,8 @@ pub async fn delete(tx: &mut ScopedTx, actor: &Actor, id: Uuid, version: i32) ->
     .await?
     .ok_or_else(|| Error::not_found("link"))?;
     let link: Link = row.into();
+    refuse_module_file(tx, actor, &link.from).await?;
+    refuse_module_file(tx, actor, &link.to).await?;
     for end in [&link.from, &link.to] {
         // A kind unregistered since the link was made still unlinks.
         if let Ok(k) = kind(tx, &end.kind).await {

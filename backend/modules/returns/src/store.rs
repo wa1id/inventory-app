@@ -213,9 +213,14 @@ pub(crate) async fn case_rows(tx: &mut ScopedTx, ids: &[Uuid]) -> Result<Vec<Cas
         LEFT JOIN core.users o ON o.id = c.owner_id
         LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id
         LEFT JOIN LATERAL (
+            -- The receipt: the newest live receipt link to a live file that
+            -- belongs to returns. Only returns' own code makes those (the
+            -- links API refuses files of a module), so a link made through
+            -- POST /api/v1/links to a plain upload never shows as one.
             SELECT l.to_id AS file_id
             FROM core.entity_links l
             JOIN core.files f ON f.space_id = l.space_id AND f.id = l.to_id AND f.deleted_at IS NULL
+                             AND f.owner_kind = 'returns.case'
             WHERE l.space_id = c.space_id AND l.from_kind = 'returns.case' AND l.from_id = c.id
               AND l.to_kind = 'core.file' AND l.relation = 'receipt' AND l.deleted_at IS NULL
             ORDER BY l.created_at DESC, l.id DESC
@@ -245,6 +250,45 @@ pub(crate) async fn case_row(tx: &mut ScopedTx, id: Uuid) -> Result<CaseRow> {
         .await?
         .pop()
         .ok_or_else(|| Error::not_found("return"))
+}
+
+/// Whether `file_id` is, or was, this case's receipt (a live or removed
+/// receipt link from it).
+pub(crate) async fn was_receipt_of(
+    tx: &mut ScopedTx,
+    space_id: Uuid,
+    case_id: Uuid,
+    file_id: Uuid,
+) -> Result<bool> {
+    let found = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM core.entity_links
+                WHERE space_id = $1 AND from_kind = 'returns.case' AND from_id = $2
+                  AND to_kind = 'core.file' AND to_id = $3 AND relation = 'receipt'
+           ) AS "found!""#,
+        space_id,
+        case_id,
+        file_id,
+    )
+    .fetch_one(&mut **tx)
+    .await?;
+    Ok(found)
+}
+
+/// Whether a label (of any case, deleted or not) uses `file_id` as its file
+/// or its rendered picture: such a file is never a receipt.
+pub(crate) async fn label_uses(tx: &mut ScopedTx, space_id: Uuid, file_id: Uuid) -> Result<bool> {
+    let found = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM returns.labels
+                WHERE space_id = $1 AND (file_id = $2 OR rendered_file_id = $2)
+           ) AS "found!""#,
+        space_id,
+        file_id,
+    )
+    .fetch_one(&mut **tx)
+    .await?;
+    Ok(found)
 }
 
 /// After an update matched nothing: 412 when the case is still there (with

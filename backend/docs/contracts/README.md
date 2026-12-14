@@ -108,10 +108,22 @@ other module changes. No other builder edits `crates/kernel` or
   on top of space access, and lists only files the person may see. A
   file without an owner kind is checked on space access only. `File`
   gains `owner_kind: string|null`. Modules pass `NewFile.owner`, and
-  `files::adopt` sets the kind on a plain upload a module takes over (a
-  drop-off receipt). Files stored before 1401 get their kind from the
-  modules' migrations 3001 (item photos) and 4002 (return labels, their
-  pictures, linked receipts).
+  `files::adopt` sets the kind on an upload made for a module's record (a
+  drop-off receipt): only the acting person's own live upload, plain or
+  already of that kind, with no live links. Another member's file or one
+  in use is refused (returns: 422 `returns.receipt_in_use`) and stays as
+  it was. Files stored before 1401 get their kind from the modules'
+  migrations 3001 (item photos), 4002 (return labels, their pictures,
+  linked receipts) and 4003 (receipts removed before then that were made
+  for their case).
+* **Links and module files.** `POST/GET/DELETE /api/v1/links` treat a
+  file with an owner kind as that kind: links of such a file are listed
+  only for a person with the owner's read permission (otherwise 404, and
+  they are left out of other entities' lists); the API never links or
+  unlinks such a file (422 `invalid`, "link or unlink it through that
+  module"), so a receipt is set and removed through returns only. A
+  `receipt` link made here to a plain upload is not a receipt: returns
+  shows only a linked file it owns.
 
 ## Event types (SSE and subscriptions)
 

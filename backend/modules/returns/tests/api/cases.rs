@@ -850,6 +850,163 @@ async fn a_drop_off_receipt_is_a_linked_file() {
     assert_eq!(file.status, StatusCode::OK);
 }
 
+/// A receipt is made for its return: the person's own new upload. Another
+/// member's file, a label file or a file in use is refused and stays as it
+/// was (its uploader keeps seeing and changing it). A purged case takes its
+/// receipt with it and nothing else, not even a label file that was linked
+/// as a receipt before this rule.
+#[tokio::test]
+async fn only_an_upload_made_for_it_becomes_a_receipt() {
+    let h = household().await;
+    let app = &h.app;
+    let labelled = imported(app, &h.editor_token, h.home, "kept-label").await;
+    let label_file: Uuid = labelled["label"]["file_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let id = case_id(&made);
+    let upload = |token: String, name: &'static str, bytes: Vec<u8>| async move {
+        let r = app.upload(&token, h.home, Some(name), &bytes).await;
+        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
+        r.value()["id"].as_str().unwrap().parse::<Uuid>().unwrap()
+    };
+    let editor = h.editor_token.as_str();
+    let set = |case: Uuid, file: Uuid| async move {
+        app.send(
+            Method::PUT,
+            &api(&format!("/cases/{case}/receipt")),
+            Some(editor),
+            Some(&json!({ "file_id": file })),
+        )
+        .await
+    };
+    let in_use = |r: &thuis_testkit::TestResponse| {
+        assert_problem(r, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+        assert_eq!(
+            r.value()["reason"],
+            "returns.receipt_in_use",
+            "{}",
+            r.text()
+        );
+    };
+
+    // Erin (no returns permissions) shares a warranty in Home; Partner
+    // picks it by mistake.
+    let warranty = upload(
+        h.plain_token.clone(),
+        "warranty-tv.pdf",
+        samples::pdf("warranty"),
+    )
+    .await;
+    in_use(&set(id, warranty).await);
+    let hers = app
+        .get_as(&format!("/api/v1/files/{warranty}"), &h.plain_token)
+        .await;
+    assert_eq!(hers.status, StatusCode::OK, "{}", hers.text());
+    assert!(hers.value()["owner_kind"].is_null());
+    let renamed = app
+        .send_if_match(
+            Method::PATCH,
+            &format!("/api/v1/files/{warranty}"),
+            &h.plain_token,
+            1,
+            Some(&json!({ "name": "warranty-tv-2026.pdf" })),
+        )
+        .await;
+    assert_eq!(renamed.status, StatusCode::OK, "{}", renamed.text());
+    // Another case's label file is no receipt.
+    in_use(&set(id, label_file).await);
+    // Nor is an upload that something else already uses.
+    let used = upload(h.editor_token.clone(), "used.png", samples::png(39, 60)).await;
+    let page = upload(h.editor_token.clone(), "page.png", samples::png(38, 60)).await;
+    let linked = app
+        .send(
+            Method::POST,
+            "/api/v1/links",
+            Some(&h.editor_token),
+            Some(&json!({
+                "from": { "kind": "core.file", "id": page },
+                "to": { "kind": "core.file", "id": used },
+                "relation": "copy",
+            })),
+        )
+        .await;
+    assert_eq!(linked.status, StatusCode::CREATED, "{}", linked.text());
+    in_use(&set(id, used).await);
+    assert!(get_case(&h, &h.editor_token, id).await["case"]["receipt_file_id"].is_null());
+
+    // Partner's own new upload is taken; setting it again is fine, and so
+    // is putting it back after removing it.
+    let receipt = upload(h.editor_token.clone(), "receipt.png", samples::png(40, 60)).await;
+    for _ in 0..2 {
+        let r = set(id, receipt).await;
+        assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+        assert_eq!(r.value()["case"]["receipt_file_id"], json!(receipt));
+    }
+    let removed = app
+        .send(
+            Method::DELETE,
+            &api(&format!("/cases/{id}/receipt")),
+            Some(&h.editor_token),
+            None::<&()>,
+        )
+        .await;
+    assert_eq!(removed.status, StatusCode::NO_CONTENT);
+    let back = set(id, receipt).await;
+    assert_eq!(back.status, StatusCode::OK, "{}", back.text());
+    // It is this case's: not another one's.
+    let other = case_id(&created(app, &h.editor_token, h.home, json!({})).await);
+    in_use(&set(other, receipt).await);
+
+    // Before this rule a label file could be linked as a receipt: make
+    // such a link the old way, then purge the case.
+    let db = app.db.scoped(h.editor.id, false);
+    let mut tx = db.begin().await.unwrap();
+    thuis_kernel::links::link(
+        &mut tx,
+        &thuis_kernel::links::NewLink {
+            from: thuis_kernel::links::EntityRef::new("returns.case", id),
+            to: thuis_kernel::links::EntityRef::new("core.file", label_file),
+            relation: "receipt".into(),
+        },
+    )
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    let detail = get_case(&h, &h.editor_token, id).await;
+    let deleted = act(
+        app,
+        &h.editor_token,
+        Method::DELETE,
+        &format!("/cases/{id}"),
+        version(&detail),
+        None,
+    )
+    .await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    sqlx::query("UPDATE returns.cases SET deleted_at = now() - interval '31 days' WHERE id = $1")
+        .bind(id)
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    thuis_kernel::jobs::purge_soft_deleted(app.db.database(), thuis_kernel::jobs::RETENTION)
+        .await
+        .unwrap();
+    let gone = |file: Uuid| async move {
+        sqlx::query_scalar::<_, bool>("SELECT deleted_at IS NOT NULL FROM core.files WHERE id = $1")
+            .bind(file)
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap()
+    };
+    assert!(gone(receipt).await, "the receipt goes with its case");
+    assert!(!gone(warranty).await, "Erin's file stays");
+    assert!(!gone(label_file).await, "the other case's label stays");
+    assert!(!gone(used).await);
+}
+
 #[tokio::test]
 async fn deleted_cases_disappear_and_come_back() {
     let h = household().await;

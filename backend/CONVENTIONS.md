@@ -1148,21 +1148,32 @@ How to use the platform from another area or a module:
   with a composite foreign key `(space_id, file_id)`. Serve it through
   `/api/v1/files/{id}/content`; never build paths yourself. **A file that
   belongs to your records** names their kind: `NewFile { owner:
-  Some("returns.case"), .. }`, or `files::adopt(&mut tx, file_id,
-  "returns.case")` for a plain upload you take over (a receipt). The
+  Some("returns.case"), .. }`, or `files::adopt(&mut tx, &actor, file_id,
+  "returns.case")` for an upload made for your record (a receipt): it
+  takes only the acting person's own live upload that is plain (or
+  already of that kind) and has no live links, and returns `false`
+  otherwise. Refuse then (returns: 422 `returns.receipt_in_use`); never
+  take over another member's file or one in use, and never trust a link
+  alone to say a file is yours: check `owner_kind`. The
   `/files` routes then require that kind's read permission to list or
   download it and its write permission to rename or delete it, so a
   member without `returns.read` cannot fetch a return label through
-  `/files`. `owner_kind` never changes once set (a trigger). Code that
+  `/files`. `owner_kind` never changes once set (a trigger). The generic
+  `/api/v1/links` API treats such a file as your kind: it hides its links
+  from members without your read permission and never links or unlinks
+  it (422; your module does that with `links::link`). Code that
   shows a file to a person outside your module's checks uses
   `files::get_visible`. Files your module stored before it named their
-  kind get it from a migration of yours (inventory 3001, returns 4002:
-  temporary `TO thuis_owner` policies, the `UPDATE`, then `DROP POLICY`,
-  all in the migration's transaction).
+  kind get it from a migration of yours (inventory 3001, returns 4002 and
+  4003: temporary `TO thuis_owner` policies, the `UPDATE`, then `DROP
+  POLICY`, all in the migration's transaction).
 * **Purge and files.** The 30-day purge deletes rows, not blobs; when your
   records own files, release them in an `AFTER DELETE` trigger of your own
   (soft-delete the `core.files` rows nothing else uses), as returns does
-  in migration 4001, so the files area purges them in turn.
+  (migration 4001, narrowed in 4003), so the files area purges them in
+  turn. Release only files linked with your own relation, and skip any
+  your other records or a live link still use: a link alone does not make
+  a file yours.
 * **Make your records linkable**: in your own migration,
   `INSERT INTO core.entity_kinds (kind, table_name, read_permission, write_permission) VALUES ('returns.case', 'returns.cases', 'returns.read', 'returns.write');`.
   Then `links::link(&mut tx, &NewLink { from, to, relation })`,
@@ -1310,7 +1321,13 @@ How to use the platform from another area or a module:
     x`, so the next sync gets it; duplicates are harmless.
   * Imports share `import::apply` (one transaction, ids kept, the later
     `updated_at` wins, never overwrite a newer change, a re-run changes
-    nothing). The CLI acts as the system identity (`db.scoped(acting::
+    nothing). A row's time up to five minutes ahead (`CLOCK_SKEW`) is
+    stored as given, on update too, and inventory tables keep `updated_at`
+    from going back (`inventory.touch_versioned`, migration 3002, instead
+    of `core.touch_versioned`): so the stored time is never below the
+    bundle's and a re-run finds nothing newer. A new inventory table uses
+    `inventory.touch_versioned` for its `_touch` trigger. The CLI acts as
+    the system identity (`db.scoped(acting::
     system())`) with `Decision::AllowedViaAdmin`; the household SQLite is
     copied (with its WAL) to the file store's `tmp/` and the copy opened
     read-only (`rusqlite` 0.43, `bundled`: its `libsqlite3-sys` must be
@@ -1402,8 +1419,14 @@ How to use the platform from another area or a module:
     workers at once (a semaphore; waiting is not timed), 20 s each (then
     `SIGKILL`, `RenderError::Timeout`). The worker runs before any tokio
     runtime or logging starts (`main` is synchronous for it), with an
-    empty environment and `/` as its directory. PNG and JPEG are decoded in the server with `image` (size
-    and allocation limits) on a blocking thread, under the same semaphore.
+    empty environment and `/` as its directory. Of a PNG or JPEG the
+    server reads only the header (`raster::image_size`: size limits and
+    the 256 MiB decoding budget, a progressive JPEG's coefficients
+    included); the pixels are decoded in the worker too (no pdfium).
+    Work there must fit 512 MiB beside a full decode: never a second
+    full-size copy (shrink or make gray first, turn upright after: see
+    `raster.rs`). A worker that runs out of memory anyway is
+    `PageTooLarge` (422), not `Internal`.
   * **Sandbox.** The worker sets `RLIMIT_AS` 512 MiB, `RLIMIT_CORE` 0,
     `RLIMIT_FSIZE` 0, `RLIMIT_CPU` 60 s, `PR_SET_PDEATHSIG` `SIGKILL` and
     `oom_score_adj` 1000 (the OOM killer takes a worker before the
@@ -1516,7 +1539,11 @@ How to use the platform from another area or a module:
     `cases.label_id` is `SET NULL`. Timeline and reminder rows are written
     once: no UPDATE or DELETE grant to people. Entity kind `returns.case`
     (`core.entity_kinds`), so a drop-off receipt is a `core.entity_links`
-    row (`returns.case` → `core.file`, relation `receipt`).
+    row (`returns.case` → `core.file`, relation `receipt`) to a file of
+    `owner_kind 'returns.case'`: only the person's own unused upload is
+    adopted (`files::adopt`; else 422 `returns.receipt_in_use`), and the
+    case shows only a receipt link whose file returns owns (the generic
+    links API can neither make nor remove one).
   * The state machine lives in `rules.rs` (pure, unit-tested): `check`
     refuses a transition with 409, a sentence and a reason; `actions`
     lists what is allowed (`ReturnsCase.actions`, so apps and console

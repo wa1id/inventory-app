@@ -605,7 +605,23 @@ links the case to the file: `links::link(tx, &NewLink { from:
 "receipt" })`, replacing an earlier receipt link. `PUT /receipt` sets or
 replaces the link later; `DELETE /receipt` removes the link (the file
 stays). Neither takes `If-Match`: a link is replaced, not edited, and the
-case row does not change. `receipt_file_id` in the case comes from `links::links_of`.
+case row does not change.
+
+**A receipt is made for its return.** The file must be the person's own
+upload that nothing uses yet (no live link at either end, no label's
+file): it then becomes returns' (`owner_kind "returns.case"`,
+`files::adopt`), visible only with `returns.read`. Another member's file,
+a label file or a file already in use is refused with 422
+`returns.receipt_in_use` and stays exactly as it was (its uploader keeps
+it). Sending this case's own receipt again (also after `DELETE /receipt`)
+is fine; another case's receipt is refused. So the apps upload a new file
+for each receipt, right before `PUT /receipt` or the drop-off.
+
+`receipt_file_id` in the case is the live `receipt` link's file **that
+belongs to returns**: a `receipt` link made through the generic
+`/api/v1/links` API to a plain upload does not count (and that API never
+links or unlinks a file of returns: contracts README, "Links and module
+files").
 
 ### Refund, dispute, cancel
 
@@ -637,6 +653,7 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.owner_invalid`, `returns.personal_owner`, `returns.owner_admin_only` | 422 | `field` | `owner_id` rules |
 | `returns.not_dropped_off`, `returns.not_refunded` | 422 | `field` | correcting a day the case does not have |
 | `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` | the receipt file |
+| `returns.receipt_in_use` | 422 | `field` | the receipt is not a new upload of the person's own (another member's file, a label file, a file linked to something, another case's receipt) |
 | `returns.shop_exists` | 409 | | a shop of that name in the space |
 | `returns.template_needs_shop` | 422 | `field` | `replace_shop_positions` without a shop |
 | `returns.already_refunded`, `returns.already_dropped_off`, `returns.already_disputed`, `returns.drop_off_first`, `returns.cancelled`, `returns.still_open`, `returns.not_allowed` | 409 | | the state machine |
@@ -648,7 +665,7 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.file_empty`, `returns.file_name_invalid`, `returns.upload_interrupted` | 422 | | the upload |
 | `returns.file_too_large` | 413 | | over 20 MB |
 | `returns.file_type` | 415 | | not PDF, PNG or JPEG |
-| `returns.file_encrypted`, `returns.file_unreadable`, `returns.too_many_pages` (`pages`, `max`), `returns.page_too_large`, `returns.no_such_page`, `returns.frame_invalid`, `returns.preview_size` (`min`, `max`) | 422 | | the file or the frame |
+| `returns.file_encrypted`, `returns.file_unreadable`, `returns.too_many_pages` (`pages`, `max`), `returns.page_too_large`, `returns.no_such_page`, `returns.frame_invalid`, `returns.preview_size` (`min`, `max`) | 422 | | the file or the frame (`page_too_large` also: a picture whose decoding needs more than 256 MiB, refused at import; a page that needs more memory than a render may use) |
 | `returns.render_timeout`, `returns.render_busy`, `returns.render_unavailable` | 503 | | the renderer (render.md, Errors) |
 
 Kernel refusals (403 permission, 404, 412, 428) carry no reason yet: the
@@ -658,7 +675,8 @@ apps use `code`.
 
 A return's files (the label file, its rendered PNG, a linked receipt) carry
 `owner_kind "returns.case"` (kernel migration 1401; files stored earlier
-get it from migration 4002), so the platform `/files` routes ask for
+get it from migration 4002, and receipts removed before then that were the
+linking person's own unused upload from 4003), so the platform `/files` routes ask for
 `returns.read` to list or download them and `returns.write` to rename or
 delete them, on top of space access. A member without returns
 permissions cannot fetch a label through `/files`.
@@ -666,11 +684,12 @@ permissions cannot fetch a label through `/files`.
 ## Purge
 
 The kernel's 30-day purge deletes soft-deleted cases (and their labels and
-prints with them). Migration 4001 releases their files on the way: the
-label file and its rendered PNG (when no other label uses them) and a
-receipt that belongs to returns (`owner_kind "returns.case"`, linked to
-nothing else) are soft-deleted then, and the files purge removes them 30
-days later. A soft-deleted case keeps everything, for a restore.
+prints with them). Migration 4001 (narrowed in 4003) releases their files
+on the way: the label file and its rendered PNG (when no other label uses
+them) and a file linked to the case as its `receipt` that belongs to
+returns (`owner_kind "returns.case"`, no other live link at either end,
+no label's file) are soft-deleted then, and the files purge removes them
+30 days later. A soft-deleted case keeps everything, for a restore.
 
 ## Audit actions and console words
 

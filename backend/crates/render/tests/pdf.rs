@@ -556,14 +556,16 @@ async fn a_crashing_worker_is_an_internal_error() {
     );
 }
 
+/// A worker that runs out of its memory dies, and the document is too large
+/// to render here: a typed error (422), not a server fault (500).
 #[tokio::test]
-async fn a_worker_over_its_memory_limit_is_an_internal_error() {
+async fn a_worker_over_its_memory_limit_is_too_large() {
     let mut config =
         thuis_render::PdfiumConfig::new(any_file(), support::worker(&["--test-alloc"]));
     config.memory_limit_bytes = 64 * 1024 * 1024;
     let renderer = thuis_render::PdfiumRenderer::new(config);
     let err = renderer.inspect(&a_pdf()).await.unwrap_err();
-    assert!(matches!(err, RenderError::Internal(_)), "{err:?}");
+    assert!(matches!(err, RenderError::PageTooLarge(_)), "{err:?}");
 }
 
 #[tokio::test]

@@ -996,6 +996,188 @@ async fn return_files_follow_the_returns_permissions() {
     assert!(seen.value()["owner_kind"].is_null());
 }
 
+/// The links API makes no receipts and takes none away. A `receipt` link
+/// it makes from a case to a plain upload is not the case's receipt: the
+/// file stays a plain file of the space, and returns does not show it. A
+/// file that belongs to returns is never linked or unlinked there, and its
+/// links stay hidden from members without `returns.read`.
+#[tokio::test]
+async fn the_links_api_makes_no_receipts() {
+    let h = household().await;
+    let app = &h.app;
+    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let case = case_id(&made);
+    let upload = |token: String, name: &'static str, width: u32| async move {
+        let r = app
+            .upload(&token, h.home, Some(name), &samples::png(width, 60))
+            .await;
+        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
+        r.value()["id"].as_str().unwrap().parse::<Uuid>().unwrap()
+    };
+    let link = |token: String, from: Value, to: Value| async move {
+        app.send(
+            Method::POST,
+            "/api/v1/links",
+            Some(&token),
+            Some(&json!({ "from": from, "to": to, "relation": "receipt" })),
+        )
+        .await
+    };
+    let case_ref = json!({ "kind": "returns.case", "id": case });
+    let file_ref = |id: Uuid| json!({ "kind": "core.file", "id": id });
+    let editor = h.editor_token.as_str();
+    let receipt_of = |id: Uuid| async move {
+        let r = app.get_as(&api(&format!("/cases/{id}")), editor).await;
+        assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+        r.value()["case"]["receipt_file_id"].clone()
+    };
+
+    // Partner uploads a photo and links it as the receipt through the
+    // links API (the earlier way round the module).
+    let plain = upload(h.editor_token.clone(), "receipt.jpg", 40).await;
+    let linked = link(h.editor_token.clone(), case_ref.clone(), file_ref(plain)).await;
+    assert_eq!(linked.status, StatusCode::CREATED, "{}", linked.text());
+    assert!(receipt_of(case).await.is_null(), "not the case's receipt");
+    let file = app
+        .get_as(&format!("/api/v1/files/{plain}"), &h.plain_token)
+        .await;
+    assert_eq!(file.status, StatusCode::OK, "{}", file.text());
+    assert!(file.value()["owner_kind"].is_null(), "still a plain file");
+
+    // The receipt set through returns belongs to returns.
+    let real = upload(h.editor_token.clone(), "receipt.png", 41).await;
+    let set = app
+        .send(
+            Method::PUT,
+            &api(&format!("/cases/{case}/receipt")),
+            Some(&h.editor_token),
+            Some(&json!({ "file_id": real })),
+        )
+        .await;
+    assert_eq!(set.status, StatusCode::OK, "{}", set.text());
+    assert_eq!(receipt_of(case).await, json!(real));
+    let hidden = app
+        .get_as(&format!("/api/v1/files/{real}"), &h.plain_token)
+        .await;
+    assert_eq!(hidden.status, StatusCode::NOT_FOUND, "{}", hidden.text());
+
+    // The links API neither links it to another case nor unlinks it.
+    let other = case_id(&created(app, &h.editor_token, h.home, json!({})).await);
+    let again = link(
+        h.editor_token.clone(),
+        json!({ "kind": "returns.case", "id": other }),
+        file_ref(real),
+    )
+    .await;
+    assert_problem(&again, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert!(receipt_of(other).await.is_null());
+    let links = app
+        .get_as(
+            &format!("/api/v1/links?kind=core.file&id={real}"),
+            &h.editor_token,
+        )
+        .await;
+    assert_eq!(links.status, StatusCode::OK, "{}", links.text());
+    let items = links.value()["items"].as_array().unwrap().clone();
+    assert_eq!(items.len(), 1, "{items:?}");
+    let unlinked = app
+        .send_if_match(
+            Method::DELETE,
+            &format!("/api/v1/links/{}", items[0]["id"].as_str().unwrap()),
+            &h.editor_token,
+            1,
+            None,
+        )
+        .await;
+    assert_problem(&unlinked, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert_eq!(receipt_of(case).await, json!(real));
+
+    // A member without returns permissions cannot see it there either.
+    let listed = app
+        .get_as(
+            &format!("/api/v1/links?kind=core.file&id={real}"),
+            &h.plain_token,
+        )
+        .await;
+    assert_problem(&listed, StatusCode::NOT_FOUND, "not_found");
+    let mine = upload(h.plain_token.clone(), "notes.png", 42).await;
+    let reached = link(h.plain_token.clone(), file_ref(mine), file_ref(real)).await;
+    assert_problem(&reached, StatusCode::NOT_FOUND, "not_found");
+}
+
+/// Receipts replaced or removed before migration 1401 stayed plain files;
+/// migration 4003 gives `returns.case` to those made for their return (the
+/// linking person's own upload, used by nothing else), as a receipt
+/// replaced since keeps it. Another member's file that was linked once
+/// stays theirs.
+#[tokio::test]
+async fn receipts_removed_before_the_owner_kind_get_it() {
+    let h = household().await;
+    let app = &h.app;
+    let case = case_id(&created(app, &h.editor_token, h.home, json!({})).await);
+    let upload = |token: String, name: &'static str, width: u32| async move {
+        let r = app
+            .upload(&token, h.home, Some(name), &samples::png(width, 60))
+            .await;
+        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
+        r.value()["id"].as_str().unwrap().parse::<Uuid>().unwrap()
+    };
+    let own = upload(h.editor_token.clone(), "receipt.png", 40).await;
+    let erins = upload(h.plain_token.clone(), "warranty.png", 41).await;
+    let unrelated = upload(h.editor_token.clone(), "notes.png", 42).await;
+    // As linked and removed before 1401 (when any visible file could be a
+    // receipt): both were the case's receipt once.
+    let db = app.db.scoped(h.editor.id, false);
+    let mut tx = db.begin().await.unwrap();
+    for file in [own, erins] {
+        let (link, _) = thuis_kernel::links::link(
+            &mut tx,
+            &thuis_kernel::links::NewLink {
+                from: thuis_kernel::links::EntityRef::new("returns.case", case),
+                to: thuis_kernel::links::EntityRef::new("core.file", file),
+                relation: "receipt".into(),
+            },
+        )
+        .await
+        .unwrap();
+        thuis_kernel::links::unlink(&mut tx, link.id).await.unwrap();
+    }
+    tx.commit().await.unwrap();
+    let kind = |file: Uuid| async move {
+        sqlx::query_scalar::<_, Option<String>>("SELECT owner_kind FROM core.files WHERE id = $1")
+            .bind(file)
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap()
+    };
+    assert_eq!(kind(own).await, None);
+    // The migration, as the runner runs it.
+    let mut owner = app.db.owner_connection().await;
+    sqlx::raw_sql(include_str!(
+        "../../migrations/4003_returns_receipts_made_for_the_case.sql"
+    ))
+    .execute(&mut owner)
+    .await
+    .unwrap();
+    assert_eq!(kind(own).await.as_deref(), Some("returns.case"));
+    assert_eq!(
+        kind(erins).await,
+        None,
+        "another member's file stays theirs"
+    );
+    assert_eq!(kind(unrelated).await, None, "a plain upload stays plain");
+    let hidden = app
+        .get_as(&format!("/api/v1/files/{own}"), &h.plain_token)
+        .await;
+    assert_eq!(hidden.status, StatusCode::NOT_FOUND, "{}", hidden.text());
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM pg_policies WHERE policyname LIKE '%backfill%'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
+}
+
 /// Label files stored before migration 1401 named no owner kind; migration
 /// 4002 gives them `returns.case`, so the `/files` checks cover them too. An
 /// unrelated upload stays plain.

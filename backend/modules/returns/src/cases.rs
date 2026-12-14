@@ -930,8 +930,13 @@ async fn finish_action(
 
 /// Links the case to its drop-off receipt, replacing an earlier one. The
 /// file must be a photo or PDF of the same space that the person can see
-/// (422 otherwise). From then on the file belongs to returns: only people
-/// with `returns.read` see it through `/api/v1/files` (`files::adopt`).
+/// (422 otherwise), and made for this: the person's own upload that nothing
+/// uses yet (`files::adopt`), or a receipt this case had before. Another
+/// member's file, a label file, or one linked elsewhere is refused
+/// (`returns.receipt_in_use`), so linking never takes a file away from the
+/// person who uploaded it. From then on the file belongs to returns: only
+/// people with `returns.read` see it through `/api/v1/files`, and it goes
+/// when the case is purged.
 pub(crate) async fn link_receipt(
     tx: &mut ScopedTx,
     actor: &Actor,
@@ -964,6 +969,19 @@ pub(crate) async fn link_receipt(
             "the receipt must be a photo or a PDF",
         ));
     }
+    let ours = file.owner_kind.as_deref() == Some(CASE)
+        && store::was_receipt_of(tx, space_id, case_id, file_id).await?;
+    if !ours
+        && (store::label_uses(tx, space_id, file_id).await?
+            || !files::adopt(tx, actor, file_id, CASE).await?)
+    {
+        return Err(errors::invalid(
+            "returns.receipt_in_use",
+            "receipt_file_id",
+            "the receipt must be a photo or PDF you uploaded for this return, \
+             not someone else's file or one that is already in use",
+        ));
+    }
     let case = EntityRef::new(CASE, case_id);
     let target = EntityRef::new(files::ENTITY, file_id);
     for link in links::links_of(tx, &case).await? {
@@ -980,7 +998,6 @@ pub(crate) async fn link_receipt(
         },
     )
     .await?;
-    files::adopt(tx, file_id, CASE).await?;
     Ok(())
 }
 
@@ -1361,14 +1378,9 @@ pub async fn receipt(
     case_id: Uuid,
 ) -> Result<Option<(files::FileRecord, Option<bytes::Bytes>)>> {
     let mut tx = db.begin().await?;
-    authorized(&mut tx, actor, case_id, READ, Access::Read).await?;
-    let case = EntityRef::new(CASE, case_id);
-    let file_id = links::links_of(&mut tx, &case)
-        .await?
-        .into_iter()
-        .find(|l| l.relation == RECEIPT && l.from == case && l.to.kind == files::ENTITY)
-        .map(|l| l.to.id);
-    let Some(file_id) = file_id else {
+    let (row, _) = authorized(&mut tx, actor, case_id, READ, Access::Read).await?;
+    // The same receipt as the case's `receipt_file_id` (`store::case_rows`).
+    let Some(file_id) = row.receipt_file_id else {
         tx.commit().await?;
         return Ok(None);
     };
@@ -1693,7 +1705,7 @@ pub async fn case_reopen(
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No returns.write, or not an editor", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such case", body = Problem, content_type = "application/problem+json"),
-        (status = 422, description = "Not a photo or PDF of this space", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "Not a photo or PDF of this space, or not a new upload of yours (`returns.receipt_in_use`)", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn case_receipt_set(
     State(state): State<AppState>,

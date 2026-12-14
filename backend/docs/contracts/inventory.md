@@ -82,7 +82,9 @@ BEGIN
     RETURN NEW;
 END $$;
 
-CREATE TRIGGER <t>_touch      BEFORE UPDATE           ON inventory.<t> FOR EACH ROW EXECUTE FUNCTION core.touch_versioned();
+-- inventory.touch_versioned (migration 3002; 3000 used core.touch_versioned):
+-- updated_at := greatest(now(), NEW.updated_at), never back; version + 1.
+CREATE TRIGGER <t>_touch      BEFORE UPDATE           ON inventory.<t> FOR EACH ROW EXECUTE FUNCTION inventory.touch_versioned();
 CREATE TRIGGER <t>_created_by BEFORE INSERT OR UPDATE ON inventory.<t> FOR EACH ROW EXECUTE FUNCTION core.stamp_created_by();
 CREATE TRIGGER <t>_sync       BEFORE INSERT OR UPDATE ON inventory.<t> FOR EACH ROW EXECUTE FUNCTION inventory.stamp_sync_xid();
 CREATE INDEX <t>_sync ON inventory.<t> (space_id, sync_xid);
@@ -277,8 +279,9 @@ and the native app, versions 1-7):
   **in another space** (visible or not) is skipped and reported
   (`elsewhere`), as are its children. New rows get `uuidv7()`.
 * Times: milliseconds since the epoch become `timestamptz`; `created_at`
-  and `updated_at` are kept on insert (the touch trigger only fires on
-  update).
+  and `updated_at` are kept on insert, and `updated_at` on update (the
+  touch trigger keeps the later of it and now); at most 5 minutes ahead
+  of the server ("Rules for every row").
 * Text is trimmed and cut to the column limits; a row that still breaks a
   rule (an empty name) is skipped with reason `invalid`.
 
@@ -764,11 +767,12 @@ For an incoming row with id `I` and target space `T`:
 
 | Situation | Outcome |
 |---|---|
-| an incoming `created_at`/`updated_at` more than 5 minutes after the server's now (a phone clock that ran ahead) | taken as now: a new row is inserted with the server's time; for an existing row it is never "later" (`unchanged`, or `skipped` `deleted`), so a re-run cannot win again and again |
+| an incoming `created_at`/`updated_at` up to 5 minutes after the server's now (a phone clock a little ahead) | believed and stored as given, on insert and on update, so a re-run finds the stored row not older than the bundle's |
+| an incoming `created_at`/`updated_at` more than 5 minutes after the server's now (a phone clock that ran far ahead) | not believed: a new row is inserted with now + 5 minutes; for an existing row it is never "later" (`unchanged`, or `skipped` `deleted`), so a re-run cannot win again and again |
 | `I` is new | insert with `I`, the bundle's `created_at`/`updated_at` (`created`) |
-| `I` is live in `T` and the incoming `updated_at` is later than the stored one | update the fields, `version` + 1 (`updated`); a container whose `place_id` changed moves within `T` |
+| `I` is live in `T` and the incoming `updated_at` is later than the stored one | update the fields, `updated_at` to the later of the incoming one and now, `version` + 1 (`updated`); a container whose `place_id` changed moves within `T` |
 | `I` is live in `T`, incoming not later | nothing (`unchanged`) |
-| `I` is soft-deleted in `T` and the incoming `updated_at` is later than `deleted_at` | restore and update (`restored`) |
+| `I` is soft-deleted in `T` and the incoming `updated_at` is later than both its `deleted_at` and its `updated_at` | restore and update (`restored`) |
 | `I` is soft-deleted in `T`, incoming not later | stays deleted (`skipped`, reason `deleted`) |
 | `I` exists in another space | `skipped`, reason `elsewhere`; children of it too (`parent_missing`) |
 | the parent was skipped or is missing | `skipped`, `parent_missing` |
@@ -780,8 +784,13 @@ For an incoming row with id `I` and target space `T`:
 This is today's conflict rule (`src/core/conflict.ts`: the row with the
 later `updatedAt` wins, a stale write is refused) applied per row: an
 import never overwrites a newer server change, and a re-run changes
-nothing (rows it inserted carry the bundle's `updated_at`; rows it updated
-carry a later server time). The whole import is **one transaction** (`SET
+nothing (rows it inserted carry the bundle's `updated_at`, rows it updated
+the later of that and the server's time; never more than 5 minutes
+ahead). On inventory tables `updated_at` never goes back
+(migration 3002: every write stores the later of now and the row's
+`updated_at`), so an edit made here after an import from a clock a few
+minutes ahead still counts as newer, and a re-run does not undo it. The
+whole import is **one transaction** (`SET
 CONSTRAINTS ALL DEFERRED`) of at most **20 000 rows**: all or nothing. Tags
 map by `normalized_name` to an existing live tag in `T`, else are inserted
 with their id. Photos are inserted without bytes; their content follows

@@ -281,6 +281,150 @@ async fn pictures_are_decoded_in_the_worker() {
     );
 }
 
+/// The largest pictures the header check lets through fit the worker's
+/// memory (the production limit) at the largest preview size and as a
+/// label, also when stored on their side: shrunk or made gray before they
+/// are turned, never copied at full size.
+#[tokio::test]
+async fn the_largest_pictures_fit_the_worker() {
+    // Debug builds decode slowly; the memory limit is the production one.
+    let renderer = support::renderer_with(
+        "/nonexistent/libpdfium.so".into(),
+        &[],
+        Duration::from_secs(180),
+    );
+    // A nearly blank 16-bit RGBA scan of 5792 x 5792, all the decoding
+    // budget (256 MiB), stored on its side (EXIF orientation 6): turning
+    // it at full size would take another 256 MiB.
+    let sideways = Document::new(blank_png(5792, 5792, 16, Some(6)), MediaType::Png).unwrap();
+    let inspection = renderer.inspect(&sideways).await.unwrap();
+    let preview = renderer.page_preview(&sideways, 0, 2048).await.unwrap();
+    assert_eq!((preview.width_px, preview.height_px), (2048, 2048));
+    let crop = Crop::fit(0, inspection.pages[0].size, Rotation::Upright);
+    let label = renderer.render_label(&sideways, &crop).await.unwrap();
+    assert!(label.packed().iter().all(|b| *b == 0), "blank is white");
+    // 50 MP of 8-bit RGBA (200 MB decoded; a float resize of it at full
+    // size would take another 232 MB).
+    let largest = Document::new(blank_png(7071, 7071, 8, None), MediaType::Png).unwrap();
+    let preview = renderer.page_preview(&largest, 0, 2048).await.unwrap();
+    assert_eq!((preview.width_px, preview.height_px), (2048, 2048));
+    // Beyond the decoding budget (16-bit RGBA, 6000 x 6000 is 288 MB): too
+    // large from the header, before any worker.
+    let over = Document::new(blank_png(6000, 6000, 16, None), MediaType::Png).unwrap();
+    assert!(matches!(
+        renderer.inspect(&over).await,
+        Err(RenderError::PageTooLarge(_))
+    ));
+}
+
+/// A PNG of transparent black RGBA pixels (`bits` 8 or 16 a channel),
+/// optionally with an EXIF orientation, written by hand: one fixed-Huffman
+/// deflate block of runs, so even 256 MiB of pixels take a moment to make.
+fn blank_png(width: u32, height: u32, bits: u8, orientation: Option<u16>) -> Bytes {
+    let row = 1 + u64::from(width) * 4 * u64::from(bits / 8);
+    let raw = row * u64::from(height);
+    let mut bits_out = BitWriter::default();
+    // BFINAL, BTYPE 01 (fixed Huffman codes).
+    bits_out.put(1, 1);
+    bits_out.put(1, 2);
+    // A literal 0, then copies of it: length 258 (code 285), distance 1
+    // (code 0); the rest as literals; end of block (256).
+    bits_out.code(0x30, 8);
+    let mut left = raw - 1;
+    while left >= 258 {
+        bits_out.code(0xC5, 8);
+        bits_out.code(0, 5);
+        left -= 258;
+    }
+    for _ in 0..left {
+        bits_out.code(0x30, 8);
+    }
+    bits_out.code(0, 7);
+    let mut zlib = vec![0x78, 0x01];
+    zlib.extend(bits_out.finish());
+    // Adler-32 of zeros: a = 1, b = the count.
+    let adler = (((raw % 65_521) as u32) << 16) | 1;
+    zlib.extend(adler.to_be_bytes());
+
+    let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+    let mut header = Vec::new();
+    header.extend(width.to_be_bytes());
+    header.extend(height.to_be_bytes());
+    header.extend([bits, 6, 0, 0, 0]);
+    chunk(&mut png, b"IHDR", &header);
+    if let Some(orientation) = orientation {
+        // A big-endian TIFF block with one entry: Orientation (SHORT).
+        let mut exif =
+            b"MM\x00\x2a\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01".to_vec();
+        exif.extend(orientation.to_be_bytes());
+        exif.extend([0, 0, 0, 0, 0, 0]);
+        chunk(&mut png, b"eXIf", &exif);
+    }
+    chunk(&mut png, b"IDAT", &zlib);
+    chunk(&mut png, b"IEND", &[]);
+    Bytes::from(png)
+}
+
+fn chunk(png: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+    png.extend((data.len() as u32).to_be_bytes());
+    let start = png.len();
+    png.extend(kind);
+    png.extend(data);
+    let crc = crc32(&png[start..]);
+    png.extend(crc.to_be_bytes());
+}
+
+fn crc32(bytes: &[u8]) -> u32 {
+    let mut table = [0_u32; 256];
+    for (n, entry) in table.iter_mut().enumerate() {
+        let mut c = n as u32;
+        for _ in 0..8 {
+            c = if c & 1 == 1 {
+                0xEDB8_8320 ^ (c >> 1)
+            } else {
+                c >> 1
+            };
+        }
+        *entry = c;
+    }
+    !bytes.iter().fold(!0_u32, |c, b| {
+        table[((c ^ u32::from(*b)) & 0xFF) as usize] ^ (c >> 8)
+    })
+}
+
+/// Deflate's bit order: values from the lowest bit, Huffman codes from the
+/// highest.
+#[derive(Default)]
+struct BitWriter {
+    out: Vec<u8>,
+    acc: u64,
+    count: u32,
+}
+
+impl BitWriter {
+    fn put(&mut self, value: u32, len: u32) {
+        self.acc |= u64::from(value) << self.count;
+        self.count += len;
+        while self.count >= 8 {
+            self.out.push(self.acc as u8);
+            self.acc >>= 8;
+            self.count -= 8;
+        }
+    }
+
+    fn code(&mut self, code: u32, len: u32) {
+        let reversed = (0..len).fold(0, |r, i| (r << 1) | ((code >> i) & 1));
+        self.put(reversed, len);
+    }
+
+    fn finish(mut self) -> Vec<u8> {
+        if self.count > 0 {
+            self.out.push(self.acc as u8);
+        }
+        self.out
+    }
+}
+
 /// When every worker slot stays taken, a render waits a bounded time and is
 /// refused as busy (503, "try again") instead of queueing without end.
 #[tokio::test]

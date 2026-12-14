@@ -18,6 +18,13 @@ pub const MAX_IMAGE_SIDE_PX: u32 = 10_000;
 /// Most pixels an image may have (width x height).
 pub const MAX_IMAGE_PIXELS: u64 = 50_000_000;
 
+/// Most memory decoding one image may take, in bytes: its decoded pixels
+/// (an 8-bit RGBA image of [`MAX_IMAGE_PIXELS`] is 200 MB; 16-bit channels
+/// count double) plus, for a progressive JPEG, its coefficients (2 bytes a
+/// sample). Half of [`MEMORY_LIMIT_BYTES`]: the worker's previews and
+/// labels never make a second full-size copy, so the rest fits beside it.
+pub const MAX_IMAGE_DECODE_BYTES: u64 = 256 * 1024 * 1024;
+
 /// Text kept per page, in characters; the rest is dropped.
 pub const MAX_TEXT_CHARS_PER_PAGE: usize = 20_000;
 
@@ -31,7 +38,8 @@ pub const PREVIEW_DEFAULT_PX: u32 = 1200;
 /// One render operation (one child process) may take this long.
 pub const TIMEOUT: Duration = Duration::from_secs(20);
 
-/// Address-space limit of a pdfium child process.
+/// Address-space limit of a worker process (PDF and image alike). A worker
+/// that runs out of it fails as [`crate::RenderError::PageTooLarge`].
 pub const MEMORY_LIMIT_BYTES: u64 = 512 * 1024 * 1024;
 
 /// Worker processes at once (PDFs and image previews and labels alike);

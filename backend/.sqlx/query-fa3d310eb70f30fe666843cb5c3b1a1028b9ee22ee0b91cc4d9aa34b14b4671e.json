@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT l.id, l.space_id, l.from_kind, l.from_id, l.to_kind, l.to_id, l.relation, l.created_by, l.created_at, l.version FROM core.entity_links l JOIN core.entity_kinds other ON other.kind = CASE WHEN l.from_kind = $1 AND l.from_id = $2 THEN l.to_kind ELSE l.from_kind END WHERE l.deleted_at IS NULL AND ((l.from_kind = $1 AND l.from_id = $2) OR (l.to_kind = $1 AND l.to_id = $2)) AND ($3 OR other.read_permission IS NULL OR other.read_permission = ANY($4)) AND ($5::uuid IS NULL OR l.id > $5) ORDER BY l.id LIMIT $6",
+  "query": "SELECT l.id, l.space_id, l.from_kind, l.from_id, l.to_kind, l.to_id, l.relation, l.created_by, l.created_at, l.version FROM core.entity_links l JOIN core.entity_kinds other ON other.kind = CASE WHEN l.from_kind = $1 AND l.from_id = $2 THEN l.to_kind ELSE l.from_kind END LEFT JOIN core.files other_file ON other.kind = 'core.file' AND other_file.id = CASE WHEN l.from_kind = $1 AND l.from_id = $2 THEN l.to_id ELSE l.from_id END LEFT JOIN core.entity_kinds file_owner ON file_owner.kind = other_file.owner_kind WHERE l.deleted_at IS NULL AND ((l.from_kind = $1 AND l.from_id = $2) OR (l.to_kind = $1 AND l.to_id = $2)) AND ($3 OR other.read_permission IS NULL OR other.read_permission = ANY($4)) AND ($3 OR file_owner.read_permission IS NULL OR file_owner.read_permission = ANY($4)) AND ($5::uuid IS NULL OR l.id > $5) ORDER BY l.id LIMIT $6",
   "describe": {
     "columns": [
       {
@@ -137,5 +137,5 @@
       false
     ]
   },
-  "hash": "85897c6ea9c30d27603dece0503067c2acee4c9d39d9701906a145b88ed634c3"
+  "hash": "fa3d310eb70f30fe666843cb5c3b1a1028b9ee22ee0b91cc4d9aa34b14b4671e"
 }

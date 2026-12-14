@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.tags SET name = $2, normalized_name = $3, deleted_at = NULL, updated_at = $4 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76caa863f64cce56737f9a882f7b2c6da604b92f92c7ffc78e04107210ea9914"
+}

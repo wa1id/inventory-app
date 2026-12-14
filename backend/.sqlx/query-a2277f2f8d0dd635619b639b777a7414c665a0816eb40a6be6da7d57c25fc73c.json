@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.owner_kind AS \"kind!\", k.read_permission AS \"read_permission?\"\n           FROM core.files f\n           JOIN core.entity_kinds k ON k.kind = f.owner_kind\n           WHERE f.id = $1 AND f.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "owner_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "read_permission?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "read_permission"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "a2277f2f8d0dd635619b639b777a7414c665a0816eb40a6be6da7d57c25fc73c"
+}

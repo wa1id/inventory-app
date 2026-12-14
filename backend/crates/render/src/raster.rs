@@ -4,6 +4,18 @@
 //! encoding. Full decodes run in the worker process only
 //! ([`crate::picture`]); the parent reads image headers ([`image_size`])
 //! and the fake renderer uses the rest in tests.
+//!
+//! **Memory.** The worker runs under [`MEMORY_LIMIT_BYTES`] of address
+//! space, so the work is laid out to fit there for every accepted image:
+//! the header check refuses an image whose decoding needs more than
+//! [`MAX_DECODE_ALLOC`] (its pixels, and a progressive JPEG's coefficients)
+//! before anything is decoded, here and in the parent; and no step makes a
+//! second full-size copy. A preview is shrunk first (whole-pixel averaging,
+//! no float buffer) and turned upright after; a label is made gray first
+//! (one byte a pixel) and turned upright after. At most one full-size
+//! picture and a small one exist at a time.
+//!
+//! [`MEMORY_LIMIT_BYTES`]: crate::limits::MEMORY_LIMIT_BYTES
 
 use std::io::Cursor;
 
@@ -17,13 +29,13 @@ use image::{
 use crate::error::RenderError;
 use crate::geometry::{Crop, Size};
 use crate::limits::{
-    BYTES_PER_ROW, IMAGE_POINTS_PER_PIXEL, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS, MAX_IMAGE_PIXELS,
-    MAX_IMAGE_SIDE_PX, PACKED_LEN, THRESHOLD,
+    BYTES_PER_ROW, IMAGE_POINTS_PER_PIXEL, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS,
+    MAX_IMAGE_DECODE_BYTES, MAX_IMAGE_PIXELS, MAX_IMAGE_SIDE_PX, PACKED_LEN, THRESHOLD,
 };
 use crate::{PixelSize, preview_size};
 
-/// Memory the image decoder may allocate (a 50 MP RGBA image is 200 MB).
-const MAX_DECODE_ALLOC: u64 = 256 * 1024 * 1024;
+/// Memory decoding one image may take (a 50 MP RGBA image is 200 MB).
+const MAX_DECODE_ALLOC: u64 = MAX_IMAGE_DECODE_BYTES;
 
 /// At most this many source pixels per axis are averaged into one dot.
 const MAX_SAMPLES_PER_AXIS: i64 = 16;
@@ -33,46 +45,58 @@ const MAX_SAMPLES_PER_AXIS: i64 = 16;
 /// printing path).
 const LUMA: [u32; 3] = [2126, 7152, 722];
 
-/// A decoded label image, upright (EXIF orientation applied).
+/// A decoded label image as stored, and the EXIF orientation that turns it
+/// upright (applied later, on a smaller picture: see the module notes).
 #[derive(Debug)]
 pub(crate) struct Decoded {
     pub image: DynamicImage,
+    pub orientation: Orientation,
 }
 
 impl Decoded {
-    /// Its crop-space page size.
+    /// Its crop-space page size (upright).
     pub fn page_size(&self) -> Size {
-        Size::of_image(self.image.width(), self.image.height())
+        let (width, height) = upright(self.image.width(), self.image.height(), self.orientation);
+        Size::of_image(width, height)
     }
 }
 
 /// The pixel size after EXIF orientation, from the header (no pixels are
-/// decoded). Refuses images beyond the limits.
+/// decoded). Refuses images beyond the limits, also those whose decoding
+/// would not fit the worker's memory.
 pub(crate) fn image_size(bytes: &[u8]) -> Result<PixelSize, RenderError> {
-    let decoder = reader(bytes)?.into_decoder().map_err(decode_error)?;
+    let mut decoder = reader(bytes)?.into_decoder().map_err(decode_error)?;
     let (width, height) = decoder.dimensions();
     check_size(width, height)?;
-    let mut decoder = decoder;
+    check_memory(decoder.total_bytes(), bytes)?;
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    Ok(if swaps_axes(orientation) {
-        PixelSize {
-            width: height,
-            height: width,
-        }
-    } else {
-        PixelSize { width, height }
-    })
+    let (width, height) = upright(width, height, orientation);
+    Ok(PixelSize { width, height })
 }
 
-/// Decodes the whole image, upright.
+/// Decodes the whole image (not yet turned upright).
 pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, RenderError> {
     let mut decoder = reader(bytes)?.into_decoder().map_err(decode_error)?;
     let (width, height) = decoder.dimensions();
     check_size(width, height)?;
+    check_memory(decoder.total_bytes(), bytes)?;
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let mut image = DynamicImage::from_decoder(decoder).map_err(decode_error)?;
-    image.apply_orientation(orientation);
-    Ok(Decoded { image })
+    let image = DynamicImage::from_decoder(decoder).map_err(decode_error)?;
+    Ok(Decoded { image, orientation })
+}
+
+/// The image upright, as gray values: made gray first (one byte a pixel,
+/// the full-size picture dropped), then turned, so the turn copies the
+/// small buffer and never the decoded one.
+pub(crate) fn upright_gray(decoded: Decoded) -> GrayImage {
+    let Decoded { image, orientation } = decoded;
+    let gray = to_gray(image);
+    if orientation == Orientation::NoTransforms {
+        return gray;
+    }
+    let mut turned = DynamicImage::ImageLuma8(gray);
+    turned.apply_orientation(orientation);
+    turned.into_luma8()
 }
 
 /// The image as gray values, transparency flattened onto white. Takes the
@@ -162,19 +186,30 @@ pub(crate) fn sample_label(gray: &GrayImage, crop: &Crop) -> Vec<u8> {
 }
 
 /// An RGB PNG of the whole image scaled to the preview size, and its
-/// pixels per crop-space point. Scales first, then flattens transparency
-/// on the small picture: no full-size RGB copy.
+/// pixels per crop-space point. Scales first (in the stored axes), then
+/// turns upright and flattens transparency on the small picture: no
+/// full-size copy of any kind. A picture more than twice the preview is
+/// shrunk by averaging whole pixels (no buffer besides the result);
+/// a smaller one gets the triangle filter, whose float buffer (source
+/// width x preview height x 16 bytes) is then at most 128 MiB.
 pub(crate) fn image_preview(
     decoded: Decoded,
     max_px: u32,
 ) -> Result<(Vec<u8>, u32, u32, f64), RenderError> {
     let page = decoded.page_size();
     let (width, height, _) = preview_size(page, max_px);
-    let scaled = decoded
-        .image
-        .resize_exact(width, height, FilterType::Triangle);
-    drop(decoded);
+    let Decoded { image, orientation } = decoded;
+    let (stored_width, stored_height) = upright(width, height, orientation);
+    let longest = image.width().max(image.height());
+    let mut scaled = if u64::from(longest) > 2 * u64::from(width.max(height)) {
+        image.thumbnail_exact(stored_width, stored_height)
+    } else {
+        image.resize_exact(stored_width, stored_height, FilterType::Triangle)
+    };
+    drop(image);
+    scaled.apply_orientation(orientation);
     let rgb = to_rgb(&scaled);
+    drop(scaled);
     let png = encode_png(rgb.as_raw(), width, height, image::ExtendedColorType::Rgb8)?;
     Ok((png, width, height, f64::from(width) / page.width))
 }
@@ -268,6 +303,109 @@ fn reader(bytes: &[u8]) -> Result<ImageReader<Cursor<&[u8]>>, RenderError> {
     limits.max_alloc = Some(MAX_DECODE_ALLOC);
     reader.limits(limits);
     Ok(reader)
+}
+
+/// Refuses an image whose decoding needs more than [`MAX_DECODE_ALLOC`]:
+/// its decoded pixels (`pixel_bytes`, from the header) plus, for a
+/// progressive JPEG, the coefficients the decoder keeps for the whole image
+/// until the last scan. A baseline JPEG and a PNG decode row by row.
+fn check_memory(pixel_bytes: u64, bytes: &[u8]) -> Result<(), RenderError> {
+    let needed = pixel_bytes.saturating_add(progressive_jpeg_bytes(bytes).unwrap_or(0));
+    if needed > MAX_DECODE_ALLOC {
+        return Err(RenderError::PageTooLarge(format!(
+            "decoding the image takes {} MiB; at most {} MiB fit",
+            needed.div_ceil(1024 * 1024),
+            MAX_DECODE_ALLOC / (1024 * 1024)
+        )));
+    }
+    Ok(())
+}
+
+/// The coefficient memory of a progressive JPEG (2 bytes a sample, every
+/// component padded to whole blocks of its MCUs, as `zune-jpeg` keeps
+/// them), from its frame header. `None`: not a progressive JPEG, or no
+/// readable frame header (the decoder then refuses it itself).
+fn progressive_jpeg_bytes(bytes: &[u8]) -> Option<u64> {
+    let frame = jpeg_frame(bytes)?;
+    if !frame.progressive {
+        return None;
+    }
+    let h_max = u64::from(frame.sampling.iter().map(|s| s.0).max()?.max(1));
+    let v_max = u64::from(frame.sampling.iter().map(|s| s.1).max()?.max(1));
+    let mcu_wide = u64::from(frame.width).div_ceil(8 * h_max);
+    let mcu_high = u64::from(frame.height).div_ceil(8 * v_max);
+    Some(
+        frame
+            .sampling
+            .iter()
+            .map(|&(h, v)| mcu_wide * mcu_high * 64 * u64::from(h) * u64::from(v) * 2)
+            .sum(),
+    )
+}
+
+/// What a JPEG's frame header (SOFn) says.
+struct JpegFrame {
+    progressive: bool,
+    width: u16,
+    height: u16,
+    /// Horizontal and vertical sampling factor of each component.
+    sampling: Vec<(u8, u8)>,
+}
+
+/// The first frame header of a JPEG, walking its marker segments.
+fn jpeg_frame(bytes: &[u8]) -> Option<JpegFrame> {
+    if !bytes.starts_with(&[0xFF, 0xD8]) {
+        return None;
+    }
+    let mut at = 2;
+    loop {
+        // Fill bytes (0xFF) may come before a marker.
+        while bytes.get(at) == Some(&0xFF) && bytes.get(at + 1) == Some(&0xFF) {
+            at += 1;
+        }
+        if bytes.get(at) != Some(&0xFF) {
+            return None;
+        }
+        let marker = *bytes.get(at + 1)?;
+        at += 2;
+        match marker {
+            // Markers without a length.
+            0x01 | 0xD0..=0xD8 => continue,
+            // End of image, or the scan data before any frame header.
+            0xD9 | 0xDA => return None,
+            _ => {}
+        }
+        let length = usize::from(u16::from_be_bytes([*bytes.get(at)?, *bytes.get(at + 1)?]));
+        let segment = bytes.get(at + 2..at + length.max(2))?;
+        // SOF0-SOF15, except DHT (C4), JPG (C8) and DAC (CC).
+        if (0xC0..=0xCF).contains(&marker) && !matches!(marker, 0xC4 | 0xC8 | 0xCC) {
+            let height = u16::from_be_bytes([*segment.get(1)?, *segment.get(2)?]);
+            let width = u16::from_be_bytes([*segment.get(3)?, *segment.get(4)?]);
+            let components = usize::from(*segment.get(5)?);
+            let mut sampling = Vec::with_capacity(components);
+            for c in 0..components {
+                let factors = *segment.get(6 + 3 * c + 1)?;
+                sampling.push((factors >> 4, factors & 0x0F));
+            }
+            return Some(JpegFrame {
+                progressive: matches!(marker, 0xC2 | 0xC6 | 0xCA | 0xCE),
+                width,
+                height,
+                sampling,
+            });
+        }
+        at += length;
+    }
+}
+
+/// `(width, height)` of a stored picture once `orientation` is applied
+/// (and back: the turn is its own inverse for the sizes).
+fn upright(width: u32, height: u32, orientation: Orientation) -> (u32, u32) {
+    if swaps_axes(orientation) {
+        (height, width)
+    } else {
+        (width, height)
+    }
 }
 
 fn check_size(width: u32, height: u32) -> Result<(), RenderError> {
@@ -441,7 +579,7 @@ mod tests {
         let size = image_size(&bytes).unwrap();
         assert_eq!((size.width, size.height), (30, 10));
         let decoded = decode(&bytes).unwrap();
-        let gray = to_gray(decoded.image);
+        let gray = upright_gray(decoded);
         assert_eq!(gray.get_pixel(0, 0).0[0], 0);
         assert_eq!(gray.get_pixel(5, 5).0[0], 255, "transparent is white");
     }
@@ -467,6 +605,93 @@ mod tests {
             Err(RenderError::PageTooLarge(_))
         ));
         assert!(matches!(decode(&bytes), Err(RenderError::PageTooLarge(_))));
+    }
+
+    /// A progressive JPEG keeps all its coefficients while it decodes: one
+    /// whose pixels and coefficients together pass the decoding budget is
+    /// refused from its header, where a baseline one of that size is not.
+    #[test]
+    fn refuses_progressive_jpegs_that_would_not_fit() {
+        let mut out = Cursor::new(Vec::new());
+        JpegEncoder::new(&mut out)
+            .encode(&[0_u8; 16 * 16 * 3], 16, 16, image::ExtendedColorType::Rgb8)
+            .unwrap();
+        let mut baseline = out.into_inner();
+        // 7000 x 7000: 147 MB of RGB, within the budget; as a progressive
+        // JPEG at least another 147 MB of coefficients (1.5 samples a pixel
+        // at 4:2:0, 2 bytes each).
+        let sof = baseline.windows(2).position(|w| w == [0xFF, 0xC0]).unwrap();
+        baseline[sof + 5..sof + 7].copy_from_slice(&7_000_u16.to_be_bytes());
+        baseline[sof + 7..sof + 9].copy_from_slice(&7_000_u16.to_be_bytes());
+        let frame = jpeg_frame(&baseline).unwrap();
+        assert!(!frame.progressive);
+        assert_eq!(
+            (frame.width, frame.height, frame.sampling.len()),
+            (7_000, 7_000, 3)
+        );
+        let size = image_size(&baseline).unwrap();
+        assert_eq!((size.width, size.height), (7_000, 7_000));
+        let mut progressive = baseline;
+        progressive[sof + 1] = 0xC2;
+        let coefficients = progressive_jpeg_bytes(&progressive).unwrap();
+        assert!(coefficients >= 7_000 * 7_000 * 3, "{coefficients}");
+        assert!(matches!(
+            image_size(&progressive),
+            Err(RenderError::PageTooLarge(_))
+        ));
+        assert!(matches!(
+            decode(&progressive),
+            Err(RenderError::PageTooLarge(_))
+        ));
+        // A small progressive JPEG is fine.
+        let mut small = Cursor::new(Vec::new());
+        JpegEncoder::new(&mut small)
+            .encode(&[0_u8; 16 * 16 * 3], 16, 16, image::ExtendedColorType::Rgb8)
+            .unwrap();
+        let mut small = small.into_inner();
+        let sof = small.windows(2).position(|w| w == [0xFF, 0xC0]).unwrap();
+        small[sof + 1] = 0xC2;
+        assert!(progressive_jpeg_bytes(&small).unwrap() < 4096);
+        assert!(image_size(&small).is_ok());
+    }
+
+    /// A picture stored on its side (EXIF orientation) is turned upright
+    /// after it is made small: the preview has the upright size and the
+    /// pixels where they belong.
+    #[test]
+    fn previews_turn_upright_after_shrinking() {
+        // 600 x 200 stored, black in the left third; orientation 6 (turn
+        // 90 degrees clockwise): upright 200 x 600, black in the top third.
+        let mut stored = GrayImage::from_pixel(600, 200, Luma([255]));
+        for y in 0..200 {
+            for x in 0..200 {
+                stored.put_pixel(x, y, Luma([0]));
+            }
+        }
+        // 90: shrunk by averaging (600 > 2 x 90); 450: the triangle filter.
+        for max_px in [90, 450] {
+            let decoded = Decoded {
+                image: DynamicImage::ImageLuma8(stored.clone()),
+                orientation: Orientation::Rotate90,
+            };
+            assert_eq!(decoded.page_size(), Size::of_image(200, 600));
+            let (png, w, h, _) = image_preview(decoded, max_px).unwrap();
+            assert_eq!((w, h), (max_px / 3, max_px));
+            let preview = image::load_from_memory(&png).unwrap().to_luma8();
+            assert_eq!(preview.dimensions(), (w, h));
+            assert!(preview.get_pixel(w / 2, h / 6).0[0] < 64, "top is black");
+            assert!(
+                preview.get_pixel(w / 2, h * 5 / 6).0[0] > 192,
+                "bottom is white"
+            );
+        }
+        let gray = upright_gray(Decoded {
+            image: DynamicImage::ImageLuma8(stored),
+            orientation: Orientation::Rotate90,
+        });
+        assert_eq!(gray.dimensions(), (200, 600));
+        assert_eq!(gray.get_pixel(100, 100).0[0], 0);
+        assert_eq!(gray.get_pixel(100, 500).0[0], 255);
     }
 
     #[test]

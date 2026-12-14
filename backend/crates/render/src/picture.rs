@@ -66,7 +66,7 @@ fn run(request: &Request, bytes: &[u8]) -> Result<(Response, Vec<u8>), RenderErr
             let decoded = raster::decode(bytes)?;
             let page = decoded.page_size();
             crop.check_page(page)?;
-            let gray = raster::to_gray(decoded.image);
+            let gray = raster::upright_gray(decoded);
             let dots = raster::sample_label(&gray, &crop);
             drop(gray);
             Ok((

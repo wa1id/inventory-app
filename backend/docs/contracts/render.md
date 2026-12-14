@@ -177,10 +177,19 @@ prints one page's frame. Up to `MAX_PAGES` (20) pages.
    with `\n`, cut at 20 000 characters). A PDF needing a user password is
    `Encrypted` (an owner-password-only PDF opens normally). Images: read
    only the header with `image` in the server (limits: 10 000 px a side,
-   50 megapixels), apply EXIF orientation to the size, no text. Decoding
+   50 megapixels, and at most `MAX_IMAGE_DECODE_BYTES` = 256 MiB to
+   decode: the pixels, plus a progressive JPEG's coefficients at 2 bytes
+   a sample, read from its frame header; over it: `PageTooLarge`), apply
+   EXIF orientation to the size, no text. Decoding
    the pixels of a PNG or JPEG (previews, the label, suggestions) happens
    in the worker process, like pdfium, so a crafted or huge picture runs
-   into the worker's memory limit and timeout, never the server's.
+   into the worker's memory limit and timeout, never the server's. Every
+   picture that passes the header check fits the worker's 512 MiB: the
+   worker decodes it (at most 256 MiB) and makes no second full-size
+   copy. A preview is shrunk first (by averaging whole pixels when the
+   picture is more than twice the preview, else the triangle filter),
+   then turned upright and flattened on white; a label's picture is made
+   gray first (one byte a pixel), then turned upright and sampled.
 2. **page_preview**: the whole page, white background, 8-bit RGB PNG, the
    longest side `max_px` clamped to 64..=2048 (`preview_size`).
    `pixels_per_point` is the scale used; preview pixel / scale = crop
@@ -254,7 +263,10 @@ process:
   runtime's threads and malloc arenas would eat the address-space limit.
 * The parent waits at most `timeout` (default **20 s**) for the whole
   exchange, then kills the child: `RenderError::Timeout`. A child that
-  dies or answers garbage: `RenderError::Internal`. A child that cannot
+  runs out of its memory (Rust's "memory allocation of N bytes failed" on
+  its stderr before it aborts): `RenderError::PageTooLarge` (the document
+  needs more than a render may use; 422, not a server fault). A child
+  that otherwise dies or answers garbage: `RenderError::Internal`. A child that cannot
   start or cannot load the library: `RendererUnavailable`.
 * At most `max_concurrent` (default **2**) children at once (semaphore).
   Waiting for a slot does not count towards the timeout, but is bounded
@@ -450,6 +462,7 @@ same coordinates).
 | `MAX_PAGES` | 20 |
 | `MAX_PAGE_SIDE_PT` | 14 400 pt (200 in) |
 | `MAX_IMAGE_SIDE_PX` / `MAX_IMAGE_PIXELS` | 10 000 / 50 000 000 |
+| `MAX_IMAGE_DECODE_BYTES` | 256 MiB (decoded pixels, plus a progressive JPEG's coefficients) |
 | `MAX_TEXT_CHARS_PER_PAGE` | 20 000 |
 | `PREVIEW_MIN_PX` / `PREVIEW_MAX_PX` / `PREVIEW_DEFAULT_PX` | 64 / 2048 / 1200 |
 | `TIMEOUT` / `MEMORY_LIMIT_BYTES` / `MAX_CONCURRENT` / `QUEUE_WAIT` | 20 s / 512 MiB / 2 / 30 s |
@@ -476,7 +489,7 @@ dependency), each with a `reason` (returns.md, "Reasons"):
 | `Unreadable` | 422 | `invalid` | "This file can't be opened. It may be damaged." |
 | `TooManyPages {pages, max}` | 422 | `invalid` | "This PDF has {pages} pages; labels can have at most {max}." |
 | `TooLarge {..}` | 413 | `payload_too_large` | "This file is too large (at most 20 MB)." |
-| `PageTooLarge(_)` | 422 | `invalid` | "This page or image is too large to print." |
+| `PageTooLarge(_)` | 422 | `invalid` | "This page or image is too large to print." (also a picture over the decoding budget, and a worker that ran out of memory) |
 | `NoSuchPage {..}` | 422 | `invalid` | "That page doesn't exist." |
 | `InvalidCrop(_)` | 422 | `invalid` | the variant's text (it names the rule) |
 | `Timeout {..}` | 503 | `unavailable` | "This file took too long to prepare. Try again." |

@@ -2,10 +2,15 @@
 //! kept, the later `updated_at` wins, never overwrite a newer change here,
 //! a re-run changes nothing. One transaction (the caller's).
 //!
-//! A time later than now (a device whose clock ran ahead) is not believed:
-//! such a row is added with now as its times, and never overwrites or
-//! brings back a row that is already here, so a re-run cannot keep winning
-//! over newer edits made on the server.
+//! Times and a clock that runs ahead: a phone's time up to five minutes
+//! after the server's now ([`CLOCK_SKEW`]) is believed and stored as it is,
+//! on insert and on update alike, so the stored row is never earlier than
+//! the bundle row that wrote it and a re-run finds nothing later. Edits
+//! here keep it so: on inventory tables `updated_at` never goes back
+//! (`inventory.touch_versioned`, migration 3002), and a deleted row counts
+//! as changed at its later `updated_at`/`deleted_at`. A time further ahead
+//! is not believed: a new row is stored with now + five minutes, and an
+//! existing row is never overwritten or brought back by it.
 
 use std::collections::{HashMap, HashSet};
 
@@ -71,8 +76,14 @@ pub struct Options<'a> {
 enum Existing {
     None,
     Elsewhere,
-    Live { updated_at: DateTime<Utc> },
-    Deleted { deleted_at: DateTime<Utc> },
+    Live {
+        updated_at: DateTime<Utc>,
+    },
+    /// Deleted; `changed_at` is the later of `deleted_at` and `updated_at`
+    /// (a deletion is never older than what was stored before it).
+    Deleted {
+        changed_at: DateTime<Utc>,
+    },
 }
 
 impl Existing {
@@ -80,7 +91,9 @@ impl Existing {
         match row {
             None => Self::None,
             Some((s, _, _)) if s != space => Self::Elsewhere,
-            Some((_, _, Some(deleted_at))) => Self::Deleted { deleted_at },
+            Some((_, updated_at, Some(deleted_at))) => Self::Deleted {
+                changed_at: deleted_at.max(updated_at),
+            },
             Some((_, updated_at, None)) => Self::Live { updated_at },
         }
     }
@@ -97,9 +110,12 @@ enum Plan {
 }
 
 /// How far ahead of the server's clock a row's time may be and still be
-/// believed.
+/// believed (and stored as it is).
 const CLOCK_SKEW: Duration = Duration::minutes(5);
 
+/// Compares the incoming time with what is stored. Every write stores at
+/// least [`Run::at`] of its incoming time (inserts that time, updates and
+/// restores the later of it and now), so the same row again is never later.
 fn plan(existing: &Existing, incoming: DateTime<Utc>, now: DateTime<Utc>) -> Plan {
     let from_the_future = incoming > now + CLOCK_SKEW;
     match existing {
@@ -111,14 +127,15 @@ fn plan(existing: &Existing, incoming: DateTime<Utc>, now: DateTime<Utc>) -> Pla
         }
         Existing::Live { updated_at } if incoming > *updated_at => Plan::Update,
         Existing::Live { .. } => Plan::Unchanged,
-        Existing::Deleted { deleted_at } if incoming > *deleted_at => Plan::Restore,
+        Existing::Deleted { changed_at } if incoming > *changed_at => Plan::Restore,
         Existing::Deleted { .. } => Plan::Skip(InventoryImportSkipReason::Deleted),
     }
 }
 
 struct Run {
     space: Uuid,
-    /// The transaction's time: row times later than this are clamped.
+    /// The transaction's time: row times more than [`CLOCK_SKEW`] later
+    /// are capped.
     now: DateTime<Utc>,
     created_by: Option<Uuid>,
     report: InventoryImportReport,
@@ -126,9 +143,11 @@ struct Run {
 }
 
 impl Run {
-    /// A row's time as stored: never later than now.
+    /// A row's time as stored: as given, but never more than
+    /// [`CLOCK_SKEW`] after now. Updates and restores store it too (the
+    /// trigger keeps the later of it and now).
     fn at(&self, time: DateTime<Utc>) -> DateTime<Utc> {
-        time.min(self.now)
+        time.min(self.now + CLOCK_SKEW)
     }
 
     fn skip(
@@ -374,13 +393,15 @@ async fn import_places(
             Plan::Update | Plan::Restore => {
                 sqlx::query!(
                     "UPDATE inventory.places \
-                        SET name = $2, icon = $3, color = $4, search_doc = $5, deleted_at = NULL \
+                        SET name = $2, icon = $3, color = $4, search_doc = $5, deleted_at = NULL, \
+                            updated_at = $6 \
                       WHERE id = $1",
                     id,
                     name,
                     icon,
                     color,
                     doc,
+                    run.at(p.updated_at),
                 )
                 .execute(&mut **tx)
                 .await?;
@@ -507,7 +528,7 @@ async fn import_containers(
                 sqlx::query!(
                     "UPDATE inventory.containers \
                         SET place_id = $2, name = $3, visual_type = $4, short_code = $5, \
-                            search_doc = $6, deleted_at = NULL \
+                            search_doc = $6, deleted_at = NULL, updated_at = $7 \
                       WHERE id = $1",
                     id,
                     place,
@@ -515,6 +536,7 @@ async fn import_containers(
                     vt.as_str(),
                     code,
                     doc,
+                    run.at(c.updated_at),
                 )
                 .execute(&mut **tx)
                 .await?;
@@ -634,11 +656,13 @@ async fn import_tags(
             }
             Plan::Update | Plan::Restore => {
                 sqlx::query!(
-                    "UPDATE inventory.tags SET name = $2, normalized_name = $3, deleted_at = NULL \
+                    "UPDATE inventory.tags \
+                        SET name = $2, normalized_name = $3, deleted_at = NULL, updated_at = $4 \
                       WHERE id = $1",
                     id,
                     name,
                     normalized,
+                    run.at(t.created_at),
                 )
                 .execute(&mut **tx)
                 .await?;
@@ -739,9 +763,9 @@ async fn import_items(
                 sqlx::query!(
                     "UPDATE inventory.items \
                         SET container_id = $2, name = $3, category = $4, quantity = $5, notes = $6, \
-                            search_doc = $7, deleted_at = NULL \
+                            search_doc = $7, deleted_at = NULL, updated_at = $8 \
                       WHERE id = $1",
-                    id, container, name, category, quantity, notes, doc,
+                    id, container, name, category, quantity, notes, doc, run.at(i.updated_at),
                 )
                 .execute(&mut **tx)
                 .await?;
@@ -928,9 +952,13 @@ async fn import_qr(
             }
             Plan::Update | Plan::Restore => {
                 sqlx::query!(
-                    "UPDATE inventory.qr_bindings SET token = $2, container_id = $3, deleted_at = NULL \
+                    "UPDATE inventory.qr_bindings \
+                        SET token = $2, container_id = $3, deleted_at = NULL, updated_at = $4 \
                       WHERE id = $1",
-                    id, token, container,
+                    id,
+                    token,
+                    container,
+                    run.at(q.updated_at),
                 )
                 .execute(&mut **tx)
                 .await?;
@@ -1043,9 +1071,11 @@ async fn import_photos(
             }
             Plan::Restore => {
                 sqlx::query!(
-                    "UPDATE inventory.item_photos SET deleted_at = NULL, item_id = $2 WHERE id = $1",
+                    "UPDATE inventory.item_photos SET deleted_at = NULL, item_id = $2, updated_at = $3 \
+                      WHERE id = $1",
                     id,
-                    item
+                    item,
+                    run.at(p.created_at),
                 )
                 .execute(&mut **tx)
                 .await?;

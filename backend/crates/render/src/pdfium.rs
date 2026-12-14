@@ -379,6 +379,11 @@ impl PdfiumRenderer {
         if !status.success() {
             let reason = describe(status);
             tracing::warn!(op, %reason, "render worker failed");
+            if out_of_memory(&err.bytes) {
+                return Err(RenderError::PageTooLarge(
+                    "rendering it needs more memory than a render may use".to_owned(),
+                ));
+            }
             return Err(RenderError::Internal(format!("the render worker {reason}")));
         }
         if out.overflowed {
@@ -549,6 +554,15 @@ fn only_page(page_index: u32) -> Result<(), RenderError> {
             pages: 1,
         })
     }
+}
+
+/// Whether a failed worker ran out of its address space: Rust's allocation
+/// failure handler writes "memory allocation of N bytes failed" to stderr
+/// before it aborts. Such a document or picture is too large to render
+/// here (a typed 422), not a fault of the server (500).
+fn out_of_memory(stderr: &[u8]) -> bool {
+    const MESSAGE: &[u8] = b"memory allocation of ";
+    stderr.windows(MESSAGE.len()).any(|w| w == MESSAGE)
 }
 
 fn describe(status: ExitStatus) -> String {

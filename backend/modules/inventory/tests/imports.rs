@@ -528,8 +528,8 @@ async fn a_bundle_from_the_future_does_not_win_every_rerun() {
     let stored: chrono::DateTime<chrono::Utc> =
         item["updated_at"].as_str().unwrap().parse().unwrap();
     assert!(
-        stored <= chrono::Utc::now() + chrono::Duration::minutes(1),
-        "stored as now, not a year ahead: {stored}"
+        stored <= chrono::Utc::now() + chrono::Duration::minutes(6),
+        "stored at most five minutes ahead, not a year: {stored}"
     );
 
     // Edited here, then the same bundle again.
@@ -549,6 +549,108 @@ async fn a_bundle_from_the_future_does_not_win_every_rerun() {
     assert_eq!(unchanged, 2, "{report}");
     let item = expect(&get(&app, &format!("/items/{item_id}"), &ann).await, 200);
     assert_eq!(item["name"], "Bouten", "the newer edit here stays");
+}
+
+/// A phone whose clock runs a few minutes ahead (within the five minutes
+/// believed): its times are stored as they are, so a re-run of the same
+/// bundle changes nothing, and does not undo an edit or a delete made here
+/// in between. A later bundle from it still updates, once.
+#[tokio::test]
+async fn a_bundle_a_few_minutes_ahead_is_applied_once() {
+    let app = app().await;
+    let ann = person(&app, "Ann", "Partner").await;
+    let home = shared(&app, "Home", &[(&ann, SpaceRole::Editor)]).await;
+    let ahead = |minutes| {
+        (chrono::Utc::now() + chrono::Duration::minutes(minutes))
+            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    };
+    let screws = "6f1c1a0e-1111-4c55-8d0e-2d1f6f3b7a03";
+    let loose = "6f1c1a0e-1111-4c55-8d0e-2d1f6f3b7a04";
+    let mut body = bundle(home);
+    let three = ahead(3);
+    for table in [
+        "places",
+        "containers",
+        "items",
+        "qr_bindings",
+        "tags",
+        "photos",
+    ] {
+        for row in body[table].as_array_mut().unwrap() {
+            row["created_at"] = json!(three);
+            if row.get("updated_at").is_some() {
+                row["updated_at"] = json!(three);
+            }
+        }
+    }
+    let tables = [
+        "places",
+        "containers",
+        "items",
+        "tags",
+        "qr_bindings",
+        "photos",
+    ];
+    let unchanged = |report: &Value| {
+        for table in tables {
+            let (_, updated, _, restored, _) = tally(report, table);
+            assert_eq!((table, updated, restored), (table, 0, 0), "{report}");
+        }
+    };
+    let report = expect(&post(&app, "/imports", &ann, body.clone()).await, 200);
+    assert_eq!(tally(&report, "items").0, 2, "{report}");
+    let item = expect(&get(&app, &format!("/items/{screws}"), &ann).await, 200);
+    let stored: chrono::DateTime<chrono::Utc> =
+        item["updated_at"].as_str().unwrap().parse().unwrap();
+    assert_eq!(
+        stored,
+        three.parse::<chrono::DateTime<chrono::Utc>>().unwrap()
+    );
+
+    // The same bundle again: nothing to do.
+    let report = expect(&post(&app, "/imports", &ann, body.clone()).await, 200);
+    unchanged(&report);
+
+    // Renamed here, then the same bundle: the rename stays.
+    let renamed = patch(
+        &app,
+        &format!("/items/{screws}"),
+        &ann,
+        item["version"].as_i64().unwrap(),
+        json!({"name": "Bouten"}),
+    )
+    .await;
+    expect(&renamed, 200);
+    let report = expect(&post(&app, "/imports", &ann, body.clone()).await, 200);
+    unchanged(&report);
+    let item = expect(&get(&app, &format!("/items/{screws}"), &ann).await, 200);
+    assert_eq!(item["name"], "Bouten", "the newer edit here stays");
+
+    // Deleted here, then the same bundle: it stays deleted.
+    let other = expect(&get(&app, &format!("/items/{loose}"), &ann).await, 200);
+    let deleted = delete(
+        &app,
+        &format!("/items/{loose}"),
+        &ann,
+        other["version"].as_i64().unwrap(),
+    )
+    .await;
+    assert!(deleted.status.is_success(), "{}", deleted.text());
+    let report = expect(&post(&app, "/imports", &ann, body.clone()).await, 200);
+    unchanged(&report);
+    let gone = expect(&get(&app, &format!("/items/{loose}"), &ann).await, 200);
+    assert!(gone["deleted_at"].is_string(), "{gone}");
+
+    // A later edit from the phone (still ahead) is applied, once.
+    let mut later = body;
+    later["items"][0]["name"] = json!("Schroeven M4");
+    later["items"][0]["updated_at"] = json!(ahead(4));
+    let report = expect(&post(&app, "/imports", &ann, later.clone()).await, 200);
+    assert_eq!(tally(&report, "items").1, 1, "{report}");
+    let item = expect(&get(&app, &format!("/items/{screws}"), &ann).await, 200);
+    assert_eq!(item["name"], "Schroeven M4");
+    let report = expect(&post(&app, "/imports", &ann, later).await, 200);
+    unchanged(&report);
 }
 
 #[tokio::test]

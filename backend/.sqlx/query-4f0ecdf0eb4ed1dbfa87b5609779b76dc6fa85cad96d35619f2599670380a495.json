@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.items SET container_id = $2, name = $3, category = $4, quantity = $5, notes = $6, search_doc = $7, deleted_at = NULL, updated_at = $8 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4f0ecdf0eb4ed1dbfa87b5609779b76dc6fa85cad96d35619f2599670380a495"
+}
