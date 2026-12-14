@@ -31,6 +31,8 @@ pub struct OpenCase {
     pub expected_amount_cents: Option<i64>,
     /// Received so far.
     pub refunded_amount_cents: i64,
+    /// Handed in (money may come before the drop-off: it is still to do).
+    pub dropped_off: bool,
     /// The drop-off deadline.
     pub drop_off_by: Option<NaiveDate>,
     /// When the refund is due.
@@ -42,6 +44,7 @@ struct Tally {
     money: BTreeMap<String, (i64, i64)>,
     open: i64,
     overdue: i64,
+    without_amount: i64,
 }
 
 impl Tally {
@@ -49,6 +52,9 @@ impl Tally {
         self.open += 1;
         if overdue {
             self.overdue += 1;
+        }
+        if case.expected_amount_cents.is_none() {
+            self.without_amount += 1;
         }
         if let Some(waiting) = waiting {
             let entry = self.money.entry(case.currency.clone()).or_default();
@@ -80,7 +86,6 @@ pub fn summarize(cases: &[OpenCase], today: NaiveDate) -> ReturnsSummary {
     let mut to_drop_off = 0;
     let mut drop_off_soon = 0;
     let mut next_drop_off_by: Option<NaiveDate> = None;
-    let mut without_amount = 0;
     for case in cases.iter().filter(|c| rules::is_open(c.status)) {
         let waiting = rules::waiting_cents(
             case.status,
@@ -93,13 +98,7 @@ pub fn summarize(cases: &[OpenCase], today: NaiveDate) -> ReturnsSummary {
             .entry((!case.personal, case.space_id))
             .or_default()
             .add(case, waiting, overdue);
-        if case.expected_amount_cents.is_none() {
-            without_amount += 1;
-        }
-        if matches!(
-            case.status,
-            ReturnsStatus::Imported | ReturnsStatus::Printed
-        ) {
+        if rules::needs_drop_off(case.status, case.dropped_off) {
             to_drop_off += 1;
             if let Some(by) = case.drop_off_by {
                 if by <= soon {
@@ -116,7 +115,7 @@ pub fn summarize(cases: &[OpenCase], today: NaiveDate) -> ReturnsSummary {
         to_drop_off,
         drop_off_soon,
         next_drop_off_by,
-        cases_without_amount: without_amount,
+        cases_without_amount: all.without_amount,
         spaces: spaces
             .into_iter()
             .map(|((shared, space_id), tally)| ReturnsSpaceSummary {
@@ -129,6 +128,7 @@ pub fn summarize(cases: &[OpenCase], today: NaiveDate) -> ReturnsSummary {
                 totals: tally.totals(),
                 open_cases: tally.open,
                 overdue_cases: tally.overdue,
+                cases_without_amount: tally.without_amount,
             })
             .collect(),
     }
@@ -146,9 +146,10 @@ pub async fn summary(
     let rows = sqlx::query!(
         r#"
         SELECT c.space_id, s.kind AS space_kind, c.status, c.currency, c.expected_amount_cents,
-               c.refunded_amount_cents, c.drop_off_by, c.refund_due_on
+               c.refunded_amount_cents, c.dropped_off_on IS NOT NULL AS "dropped_off!",
+               c.drop_off_by, c.refund_due_on
         FROM returns.cases c
-        JOIN core.spaces s ON s.id = c.space_id
+        JOIN core.spaces s ON s.id = c.space_id AND s.deleted_at IS NULL
         WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)
           AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')
         "#,
@@ -167,6 +168,7 @@ pub async fn summary(
                 currency: r.currency,
                 expected_amount_cents: r.expected_amount_cents,
                 refunded_amount_cents: r.refunded_amount_cents,
+                dropped_off: r.dropped_off,
                 drop_off_by: r.drop_off_by,
                 refund_due_on: r.refund_due_on,
             })
@@ -211,6 +213,10 @@ mod tests {
             currency: currency.to_owned(),
             expected_amount_cents: Some(5000),
             refunded_amount_cents: 0,
+            dropped_off: matches!(
+                status,
+                ReturnsStatus::DroppedOff | ReturnsStatus::PartlyRefunded | ReturnsStatus::Disputed
+            ),
             drop_off_by: None,
             refund_due_on: None,
         }
@@ -257,9 +263,24 @@ mod tests {
         assert_eq!(s.spaces.len(), 2);
         assert_eq!(s.spaces[0].kind, ReturnsSpaceKind::Personal);
         assert_eq!(s.spaces[0].open_cases, 2);
+        assert_eq!(s.spaces[0].cases_without_amount, 1);
+        assert_eq!(s.spaces[1].cases_without_amount, 0);
         assert_eq!(s.spaces[1].kind, ReturnsSpaceKind::Shared);
         assert_eq!(s.spaces[1].overdue_cases, 1);
         assert_eq!(s.spaces[1].totals[0].waiting_cents, 8000);
+    }
+
+    /// Money that came before the parcel was handed in: still to drop off.
+    #[test]
+    fn money_before_the_drop_off_still_counts_as_to_drop_off() {
+        let today = day(2026, 12, 14);
+        let mut early = case(1, true, ReturnsStatus::PartlyRefunded, "EUR");
+        early.dropped_off = false;
+        early.drop_off_by = Some(day(2026, 12, 15));
+        let s = summarize(&[early], today);
+        assert_eq!(s.to_drop_off, 1);
+        assert_eq!(s.drop_off_soon, 1);
+        assert_eq!(s.next_drop_off_by, Some(day(2026, 12, 15)));
     }
 
     #[test]

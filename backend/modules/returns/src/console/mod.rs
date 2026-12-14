@@ -27,7 +27,7 @@ use thuis_api::AppState;
 use thuis_api::console::layout::{self, Tone};
 use thuis_api::console::{Console, ConsoleError, Section, all_pages};
 use thuis_kernel::authz::{people, spaces};
-use thuis_kernel::{ConsolePages, Error, SpaceKind, SpaceScope};
+use thuis_kernel::{ConsolePages, Error, Reason, SpaceKind, SpaceScope};
 use thuis_render::limits::MAX_DOCUMENT_BYTES;
 use uuid::Uuid;
 
@@ -93,63 +93,76 @@ fn id(raw: &str) -> Result<Uuid, ConsoleError> {
         .map_err(|_| ConsoleError::from(Error::not_found("return")))
 }
 
-/// A kernel or module refusal in plain words: the module's own sentences
-/// stay, messages that name API fields get the form's words.
+/// A kernel or module refusal in plain words, chosen by its reason
+/// (`returns.title_invalid`, the key the apps translate), never by its
+/// English text; a reason without words of its own keeps the module's
+/// sentence, and a bare message that names API fields gets a general one.
 fn plain(err: Error) -> ConsoleError {
     let t = &strings::EN;
-    match err {
-        Error::Invalid(m) => {
-            ConsoleError::new(StatusCode::UNPROCESSABLE_ENTITY, invalid_words(t, &m))
+    let status = status_of(err.base());
+    if let Some(words) = err.reason_of().and_then(|r| reason_words(t, r)) {
+        return ConsoleError::new(status, words);
+    }
+    let reasoned = err.reason_of().is_some();
+    match err.into_base() {
+        Error::Invalid(m) if reasoned && !m.contains('_') => {
+            ConsoleError::new(status, sentence(&m))
         }
-        Error::PayloadTooLarge(_) => {
-            ConsoleError::new(StatusCode::PAYLOAD_TOO_LARGE, t.err_too_large)
-        }
-        Error::UnsupportedMediaType(m) => {
-            ConsoleError::new(StatusCode::UNSUPPORTED_MEDIA_TYPE, sentence(&m))
-        }
-        // The renderer's words ("Label printing isn't set up on the
-        // server.", "This file took too long to prepare. Try again.").
-        Error::Unavailable(m) if m.ends_with('.') && !m.contains('_') => {
-            ConsoleError::new(StatusCode::SERVICE_UNAVAILABLE, m)
-        }
+        Error::Invalid(_) => ConsoleError::new(status, t.err_other),
+        Error::PayloadTooLarge(_) => ConsoleError::new(status, t.err_too_large),
+        Error::UnsupportedMediaType(m) => ConsoleError::new(status, sentence(&m)),
+        // The renderer's and the module's own words ("This file took too
+        // long to prepare. Try again.").
+        Error::Unavailable(m) if reasoned => ConsoleError::new(status, m),
         other => ConsoleError::from(other),
     }
 }
 
-/// The words for a 422 from the returns module or the renderer.
-fn invalid_words(t: &Strings, message: &str) -> String {
-    let lower = message.to_ascii_lowercase();
-    let known: &[(&str, &str)] = &[
-        ("title must be", t.err_title),
-        ("order_ref must be", t.err_order),
-        ("notes must be", t.err_notes),
-        ("note must be", t.err_note),
-        ("tracking_number must be", t.err_tracking),
-        ("refund_days must be", t.err_days),
-        ("drop_off_days must be", t.err_days),
-        ("a shop name must be", t.err_shop_name),
-        (
-            "dropped_off_on can't be in the future",
-            t.err_future_drop_off,
-        ),
-        ("refunded_on can't be in the future", t.err_future_refund),
-        ("disputed_on can't be in the future", t.err_future_dispute),
-        ("amount_cents must be more than 0", t.err_amount_zero),
-        ("amount_cents is too large", t.err_amount),
-        ("expected_amount_cents must be", t.err_amount_negative),
-        ("name must be 1 to 80", t.err_name),
-        // The frame's rules (render's `Crop::new` and `check_page`).
-        ("the frame", t.err_frame),
-        ("rotation must be", t.err_frame),
-        ("that page doesn't exist", t.err_frame),
-    ];
-    if let Some((_, words)) = known.iter().find(|(prefix, _)| lower.starts_with(prefix)) {
-        return (*words).to_owned();
+/// The status a refusal answers with.
+fn status_of(err: &Error) -> StatusCode {
+    match err {
+        Error::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
+        Error::Conflict(_) => StatusCode::CONFLICT,
+        Error::PayloadTooLarge(_) => StatusCode::PAYLOAD_TOO_LARGE,
+        Error::UnsupportedMediaType(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        Error::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
+        Error::NotFound(_) => StatusCode::NOT_FOUND,
+        Error::Forbidden(_) => StatusCode::FORBIDDEN,
+        _ => StatusCode::INTERNAL_SERVER_ERROR,
     }
-    if message.contains('_') || lower.contains("idempotency") || lower.contains(" pt") {
-        return t.err_other.to_owned();
-    }
-    sentence(message)
+}
+
+/// The form's words for a reason (docs/contracts/returns.md, "Reasons");
+/// `None`: the module's sentence is already plain.
+fn reason_words(t: &Strings, reason: &Reason) -> Option<String> {
+    let field = reason
+        .params
+        .iter()
+        .find(|(name, _)| name == "field")
+        .map(|(_, value)| value.as_str());
+    let words = match (reason.key.as_str(), field) {
+        ("returns.title_invalid", _) => t.err_title,
+        ("returns.too_long", Some("order_ref")) => t.err_order,
+        ("returns.too_long", Some("notes")) => t.err_notes,
+        ("returns.too_long", Some("note")) => t.err_note,
+        ("returns.too_long", _) => t.err_other,
+        ("returns.tracking_invalid", _) => t.err_tracking,
+        ("returns.days_out_of_range", _) => t.err_days,
+        ("returns.shop_name_invalid", _) => t.err_shop_name,
+        ("returns.day_in_future", Some("dropped_off_on")) => t.err_future_drop_off,
+        ("returns.day_in_future", Some("refunded_on")) => t.err_future_refund,
+        ("returns.day_in_future", Some("disputed_on")) => t.err_future_dispute,
+        ("returns.day_in_future", _) => t.err_day,
+        ("returns.amount_not_positive", _) => t.err_amount_zero,
+        ("returns.amount_too_large", _) => t.err_amount,
+        ("returns.amount_negative", _) => t.err_amount_negative,
+        ("returns.name_invalid", _) => t.err_name,
+        ("returns.frame_invalid" | "returns.no_such_page", _) => t.err_frame,
+        ("returns.file_too_large", _) => t.err_too_large,
+        ("returns.upload_interrupted", _) => t.err_upload_broken,
+        _ => return None,
+    };
+    Some(words.to_owned())
 }
 
 /// A message as a sentence: capital first letter, full stop.
@@ -509,21 +522,50 @@ mod tests {
     #[test]
     fn refusals_in_plain_words() {
         let t = &strings::EN;
+        let said = |err: Error| {
+            let e = plain(err);
+            (e.status().as_u16(), e.message().to_owned())
+        };
         assert_eq!(
-            invalid_words(t, "tracking_number must be 6 to 40 letters and digits"),
-            t.err_tracking
+            said(crate::errors::invalid(
+                "returns.tracking_invalid",
+                "tracking_number",
+                "tracking_number must be 6 to 40 letters and digits"
+            )),
+            (422, t.err_tracking.to_owned())
         );
         assert_eq!(
-            invalid_words(
-                t,
-                "the frame's short side must be 36-2880 pt (scale 800 % to 10 %)"
-            ),
-            t.err_frame
+            said(crate::errors::render_error(
+                thuis_render::RenderError::InvalidCrop("the frame's short side".to_owned())
+            )),
+            (422, t.err_frame.to_owned())
         );
-        assert_eq!(invalid_words(t, "something_new happened"), t.err_other);
         assert_eq!(
-            invalid_words(t, "the receipt must be a photo or a PDF"),
-            "The receipt must be a photo or a PDF."
+            said(crate::errors::invalid(
+                "returns.day_in_future",
+                "refunded_on",
+                "refunded_on can't be in the future"
+            )),
+            (422, t.err_future_refund.to_owned())
+        );
+        // A reason without words of its own: the module's sentence, unless
+        // it names a field.
+        assert_eq!(
+            said(crate::errors::invalid(
+                "returns.receipt_type",
+                "receipt_file_id",
+                "the receipt must be a photo or a PDF"
+            )),
+            (422, "The receipt must be a photo or a PDF.".to_owned())
+        );
+        assert_eq!(
+            said(Error::invalid("something_new happened")),
+            (422, t.err_other.to_owned())
+        );
+        assert_eq!(said(crate::errors::unsupported_type()).0, 415);
+        assert_eq!(
+            said(Error::conflict("This return is closed.").reason("returns.closed")),
+            (409, "This return is closed.".to_owned())
         );
     }
 }

@@ -3,6 +3,11 @@
 //!
 //! Idempotent per case, kind and day: a `returns.reminders_sent` row is
 //! inserted first, and only the transaction that inserted it notifies.
+//!
+//! Who gets it: the owner of a personal space; in a shared space the
+//! person handling the return (`owner_id`) and whoever added it, when
+//! that is someone else, as long as they can still see returns there.
+//! The others see the case in the list and the summary, without a push.
 
 use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::json;
@@ -31,11 +36,27 @@ pub struct Report {
     pub notifications: usize,
 }
 
+/// The notification kind of a reminder: the first overdue one (the day
+/// after the due day) has its own words, "due yesterday", so no "1 days".
+pub fn notification_kind(kind: ReturnsReminderKind, days_late: i64) -> &'static str {
+    if kind == ReturnsReminderKind::RefundOverdue && days_late <= 1 {
+        DUE_YESTERDAY
+    } else {
+        kind.notification_kind()
+    }
+}
+
+/// The first overdue reminder's notification kind.
+pub const DUE_YESTERDAY: &str = "returns.refund_due_yesterday";
+
 /// The English fallback of a reminder: title and body.
 pub fn texts(kind: ReturnsReminderKind, display: &str, days_late: i64) -> (&'static str, String) {
     match kind {
         ReturnsReminderKind::DropOffDue => ("Drop off by tomorrow", display.to_owned()),
         ReturnsReminderKind::RefundDue => ("Refund due tomorrow", display.to_owned()),
+        ReturnsReminderKind::RefundOverdue if days_late <= 1 => {
+            ("Refund overdue", format!("{display} · due yesterday"))
+        }
         ReturnsReminderKind::RefundOverdue => (
             "Refund overdue",
             format!("{display} · {days_late} days late"),
@@ -43,11 +64,21 @@ pub fn texts(kind: ReturnsReminderKind, display: &str, days_late: i64) -> (&'sta
     }
 }
 
-/// `"<title> · <shop>"`, or the title alone.
-pub fn display(title: &str, shop: Option<&str>) -> String {
+/// `"<title> · <shop>"`, or the title alone when there is no shop or the
+/// title is the shop's name; then the order number joins it, when there
+/// is one (`"Zalando · 10203040"`).
+pub fn display(title: &str, shop: Option<&str>, order_ref: Option<&str>) -> String {
+    let shop = shop.map(str::trim).filter(|s| !s.is_empty());
+    let order_ref = order_ref.map(str::trim).filter(|o| !o.is_empty());
     match shop {
-        Some(shop) if !shop.trim().is_empty() => format!("{title} · {shop}"),
-        _ => title.to_owned(),
+        Some(shop) if rules::normalize_shop_name(shop) == rules::normalize_shop_name(title) => {
+            match order_ref {
+                Some(order) => format!("{title} · {order}"),
+                None => title.to_owned(),
+            }
+        }
+        Some(shop) => format!("{title} · {shop}"),
+        None => title.to_owned(),
     }
 }
 
@@ -72,13 +103,16 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
     let mut tx = db.begin().await?;
     let candidates = sqlx::query!(
         r#"
-        SELECT c.id, c.space_id, c.title, c.status, c.drop_off_by, c.refund_due_on,
+        SELECT c.id, c.space_id, c.title, c.order_ref, c.status, c.drop_off_by,
+               c.refund_due_on, c.owner_id, c.created_by,
                sh.name AS "shop_name?", sp.kind AS space_kind, sp.owner_id AS space_owner
         FROM returns.cases c
         JOIN core.spaces sp ON sp.id = c.space_id AND sp.deleted_at IS NULL
         LEFT JOIN returns.shops sh ON sh.space_id = c.space_id AND sh.id = c.shop_id
         WHERE c.deleted_at IS NULL
-          AND ((c.status IN ('imported', 'printed') AND c.drop_off_by = $2)
+          AND (((c.status IN ('imported', 'printed')
+                 OR (c.status IN ('partly_refunded', 'disputed') AND c.dropped_off_on IS NULL))
+                AND c.drop_off_by = $2)
             OR (c.status IN ('dropped_off', 'partly_refunded')
                 AND (c.refund_due_on = $2
                      OR (c.refund_due_on < $1 AND ($1 - c.refund_due_on - 1) % 7 = 0))))
@@ -102,7 +136,11 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
         let days_late = case
             .refund_due_on
             .map_or(0, |due| today.signed_duration_since(due).num_days());
-        let display = display(&case.title, case.shop_name.as_deref());
+        let display = display(
+            &case.title,
+            case.shop_name.as_deref(),
+            case.order_ref.as_deref(),
+        );
         let recipients = if case.space_kind == "personal" {
             case.space_owner.into_iter().collect()
         } else {
@@ -128,19 +166,24 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
         let recipients: Vec<Uuid> = if case.space_kind == "personal" {
             recipients
         } else {
+            // The person handling it and whoever added it.
+            let people = [case.owner_id, case.created_by];
             sqlx::query_scalar!(
                 r#"
-                SELECT m.user_id
-                FROM core.space_members m
-                JOIN core.users u ON u.id = m.user_id
-                WHERE m.space_id = $1
-                  AND (m.expires_at IS NULL OR m.expires_at > $2)
+                SELECT u.id
+                FROM core.users u
+                WHERE u.id = ANY ($3)
                   AND u.status = 'active' AND u.kind = 'person'
                   AND (u.is_admin OR 'returns.read' = ANY (core.effective_permissions(u.id)))
-                ORDER BY m.user_id
+                  AND (u.is_admin OR EXISTS (
+                        SELECT 1 FROM core.space_members m
+                        WHERE m.space_id = $1 AND m.user_id = u.id
+                          AND (m.expires_at IS NULL OR m.expires_at > $2)))
+                ORDER BY u.id
                 "#,
                 case.space_id,
                 now,
+                &people[..],
             )
             .fetch_all(&mut *tx)
             .await?
@@ -150,7 +193,11 @@ pub async fn run(db: &ScopedDb, today: NaiveDate, now: DateTime<Utc>) -> Result<
         if kind == ReturnsReminderKind::RefundOverdue {
             args.push(days_late.to_string());
         }
-        let notification = NewNotification::new(kind.notification_kind(), title)
+        if kind == ReturnsReminderKind::RefundOverdue && days_late <= 1 {
+            // "due yesterday": no number.
+            args.truncate(1);
+        }
+        let notification = NewNotification::new(notification_kind(kind, days_late), title)
             .body(&body)
             .loc_args(args)
             .data(json!({ "case_id": case.id, "space_id": case.space_id }))
@@ -187,9 +234,30 @@ mod tests {
 
     #[test]
     fn texts_follow_the_readme() {
-        let d = display("Blue lamp", Some("Zalando"));
+        let d = display("Blue lamp", Some("Zalando"), Some("123"));
         assert_eq!(d, "Blue lamp · Zalando");
-        assert_eq!(display("Blue lamp", None), "Blue lamp");
+        assert_eq!(display("Blue lamp", None, None), "Blue lamp");
+        // An imported return is titled after its shop: no "Zalando · Zalando".
+        assert_eq!(display("Zalando", Some("zalando "), None), "Zalando");
+        assert_eq!(
+            display("Zalando", Some("Zalando"), Some("10203040")),
+            "Zalando · 10203040"
+        );
+        assert_eq!(
+            texts(ReturnsReminderKind::RefundOverdue, &d, 1),
+            (
+                "Refund overdue",
+                "Blue lamp · Zalando · due yesterday".to_owned()
+            )
+        );
+        assert_eq!(
+            notification_kind(ReturnsReminderKind::RefundOverdue, 1),
+            "returns.refund_due_yesterday"
+        );
+        assert_eq!(
+            notification_kind(ReturnsReminderKind::RefundOverdue, 8),
+            "returns.refund_overdue"
+        );
         assert_eq!(
             texts(ReturnsReminderKind::DropOffDue, &d, 0),
             ("Drop off by tomorrow", d.clone())

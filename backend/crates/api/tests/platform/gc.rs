@@ -110,6 +110,7 @@ async fn gc_skips_content_an_upload_is_storing_right_now() {
         NewFile {
             space_id: alice.personal_space,
             name: Some("racing.pdf"),
+            owner: None,
         },
     )
     .await
@@ -142,6 +143,7 @@ async fn gc_skips_content_an_upload_is_storing_right_now() {
         NewFile {
             space_id: alice.personal_space,
             name: None,
+            owner: None,
         },
     )
     .await
@@ -210,6 +212,7 @@ async fn an_upload_waits_for_gc_and_puts_the_blob_back() {
                 NewFile {
                     space_id: space,
                     name: Some("again.pdf"),
+                    owner: None,
                 },
             )
             .await

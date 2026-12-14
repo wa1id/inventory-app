@@ -604,6 +604,7 @@ async fn store_pictures(
             NewFile {
                 space_id,
                 name: None,
+                owner: Some(crate::support::entity::ITEM),
             },
         )
         .await?;
@@ -622,6 +623,7 @@ async fn store_pictures(
                         NewFile {
                             space_id,
                             name: None,
+                            owner: Some(crate::support::entity::ITEM),
                         },
                     )
                     .await?,

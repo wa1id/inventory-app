@@ -974,3 +974,400 @@ async fn who_handles_a_case() {
     .await;
     assert_eq!(handed.value()["case"]["owner_id"], h.owner.id.to_string());
 }
+
+/// The timeline and the case name the people, so members (not only the
+/// admin) can show "Bob · Dropped off the parcel" and "handled by Bob";
+/// automatic entries have no person.
+#[tokio::test]
+async fn the_timeline_and_the_case_name_the_people() {
+    let h = household().await;
+    let app = &h.app;
+    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let id = case_id(&made);
+    assert_eq!(made["case"]["owner"]["display_name"], "Bob");
+    assert_eq!(made["case"]["owner"]["id"], h.editor.id.to_string());
+    let dropped = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{id}/drop-off"),
+        1,
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(dropped.status, StatusCode::OK, "{}", dropped.text());
+    // An automatic entry, as the reminders make.
+    sqlx::query(
+        "INSERT INTO returns.timeline (space_id, case_id, kind, occurred_at, created_by, details) \
+         VALUES ($1, $2, 'reminder_sent', now(), $3, '{\"reminder_kind\": \"refund_due\"}')",
+    )
+    .bind(h.home)
+    .bind(id)
+    .bind(thuis_kernel::acting::SYSTEM_USER_ID)
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+    // Seen by the viewer, who can't look people up.
+    let entries = timeline(&h, &h.viewer_token, id).await;
+    let by_bob: Vec<&Value> = entries
+        .iter()
+        .filter(|e| e["kind"] != "reminder_sent")
+        .collect();
+    assert!(!by_bob.is_empty());
+    for entry in by_bob {
+        assert_eq!(entry["actor"]["display_name"], "Bob", "{entry}");
+    }
+    let reminder = entries
+        .iter()
+        .find(|e| e["kind"] == "reminder_sent")
+        .unwrap();
+    assert!(reminder["actor"].is_null(), "{reminder}");
+    let read = get_case(&h, &h.viewer_token, id).await;
+    assert_eq!(read["case"]["owner"]["display_name"], "Bob");
+}
+
+/// Purged after 30 days, a case lets go of its label file, the label's
+/// printed picture and its receipt: they are soft-deleted (and purged in
+/// turn), not left behind.
+#[tokio::test]
+async fn a_purged_case_lets_go_of_its_files() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "purged").await;
+    let id = case_id(&detail);
+    let label_file: Uuid = detail["label"]["file_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let receipt: Uuid = app
+        .upload(
+            &h.editor_token,
+            h.home,
+            Some("receipt.png"),
+            &samples::png(40, 60),
+        )
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let dropped = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{id}/drop-off"),
+        version(&detail),
+        Some(json!({ "receipt_file_id": receipt })),
+    )
+    .await;
+    assert_eq!(dropped.status, StatusCode::OK, "{}", dropped.text());
+    // An ordinary file of the space, untouched.
+    let other: Uuid = app
+        .upload(&h.editor_token, h.home, Some("notes.txt"), b"hello")
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let deleted = act(
+        app,
+        &h.editor_token,
+        Method::DELETE,
+        &format!("/cases/{id}"),
+        version(&dropped.value()),
+        None,
+    )
+    .await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    let gone = |file: Uuid| async move {
+        sqlx::query_scalar::<_, bool>("SELECT deleted_at IS NOT NULL FROM core.files WHERE id = $1")
+            .bind(file)
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap()
+    };
+    // Soft-deleted: everything stays for a restore.
+    assert!(!gone(label_file).await);
+    assert!(!gone(receipt).await);
+    sqlx::query("UPDATE returns.cases SET deleted_at = now() - interval '31 days' WHERE id = $1")
+        .bind(id)
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    thuis_kernel::jobs::purge_soft_deleted(app.db.database(), thuis_kernel::jobs::RETENTION)
+        .await
+        .unwrap();
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM returns.cases WHERE id = $1")
+        .bind(id)
+        .fetch_one(app.db.superuser())
+        .await
+        .unwrap();
+    assert_eq!(left, 0, "the case is purged");
+    assert!(gone(label_file).await, "the label file goes with it");
+    assert!(gone(receipt).await, "the receipt goes with it");
+    assert!(!gone(other).await, "other files stay");
+    let rendered: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM core.files WHERE space_id = $1 AND mime = 'image/png' AND deleted_at IS NULL \
+           AND id <> $2",
+    )
+    .bind(h.home)
+    .bind(receipt)
+    .fetch_all(app.db.superuser())
+    .await
+    .unwrap();
+    assert!(
+        rendered.is_empty(),
+        "rendered pictures go too: {rendered:?}"
+    );
+}
+
+/// A deleted space's returns leave the list and the money waiting.
+#[tokio::test]
+async fn a_deleted_space_leaves_the_list_and_the_summary() {
+    let h = household().await;
+    let app = &h.app;
+    created(
+        app,
+        &h.admin_token,
+        h.home,
+        json!({ "expected_amount_cents": 5000 }),
+    )
+    .await;
+    let before = app
+        .get_as(&api("/summary?scope=all"), &h.admin_token)
+        .await
+        .value();
+    assert_eq!(before["open_cases"], 1);
+    sqlx::query("UPDATE core.spaces SET deleted_at = now() WHERE id = $1")
+        .bind(h.home)
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    let after = app
+        .get_as(&api("/summary?scope=all"), &h.admin_token)
+        .await
+        .value();
+    assert_eq!(after["open_cases"], 0, "{after}");
+    assert!(after["totals"].as_array().unwrap().is_empty());
+    for sort in ["id", "due"] {
+        let list = app
+            .get_as(
+                &api(&format!("/cases?scope=all&status=all&sort={sort}")),
+                &h.admin_token,
+            )
+            .await;
+        assert_eq!(list.status, StatusCode::OK, "{}", list.text());
+        assert!(
+            list.value()["items"].as_array().unwrap().is_empty(),
+            "{sort}"
+        );
+    }
+}
+
+/// The drop-off deadline: the shop's days after the request until someone
+/// sets a day; it follows a shop named later, a moved request day and a
+/// change of the shop's days.
+#[tokio::test]
+async fn the_drop_off_day_follows_the_shop_until_someone_sets_it() {
+    let h = household().await;
+    let app = &h.app;
+    let shop = app
+        .send(
+            Method::POST,
+            &api("/shops"),
+            Some(&h.editor_token),
+            Some(&json!({ "space_id": h.home, "name": "bol", "drop_off_days": 7 })),
+        )
+        .await;
+    assert_eq!(shop.status, StatusCode::CREATED, "{}", shop.text());
+    let shop = shop.value();
+    let made = created(
+        app,
+        &h.editor_token,
+        h.home,
+        json!({ "requested_on": "2026-12-01" }),
+    )
+    .await;
+    let id = case_id(&made);
+    assert!(made["case"]["drop_off_by"].is_null());
+    assert_eq!(made["case"]["drop_off_by_set"], false);
+    // The shop named afterwards: its deadline.
+    let named = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        1,
+        Some(json!({ "shop_name": "Bol" })),
+    )
+    .await;
+    assert_eq!(named.status, StatusCode::OK, "{}", named.text());
+    let named = named.value();
+    assert_eq!(named["case"]["drop_off_by"], "2026-12-08");
+    // The request day moved: the deadline moves.
+    let moved = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        version(&named),
+        Some(json!({ "requested_on": "2026-12-03" })),
+    )
+    .await
+    .value();
+    assert_eq!(moved["case"]["drop_off_by"], "2026-12-10");
+    // The shop's days change: open returns move with it.
+    let changed = app
+        .send_if_match(
+            Method::PATCH,
+            &api(&format!("/shops/{}", shop["id"].as_str().unwrap())),
+            &h.editor_token,
+            i32::try_from(shop["version"].as_i64().unwrap()).unwrap(),
+            Some(&json!({ "drop_off_days": 10 })),
+        )
+        .await;
+    assert_eq!(changed.status, StatusCode::OK, "{}", changed.text());
+    let read = get_case(&h, &h.editor_token, id).await;
+    assert_eq!(read["case"]["drop_off_by"], "2026-12-13");
+    // Set by a person: it stays.
+    let set = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        version(&read),
+        Some(json!({ "drop_off_by": "2026-12-20" })),
+    )
+    .await
+    .value();
+    assert_eq!(set["case"]["drop_off_by_set"], true);
+    let again = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        version(&set),
+        Some(json!({ "requested_on": "2026-12-04" })),
+    )
+    .await
+    .value();
+    assert_eq!(again["case"]["drop_off_by"], "2026-12-20");
+    // Cleared: the shop's again.
+    let cleared = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        version(&again),
+        Some(json!({ "clear": ["drop_off_by"] })),
+    )
+    .await
+    .value();
+    assert_eq!(cleared["case"]["drop_off_by"], "2026-12-14");
+    assert_eq!(cleared["case"]["drop_off_by_set"], false);
+}
+
+/// `?sort=due`: late refunds first (longest late first), then the next due
+/// day, then open ones without a day, then finished ones newest first,
+/// paged with `after` like the default order.
+#[tokio::test]
+async fn the_list_sorts_by_due_day_page_by_page() {
+    let h = household().await;
+    let app = &h.app;
+    h.app.clock.set(
+        chrono::DateTime::parse_from_rfc3339("2026-12-14T10:00:00+01:00")
+            .unwrap()
+            .with_timezone(&chrono::Utc),
+    );
+    let (token, home) = (h.editor_token.as_str(), h.home);
+    let make = |title: &'static str, extra: Value| async move {
+        let mut body = json!({ "title": title });
+        for (k, v) in extra.as_object().unwrap() {
+            body[k] = v.clone();
+        }
+        case_id(&created(app, token, home, body).await)
+    };
+    let no_day = make("No day", json!({})).await;
+    let drop_soon = make("Drop soon", json!({ "drop_off_by": "2026-12-16" })).await;
+    let drop_later = make("Drop later", json!({ "drop_off_by": "2026-12-30" })).await;
+    // Dropped off: refund due 14 days after the request.
+    let drop = |id: Uuid, day: &'static str| async move {
+        let r = act(
+            app,
+            token,
+            Method::POST,
+            &format!("/cases/{id}/drop-off"),
+            1,
+            Some(json!({ "dropped_off_on": day })),
+        )
+        .await;
+        assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+        r.value()
+    };
+    let very_late = make("Very late", json!({ "requested_on": "2026-11-01" })).await;
+    drop(very_late, "2026-11-02").await;
+    let late = make("Late", json!({ "requested_on": "2026-11-25" })).await;
+    drop(late, "2026-11-26").await;
+    let due_soon = make("Due soon", json!({ "requested_on": "2026-12-05" })).await;
+    drop(due_soon, "2026-12-06").await;
+    let done = make("Done", json!({})).await;
+    let cancelled = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{done}/cancel"),
+        1,
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(cancelled.status, StatusCode::OK, "{}", cancelled.text());
+
+    let mut order = Vec::new();
+    let mut after: Option<String> = None;
+    loop {
+        let mut path = "/cases?status=all&sort=due&limit=2".to_owned();
+        if let Some(a) = &after {
+            path.push_str(&format!("&after={a}"));
+        }
+        let page = app.get_as(&api(&path), &h.viewer_token).await;
+        assert_eq!(page.status, StatusCode::OK, "{}", page.text());
+        let page = page.value();
+        for item in page["items"].as_array().unwrap() {
+            order.push(item["id"].as_str().unwrap().parse::<Uuid>().unwrap());
+        }
+        match page["next_after"].as_str() {
+            Some(next) => after = Some(next.to_owned()),
+            None => break,
+        }
+    }
+    assert_eq!(
+        order,
+        vec![
+            very_late, late, drop_soon, due_soon, drop_later, no_day, done
+        ],
+    );
+    // Each case says what can be done with it.
+    let page = app
+        .get_as(&api("/cases?status=all&sort=due"), &h.viewer_token)
+        .await
+        .value();
+    let actions = |id: Uuid| -> Vec<String> {
+        page["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id.to_string())
+            .unwrap()["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a.as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(actions(no_day), ["drop_off", "refund", "cancel"]);
+    assert_eq!(actions(late), ["refund", "dispute", "cancel"]);
+    assert_eq!(actions(done), ["reopen"]);
+}

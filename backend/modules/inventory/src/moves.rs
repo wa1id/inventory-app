@@ -358,6 +358,7 @@ async fn copy_file(
         NewFile {
             space_id: to,
             name: Some(&file.name),
+            owner: Some(entity::ITEM),
         },
     )
     .await?;

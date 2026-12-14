@@ -1,5 +1,5 @@
-//! The production renderer on PNG and JPEG labels (decoded in-process; no
-//! pdfium needed).
+//! The production renderer on PNG and JPEG labels: decoded in the worker
+//! process (no pdfium needed), only the header read in this one.
 
 #![allow(
     clippy::unwrap_used,
@@ -29,7 +29,7 @@ const TRACKING: &str = "CD123456789BE";
 const QR_DATA: &str = "https://example.test/r/IMG42";
 
 fn renderer() -> thuis_render::PdfiumRenderer {
-    // Images never reach the worker: the library path is never used.
+    // Images never load pdfium: the library path is never used.
     support::renderer_with(
         "/nonexistent/libpdfium.so".into(),
         &[],
@@ -241,4 +241,78 @@ async fn bad_images_are_typed_errors() {
         renderer.render_label(&document, &other_page).await,
         Err(RenderError::NoSuchPage { .. })
     ));
+}
+
+/// A decompression bomb must hit the worker's memory limit, not the
+/// server's: previews and labels of a picture are decoded in the worker.
+/// A worker that dies fails them, while the header-only inspect still works
+/// here.
+#[tokio::test]
+async fn pictures_are_decoded_in_the_worker() {
+    let crashing = support::renderer_with(
+        "/nonexistent/libpdfium.so".into(),
+        &["--test-crash"],
+        Duration::from_secs(5),
+    );
+    let png = encode(&label_image(812, 1218, 1), ImageFormat::Png);
+    let document = Document::new(png, MediaType::Png).unwrap();
+    let inspection = crashing.inspect(&document).await.unwrap();
+    assert_eq!(
+        inspection.pages[0].source_pixels,
+        Some(PixelSize {
+            width: 812,
+            height: 1218
+        })
+    );
+    let crop = Crop::fit(0, inspection.pages[0].size, Rotation::Upright);
+    assert!(matches!(
+        crashing.render_label(&document, &crop).await,
+        Err(RenderError::Internal(_))
+    ));
+    assert!(matches!(
+        crashing.page_preview(&document, 0, 600).await,
+        Err(RenderError::Internal(_))
+    ));
+    // The same picture with a working worker.
+    let label = renderer().render_label(&document, &crop).await.unwrap();
+    assert_eq!(
+        decode(&label, BarcodeFormat::CODE_128).as_deref(),
+        Some(TRACKING)
+    );
+}
+
+/// When every worker slot stays taken, a render waits a bounded time and is
+/// refused as busy (503, "try again") instead of queueing without end.
+#[tokio::test]
+async fn a_full_queue_is_busy_after_a_bounded_wait() {
+    let mut config = thuis_render::PdfiumConfig::new(
+        "/nonexistent/libpdfium.so".into(),
+        support::worker(&["--test-hang"]),
+    );
+    config.timeout = Duration::from_secs(3);
+    config.max_concurrent = 1;
+    config.queue_wait = Duration::from_millis(300);
+    let renderer = std::sync::Arc::new(thuis_render::PdfiumRenderer::new(config));
+    let png = encode(&label_image(812, 1218, 1), ImageFormat::Png);
+    let document = Document::new(png, MediaType::Png).unwrap();
+    let crop = Crop::fit(0, Size::of_image(812, 1218), Rotation::Upright);
+    let hanging = {
+        let renderer = renderer.clone();
+        let document = document.clone();
+        tokio::spawn(async move { renderer.render_label(&document, &crop).await })
+    };
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let started = std::time::Instant::now();
+    let refused = renderer.page_preview(&document, 0, 600).await;
+    assert_eq!(refused.unwrap_err(), RenderError::Busy);
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
+    // The hanging one ends at its own timeout.
+    assert_eq!(
+        hanging.await.unwrap().unwrap_err(),
+        RenderError::Timeout { seconds: 3 }
+    );
 }

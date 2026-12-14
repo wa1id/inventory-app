@@ -26,7 +26,7 @@ use url::Url;
 
 use crate::config::{ApiKey, RecognizeConfig};
 use crate::image::MediaType;
-use crate::prompt::{self, Extraction};
+use crate::prompt::{self, Extraction, Language};
 
 /// The API version this client speaks.
 pub const API_VERSION: &str = "2026-10-21";
@@ -176,8 +176,9 @@ impl Client {
         image: &[u8],
         media_type: MediaType,
         name_hint: Option<&str>,
+        language: Language,
     ) -> Result<Reply, CallError> {
-        let body = request_body(&self.model, image, media_type, name_hint)
+        let body = request_body(&self.model, image, media_type, name_hint, language)
             .map_err(|e| CallError::Network(format!("could not build the request: {e}")))?;
         let deadline = Instant::now() + self.call_timeout;
         let call = async {
@@ -314,6 +315,7 @@ pub(crate) fn request_body(
     image: &[u8],
     media_type: MediaType,
     name_hint: Option<&str>,
+    language: Language,
 ) -> Result<Vec<u8>, serde_json::Error> {
     let data = STANDARD.encode(image);
     serde_json::to_vec(&MessagesRequest {
@@ -338,7 +340,7 @@ pub(crate) fn request_body(
                     },
                 },
                 Block::Text {
-                    text: prompt::user_prompt(name_hint),
+                    text: prompt::user_prompt(name_hint, language),
                 },
             ],
         }],
@@ -475,6 +477,7 @@ mod tests {
             b"\xFF\xD8\xFFabc",
             MediaType::Jpeg,
             None,
+            Language::En,
         )
         .unwrap();
         let v: Value = serde_json::from_slice(&body).unwrap();
@@ -508,16 +511,35 @@ mod tests {
         ] {
             assert!(v.get(absent).is_none(), "{absent}");
         }
-        let hinted = request_body("m", b"GIF89a", MediaType::Gif, Some("Drill")).unwrap();
+        let hinted =
+            request_body("m", b"GIF89a", MediaType::Gif, Some("Drill"), Language::En).unwrap();
         let v: Value = serde_json::from_slice(&hinted).unwrap();
         assert_eq!(
             v["messages"][0]["content"][1]["text"],
-            prompt::user_prompt(Some("Drill"))
+            prompt::user_prompt(Some("Drill"), Language::En)
         );
         assert_eq!(
             v["messages"][0]["content"][0]["source"]["media_type"],
             "image/gif"
         );
+    }
+
+    #[test]
+    fn dutch_asks_for_dutch_words() {
+        let body = request_body("m", b"GIF89a", MediaType::Gif, None, Language::Nl).unwrap();
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        let text = v["messages"][0]["content"][1]["text"].as_str().unwrap();
+        assert!(text.starts_with(prompt::USER_PROMPT), "{text}");
+        assert!(text.ends_with(prompt::DUTCH), "{text}");
+        // The system prompt stays word for word.
+        assert_eq!(v["system"], prompt::SYSTEM_PROMPT);
+        let hinted = prompt::user_prompt(Some("Boormachine"), Language::Nl);
+        assert!(hinted.contains("\"Boormachine\""));
+        assert!(hinted.ends_with(prompt::DUTCH));
+        assert_eq!(Language::from_locale("nl"), Language::Nl);
+        assert_eq!(Language::from_locale("nl-BE"), Language::Nl);
+        assert_eq!(Language::from_locale("en"), Language::En);
+        assert_eq!(Language::from_locale("fr"), Language::En);
     }
 
     #[test]

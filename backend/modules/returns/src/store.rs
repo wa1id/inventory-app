@@ -18,8 +18,9 @@ use uuid::Uuid;
 
 use crate::model::{
     ReturnsCarrier, ReturnsCase, ReturnsCrop, ReturnsCropSource, ReturnsFields, ReturnsLabel,
-    ReturnsPage, ReturnsPrint, ReturnsPrintStatus, ReturnsShopRef, ReturnsStatus,
-    ReturnsSuggestionReason, ReturnsTimelineKind, ReturnsWarning, TimelineDetails, rotation,
+    ReturnsPage, ReturnsPageSuggestion, ReturnsPerson, ReturnsPrint, ReturnsPrintStatus,
+    ReturnsShopRef, ReturnsStatus, ReturnsSuggestionReason, ReturnsTimelineKind, ReturnsWarning,
+    TimelineDetails, rotation,
 };
 use crate::rules;
 
@@ -42,16 +43,19 @@ pub(crate) struct CaseRow {
     pub id: Uuid,
     pub space_id: Uuid,
     pub owner_id: Uuid,
+    pub owner_name: String,
     pub title: String,
     pub shop_id: Option<Uuid>,
     pub shop_name: Option<String>,
     pub shop_refund_days: Option<i32>,
+    pub shop_drop_off_days: Option<i32>,
     pub order_ref: Option<String>,
     pub tracking_number: Option<String>,
     pub carrier: Option<String>,
     pub status: String,
     pub requested_on: NaiveDate,
     pub drop_off_by: Option<NaiveDate>,
+    pub drop_off_by_set: bool,
     pub printed_at: Option<DateTime<Utc>>,
     pub dropped_off_on: Option<NaiveDate>,
     pub refund_days: Option<i32>,
@@ -73,6 +77,7 @@ pub(crate) struct CaseRow {
     pub print_created_by: Option<Uuid>,
     pub print_created_at: Option<DateTime<Utc>>,
     pub print_updated_at: Option<DateTime<Utc>>,
+    pub print_current: Option<bool>,
     pub created_by: Uuid,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -125,10 +130,17 @@ impl CaseRow {
             }),
             _ => None,
         };
+        let dropped_off = self.dropped_off_on.is_some();
         Ok(ReturnsCase {
             id: self.id,
             space_id: self.space_id,
             owner_id: self.owner_id,
+            owner: ReturnsPerson {
+                id: self.owner_id,
+                display_name: self.owner_name.clone(),
+            },
+            actions: rules::actions(status, dropped_off, self.label_id.is_some()),
+            needs_drop_off: rules::needs_drop_off(status, dropped_off),
             refund_days: self.effective_refund_days(),
             shop: match (self.shop_id, self.shop_name) {
                 (Some(id), Some(name)) => Some(ReturnsShopRef { id, name }),
@@ -143,6 +155,7 @@ impl CaseRow {
             days_overdue,
             requested_on: self.requested_on,
             drop_off_by: self.drop_off_by,
+            drop_off_by_set: self.drop_off_by_set,
             printed_at: self.printed_at,
             dropped_off_on: self.dropped_off_on,
             refund_days_override: self.refund_days,
@@ -161,6 +174,7 @@ impl CaseRow {
             label_id: self.label_id,
             receipt_file_id: self.receipt_file_id,
             notes: self.notes,
+            last_print_current: last_print.is_some() && self.print_current == Some(true),
             last_print,
             created_by: self.created_by,
             created_at: self.created_at,
@@ -176,10 +190,12 @@ pub(crate) async fn case_rows(tx: &mut ScopedTx, ids: &[Uuid]) -> Result<Vec<Cas
     let rows = sqlx::query_as!(
         CaseRow,
         r#"
-        SELECT c.id, c.space_id, c.owner_id, c.title, c.shop_id,
+        SELECT c.id, c.space_id, c.owner_id, coalesce(o.display_name, '') AS "owner_name!",
+               c.title, c.shop_id,
                s.name AS "shop_name?", s.refund_days AS "shop_refund_days?",
+               s.drop_off_days AS "shop_drop_off_days?",
                c.order_ref, c.tracking_number, c.carrier, c.status, c.requested_on,
-               c.drop_off_by, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,
+               c.drop_off_by, c.drop_off_by_set, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,
                c.expected_amount_cents, c.refunded_amount_cents, c.currency, c.refunded_on,
                c.disputed_on, c.cancelled_at, c.label_id, c.notes,
                r.file_id AS "receipt_file_id?",
@@ -187,8 +203,14 @@ pub(crate) async fn case_rows(tx: &mut ScopedTx, ids: &[Uuid]) -> Result<Vec<Cas
                p.print_job_id AS "print_job_id?", p.status AS "print_status?",
                p.copies AS "print_copies?", p.created_by AS "print_created_by?",
                p.created_at AS "print_created_at?", p.updated_at AS "print_updated_at?",
+               (p.label_id = c.label_id AND NOT EXISTS (
+                    SELECT 1 FROM returns.timeline t
+                    WHERE t.space_id = c.space_id AND t.case_id = c.id
+                      AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at
+               )) AS "print_current?",
                c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version
         FROM returns.cases c
+        LEFT JOIN core.users o ON o.id = c.owner_id
         LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id
         LEFT JOIN LATERAL (
             SELECT l.to_id AS file_id
@@ -255,6 +277,41 @@ pub(crate) fn check_version(expected: i32, actual: i32) -> Result<()> {
     }
 }
 
+/// Where the label was found on a page at import (`pages[i].suggested`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub(crate) struct StoredSuggestion {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub rotation: u16,
+    pub reason: ReturnsSuggestionReason,
+}
+
+impl StoredSuggestion {
+    /// From the renderer's suggestion.
+    pub fn of(suggestion: &thuis_render::Suggestion) -> Self {
+        let rect = suggestion.crop.rect();
+        Self {
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: rect.height,
+            rotation: suggestion.crop.rotation().degrees(),
+            reason: suggestion.reason.into(),
+        }
+    }
+
+    /// The API view.
+    pub fn api(self) -> ReturnsPageSuggestion {
+        ReturnsPageSuggestion {
+            rect: Rect::new(self.x, self.y, self.width, self.height).into(),
+            rotation: self.rotation,
+            reason: self.reason,
+        }
+    }
+}
+
 /// One page as stored in `returns.labels.pages`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(crate) struct StoredPage {
@@ -265,6 +322,9 @@ pub(crate) struct StoredPage {
     pub source_width_px: Option<u32>,
     pub source_height_px: Option<u32>,
     pub signature: Signature,
+    /// Labels imported before 4001 have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suggested: Option<StoredSuggestion>,
 }
 
 impl StoredPage {
@@ -296,6 +356,7 @@ pub(crate) struct LabelRow {
     pub fields: serde_json::Value,
     pub rendered_file_id: Option<Uuid>,
     pub warnings: serde_json::Value,
+    pub shop_has_position: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub version: i32,
@@ -342,6 +403,7 @@ impl LabelRow {
                 has_text: p.has_text,
                 source_width_px: p.source_width_px,
                 source_height_px: p.source_height_px,
+                suggested: p.suggested.map(StoredSuggestion::api),
             })
             .collect();
         let warnings: Vec<Warning> = serde_json::from_value(self.warnings.clone())
@@ -374,6 +436,7 @@ impl LabelRow {
             warnings: warnings.into_iter().map(ReturnsWarning::from).collect(),
             fields: ReturnsFields::from(fields),
             template_id: self.template_id,
+            shop_has_position: self.shop_has_position,
             rendered: self.rendered_file_id.is_some(),
             created_at: self.created_at,
             updated_at: self.updated_at,
@@ -391,6 +454,15 @@ pub(crate) async fn label_row(tx: &mut ScopedTx, id: Uuid) -> Result<LabelRow> {
                f.original_name AS "file_name?", l.media_type, l.pages, l.crop_page_index, l.crop_x, l.crop_y,
                l.crop_width, l.crop_height, l.crop_rotation, l.crop_source, l.suggestion_reason,
                l.template_id, l.fields, rf.id AS "rendered_file_id?", l.warnings,
+               EXISTS (
+                   SELECT 1 FROM returns.templates t
+                   WHERE t.space_id = l.space_id AND t.shop_id = c.shop_id
+                     AND t.deleted_at IS NULL
+                     AND abs((t.signature->>'width_pt')::float8
+                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'width_pt')::float8) <= 0.5
+                     AND abs((t.signature->>'height_pt')::float8
+                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'height_pt')::float8) <= 0.5
+               ) AS "shop_has_position!",
                l.created_at, l.updated_at, l.version
         FROM returns.labels l
         JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id
@@ -507,7 +579,12 @@ pub(crate) fn shop_name(raw: &str) -> Result<String> {
     let name = raw.trim();
     let normalized = rules::normalize_shop_name(name);
     if name.chars().count() > 80 || normalized.is_empty() {
-        return Err(Error::invalid("a shop name must be 1 to 80 characters"));
+        return Err(crate::errors::invalid(
+            "returns.shop_name_invalid",
+            "shop_name",
+            "a shop name must be 1 to 80 characters",
+        )
+        .param("max", 80));
     }
     Ok(name.to_owned())
 }
@@ -643,13 +720,17 @@ pub(crate) async fn check_owner(
         return if actor.has_permission("returns.read") {
             Ok(())
         } else {
-            Err(Error::invalid(
+            Err(crate::errors::invalid(
+                "returns.owner_invalid",
+                "owner_id",
                 "owner_id must be someone who can see returns in this space",
             ))
         };
     }
     if !actor.is_admin() {
-        return Err(Error::invalid(
+        return Err(crate::errors::invalid(
+            "returns.owner_admin_only",
+            "owner_id",
             "only the household admin can hand a return to someone else",
         ));
     }
@@ -673,7 +754,9 @@ pub(crate) async fn check_owner(
     if ok {
         Ok(())
     } else {
-        Err(Error::invalid(
+        Err(crate::errors::invalid(
+            "returns.owner_invalid",
+            "owner_id",
             "owner_id must be a member of this space who can see returns",
         ))
     }

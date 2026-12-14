@@ -657,11 +657,18 @@ async fn the_frame_is_checked() {
         let saved = templates().await;
         assert_eq!(saved.len(), 1, "round {round}: {saved:?}");
         assert_eq!(saved[0]["shop"]["name"], "Zalando");
-        assert_eq!(saved[0]["name"], "Zalando label");
+        assert_eq!(saved[0]["name"], "Zalando");
     }
+    // The shop has a position now: the switch offers to replace it, off.
+    let editor = c.get(&format!("{BASE}/{id}/label")).await.text();
+    assert!(
+        editor.contains("Replace the saved position for Zalando"),
+        "{editor}"
+    );
+    assert!(!editor.contains("checked"), "{editor}");
     let shops = c.get(&format!("{BASE}/shops")).await;
     assert_page(&shops, "shops with a position");
-    assert!(shops.text().contains("Zalando label"));
+    assert!(shops.text().contains("Zalando"));
 }
 
 #[tokio::test]
@@ -686,19 +693,26 @@ async fn print_sends_the_label_and_asks_before_printing_again() {
     assert_eq!(r.status, StatusCode::OK);
     assert_eq!(c.jobs().await, before + 1);
 
-    // A new tap within ten minutes: a question first.
+    // A new tap within ten minutes: a question first. The label hasn't
+    // come out yet, so it is "sent", not "printed".
     let r = c
         .post_htmx(&path, &[("key", &Uuid::new_v4().to_string())])
         .await;
     assert_eq!(r.status, StatusCode::OK);
     let text = r.text();
-    assert!(text.contains("Print it again?"), "{text}");
+    assert!(text.contains("Send it again?"), "{text}");
+    assert!(
+        text.contains("hasn&#39;t come out yet") || text.contains("hasn't come out yet"),
+        "{text}"
+    );
     assert!(text.contains("name=\"confirm\" value=\"1\""));
     assert_eq!(c.jobs().await, before + 1);
     // The page itself asks in a dialog.
     let page = c.get(&format!("{BASE}/{id}")).await;
     assert_page(&page, "printed case");
     assert!(page.text().contains("data-dialog=\"print-again\""));
+    // Nothing has come out yet: the button still says Print.
+    assert!(!page.text().contains(">Print again<"), "{}", page.text());
     // Yes: printed again.
     let r = c
         .post(

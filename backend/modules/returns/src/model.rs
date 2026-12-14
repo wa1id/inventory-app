@@ -145,6 +145,33 @@ pub struct ReturnsShopRef {
     pub name: String,
 }
 
+/// A person, as a case or a timeline entry names them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct ReturnsPerson {
+    /// User id.
+    pub id: Uuid,
+    /// "Sara".
+    pub display_name: String,
+}
+
+/// What a person may do with a case now (`ReturnsCase.actions`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReturnsAction {
+    /// `POST .../drop-off`.
+    DropOff,
+    /// `POST .../refund`.
+    Refund,
+    /// `POST .../dispute`.
+    Dispute,
+    /// `POST .../cancel`.
+    Cancel,
+    /// `POST .../reopen`.
+    Reopen,
+    /// `POST .../print` (open, with a label).
+    Print,
+}
+
 /// One return parcel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 pub struct ReturnsCase {
@@ -154,6 +181,8 @@ pub struct ReturnsCase {
     pub space_id: Uuid,
     /// Who handles the parcel (in a personal space: its owner).
     pub owner_id: Uuid,
+    /// The same person, with their name.
+    pub owner: ReturnsPerson,
     /// "Blue lamp", "Zalando order".
     pub title: String,
     /// The shop it goes back to.
@@ -166,6 +195,12 @@ pub struct ReturnsCase {
     pub carrier: Option<ReturnsCarrier>,
     /// Where it is.
     pub status: ReturnsStatus,
+    /// What the person may do now, from the status table (the apps show
+    /// these buttons and no others; the server still checks each one).
+    pub actions: Vec<ReturnsAction>,
+    /// The parcel still has to be handed in: imported, printed, or partly
+    /// refunded before the drop-off.
+    pub needs_drop_off: bool,
     /// Dropped off or partly refunded, and the refund is late (Brussels day).
     pub overdue: bool,
     /// How many days late, when overdue.
@@ -174,6 +209,9 @@ pub struct ReturnsCase {
     pub requested_on: NaiveDate,
     /// Deadline to hand the parcel in.
     pub drop_off_by: Option<NaiveDate>,
+    /// A person chose `drop_off_by`; otherwise it is the request day plus
+    /// the shop's drop-off days, and moves when either changes.
+    pub drop_off_by_set: bool,
     /// First time a label of it came out of the printer.
     pub printed_at: Option<DateTime<Utc>>,
     /// The day it was handed in.
@@ -206,6 +244,11 @@ pub struct ReturnsCase {
     pub notes: Option<String>,
     /// The latest print request.
     pub last_print: Option<ReturnsPrint>,
+    /// `last_print` was of the label and frame this return has now: a new
+    /// Print within ten minutes of it asks first ("Print it again?" once
+    /// `printed`, "Send it again?" while on its way). False after a new
+    /// label or a moved frame.
+    pub last_print_current: bool,
     /// Who made it.
     pub created_by: Uuid,
     /// When.
@@ -367,6 +410,18 @@ pub struct ReturnsCrop {
     pub suggestion_reason: Option<ReturnsSuggestionReason>,
 }
 
+/// Where the label was found on a page at import: what Fit snaps to.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct ReturnsPageSuggestion {
+    /// The frame in crop space.
+    pub rect: ReturnsRect,
+    /// Clockwise degrees: 0, 90, 180 or 270.
+    #[schema(minimum = 0, maximum = 270, multiple_of = 90)]
+    pub rotation: u16,
+    /// How it was found.
+    pub reason: ReturnsSuggestionReason,
+}
+
 /// One page of a label file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 pub struct ReturnsPage {
@@ -382,6 +437,10 @@ pub struct ReturnsPage {
     pub source_width_px: Option<u32>,
     /// Images: pixels down.
     pub source_height_px: Option<u32>,
+    /// The label found on this page (its outline or what is printed);
+    /// `null` when nothing was found (Fit then takes the whole page) or for
+    /// labels imported before this was kept.
+    pub suggested: Option<ReturnsPageSuggestion>,
 }
 
 /// What a warning is about.
@@ -516,6 +575,10 @@ pub struct ReturnsLabel {
     pub fields: ReturnsFields,
     /// The template the frame came from.
     pub template_id: Option<Uuid>,
+    /// The case's shop already has a saved position for a page of this
+    /// size: "Remember for <shop>" replaces it (default off), else saves
+    /// the first one (default on).
+    pub shop_has_position: bool,
     /// The printable picture is ready (the preview needs no rendering).
     pub rendered: bool,
     /// When.
@@ -792,6 +855,9 @@ pub struct ReturnsTimelineEntry {
     pub occurred_at: DateTime<Utc>,
     /// Who did it (the system identity for automatic entries).
     pub actor_id: Uuid,
+    /// The same person with their name; `null` for automatic entries
+    /// (reminders, the printer).
+    pub actor: Option<ReturnsPerson>,
     /// The status before.
     pub from_status: Option<ReturnsStatus>,
     /// The status after.
@@ -905,6 +971,8 @@ pub struct ReturnsSpaceSummary {
     pub open_cases: i64,
     /// Of those, overdue.
     pub overdue_cases: i64,
+    /// Of those, without an expected amount (not in `totals`).
+    pub cases_without_amount: i64,
 }
 
 /// "Money waiting": the home card and the top of Returns.
@@ -916,13 +984,14 @@ pub struct ReturnsSummary {
     pub open_cases: i64,
     /// Of those, overdue.
     pub overdue_cases: i64,
-    /// Imported or printed: still to hand in.
+    /// Still to hand in: not dropped off yet (imported, printed, or money
+    /// came first).
     pub to_drop_off: i64,
     /// Of those, due within two days.
     pub drop_off_soon: i64,
     /// The nearest drop-off deadline.
     pub next_drop_off_by: Option<NaiveDate>,
-    /// Open cases without an expected amount.
+    /// Open cases without an expected amount (not in `totals`).
     pub cases_without_amount: i64,
     /// Per space with open cases (personal first).
     pub spaces: Vec<ReturnsSpaceSummary>,
@@ -1121,11 +1190,17 @@ pub struct ReturnsReceipt {
 pub struct ReturnsTemplateCreate {
     /// The label whose frame and page become the template.
     pub label_id: Uuid,
-    /// 1-80 characters.
-    pub name: String,
+    /// 1-80 characters. Default: the shop's name, else the case's title.
+    #[serde(default)]
+    pub name: Option<String>,
     /// Default: the case's shop.
     #[serde(default)]
     pub shop_name: Option<String>,
+    /// "Remember for <shop>": the shop's other positions for a page of this
+    /// size are removed in the same transaction, so the next label from
+    /// that shop opens here. Needs a shop. Default false (just add one).
+    #[serde(default)]
+    pub replace_shop_positions: bool,
 }
 
 /// A template field `clear` can set to `null`.
@@ -1243,6 +1318,30 @@ impl ReturnsCaseFilter {
     }
 }
 
+/// How `GET /cases` orders its pages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReturnsCaseSort {
+    /// By id: oldest first (the default; for syncing).
+    #[default]
+    Id,
+    /// The Returns tab's order: late refunds first (longest late first),
+    /// then open cases by their next due day (drop-off deadline before the
+    /// drop-off, refund due day after), then open cases without one, then
+    /// finished ones, newest first.
+    Due,
+}
+
+impl ReturnsCaseSort {
+    /// The value the list query switches on.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Id => "id",
+            Self::Due => "due",
+        }
+    }
+}
+
 /// `GET /cases` query.
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -1254,9 +1353,11 @@ pub struct CaseListQuery {
     pub space_id: Option<Uuid>,
     /// Default `open`.
     pub status: Option<ReturnsCaseFilter>,
+    /// `id` (default) or `due`.
+    pub sort: Option<ReturnsCaseSort>,
     /// Page size, 1-200 (default 50).
     pub limit: Option<u32>,
-    /// The previous page's `next_after`.
+    /// The previous page's `next_after` (in either order).
     pub after: Option<Uuid>,
 }
 
@@ -1311,6 +1412,7 @@ pub struct SummaryQuery {
 
 /// A rotation from its degrees, or 422.
 pub fn rotation(degrees: u16) -> Result<Rotation, Error> {
-    Rotation::from_degrees(degrees)
-        .ok_or_else(|| Error::invalid("rotation must be 0, 90, 180 or 270"))
+    Rotation::from_degrees(degrees).ok_or_else(|| {
+        Error::invalid("rotation must be 0, 90, 180 or 270").reason("returns.frame_invalid")
+    })
 }

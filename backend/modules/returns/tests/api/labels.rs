@@ -222,7 +222,12 @@ async fn render_errors_are_said_plainly() {
         (
             RenderError::RendererUnavailable("no library".into()),
             StatusCode::SERVICE_UNAVAILABLE,
-            "Label printing isn't set up on the server.",
+            "This label can't be opened right now. Try a picture of it, or try again later.",
+        ),
+        (
+            RenderError::Busy,
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Many labels are being prepared right now. Try again in a minute.",
         ),
     ] {
         let h = household_with(FakeRenderer::failing(error)).await;
@@ -482,4 +487,154 @@ async fn a_new_label_for_a_case_becomes_its_label() {
         .map(|e| e["kind"].as_str().unwrap())
         .collect();
     assert_eq!(kinds, ["created", "label_added", "label_added"]);
+}
+
+/// A shop's file with the instructions first and the label on page two:
+/// the label's page is chosen and framed where the label was found, and
+/// every page keeps what was found on it, for Fit.
+#[tokio::test]
+async fn the_label_page_is_found_after_an_instructions_page() {
+    let outline = thuis_render::Rect::new(297.0, 421.0, 288.0, 432.0);
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+        FakePage::new(
+            Size::new(595.0, 842.0),
+            "How to return your order\nPack it well",
+        ),
+        FakePage::new(Size::new(595.0, 842.0), LABEL_TEXT).with_outline(outline),
+    ]))
+    .await;
+    let detail = imported(&h.app, &h.editor_token, h.home, "two-pages").await;
+    let label = &detail["label"];
+    assert_eq!(label["crop"]["page_index"], 1, "{label}");
+    assert_eq!(label["crop"]["source"], "suggested");
+    assert_eq!(label["crop"]["suggestion_reason"], "label_outline");
+    assert_eq!(label["crop"]["rect"]["x"], 297.0);
+    assert_eq!(label["crop"]["scale_percent"], 100.0);
+    let pages = label["pages"].as_array().unwrap();
+    assert_eq!(pages[0]["suggested"]["reason"], "whole_page");
+    assert_eq!(pages[1]["suggested"]["reason"], "label_outline");
+    assert_eq!(pages[1]["suggested"]["rect"]["width"], 288.0);
+}
+
+/// Saving the frame it already has changes nothing: same version, no
+/// timeline entry, the template it came from stays credited.
+#[tokio::test]
+async fn the_same_frame_again_changes_nothing() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "same").await;
+    let label = &detail["label"];
+    let version = i32::try_from(label["version"].as_i64().unwrap()).unwrap();
+    let crop = &label["crop"];
+    let same = act(
+        app,
+        &h.editor_token,
+        Method::PUT,
+        &format!("/labels/{}/crop", label_id(&detail)),
+        version,
+        Some(json!({
+            "page_index": crop["page_index"],
+            "rect": crop["rect"],
+            "rotation": crop["rotation"],
+        })),
+    )
+    .await;
+    assert_eq!(same.status, StatusCode::OK, "{}", same.text());
+    let same = same.value();
+    assert_eq!(same["version"], label["version"]);
+    assert_eq!(same["crop"]["source"], "suggested");
+    let timeline = app
+        .get_as(
+            &api(&format!("/cases/{}/timeline", case_id(&detail))),
+            &h.editor_token,
+        )
+        .await
+        .value();
+    assert!(
+        timeline["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| e["kind"] != "crop_changed")
+    );
+}
+
+/// "Remember for Zalando" from the app: one request replaces the shop's
+/// older position for the same page size, the name defaults to the shop,
+/// and the label says the shop has a position (the switch's default).
+#[tokio::test]
+async fn saving_a_shop_position_replaces_the_older_one() {
+    let h = household().await;
+    let app = &h.app;
+    let first = imported(app, &h.editor_token, h.home, "pos-one").await;
+    assert_eq!(first["label"]["shop_has_position"], false);
+    let token = h.editor_token.as_str();
+    let save = |label: Uuid, replace: bool| async move {
+        let response = app
+            .send(
+                Method::POST,
+                &api("/templates"),
+                Some(token),
+                Some(&json!({ "label_id": label, "replace_shop_positions": replace })),
+            )
+            .await;
+        assert_eq!(response.status, StatusCode::CREATED, "{}", response.text());
+        response.value()
+    };
+    let older = save(label_id(&first), false).await;
+    assert_eq!(older["name"], "Zalando");
+    // An older position with uses: a fresh save still wins the next import.
+    sqlx::query(
+        "UPDATE returns.templates SET use_count = 5, last_used_at = now() - interval '1 day' \
+         WHERE id = $1",
+    )
+    .bind(older["id"].as_str().unwrap().parse::<Uuid>().unwrap())
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+    let second = imported(app, &h.editor_token, h.home, "pos-two").await;
+    assert_eq!(second["label"]["shop_has_position"], true);
+    let moved = act(
+        app,
+        &h.editor_token,
+        Method::PUT,
+        &format!("/labels/{}/crop", label_id(&second)),
+        i32::try_from(second["label"]["version"].as_i64().unwrap()).unwrap(),
+        Some(json!({ "page_index": 0, "rect": { "x": 0, "y": 0, "width": 200, "height": 300 }, "rotation": 0 })),
+    )
+    .await;
+    assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+    let newer = save(label_id(&second), true).await;
+    let list = app
+        .get_as(&api("/templates?scope=all"), &h.editor_token)
+        .await
+        .value();
+    let items = list["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1, "{items:?}");
+    assert_eq!(items[0]["id"], newer["id"]);
+    let third = imported(app, &h.owner_token, h.home, "pos-three").await;
+    assert_eq!(third["label"]["template_id"], newer["id"]);
+    assert_eq!(third["label"]["crop"]["rect"]["width"], 200.0);
+    // Without a shop there is nothing to replace.
+    let cleared = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{}", case_id(&third)),
+        version(&third),
+        Some(json!({ "clear": ["shop"] })),
+    )
+    .await;
+    assert_eq!(cleared.status, StatusCode::OK, "{}", cleared.text());
+    let refused = app
+        .send(
+            Method::POST,
+            &api("/templates"),
+            Some(&h.editor_token),
+            Some(&json!({ "label_id": label_id(&third), "replace_shop_positions": true })),
+        )
+        .await;
+    assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert_eq!(refused.value()["reason"], "returns.template_needs_shop");
+    assert_eq!(refused.value()["params"]["field"], "shop_name");
 }

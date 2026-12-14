@@ -15,8 +15,8 @@ use pdfium_render::prelude::{
 use crate::error::RenderError;
 use crate::geometry::{Crop, Rotation, Size};
 use crate::limits::{
-    BYTES_PER_ROW, FRAME_WIDTH_PT, LABEL_DPI, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS,
-    MAX_PAGE_SIDE_PT, MAX_PAGES, MAX_TEXT_CHARS_PER_PAGE, PACKED_LEN, THRESHOLD,
+    FRAME_WIDTH_PT, LABEL_DPI, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS, MAX_PAGE_SIDE_PT, MAX_PAGES,
+    MAX_TEXT_CHARS_PER_PAGE,
 };
 use crate::protocol::{Request, Response, WirePage, WireSuggestion};
 use crate::raster;
@@ -152,17 +152,8 @@ fn render_label(page: &PdfPage<'_>, crop: &Crop) -> Result<Vec<u8>, RenderError>
         false,
     )?;
     let gray = raster::rgba_to_gray(&rgba.bytes, rgba.width, rgba.height, rgba.stride, false)?;
-    let mut packed = vec![0_u8; PACKED_LEN];
-    for (y, row) in gray.chunks_exact(LABEL_WIDTH_DOTS as usize).enumerate() {
-        let out = &mut packed[y * BYTES_PER_ROW..(y + 1) * BYTES_PER_ROW];
-        for (x, value) in row.iter().enumerate() {
-            if *value < THRESHOLD {
-                out[x / 8] |= 0x80 >> (x % 8);
-            }
-        }
-    }
     // The parent builds the LabelBitmap (PNG, blank check) from these bytes.
-    Ok(packed)
+    Ok(raster::pack(&gray))
 }
 
 /// Crop space to label dots, as pdfium's `(a, b, c, d, e, f)`

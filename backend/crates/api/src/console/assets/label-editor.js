@@ -14,8 +14,10 @@
 // * The wheel zooms about the pointer; + and - zoom about the centre.
 // * Arrow keys move the page (Shift: further); + and - zoom; R turns.
 // * Rotate: +90 degrees clockwise about the frame's centre, scale kept.
-// * Fit: the largest frame of the current rotation inside the page,
-//   centred. Actual size: 100 % (a short side of 288 points).
+// * Fit: the label found on the page when the file came in (the page's
+//   `fit`: frame and turn), else the largest frame of the current
+//   rotation inside the page, centred. Actual size: 100 % (a short side
+//   of 288 points).
 // * The percentage turns orange below the threshold the page gives
 //   (90 % for PDFs, none for pictures).
 (function () {
@@ -141,6 +143,22 @@
 
     function fit() {
       var p = page();
+      if (p.fit && Number(p.fit.width) > 0 && Number(p.fit.height) > 0) {
+        var found = fromRect({
+          page_index: state.page,
+          x: p.fit.x,
+          y: p.fit.y,
+          width: p.fit.width,
+          height: p.fit.height,
+          rotation: p.fit.rotation,
+        });
+        state.cx = found.cx;
+        state.cy = found.cy;
+        state.short = found.short;
+        state.rotation = found.rotation;
+        changed();
+        return;
+      }
       state.short = sideways() ? Math.min(p.w / 1.5, p.h) : Math.min(p.w, p.h / 1.5);
       state.cx = p.w / 2;
       state.cy = p.h / 2;

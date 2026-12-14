@@ -88,6 +88,7 @@ Shops are created on the fly when a case names a new shop.
 | `status` | `text NOT NULL DEFAULT 'imported'` | `IN ('imported', 'printed', 'dropped_off', 'refunded', 'partly_refunded', 'disputed', 'cancelled')` |
 | `requested_on` | `date NOT NULL` | the day the return was requested (default: today in Brussels) |
 | `drop_off_by` | `date` | deadline to hand the parcel in |
+| `drop_off_by_set` | `boolean NOT NULL DEFAULT false` | a person chose `drop_off_by` (migration 4001); otherwise the server derives it (Due dates) |
 | `printed_at` | `timestamptz` | first time a label of this case came out of the printer |
 | `dropped_off_on` | `date` | |
 | `refund_days` | `integer` | NULL (use the shop's, else 14) or 1-365 |
@@ -204,6 +205,12 @@ Makes reminders idempotent per case, kind and day.
 | `refunded` | all money back (or the amount was never known) | no |
 | `cancelled` | not returning after all | no |
 
+**Still to drop off is derived, not stored**: `needs_drop_off = status IN
+('imported', 'printed') OR (status IN ('partly_refunded', 'disputed') AND
+dropped_off_on IS NULL)`. A shop may refund (part of) the money before the
+parcel is handed in; such a case still needs its drop-off (button, the
+summary's `to_drop_off`, the drop-off reminder).
+
 **Overdue is derived, not stored**: `overdue = status IN ('dropped_off',
 'partly_refunded') AND refund_due_on < today` (Brussels). Responses carry
 `overdue` and `days_overdue`; lists filter with `status=overdue`.
@@ -214,15 +221,19 @@ Makes reminders idempotent per case, kind and day.
 |---|---|---|---|---|
 | create | `case_import`, `case_create` | | `imported` | `returns.write` |
 | printed | (job update) | `imported` | `printed` (sets `printed_at` once; other states unchanged) | the system, when printing reports the job `printed` |
-| drop off | `case_drop_off` | `imported`, `printed` | `dropped_off` | `returns.write` |
+| drop off | `case_drop_off` | `imported`, `printed`; `partly_refunded` or `disputed` while `dropped_off_on` is NULL | `dropped_off` (from `imported`/`printed`); a partly refunded or disputed case keeps its status and gets `dropped_off_on` and `refund_due_on` | `returns.write` |
 | refund | `case_refund` | `imported`, `printed`, `dropped_off`, `partly_refunded`, `disputed` | `refunded` when `expected_amount_cents` is NULL or the refunded total reaches it; else `partly_refunded` | `returns.write` |
-| dispute | `case_dispute` | `dropped_off`, `partly_refunded` | `disputed` | `returns.write` |
+| dispute | `case_dispute` | `dropped_off`, `partly_refunded` (once dropped off) | `disputed` | `returns.write` |
 | cancel | `case_cancel` | every open status | `cancelled` | `returns.write` |
 | reopen | `case_reopen` | `cancelled` | `partly_refunded` if anything was refunded, else `dropped_off` if dropped off, else `printed` if printed, else `imported` | `returns.write` |
 | reopen | `case_reopen` | `refunded` | `partly_refunded` ("the refund wasn't complete") | `returns.write` |
 
 Any other combination: **409** `conflict` with a plain detail ("This return
-is already refunded."). Every transition writes a timeline entry, an audit
+is already refunded.") and a `reason` (`returns.already_refunded`,
+`returns.already_dropped_off`, `returns.already_disputed`,
+`returns.drop_off_first`, `returns.cancelled`, `returns.still_open`,
+`returns.not_allowed`). `ReturnsCase.actions` lists what is allowed now,
+so the apps show those buttons and no others. Every transition writes a timeline entry, an audit
 row (`returns.case.<action>`) and an event (`returns.case.<to status>`, or
 `.reopened`). A PATCH that changes `expected_amount_cents` on a
 `refunded`/`partly_refunded` case moves it between those two by the same
@@ -238,9 +249,15 @@ rule.
   request, but may wait until it has proof the goods were sent; a
   per-shop (or per-case) number replaces the 14 for shops that promise
   something else.
-* **Drop-off deadline** (`drop_off_by`): set by the person, or on creation
-  `requested_on + drop_off_days` when the shop has `drop_off_days`; else
-  NULL (no drop-off reminder).
+* **Drop-off deadline** (`drop_off_by`): set by a person
+  (`drop_off_by_set: true`; it then stays until they clear it), else
+  derived: `requested_on + drop_off_days` when the shop has
+  `drop_off_days`, else NULL (no drop-off reminder). A derived deadline
+  moves when the shop is set or changed later, when `requested_on` moves,
+  and when the shop's `drop_off_days` change (for its open cases that
+  still need the drop-off and were not set by a person, in the shop
+  update's transaction, each with a `returns.case.updated` event).
+  `clear: ["drop_off_by"]` goes back to the derived day.
 * The server recomputes `refund_due_on` whenever `requested_on`,
   `dropped_off_on`, `refund_days` or the shop changes, and, when a shop's
   `refund_days` changes, for that shop's open cases without their own
@@ -254,15 +271,22 @@ For today `D` (Brussels), as the system identity:
 
 | Kind | Which open cases | Days |
 |---|---|---|
-| `returns.drop_off_due` | `status IN ('imported', 'printed') AND drop_off_by = D + 1` | the day before the drop-off deadline |
+| `returns.drop_off_due` | still to drop off (`needs_drop_off`, above) `AND drop_off_by = D + 1` | the day before the drop-off deadline |
 | `returns.refund_due` | `status IN ('dropped_off', 'partly_refunded') AND refund_due_on = D + 1` | the day before the refund is due |
 | `returns.refund_overdue` | `status IN ('dropped_off', 'partly_refunded') AND refund_due_on < D AND (D - refund_due_on - 1) % 7 = 0` | the day after it was due, then every 7 days |
 
+The first overdue reminder (one day late) is sent as the notification
+kind `returns.refund_due_yesterday` ("· due yesterday"), the later ones as
+`returns.refund_overdue` ("· 8 days late"); `reminders_sent.kind` and the
+timeline's `reminder_kind` stay `refund_overdue` for both.
+
 * **Recipients**: a case in a personal space: the space's owner. A case in
-  a shared space: every active member of the space (unexpired membership)
-  whose effective permissions include `returns.read`. (The admin only as
-  a member.) `notifications::notify` skips anyone who can no longer see
-  the space or is deactivated.
+  a shared space: the person handling it (`owner_id`) and the person who
+  added it (`created_by`), each only while active, holding `returns.read`
+  and a member with an unexpired membership (or the admin). Not every
+  member: a household of four gets one reminder per parcel, not four.
+  `notifications::notify` skips anyone who can no longer see the space or
+  is deactivated.
 * **Idempotent per case and day**: `INSERT INTO returns.reminders_sent
   (case_id, kind, sent_on) .. ON CONFLICT DO NOTHING`; notify only when
   the insert happened, in the same transaction (one transaction per case),
@@ -270,24 +294,28 @@ For today `D` (Brussels), as the system identity:
   downtime (the kernel's 6-hour catch-up) or a second process sends
   nothing twice. A missed day is not sent later.
 * Content: kind, English fallback, loc-args and `data` as in the README
-  table (`display` = `"<title> · <shop>"`; `days_late` = `D -
+  table (`display` = `"<title> · <shop>"`, or `"<title> · <order
+  number>"` when the title is the shop's name; `days_late` = `D -
   refund_due_on`). No amounts on the lock screen.
 
 ## Money waiting (`GET /summary`)
 
-Over the cases in scope (`?scope`, default personal + shared), live, open
-(`imported`, `printed`, `dropped_off`, `partly_refunded`, `disputed`):
+Over the cases in scope (`?scope`, default personal + shared), live, in
+live spaces (a deleted space's returns leave the summary and the list at
+once), open (`imported`, `printed`, `dropped_off`, `partly_refunded`,
+`disputed`):
 
 ```text
 ReturnsSummary {
   totals: [ReturnsMoney { currency, waiting_cents, overdue_cents }],  // per currency
   open_cases, overdue_cases,
-  to_drop_off,                 // imported or printed
+  to_drop_off,                 // needs_drop_off (imported, printed, or money came first)
   drop_off_soon,               // of those, drop_off_by <= today + 2
   next_drop_off_by: date|null,
   cases_without_amount,        // open, expected_amount_cents NULL
   spaces: [ReturnsSpaceSummary { space_id, kind: "personal"|"shared",
-                                 totals: [ReturnsMoney], open_cases, overdue_cases }]
+                                 totals: [ReturnsMoney], open_cases, overdue_cases,
+                                 cases_without_amount }]
 }
 ```
 
@@ -302,17 +330,23 @@ ReturnsStatus     "imported" | "printed" | "dropped_off" | "refunded" | "partly_
                   | "disputed" | "cancelled"
 ReturnsCarrier    "bpost" | "postnl" | "dhl" | "dpd" | "gls" | "ups" | "fedex" | "other"
 ReturnsShopRef    { id, name }
+ReturnsPerson     { id, display_name }                      // "Sara"
+ReturnsAction     "drop_off" | "refund" | "dispute" | "cancel" | "reopen" | "print"
 ReturnsCase {
-  id, space_id, owner_id, title, shop: ReturnsShopRef|null, order_ref|null,
-  tracking_number|null, carrier: ReturnsCarrier|null, status: ReturnsStatus,
+  id, space_id, owner_id, owner: ReturnsPerson, title, shop: ReturnsShopRef|null,
+  order_ref|null, tracking_number|null, carrier: ReturnsCarrier|null, status: ReturnsStatus,
+  actions: [ReturnsAction],            // what may be done now, in this order
+  needs_drop_off: bool,                // see States
   overdue: bool, days_overdue: int|null,
-  requested_on: date, drop_off_by: date|null, printed_at|null, dropped_off_on: date|null,
+  requested_on: date, drop_off_by: date|null, drop_off_by_set: bool,
+  printed_at|null, dropped_off_on: date|null,
   refund_days: int,                    // effective
   refund_days_override: int|null,      // the case's own
   refund_due_on: date|null,
   expected_amount_cents|null, refunded_amount_cents, waiting_amount_cents|null, currency,
   refunded_on: date|null, disputed_on: date|null, cancelled_at|null,
   label_id|null, receipt_file_id|null, notes|null, last_print: ReturnsPrint|null,
+  last_print_current: bool,            // last_print is of the current label, framed as now
   created_by, created_at, updated_at, deleted_at, version
 }
 ReturnsCaseDetail { case: ReturnsCase, label: ReturnsLabel|null, already_imported: bool }
@@ -322,7 +356,10 @@ ReturnsCropInput  { page_index, rect: ReturnsRect, rotation: int }   // 0 | 90 |
 ReturnsCrop       { page_index, rect: ReturnsRect, rotation: int, scale_percent,
                     source: "suggested"|"template"|"person",
                     suggestion_reason: "whole_page"|"label_outline"|"content_bounds"|null }
-ReturnsPage       { index, width, height, has_text, source_width_px|null, source_height_px|null }
+ReturnsPage       { index, width, height, has_text, source_width_px|null, source_height_px|null,
+                    suggested: ReturnsPageSuggestion|null }   // what Fit snaps to on this page
+ReturnsPageSuggestion { rect: ReturnsRect, rotation: int,
+                        reason: "whole_page"|"label_outline"|"content_bounds" }
 ReturnsWarning    { kind: ReturnsWarningKind, scale_percent|null, source_pixels|null }
 ReturnsWarningKind "smaller_than_actual_size" | "low_resolution" | "extends_beyond_page" | "blank"
 ReturnsGuess      { value, confidence }
@@ -332,7 +369,9 @@ ReturnsFields     { shop: ReturnsGuess|null, order_ref: ReturnsGuess|null,
 ReturnsLabel {
   id, case_id, space_id, file_id, file_name, media_type, pages: [ReturnsPage],
   crop: ReturnsCrop, warnings: [ReturnsWarning], fields: ReturnsFields,
-  template_id|null, rendered: bool, created_at, updated_at, version
+  template_id|null, rendered: bool,
+  shop_has_position: bool,             // the case's shop has a saved position for this page size
+  created_at, updated_at, version
 }
 ReturnsPrintStatus "submitting" | "queued" | "sent" | "printed" | "failed" | "expired" | "cancelled"
 ReturnsPrint      { id, case_id, label_id, print_job_id|null, status: ReturnsPrintStatus, copies,
@@ -340,6 +379,7 @@ ReturnsPrint      { id, case_id, label_id, print_job_id|null, status: ReturnsPri
 ReturnsPrintResult { print: ReturnsPrint, printer: PrinterStatus, replayed: bool }  // PrinterStatus: kernel
 ReturnsTimelineKind (the `kind` values of the table)
 ReturnsTimelineEntry { id, case_id, kind: ReturnsTimelineKind, occurred_at, actor_id,
+                       actor: ReturnsPerson|null,       // null for the system (reminders, job updates)
                        from_status: ReturnsStatus|null, to_status: ReturnsStatus|null,
                        amount_cents|null, currency|null, date|null, print_job_id|null,
                        reminder_kind: string|null, note|null }
@@ -361,7 +401,7 @@ inventory.md "API rules".
 
 | Method | Path | Operation id | Needs | Request | Response |
 |---|---|---|---|---|---|
-| GET | `/cases` | `returns_case_list` | read | `?scope&space_id&status=open\|done\|overdue\|all\|<status>&limit&after` (default `open`) | 200 `Page<ReturnsCase>` |
+| GET | `/cases` | `returns_case_list` | read | `?scope&space_id&status=open\|done\|overdue\|all\|<status>&sort=id\|due&limit&after` (default `open`, `id`) | 200 `Page<ReturnsCase>` |
 | POST | `/cases/import` | `returns_case_import` | write | raw PDF/PNG/JPEG body, `?space_id&title`, `X-File-Name` | 201 `ReturnsCaseDetail` (200 with `already_imported: true` for the same file) |
 | POST | `/cases` | `returns_case_create` | write | `ReturnsCaseCreate` | 201 `ReturnsCaseDetail` |
 | GET | `/cases/{case_id}` | `returns_case_get` | read | | 200 `ReturnsCaseDetail` |
@@ -385,7 +425,7 @@ inventory.md "API rules".
 | GET | `/labels/{label_id}/pages/{page_index}/preview` | `returns_label_page_preview` | read | `?max_px=64..2048` (1200) | 200 `image/png` |
 | GET | `/labels/{label_id}/preview` | `returns_label_preview` | read | | 200 `image/png`, 812 x 1218, exactly what prints |
 | GET | `/templates` | `returns_template_list` | read | `?scope&space_id&limit&after` | 200 `Page<ReturnsTemplate>` |
-| POST | `/templates` | `returns_template_create` | write | `ReturnsTemplateCreate {label_id, name, shop_name?}` | 201 `ReturnsTemplate` |
+| POST | `/templates` | `returns_template_create` | write | `ReturnsTemplateCreate {label_id, name?, shop_name?, replace_shop_positions?: bool (false)}` | 201 `ReturnsTemplate` |
 | PATCH | `/templates/{template_id}` | `returns_template_update` | write, If-Match | `ReturnsTemplateUpdate {name?, shop_name?, clear?: ["shop"]}` | 200 `ReturnsTemplate` |
 | DELETE | `/templates/{template_id}` | `returns_template_delete` | write, If-Match | | 204 |
 | GET | `/shops` | `returns_shop_list` | read | `?scope&space_id&limit&after` | 200 `Page<ReturnsShop>` |
@@ -404,6 +444,20 @@ ReturnsCaseUpdate { title?, shop_name?, order_ref?, tracking_number?, carrier?, 
 ReturnsCaseField  "shop" | "order_ref" | "tracking_number" | "carrier" | "drop_off_by"
                   | "refund_days" | "expected_amount_cents" | "notes"
 ```
+
+**`sort=due`** (what the apps' list shows): late refunds first, longest late
+first (`refund_due_on`); then open cases by their next due day (the
+drop-off deadline while `needs_drop_off`, else `refund_due_on`); then open
+cases without a day; then finished cases, last finished first; ties by
+id. `after` pages through it like the default order (the server finds
+the `after` case's place). `sort=id` (the default) is the stable id order
+sync-like clients page with.
+
+**Templates from the app** ("Remember for Zalando"): `name` defaults to the
+shop's name; `replace_shop_positions: true` deletes the shop's other
+templates for the same page size in the same transaction (422
+`returns.template_needs_shop` when the case has no shop), so a fresh
+position always wins over an older one with more uses.
 
 PATCH rules: `currency` only while nothing was refunded; `dropped_off_on`
 only when the case has one (a correction); `refunded_on` only when it has
@@ -427,8 +481,15 @@ otherwise). `shop_name` finds or creates the shop by normalised name.
    against the space's live templates (newest use first); the first page
    with a match takes the template's `rect`/`rotation` (`crop_source:
    "template"`, the template's `use_count` + 1 and `last_used_at`).
-   Otherwise `renderer.suggest_crop(page 0)` (`"suggested"` with its
-   reason), or `Crop::fit` of page 0 when it returns `None`.
+   Otherwise `renderer.suggest_crop` of each of the first 4 pages
+   (`SUGGESTED_PAGES`); the page that looks most like the label wins (a
+   tracking number in its text, then a drawn outline over content
+   bounds over the whole page, then the earlier page), so the
+   instructions page shops put first is skipped (`"suggested"` with its
+   reason), or `Crop::fit` of page 0 when nothing is found. Every page
+   keeps what was found on it (`pages[].suggested`): **Fit** in the apps
+   snaps to it on whichever page the person picks, and to the whole page
+   when it is null.
 6. **Fields**: `extract_fields` on the chosen page's text (all pages
    joined if nothing is found). At confidence 0.6 or more they fill
    `shop` (found or created), `order_ref`, `tracking_number`, `carrier`
@@ -454,7 +515,10 @@ otherwise). `shop_name` finds or creates the shop by normalised name.
   size, then render, store the new PNG (the old rendered file row is
   soft-deleted), set `crop_source: "person"`, `template_id` NULL,
   `warnings`, `black_dots`. The response has the warnings the app shows
-  under the preview. Timeline `crop_changed`.
+  under the preview. Timeline `crop_changed`. The frame the label
+  already has (same page, rotation and rect) changes nothing: 200 with
+  the same version, no render, no timeline entry, and the source (a
+  template's) stays.
 * `GET /labels/{id}/pages/{i}/preview?max_px=`: `renderer.page_preview`
   of the stored file; `image/png`; `ETag: "<file sha256>-<i>-<max_px>"`,
   `Cache-Control: private, max-age=86400` (a label file never changes).
@@ -473,20 +537,34 @@ as the printing area does). Body `{copies, confirm}`.
 
 1. **Replay**: a `returns.prints` row of this person with this key: if it
    belongs to another case, 422 "This Idempotency-Key was used for another
-   print"; otherwise return it (`replayed: true`, 202); if it has no `print_job_id` yet (a crash
-   between steps), continue at step 3 with it.
+   print" (`returns.print_key_reused`); otherwise return it (`replayed:
+   true`, 202); if it has no `print_job_id` yet (a crash between steps),
+   check again that the person may print (`returns.print`, editor), that
+   the case is still open (409 `returns.closed`) and that its label is
+   still the one of the row (409 `returns.label_changed`), then continue
+   at step 3 with it.
 2. **Check, in a SERIALIZABLE transaction**: permissions (`returns.print`,
    editor; `printing.print` is checked by the kernel too), the case is
    open (`imported`, `printed`, `dropped_off`, `partly_refunded`,
    `disputed`; else 409 "This return is closed.") and has a label (409 "Add
-   a label first."). **Reprint within 10 minutes**: if a print of this
-   case was created less than 10 minutes ago and is `submitting`, `queued`,
-   `sent` or `printed`, and `confirm` is not true, answer **409**:
+   a label first.", `returns.no_label`). **Reprint within 10 minutes**: if
+   a print of this case's current label was created less than 10 minutes
+   ago, is `submitting`, `queued`, `sent` or `printed`, the frame did not
+   change since (no `crop_changed` after it), and `confirm` is not true,
+   answer **409**:
 
    ```json
    {"type": "/problems/recently-printed", "title": "Printed recently", "status": 409,
-    "detail": "This label was printed 3 minutes ago. Print it again?", "code": "conflict"}
+    "detail": "This label was printed 3 minutes ago. Print it again?", "code": "conflict",
+    "reason": "returns.recently_printed", "params": {"minutes": "3", "status": "printed"}}
    ```
+
+   When that print has not come out yet (`status` other than `printed`)
+   the words are "This label was sent to the printer 3 minutes ago and
+   hasn't come out yet. Send it again?": the apps ask "Send it again?",
+   not "Print again?". A new label or a moved frame prints without the
+   question. `ReturnsCase.last_print_current` says whether `last_print`
+   is of the label as it is now.
 
    (built by the module like identity's 429; the app recognises the
    `type`, asks, and sends again with `confirm: true` and a **new** key.)
@@ -540,6 +618,51 @@ case row does not change. `receipt_file_id` in the case comes from `links::links
   most 500 characters) goes into the timeline entry.
 * `case_cancel`: `cancelled_at = now()`; optional `note` in the timeline.
 
+## Reasons (`reason` and `params` of a problem)
+
+Every 4xx and 503 of this module carries a `reason` (contracts README,
+"Reasons on problems"); the apps translate the reason and fall back to
+`detail`. `params.field` names the field for field errors.
+
+| Reason | Status | Params | When |
+|---|---|---|---|
+| `returns.title_invalid`, `returns.name_invalid`, `returns.shop_name_invalid` | 422 | `field` | empty or not one line |
+| `returns.too_long` | 422 | `field`, `max` | over the field's length |
+| `returns.tracking_invalid`, `returns.currency_invalid` | 422 | `field` | not the field's format |
+| `returns.amount_negative`, `returns.amount_not_positive`, `returns.amount_too_large` | 422 | `field` | amounts |
+| `returns.days_out_of_range` | 422 | `field`, `min`, `max` | refund or drop-off days not 1-365 |
+| `returns.day_in_future` | 422 | `field` | a drop-off, refund or dispute day after today |
+| `returns.set_and_cleared` | 422 | `field` | a field both given and in `clear` |
+| `returns.currency_fixed` | 422 | `field`, `currency` | another currency after money came back |
+| `returns.owner_invalid`, `returns.personal_owner`, `returns.owner_admin_only` | 422 | `field` | `owner_id` rules |
+| `returns.not_dropped_off`, `returns.not_refunded` | 422 | `field` | correcting a day the case does not have |
+| `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` | the receipt file |
+| `returns.shop_exists` | 409 | | a shop of that name in the space |
+| `returns.template_needs_shop` | 422 | `field` | `replace_shop_positions` without a shop |
+| `returns.already_refunded`, `returns.already_dropped_off`, `returns.already_disputed`, `returns.drop_off_first`, `returns.cancelled`, `returns.still_open`, `returns.not_allowed` | 409 | | the state machine |
+| `returns.not_deleted` | 409 | | restoring a live case |
+| `returns.closed`, `returns.no_label`, `returns.label_changed` | 409 | | printing |
+| `returns.recently_printed` | 409 | `minutes`, `status` | printed (or sent) within 10 minutes |
+| `returns.copies` | 422 | `field`, `min`, `max` | copies not 1-5 |
+| `returns.print_key`, `returns.print_key_reused` | 422 | | `Idempotency-Key` missing or bad; used for another case |
+| `returns.file_empty`, `returns.file_name_invalid`, `returns.upload_interrupted` | 422 | | the upload |
+| `returns.file_too_large` | 413 | | over 20 MB |
+| `returns.file_type` | 415 | | not PDF, PNG or JPEG |
+| `returns.file_encrypted`, `returns.file_unreadable`, `returns.too_many_pages` (`pages`, `max`), `returns.page_too_large`, `returns.no_such_page`, `returns.frame_invalid`, `returns.preview_size` (`min`, `max`) | 422 | | the file or the frame |
+| `returns.render_timeout`, `returns.render_busy`, `returns.render_unavailable` | 503 | | the renderer (render.md, Errors) |
+
+Kernel refusals (403 permission, 404, 412, 428) carry no reason yet: the
+apps use `code`.
+
+## Purge
+
+The kernel's 30-day purge deletes soft-deleted cases (and their labels and
+prints with them). Migration 4001 releases their files on the way: the
+label file and its rendered PNG (when no other label uses them) and a
+receipt that belongs to returns (`owner_kind "returns.case"`, linked to
+nothing else) are soft-deleted then, and the files purge removes them 30
+days later. A soft-deleted case keeps everything, for a restore.
+
 ## Audit actions and console words
 
 `returns.case.imported`, `.created`, `.updated`, `.deleted`, `.restored`,
@@ -557,19 +680,20 @@ in `en_job_name` (replacing the two placeholder rows).
 household admin, calling the same functions as the API above:
 
 * **Returns**: money waiting (per currency, the late part, parcels to
-  drop off, returns without an amount), an upload (drop a file anywhere
+  drop off, "from N returns" with the returns without an amount named),
+  an upload (drop a file anywhere
   on the page or pick one; into the admin's own space or a shared one;
-  the new return opens in the frame editor), and the returns, late first,
-  then by the next day something is due; filters open, late, done, all,
-  and a space.
+  the new return opens in the frame editor), and the returns in
+  `sort=due` order; filters open, late, done, all, and a space.
 * **A return**: the label exactly as it prints, Print (htmx; "Print
-  again?" within ten minutes; a printer or print computer that is off
+  again?" within ten minutes of a print that came out, "Send it again?"
+  while it hasn't; a printer or print computer that is off
   says so on the button and the label stays on the return), the money,
   what happened next (dropped off with an optional receipt photo, money
   received, dispute, cancel, reopen, each offered only when `rules::check`
   allows it), the details (shop, order number, amount, tracking with a
   link to the carrier's page, dates, refund days, notes) and the
-  timeline with who did what.
+  timeline with who did what (names, not ids).
 * **Position the label** (`/{id}/label`): the fixed 4 × 6 frame over the
   page picture (`max_px` 1600), everything outside it darkened; drag,
   wheel, pinch, arrow keys and + / − move and zoom the page; Rotate, Fit,
@@ -577,9 +701,11 @@ household admin, calling the same functions as the API above:
   `Crop::fit` and `Crop::actual_size`; the print size turns orange below
   90 % (PDF) or above 100 % (pictures). The frame is posted as
   `page_index`, `x`, `y`, `width`, `height`, `rotation` in this
-  contract's crop space and checked by `set_crop`; "Remember this
-  position for <shop>" saves a template and replaces the shop's earlier
-  one for the same page size.
+  contract's crop space and checked by `set_crop`. The switch "Remember
+  this position for <shop>" ("Replace the saved position for <shop>" when
+  the shop has one, then off by default) saves a template with
+  `replace_shop_positions`; saving a frame that did not move changes
+  nothing. Fit snaps to `pages[].suggested`.
 * **Shops and positions** (`/shops`): refund and drop-off days per shop
   (empty: the usual), and the saved positions with delete.
 
@@ -608,8 +734,9 @@ at integration), where the text above leaves room:
   resubmit, answered with `replayed: true`.
 * **Reopen.** A refunded case reopens to `partly_refunded`; a cancelled one
   goes back to where it was (table above).
-* **Reminder recipients.** The admin gets a shared-space reminder only as a
-  member of that space.
+* **Reminder recipients.** In a shared space, the case's owner and the
+  person who added it (each only with `returns.read` and an unexpired
+  membership, or the admin). An earlier build sent every member a copy.
 * **Fixtures** live in `modules/returns/tests/api/common.rs` (one test
   binary, one template database), not in testkit, so testkit does not
   depend on modules.

@@ -21,7 +21,7 @@ use crate::model::{
     ReturnsTemplateUpdate, SpaceListQuery,
 };
 use crate::store::{self, TEMPLATE};
-use crate::{READ, WRITE, cases, labels};
+use crate::{READ, WRITE, cases, errors, labels};
 
 #[derive(Debug, Clone)]
 struct TemplateRow {
@@ -123,7 +123,12 @@ async fn authorized(
 fn template_name(raw: &str) -> Result<String> {
     let name = raw.trim();
     if name.is_empty() || name.chars().count() > 80 {
-        return Err(Error::invalid("name must be 1 to 80 characters"));
+        return Err(errors::invalid(
+            "returns.name_invalid",
+            "name",
+            "name must be 1 to 80 characters",
+        )
+        .param("max", 80));
     }
     Ok(name.to_owned())
 }
@@ -179,13 +184,16 @@ pub async fn list_templates(
 }
 
 /// Saves a label's current frame as a template of its page's layout
-/// (`returns.write`, editor). The shop defaults to the case's.
+/// (`returns.write`, editor). The shop defaults to the case's, the name to
+/// the shop's (else the case's title). With `replace_shop_positions` the
+/// shop's other templates for a page of the same size go in the same
+/// transaction ("Remember for Zalando": the next Zalando label opens here).
 pub async fn create_template(
     db: &ScopedDb,
     actor: &Actor,
     input: ReturnsTemplateCreate,
 ) -> Result<ReturnsTemplate> {
-    let name = template_name(&input.name)?;
+    let wanted_name = input.name.as_deref().map(template_name).transpose()?;
     let mut tx = db.begin().await?;
     let (label, decision) =
         labels::authorized(&mut tx, actor, input.label_id, WRITE, Access::Write).await?;
@@ -193,14 +201,63 @@ pub async fn create_template(
     let page = label.page(crop.page_index())?;
     let signature = serde_json::to_value(&page.signature)
         .map_err(|e| Error::internal(format!("template signature: {e}")))?;
-    let shop_id = match cases::trimmed(input.shop_name) {
-        Some(shop) => Some(
-            store::find_or_create_shop(&mut tx, label.space_id, &shop, decision.via_admin())
-                .await?
-                .id,
-        ),
-        None => store::case_row(&mut tx, label.case_id).await?.shop_id,
+    let case = store::case_row(&mut tx, label.case_id).await?;
+    let (shop_id, shop_name) = match cases::trimmed(input.shop_name) {
+        Some(shop) => {
+            let shop =
+                store::find_or_create_shop(&mut tx, label.space_id, &shop, decision.via_admin())
+                    .await?;
+            (Some(shop.id), Some(shop.name))
+        }
+        None => (case.shop_id, case.shop_name.clone()),
     };
+    if input.replace_shop_positions && shop_id.is_none() {
+        return Err(errors::invalid(
+            "returns.template_needs_shop",
+            "shop_name",
+            "replace_shop_positions needs a shop: name one or set the return's shop",
+        ));
+    }
+    let name = match wanted_name {
+        Some(name) => name,
+        None => template_name(
+            &shop_name
+                .unwrap_or_else(|| case.title.clone())
+                .chars()
+                .take(80)
+                .collect::<String>(),
+        )?,
+    };
+    if input.replace_shop_positions
+        && let Some(shop_id) = shop_id
+    {
+        let replaced = sqlx::query!(
+            "UPDATE returns.templates SET deleted_at = now() \
+             WHERE space_id = $1 AND shop_id = $2 AND deleted_at IS NULL \
+               AND abs((signature->>'width_pt')::float8 - $3) <= 0.5 \
+               AND abs((signature->>'height_pt')::float8 - $4) <= 0.5 \
+             RETURNING id, version",
+            label.space_id,
+            shop_id,
+            f64::from(page.signature.width_pt),
+            f64::from(page.signature.height_pt),
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        for old in replaced {
+            store::audit(
+                &mut tx,
+                audit(
+                    "returns.template.deleted",
+                    label.space_id,
+                    old.id,
+                    &decision,
+                ),
+            )
+            .await?;
+            emit(&mut tx, "deleted", label.space_id, old.id, old.version).await?;
+        }
+    }
     let rect = crop.rect();
     let id = sqlx::query_scalar!(
         "INSERT INTO returns.templates \
@@ -248,7 +305,7 @@ pub async fn update_template(
     };
     let clear_shop = input.clear.contains(&ReturnsTemplateField::Shop);
     let shop_id = match (input.shop_name.as_deref(), clear_shop) {
-        (Some(_), true) => return Err(Error::invalid("shop is both set and cleared")),
+        (Some(_), true) => return Err(errors::both_set_and_cleared("shop")),
         (_, true) => None,
         (Some(raw), false) => match cases::trimmed(Some(raw.to_owned())) {
             Some(shop) => Some(

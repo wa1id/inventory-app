@@ -163,7 +163,7 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_ANTHROPIC_API_KEY_FILE` | unset = photo suggestions off | absolute path of a file holding the Anthropic API key; an empty file also means off. Read once at start, never logged |
 | `THUIS_RECOGNIZE_MODEL` | `claude-haiku-5-5` | the model photo suggestions ask |
 | `THUIS_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | where the Messages API is; `https` except for `localhost`/`127.0.0.1` (tests) |
-| `THUIS_PDFIUM_LIBRARY` | `/usr/local/lib/libpdfium.so` (the image has it there) | absolute path of `libpdfium.so`, the library the label renderer's worker loads (returns labels). Missing: the server starts, label import, previews and printing answer 503 "Label printing isn't set up on the server.", everything else works |
+| `THUIS_PDFIUM_LIBRARY` | `/usr/local/lib/libpdfium.so` (the image has it there) | absolute path of `libpdfium.so`, the library the label renderer's worker loads (returns labels). Missing: the server starts, PDF labels answer 503 "This label can't be opened right now. Try a picture of it, or try again later.", PNG and JPEG labels and everything else work |
 
 The three OIDC client settings come together, and so do the four
 `THUIS_APNS_*`; a partial set is a start-up error. A recognition setting
@@ -278,7 +278,7 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | DELETE | `/api/v1/invites/{id}` | revoke an open invite (admin) |
 | GET | `/api/v1/invites/{id}/qr.svg` | the invite's QR code (admin, while open) |
 | POST, GET | `/api/v1/files` | upload a file into a space (raw body, name in `X-File-Name`), list files |
-| GET, PATCH, DELETE | `/api/v1/files/{id}` | a file's details, rename, delete (kept 30 days) |
+| GET, PATCH, DELETE | `/api/v1/files/{id}` | a file's details, rename, delete (kept 30 days); a file that belongs to a module (`owner_kind`, a return label) also needs that module's permission |
 | GET | `/api/v1/files/{id}/content` | download (attachment, `ETag` = SHA-256) |
 | POST, GET, DELETE | `/api/v1/links`, `/api/v1/links/{id}` | link two records of one space, list a record's links, unlink |
 | GET | `/api/v1/audit` | the audit log (admin) |
@@ -323,20 +323,20 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | GET | `/api/v1/inventory/sync` | the app's read cache: everything, then only changes (`?cursor`, `?page`, `?limit` 1-1000) |
 | POST | `/api/v1/inventory/imports` | copy the phone's inventory into a space (ids kept; safe to send again; 16 MiB) |
 | GET | `/api/v1/recognize/status` | whether photo suggestions are set up, the largest photo and the accepted types (`inventory.write`) |
-| POST | `/api/v1/recognize[?name_hint=]` | the photo as the body (JPEG, PNG, WebP or GIF, at most 5 MB): a suggested name, category and tags, or `unrecognized` (`inventory.write`; 6 a minute and 60 an hour per person, 500 a day per household) |
-| GET, POST | `/api/v1/returns/cases` | return cases (`?scope`, `space_id`, `status=open\|done\|overdue\|all\|<status>`, paged); add one by hand (`returns.read` / `returns.write`) |
+| POST | `/api/v1/recognize[?name_hint=&language=nl\|en]` | the photo as the body (JPEG, PNG, WebP or GIF, at most 5 MB): a suggested name, category and tags in the person's language (Dutch for locale `nl`, else English; `language` overrides), or `unrecognized` (`inventory.write`; 6 a minute and 60 an hour per person, 500 a day per household) |
+| GET, POST | `/api/v1/returns/cases` | return cases (`?scope`, `space_id`, `status=open\|done\|overdue\|all\|<status>`, `sort=id\|due`, paged); add one by hand (`returns.read` / `returns.write`) |
 | POST | `/api/v1/returns/cases/import?space_id=` | a return label (PDF, PNG or JPEG, raw body, name in `X-File-Name`, at most 20 MB) becomes a case with its label, frame and guessed fields; the same file again answers 200 with `already_imported` |
 | GET, PATCH, DELETE | `/api/v1/returns/cases/{id}` | a case with its label; edit fields (`clear` to empty them); delete (kept 30 days) |
 | POST | `/api/v1/returns/cases/{id}/restore`, `/drop-off`, `/refund`, `/dispute`, `/cancel`, `/reopen` | bring back a deleted case; move it through its states (409 with the reason when a step isn't possible) |
 | PUT, DELETE | `/api/v1/returns/cases/{id}/receipt` | link or unlink the drop-off receipt (a file of the same space) |
 | GET | `/api/v1/returns/cases/{id}/timeline` | what happened to a case, and who did it |
-| POST | `/api/v1/returns/cases/{id}/print` | print its label (`Idempotency-Key`; `returns.print` and `printing.print`); 409 `/problems/recently-printed` within 10 minutes of the last print unless `confirm: true` |
+| POST | `/api/v1/returns/cases/{id}/print` | print its label (`Idempotency-Key`; `returns.print` and `printing.print`); 409 `/problems/recently-printed` within 10 minutes of a print of the same label and frame unless `confirm: true` |
 | GET | `/api/v1/returns/cases/{id}/prints`, `/api/v1/returns/prints?print_job_id=` | a case's prints; the print (and case) behind a printing notification |
 | POST | `/api/v1/returns/cases/{id}/labels` | a new label for a case (becomes its label) |
 | GET | `/api/v1/returns/labels/{id}` | a label: pages, frame, warnings, fields |
 | PUT | `/api/v1/returns/labels/{id}/crop` | move the frame (If-Match); the label is rendered again |
 | GET | `/api/v1/returns/labels/{id}/pages/{index}/preview`, `/labels/{id}/preview` | a page as PNG (`?max_px=64..2048`); the label as it prints (812×1218, 1-bit) |
-| GET, POST | `/api/v1/returns/templates` | saved frames per page layout; save one from a label |
+| GET, POST | `/api/v1/returns/templates` | saved frames per page layout; save one from a label (`replace_shop_positions` replaces the shop's older one) |
 | PATCH, DELETE | `/api/v1/returns/templates/{id}` | rename or move to another shop; delete |
 | GET, POST | `/api/v1/returns/shops` | shops and their refund and drop-off days; add one |
 | PATCH, DELETE | `/api/v1/returns/shops/{id}` | change (open cases follow new refund days); delete |
@@ -349,17 +349,20 @@ refuse `__Host-` cookies).
 Agent tokens (print agent, backup) work only on agent routes. A request
 that changes something with the cookie needs `X-CSRF-Token` and our
 `Origin`. Errors are RFC 9457 `application/problem+json` with a stable
-`code`.
+`code`; refusals the apps show also carry a `reason` (`returns.closed`)
+and `params`, which the apps translate (CONVENTIONS.md §5).
 
 **Returns** (`modules/returns`, contract `docs/contracts/returns.md`): a
 return label from a shop becomes a case that is printed on the label
 printer, dropped off (with a photo of the receipt) and refunded, in part
 or in full. Labels are rendered by `thuis-render` (pdfium in a
 `thuis render-worker` child process, `THUIS_PDFIUM_LIBRARY`). Every day at
-09:00 Brussels the `returns.reminders` job reminds the people who can see
-a case the day before its drop-off deadline, the day before its refund is
-due, and weekly once the refund is late (`returns.drop_off_due`,
-`returns.refund_due`, `returns.refund_overdue`). Permissions
+09:00 Brussels the `returns.reminders` job reminds the person handling a
+case and the person who added it (in a personal space: its owner) the day
+before its drop-off deadline, the day before its refund is due, the day
+after it was due and weekly after that (`returns.drop_off_due`,
+`returns.refund_due`, `returns.refund_due_yesterday`,
+`returns.refund_overdue`). Permissions
 `returns.read`, `returns.write` and `returns.print`; no CLI commands.
 
 `/api/openapi.json` is the full contract (`thuis openapi` prints it

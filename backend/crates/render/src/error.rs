@@ -51,6 +51,10 @@ pub enum RenderError {
         /// The timeout.
         seconds: u64,
     },
+    /// Every render slot stayed taken for the whole queue wait: the server
+    /// is busy preparing other labels (try again shortly).
+    #[error("every render slot is busy")]
+    Busy,
     /// No renderer here: libpdfium missing or not loadable, the worker could
     /// not start, or this build has no PDF renderer yet.
     #[error("the renderer is not available: {0}")]
@@ -73,6 +77,7 @@ impl RenderError {
             Self::NoSuchPage { .. } => "no_such_page",
             Self::InvalidCrop(_) => "invalid_crop",
             Self::Timeout { .. } => "timeout",
+            Self::Busy => "busy",
             Self::RendererUnavailable(_) => "renderer_unavailable",
             Self::Internal(_) => "internal",
         }

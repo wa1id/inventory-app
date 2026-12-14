@@ -19,7 +19,7 @@ use crate::model::{
     SpaceListQuery,
 };
 use crate::store::{self, SHOP};
-use crate::{READ, WRITE, rules};
+use crate::{READ, WRITE, errors, rules};
 
 #[derive(Debug, Clone)]
 struct ShopRow {
@@ -80,15 +80,13 @@ async fn row(tx: &mut ScopedTx, id: Uuid) -> Result<ShopRow> {
 
 fn days(value: Option<i32>, field: &str) -> Result<Option<i32>> {
     match value {
-        Some(d) if !(1..=365).contains(&d) => {
-            Err(Error::invalid(format!("{field} must be 1 to 365 days")))
-        }
+        Some(d) if !(1..=365).contains(&d) => Err(errors::days_out_of_range(field)),
         other => Ok(other),
     }
 }
 
 fn duplicate() -> Error {
-    Error::conflict("A shop with this name already exists.")
+    Error::conflict("A shop with this name already exists.").reason("returns.shop_exists")
 }
 
 fn audit(action: &str, space_id: Uuid, id: Uuid, decision: &Decision) -> AuditEntry {
@@ -201,7 +199,7 @@ pub async fn update_shop(
     let pick = |value: Option<i32>, field: ReturnsShopField, now: Option<i32>, label: &str| {
         if input.clear.contains(&field) {
             if value.is_some() {
-                return Err(Error::invalid(format!("{label} is both set and cleared")));
+                return Err(errors::both_set_and_cleared(label));
             }
             return Ok(None);
         }
@@ -270,6 +268,35 @@ pub async fn update_shop(
             current.space_id,
             id,
             refund_days,
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        for case in moved {
+            store::emit_case(
+                &mut tx,
+                "updated",
+                current.space_id,
+                case.id,
+                case.version,
+                ReturnsStatus::parse(&case.status)?,
+            )
+            .await?;
+        }
+    }
+    if drop_off_days != current.drop_off_days {
+        // Open returns not handed in yet whose deadline came from the shop
+        // (not set by a person) move with it.
+        let moved = sqlx::query!(
+            "UPDATE returns.cases \
+             SET drop_off_by = requested_on + $3::integer \
+             WHERE space_id = $1 AND shop_id = $2 AND NOT drop_off_by_set \
+               AND dropped_off_on IS NULL AND deleted_at IS NULL \
+               AND status IN ('imported', 'printed', 'partly_refunded', 'disputed') \
+               AND drop_off_by IS DISTINCT FROM requested_on + $3::integer \
+             RETURNING id, version, status",
+            current.space_id,
+            id,
+            drop_off_days,
         )
         .fetch_all(&mut *tx)
         .await?;

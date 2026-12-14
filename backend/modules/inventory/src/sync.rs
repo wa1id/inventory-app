@@ -36,6 +36,9 @@ pub const MAX_LIMIT: u32 = 1000;
 pub const CURSOR_MAX_AGE_DAYS: i64 = 29;
 /// A page token older than this is refused.
 pub const PAGE_MAX_AGE_MINUTES: i64 = 60;
+/// A page token dated later than this after now is refused (clock skew
+/// between server processes is far smaller).
+const PAGE_FUTURE_SECONDS: i64 = 60;
 
 const VERSION: u32 = 1;
 
@@ -82,7 +85,10 @@ pub struct Cursor {
     pub t: DateTime<Utc>,
 }
 
-/// `next_page`: where the next page starts.
+/// `next_page`: where the next page starts. Not signed: the client can
+/// change it, so every page checks it again ([`checked`]): the page size is
+/// clamped, the age is bounded both ways, and row-level security still
+/// decides which rows come.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 struct PageToken {
     v: u32,
@@ -166,6 +172,32 @@ const RR_READ_ONLY: TxOptions = TxOptions {
     read_only: true,
 };
 
+/// A page token as the client sent it, checked: this database, a known
+/// table, issued within the last hour (and not in the future), the page
+/// size back within 1..=[`MAX_LIMIT`].
+fn checked(raw: &str, db: i64, now: DateTime<Utc>) -> Result<PageToken> {
+    let mut token: PageToken = decode(raw)
+        .filter(|t: &PageToken| t.v == VERSION && t.d == db && t.table < Table::ALL.len())
+        .ok_or_else(|| {
+            Error::invalid("Start the sync again: this page token is not valid.")
+                .reason("inventory.sync_restart")
+        })?;
+    if token.t - now > Duration::seconds(PAGE_FUTURE_SECONDS) {
+        return Err(
+            Error::invalid("Start the sync again: this page token is not valid.")
+                .reason("inventory.sync_restart"),
+        );
+    }
+    if now - token.t > Duration::minutes(PAGE_MAX_AGE_MINUTES) {
+        return Err(
+            Error::invalid("Start the sync again: this page token expired.")
+                .reason("inventory.sync_restart"),
+        );
+    }
+    token.limit = token.limit.clamp(1, MAX_LIMIT);
+    Ok(token)
+}
+
 /// One page of `GET /sync`.
 pub async fn pull(db: &ScopedDb, actor: &Actor, query: &SyncQuery) -> Result<InventorySyncPage> {
     require_read(actor)?;
@@ -173,13 +205,30 @@ pub async fn pull(db: &ScopedDb, actor: &Actor, query: &SyncQuery) -> Result<Inv
     let snap = snapshot(&mut tx).await?;
     let mut page = InventorySyncPage::default();
     let token = if let Some(raw) = query.page.as_deref() {
-        let token: PageToken = decode(raw)
-            .filter(|t: &PageToken| t.v == VERSION && t.d == snap.db && t.table < Table::ALL.len())
-            .ok_or_else(|| Error::invalid("Start the sync again: this page token is not valid."))?;
-        if snap.now - token.t > Duration::minutes(PAGE_MAX_AGE_MINUTES) {
-            return Err(Error::invalid(
-                "Start the sync again: this page token expired.",
-            ));
+        let mut token = checked(raw, snap.db, snap.now)?;
+        // A space lost since the first page: its rows go now, and it leaves
+        // the pass, so the final cursor does not claim it. Regained before
+        // the last page, it comes back whole with the next sync (as gained)
+        // instead of missing the rows skipped while it was out of reach.
+        let covered: Vec<Uuid> = token.kept.iter().chain(&token.gained).copied().collect();
+        let still: BTreeSet<Uuid> = sqlx::query_scalar!(
+            "SELECT id FROM core.spaces \
+              WHERE id = ANY($1) AND deleted_at IS NULL AND core.can_access(id, false)",
+            &covered
+        )
+        .fetch_all(&mut *tx)
+        .await?
+        .into_iter()
+        .collect();
+        let lost: Vec<Uuid> = covered
+            .iter()
+            .filter(|s| !still.contains(s))
+            .copied()
+            .collect();
+        if !lost.is_empty() {
+            token.kept.retain(|s| still.contains(s));
+            token.gained.retain(|s| still.contains(s));
+            page.dropped_space_ids = lost;
         }
         token
     } else {
@@ -503,4 +552,46 @@ pub async fn sync(
     Query(query): Query<SyncQuery>,
 ) -> ApiResult<Json<InventorySyncPage>> {
     Ok(Json(pull(&db, &actor, &query).await?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn token(limit: u32, t: DateTime<Utc>) -> String {
+        encode(&PageToken {
+            v: VERSION,
+            since: None,
+            x: "100".to_owned(),
+            kept: Vec::new(),
+            gained: Vec::new(),
+            q: "default".to_owned(),
+            d: 7,
+            table: 0,
+            after: None,
+            limit,
+            t,
+        })
+        .unwrap()
+    }
+
+    /// The token is the client's to change: a bigger page or a later date
+    /// must not get past the limits.
+    #[test]
+    fn page_tokens_are_checked_on_every_page() {
+        let now = Utc::now();
+        assert_eq!(
+            checked(&token(100_000, now), 7, now).unwrap().limit,
+            MAX_LIMIT
+        );
+        assert_eq!(checked(&token(0, now), 7, now).unwrap().limit, 1);
+        assert_eq!(checked(&token(250, now), 7, now).unwrap().limit, 250);
+        // Dated a day ahead: it would never expire.
+        assert!(checked(&token(10, now + Duration::days(1)), 7, now).is_err());
+        assert!(checked(&token(10, now + Duration::seconds(30)), 7, now).is_ok());
+        assert!(checked(&token(10, now - Duration::minutes(61)), 7, now).is_err());
+        // Another database.
+        assert!(checked(&token(10, now), 8, now).is_err());
+        assert!(checked("garbage", 7, now).is_err());
+    }
 }

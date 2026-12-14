@@ -207,6 +207,29 @@ async fn printing_again_within_ten_minutes_asks_first() {
     let first = print(app, &h.editor_token, id, Some("k1"), json!({})).await;
     assert_eq!(first.status, StatusCode::ACCEPTED);
 
+    // Still on its way: "sent … hasn't come out yet".
+    let waiting = print(app, &h.editor_token, id, Some("k0"), json!({})).await;
+    assert_eq!(waiting.status, StatusCode::CONFLICT, "{}", waiting.text());
+    let problem = waiting.value();
+    assert_eq!(
+        problem["detail"],
+        "This label was sent to the printer less than a minute ago and hasn't come out yet. Send it again?"
+    );
+    assert_eq!(problem["reason"], "returns.recently_printed");
+    assert_eq!(problem["params"]["status"], "queued");
+    assert_eq!(problem["params"]["minutes"], "0");
+    let case = case_status(&h, id).await;
+    assert_eq!(case["case"]["last_print_current"], true);
+
+    // Out of the printer: "printed … Print it again?".
+    let job = print_job(&first.value());
+    job_updated(
+        &h.system_db(),
+        app.clock.now(),
+        &job_event(h.home, job, "printed"),
+    )
+    .await
+    .unwrap();
     let asked = print(app, &h.editor_token, id, Some("k2"), json!({})).await;
     assert_eq!(asked.status, StatusCode::CONFLICT, "{}", asked.text());
     assert_eq!(
@@ -246,6 +269,106 @@ async fn printing_again_within_ten_minutes_asks_first() {
     h.app.clock.advance(Duration::minutes(11));
     let fresh = print(app, &h.editor_token, id, Some("k5"), json!({})).await;
     assert_eq!(fresh.status, StatusCode::ACCEPTED, "{}", fresh.text());
+
+    // A moved frame is another label: no question about the last print.
+    h.app.clock.advance(Duration::minutes(1));
+    let detail = case_status(&h, id).await;
+    let label = &detail["label"];
+    let crop = &label["crop"];
+    let moved = act(
+        app,
+        &h.editor_token,
+        Method::PUT,
+        &format!("/labels/{}/crop", label_id(&detail)),
+        i32::try_from(label["version"].as_i64().unwrap()).unwrap(),
+        Some(json!({
+            "page_index": crop["page_index"],
+            "rect": {
+                "x": crop["rect"]["x"].as_f64().unwrap() + 2.0,
+                "y": crop["rect"]["y"],
+                "width": crop["rect"]["width"],
+                "height": crop["rect"]["height"],
+            },
+            "rotation": crop["rotation"],
+        })),
+    )
+    .await;
+    assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+    let case = case_status(&h, id).await;
+    assert_eq!(case["case"]["last_print_current"], false);
+    h.app.clock.advance(Duration::minutes(1));
+    let after_move = print(app, &h.editor_token, id, Some("k6"), json!({})).await;
+    assert_eq!(
+        after_move.status,
+        StatusCode::ACCEPTED,
+        "{}",
+        after_move.text()
+    );
+}
+
+/// A key whose print never reached the printer is sent again only while
+/// the case still allows it: not after the return was cancelled.
+#[tokio::test]
+async fn a_replayed_key_checks_the_case_again() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "replay").await;
+    let id = case_id(&detail);
+    // A print row without a job, as after a crash between the steps.
+    let editor_db = app.db.scoped(h.editor.id, false);
+    let mut tx = editor_db.begin().await.unwrap();
+    sqlx::query(
+        "INSERT INTO returns.prints (space_id, case_id, label_id, idempotency_key, copies, \
+                                     created_at, updated_at) \
+         SELECT space_id, id, label_id, 'crashed', 1, $2, $2 FROM returns.cases WHERE id = $1",
+    )
+    .bind(id)
+    .bind(app.clock.now() - Duration::minutes(30))
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    let detail = case_status(&h, id).await;
+    let cancelled = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{id}/cancel"),
+        version(&detail),
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(cancelled.status, StatusCode::OK, "{}", cancelled.text());
+    let replay = print(app, &h.editor_token, id, Some("crashed"), json!({})).await;
+    assert_problem(&replay, StatusCode::CONFLICT, "conflict");
+    assert_eq!(replay.value()["reason"], "returns.closed");
+    // Nothing went to the printer.
+    let jobs: i64 = sqlx::query_scalar("SELECT count(*) FROM printing.print_jobs")
+        .fetch_one(app.db.superuser())
+        .await
+        .unwrap();
+    assert_eq!(jobs, 0);
+    // Someone who may no longer print this case: refused as well.
+    let reopened = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{id}/reopen"),
+        version(&cancelled.value()),
+        None,
+    )
+    .await;
+    assert_eq!(reopened.status, StatusCode::OK, "{}", reopened.text());
+    sqlx::query(
+        "UPDATE core.space_members SET role = 'viewer' WHERE space_id = $1 AND user_id = $2",
+    )
+    .bind(h.home)
+    .bind(h.editor.id)
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+    let replay = print(app, &h.editor_token, id, Some("crashed"), json!({})).await;
+    assert_problem(&replay, StatusCode::FORBIDDEN, "forbidden");
 }
 
 #[tokio::test]

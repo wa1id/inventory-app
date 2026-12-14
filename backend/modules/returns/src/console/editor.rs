@@ -12,20 +12,18 @@ use axum::response::{IntoResponse, Response};
 use maud::html;
 use serde_json::json;
 use thuis_api::AppState;
-use thuis_api::console::{Console, ConsoleError, ConsoleResult, Fields, all_pages, assets};
+use thuis_api::console::{Console, ConsoleError, ConsoleResult, Fields, assets};
+use thuis_kernel::Error;
 use thuis_kernel::files::FileStore;
-use thuis_kernel::{Error, SpaceScope};
-use uuid::Uuid;
 
-use super::strings::Strings;
 use super::{BASE, id, plain, required, show, words};
 use crate::cases::get_case;
 use crate::labels::{self, SharedRenderer, get_label, set_crop};
 use crate::model::{
-    ReturnsCropInput, ReturnsLabel, ReturnsRect, ReturnsTemplateCreate, SpaceListQuery,
+    ReturnsCropInput, ReturnsCropSource, ReturnsLabel, ReturnsRect, ReturnsTemplateCreate,
 };
 use crate::rules;
-use crate::templates::{create_template, delete_template, list_templates};
+use crate::templates::create_template;
 
 /// The page pictures the editor loads: sharp enough to place a barcode,
 /// small enough to load quickly.
@@ -37,16 +35,27 @@ const WARN_BELOW_PERCENT: f64 = 90.0;
 /// Above this a photo's pixels are bigger than the printer's dots.
 const BLUR_ABOVE_PERCENT: f64 = 100.0;
 
-/// The page the frame is on, for the editor (`w`, `h` in points).
+/// The pages for the editor (`w`, `h` in points), with where the label was
+/// found on each (`fit`: what Fit snaps to; `null`: the whole page).
 fn pages_json(label: &ReturnsLabel) -> String {
     let pages: Vec<_> = label
         .pages
         .iter()
         .map(|p| {
+            let fit = p.suggested.as_ref().map(|s| {
+                json!({
+                    "x": s.rect.x,
+                    "y": s.rect.y,
+                    "width": s.rect.width,
+                    "height": s.rect.height,
+                    "rotation": s.rotation,
+                })
+            });
             json!({
                 "w": p.width,
                 "h": p.height,
                 "src": format!("{BASE}/labels/{}/pages/{}?v={}", label.id, p.index, label.version),
+                "fit": fit,
             })
         })
         .collect();
@@ -106,10 +115,11 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
         t.scale_blurry
     };
     let crop = &label.crop;
-    let remembered = match &c.shop {
-        Some(shop) => remembered(&cx, label, c.space_id, shop.id).await?,
-        None => false,
-    };
+    // On for a shop's first position, and for a label that opened at the
+    // shop's position (it only saves when the frame moves); a one-off
+    // label of a shop that has a position leaves it alone unless asked.
+    let has_position = label.shop_has_position;
+    let remember_on = !has_position || crop.source == ReturnsCropSource::Template;
     Ok(show(
         &cx,
         t.editor_title,
@@ -171,10 +181,12 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
                     Some(shop) => {
                         div.field.switch {
                             input #remember type="checkbox" role="switch" name="remember" value="1"
-                                checked[remembered] aria-describedby="remember-hint";
-                            label for="remember" { ((t.remember_for)(shop)) }
+                                checked[remember_on] aria-describedby="remember-hint";
+                            label for="remember" {
+                                @if has_position { ((t.replace_for)(shop)) } @else { ((t.remember_for)(shop)) }
+                            }
                             p.hint #remember-hint {
-                                @if remembered { ((t.remembered_for)(shop)) " " }
+                                @if has_position { ((t.remembered_for)(shop)) " " }
                                 ((t.remember_hint)(shop))
                             }
                         }
@@ -189,47 +201,6 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
             script src=(assets::label_editor_url()) defer {}
         },
     ))
-}
-
-/// Whether the shop has a saved position for pages of this label's size.
-async fn remembered(
-    cx: &Console,
-    label: &ReturnsLabel,
-    space_id: Uuid,
-    shop_id: Uuid,
-) -> Result<bool, ConsoleError> {
-    let Some(page) = label
-        .pages
-        .iter()
-        .find(|p| p.index == label.crop.page_index)
-    else {
-        return Ok(false);
-    };
-    let (db, actor) = (cx.db(), cx.actor());
-    let saved = all_pages(|q| async move {
-        list_templates(
-            db,
-            actor,
-            &SpaceListQuery {
-                scope: Some(SpaceScope::All),
-                space_id: Some(space_id),
-                limit: q.limit,
-                after: q.after,
-            },
-        )
-        .await
-    })
-    .await
-    .map_err(plain)?;
-    Ok(saved.iter().any(|t| {
-        t.shop.as_ref().is_some_and(|s| s.id == shop_id)
-            && same_size(t.page_width, page.width)
-            && same_size(t.page_height, page.height)
-    }))
-}
-
-fn same_size(a: f64, b: f64) -> bool {
-    (a - b).abs() <= 0.5
 }
 
 /// The posted frame: numbers only; anything else is a page out of date.
@@ -289,63 +260,37 @@ pub async fn save(
         Error::Invalid(_) => ConsoleError::new(StatusCode::UNPROCESSABLE_ENTITY, t.err_frame),
         other => plain(other),
     })?;
+    // The same frame again changes nothing (`set_crop` keeps the label as
+    // it is); then a position that came from the shop's template is
+    // already the saved one.
+    let moved = saved.version != label.version;
     let mut done = "frame-saved";
     if form.has("remember")
         && let Some(shop) = &detail.case.shop
+        && (moved || label.crop.source != ReturnsCropSource::Template)
     {
-        remember(&cx, t, &saved, &shop.name).await?;
+        remember(&cx, &saved, &shop.name).await?;
         done = "frame-remembered";
     }
     Ok(cx.redirect(&format!("{BASE}/{case_id}?done={done}#label")))
 }
 
-/// Saves the label's frame as the shop's position, in place of the
-/// shop's earlier ones for the same page size.
-async fn remember(
-    cx: &Console,
-    t: &Strings,
-    label: &ReturnsLabel,
-    shop: &str,
-) -> Result<(), ConsoleError> {
-    let (db, actor) = (cx.db(), cx.actor());
-    let created = create_template(
-        db,
-        actor,
+/// Saves the label's frame as the shop's position, in place of the shop's
+/// earlier ones for the same page size (one step in the module, as the
+/// app's switch).
+async fn remember(cx: &Console, label: &ReturnsLabel, shop: &str) -> Result<(), ConsoleError> {
+    create_template(
+        cx.db(),
+        cx.actor(),
         ReturnsTemplateCreate {
             label_id: label.id,
-            name: (t.position_name)(shop).chars().take(80).collect(),
+            name: None,
             shop_name: Some(shop.to_owned()),
+            replace_shop_positions: true,
         },
     )
     .await
     .map_err(plain)?;
-    let space_id = created.space_id;
-    let older = all_pages(|q| async move {
-        list_templates(
-            db,
-            actor,
-            &SpaceListQuery {
-                scope: Some(SpaceScope::All),
-                space_id: Some(space_id),
-                limit: q.limit,
-                after: q.after,
-            },
-        )
-        .await
-    })
-    .await
-    .map_err(plain)?;
-    for old in older {
-        let replaced = old.id != created.id
-            && old.shop.as_ref().map(|s| s.id) == created.shop.as_ref().map(|s| s.id)
-            && same_size(old.page_width, created.page_width)
-            && same_size(old.page_height, created.page_height);
-        if replaced {
-            delete_template(db, actor, old.id, old.version)
-                .await
-                .map_err(plain)?;
-        }
-    }
     Ok(())
 }
 

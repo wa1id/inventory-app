@@ -365,6 +365,16 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON returns.cases TO thuis_app;
    "detail": "...", "code": "forbidden"}
   ```
 
+  A refusal people will read in the apps also gets a **reason**:
+  `Error::invalid("title must be at most 120 characters").reason("returns.too_long").param("field", "title").param("max", 120)`
+  adds `"reason": "returns.too_long", "params": {"field": "title", "max": "120"}`
+  to the problem (params are strings). The apps translate the reason into
+  nl or en and fall back to `detail`, which stays plain English. Reasons
+  are `<module>.<words>`, listed in the module's contract; never change
+  one's meaning, add a new one instead. `Error::base()` (or `into_base()`)
+  gives the error under a reason when you match on the kind; the status
+  and `code` never depend on the reason.
+
   `code` is the stable field clients switch on. The full list:
   `unauthenticated` 401, `forbidden` 403, `not_found` 404,
   `method_not_allowed` 405 (with `Allow`), `conflict` 409,
@@ -1136,7 +1146,20 @@ How to use the platform from another area or a module:
   `files::create(&mut tx, &store, staged, NewFile { space_id, name: Some("label.png") }).await?`.
   Stage before `begin()` so no transaction waits on disk I/O. Reference it
   with a composite foreign key `(space_id, file_id)`. Serve it through
-  `/api/v1/files/{id}/content`; never build paths yourself.
+  `/api/v1/files/{id}/content`; never build paths yourself. **A file that
+  belongs to your records** names their kind: `NewFile { owner:
+  Some("returns.case"), .. }`, or `files::adopt(&mut tx, file_id,
+  "returns.case")` for a plain upload you take over (a receipt). The
+  `/files` routes then require that kind's read permission to list or
+  download it and its write permission to rename or delete it, so a
+  member without `returns.read` cannot fetch a return label through
+  `/files`. `owner_kind` never changes once set (a trigger). Code that
+  shows a file to a person outside your module's checks uses
+  `files::get_visible`.
+* **Purge and files.** The 30-day purge deletes rows, not blobs; when your
+  records own files, release them in an `AFTER DELETE` trigger of your own
+  (soft-delete the `core.files` rows nothing else uses), as returns does
+  in migration 4001, so the files area purges them in turn.
 * **Make your records linkable**: in your own migration,
   `INSERT INTO core.entity_kinds (kind, table_name, read_permission, write_permission) VALUES ('returns.case', 'returns.cases', 'returns.read', 'returns.write');`.
   Then `links::link(&mut tx, &NewLink { from, to, relation })`,
@@ -1492,16 +1515,24 @@ How to use the platform from another area or a module:
     (`core.entity_kinds`), so a drop-off receipt is a `core.entity_links`
     row (`returns.case` → `core.file`, relation `receipt`).
   * The state machine lives in `rules.rs` (pure, unit-tested): `check`
-    refuses a transition with 409 and a sentence; every accepted one is a
+    refuses a transition with 409, a sentence and a reason; `actions`
+    lists what is allowed (`ReturnsCase.actions`, so apps and console
+    never offer a button the server refuses); a shop may refund before
+    the drop-off, so "still to drop off" is `needs_drop_off` (status and
+    `dropped_off_on`), never the status alone; every accepted one is a
     timeline row with the actor, plus an audit row and an event. A partial
     refund keeps the case open (`partly_refunded`); reopening goes back
     to where the case was (`reopen_to`). Dates are Brussels days
     (`rules::today`); due dates come from the case, then the shop, then 14
-    days, and never fall before the drop-off.
+    days, and never fall before the drop-off. A drop-off deadline is
+    either set by a person (`drop_off_by_set`) or derived from the shop,
+    and a derived one follows the shop, the request day and the shop's
+    `drop_off_days`.
   * Labels: the upload is sniffed (PDF, PNG, JPEG; 20 MB; checked from
     `Content-Length` and again while reading) and stored as a core file;
     the frame comes from a matching template, else the renderer's
-    suggestion, else `Crop::fit`; the 812×1218 render is stored as a
+    suggestion on the page that looks most like a label (kept per page
+    for Fit), else `Crop::fit`; the 812×1218 render is stored as a
     second file. Previews of a page go through the renderer, the label
     preview is the stored render: the bytes that print. The renderer is
     only ever `Arc<dyn Renderer>` (`ReturnsModule::new`); tests use
@@ -1510,8 +1541,11 @@ How to use the platform from another area or a module:
   * Printing: `print::print_case` needs `returns.print` and
     `printing.print`, an open case with a label and an `Idempotency-Key`
     (1-100 visible ASCII). The same key from the same person is the same
-    print (`replayed: true`); a print within 10 minutes of another needs
-    `confirm: true`, else 409 `/problems/recently-printed`. The check and
+    print (`replayed: true`; a replay that still has to submit checks the
+    permission, the open case and the label again); a print within 10
+    minutes of one of the same label and frame needs `confirm: true`, else
+    409 `/problems/recently-printed` ("Send it again?" while it hasn't
+    come out). The check and
     the `returns.prints` row are one SERIALIZABLE transaction, so of two
     taps one prints. The kernel job's key is `returns:{case}:{key}`. An
     offline printer still queues the job (the answer's `printer.ready`
@@ -1522,9 +1556,11 @@ How to use the platform from another area or a module:
   * Reminders: job `returns.reminders`, `0 9 * * *` in Brussels. One
     transaction per case; `reminders_sent (case, kind, sent_on)` makes it
     idempotent per case, kind and day. Notifications (`returns.drop_off_due`,
-    `returns.refund_due`, `returns.refund_overdue`; `loc_args` and
-    English text as in the README) go to the owner of a personal case, or
-    to the active members of a shared space who are admin or hold
+    `returns.refund_due`, `returns.refund_due_yesterday` for the first
+    overdue day, `returns.refund_overdue`; `loc_args` and English text as
+    in the contracts README) go to the owner of a personal case, or in a
+    shared space to the case's owner and the person who added it, each
+    only while active, a member (unexpired) or the admin, and holding
     `returns.read`.
   * Permissions: `returns.read` (lists, details, previews, summary),
     `returns.write` (everything that changes), `returns.print`. Writes in

@@ -53,6 +53,27 @@ pub enum Error {
     /// A bug or an impossible state (500).
     #[error("internal error: {0}")]
     Internal(String),
+    /// Another error with a stable reason for clients ([`Error::reason`]):
+    /// the status and words of `error`, plus a key the apps translate.
+    #[error("{error}")]
+    Reasoned {
+        /// The error itself.
+        error: Box<Error>,
+        /// Why, for clients.
+        reason: Box<Reason>,
+    },
+}
+
+/// A refusal's stable reason: a key the apps map to their own words (Dutch
+/// and English) and the values those words need, as strings. The problem
+/// document carries them as `reason` and `params`; `detail` stays English.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reason {
+    /// `<area|module>.<what>`: `returns.already_refunded`,
+    /// `recognize.not_configured`.
+    pub key: String,
+    /// `("minutes", "3")`, `("field", "dropped_off_on")`.
+    pub params: Vec<(String, String)>,
 }
 
 impl Error {
@@ -79,6 +100,64 @@ impl Error {
     /// 500 with an internal note (logged, not shown).
     pub fn internal(note: impl Into<String>) -> Self {
         Self::Internal(note.into())
+    }
+
+    /// The same error with a stable reason key for clients
+    /// (`Error::conflict("This return is already refunded.")
+    /// .reason("returns.already_refunded")`). A second call replaces the
+    /// key and keeps the parameters.
+    #[must_use]
+    pub fn reason(self, key: impl Into<String>) -> Self {
+        match self {
+            Self::Reasoned { error, mut reason } => {
+                reason.key = key.into();
+                Self::Reasoned { error, reason }
+            }
+            error => Self::Reasoned {
+                error: Box::new(error),
+                reason: Box::new(Reason {
+                    key: key.into(),
+                    params: Vec::new(),
+                }),
+            },
+        }
+    }
+
+    /// Adds a value for the reason's words (after [`Error::reason`]; on an
+    /// error without a reason it does nothing).
+    #[must_use]
+    pub fn param(self, name: impl Into<String>, value: impl ToString) -> Self {
+        match self {
+            Self::Reasoned { error, mut reason } => {
+                reason.params.push((name.into(), value.to_string()));
+                Self::Reasoned { error, reason }
+            }
+            other => other,
+        }
+    }
+
+    /// The error under any reason: what decides the status.
+    pub fn base(&self) -> &Self {
+        match self {
+            Self::Reasoned { error, .. } => error.base(),
+            other => other,
+        }
+    }
+
+    /// [`Error::base`], owned.
+    pub fn into_base(self) -> Self {
+        match self {
+            Self::Reasoned { error, .. } => error.into_base(),
+            other => other,
+        }
+    }
+
+    /// The reason, when the error has one.
+    pub fn reason_of(&self) -> Option<&Reason> {
+        match self {
+            Self::Reasoned { reason, .. } => Some(reason),
+            _ => None,
+        }
     }
 }
 

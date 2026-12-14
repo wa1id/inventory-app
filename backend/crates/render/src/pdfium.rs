@@ -8,9 +8,14 @@
 //! run at once. A crash, a hang or nonsense on stdout becomes a typed
 //! [`RenderError`], never a problem for the server process.
 //!
-//! PNG and JPEG are decoded in this process with the `image` crate
-//! (memory-safe, with size limits) on a blocking thread, under the same
-//! concurrency limit.
+//! PNG and JPEG previews and labels go to the same worker (decoded there
+//! with the `image` crate, without pdfium, [`crate::picture`]): a decoded
+//! photo can take hundreds of megabytes, which must count against the
+//! worker's limit, not the server's. Only an image's header is read in this
+//! process (its size, for inspect and suggest).
+//!
+//! A call waits at most [`PdfiumConfig::queue_wait`] for a free slot, then
+//! fails as [`RenderError::Busy`].
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
@@ -24,7 +29,7 @@ use tokio::sync::Semaphore;
 
 use crate::error::RenderError;
 use crate::geometry::{Crop, Rotation, Size};
-use crate::limits::{MAX_CONCURRENT, MEMORY_LIMIT_BYTES, PACKED_LEN, TIMEOUT};
+use crate::limits::{MAX_CONCURRENT, MEMORY_LIMIT_BYTES, PACKED_LEN, QUEUE_WAIT, TIMEOUT};
 use crate::protocol::{self, Request, Response};
 use crate::raster;
 use crate::{
@@ -93,8 +98,10 @@ pub struct PdfiumConfig {
     /// `RLIMIT_AS` the child sets on itself before loading pdfium.
     pub memory_limit_bytes: u64,
     /// Children at once; further operations wait their turn (the wait
-    /// counts towards nothing: only the child's run time is limited).
+    /// does not count towards `timeout`).
     pub max_concurrent: usize,
+    /// The longest wait for a turn; then [`RenderError::Busy`].
+    pub queue_wait: Duration,
 }
 
 impl PdfiumConfig {
@@ -106,6 +113,7 @@ impl PdfiumConfig {
             timeout: TIMEOUT,
             memory_limit_bytes: MEMORY_LIMIT_BYTES,
             max_concurrent: MAX_CONCURRENT,
+            queue_wait: QUEUE_WAIT,
         }
     }
 
@@ -169,7 +177,7 @@ impl PdfiumRenderer {
     }
 
     async fn inspect_pdf(&self, document: &Document) -> Result<Inspection, RenderError> {
-        match self.call(&Request::Inspect, document).await? {
+        match self.call(&Request::Inspect, document, true).await? {
             (Response::Inspected { pages }, _) => {
                 if pages.is_empty() {
                     return Err(RenderError::Unreadable);
@@ -183,14 +191,17 @@ impl PdfiumRenderer {
         }
     }
 
-    async fn preview_pdf(
+    /// A page picture from a worker (pdfium for a PDF, the image decoder
+    /// for a PNG or JPEG).
+    async fn preview_in_worker(
         &self,
         document: &Document,
         page_index: u32,
         max_px: u32,
     ) -> Result<PagePreview, RenderError> {
         let request = Request::Preview { page_index, max_px };
-        match self.call(&request, document).await? {
+        let pdf = document.media_type() == MediaType::Pdf;
+        match self.call(&request, document, pdf).await? {
             (
                 Response::Preview {
                     width_px,
@@ -208,7 +219,8 @@ impl PdfiumRenderer {
         }
     }
 
-    async fn label_pdf(
+    /// The label's dots from a worker (as [`Self::preview_in_worker`]).
+    async fn label_in_worker(
         &self,
         document: &Document,
         crop: &Crop,
@@ -218,7 +230,9 @@ impl PdfiumRenderer {
             rect: crop.rect(),
             rotation: crop.rotation(),
         };
-        match self.call(&request, document).await? {
+        let media_type = document.media_type();
+        let pdf = media_type == MediaType::Pdf;
+        match self.call(&request, document, pdf).await? {
             (
                 Response::Label {
                     page_width,
@@ -232,7 +246,7 @@ impl PdfiumRenderer {
                     LabelBitmap::from_packed(
                         packed,
                         crop.scale_percent(),
-                        crop.warnings(MediaType::Pdf, page),
+                        crop.warnings(media_type, page),
                     )
                 })
                 .await
@@ -247,7 +261,7 @@ impl PdfiumRenderer {
         page_index: u32,
     ) -> Result<Option<Suggestion>, RenderError> {
         match self
-            .call(&Request::Suggest { page_index }, document)
+            .call(&Request::Suggest { page_index }, document, true)
             .await?
         {
             (Response::Suggested { suggestion: None }, _) => Ok(None),
@@ -264,28 +278,46 @@ impl PdfiumRenderer {
         }
     }
 
+    /// A turn: one of [`PdfiumConfig::max_concurrent`] slots, waited for at
+    /// most [`PdfiumConfig::queue_wait`].
+    async fn turn(&self) -> Result<tokio::sync::OwnedSemaphorePermit, RenderError> {
+        match tokio::time::timeout(self.config.queue_wait, self.slots.clone().acquire_owned()).await
+        {
+            Ok(Ok(permit)) => Ok(permit),
+            Ok(Err(_)) => Err(RenderError::Internal(
+                "the renderer is shutting down".to_owned(),
+            )),
+            Err(_) => {
+                tracing::warn!(
+                    wait_ms = millis(self.config.queue_wait),
+                    "every render slot stayed busy; refused"
+                );
+                Err(RenderError::Busy)
+            }
+        }
+    }
+
     /// One worker process for one request: start it, send the request,
-    /// read the response, within the timeout.
+    /// read the response, within the timeout. `pdf`: the worker loads
+    /// pdfium, so the library must be there (an image needs none).
     async fn call(
         &self,
         request: &Request,
         document: &Document,
+        pdf: bool,
     ) -> Result<(Response, Vec<u8>), RenderError> {
         let library = &self.config.library_path;
-        if !tokio::fs::metadata(library)
-            .await
-            .is_ok_and(|meta| meta.is_file())
+        if pdf
+            && !tokio::fs::metadata(library)
+                .await
+                .is_ok_and(|meta| meta.is_file())
         {
             return Err(RenderError::RendererUnavailable(format!(
                 "libpdfium not found at {}",
                 library.display()
             )));
         }
-        let _slot = self
-            .slots
-            .acquire()
-            .await
-            .map_err(|_| RenderError::Internal("the renderer is shutting down".to_owned()))?;
+        let _slot = self.turn().await?;
         let head = protocol::frame_head(request, document.bytes().len())
             .map_err(|err| RenderError::Internal(format!("request: {err}")))?;
         let mut child = worker_command(&self.config).spawn().map_err(|err| {
@@ -369,16 +401,9 @@ impl PdfiumRenderer {
         }
     }
 
-    async fn image<T: Send + 'static>(
-        &self,
-        work: impl FnOnce() -> Result<T, RenderError> + Send + 'static,
-    ) -> Result<T, RenderError> {
-        let _slot = self
-            .slots
-            .acquire()
-            .await
-            .map_err(|_| RenderError::Internal("the renderer is shutting down".to_owned()))?;
-        blocking(work).await
+    /// An image's header, read here (no pixels are decoded).
+    async fn image_header(&self, bytes: Bytes) -> Result<PageInfo, RenderError> {
+        blocking(move || image_page(&bytes)).await
     }
 }
 
@@ -388,8 +413,7 @@ impl Renderer for PdfiumRenderer {
             match document.media_type() {
                 MediaType::Pdf => self.inspect_pdf(document).await,
                 media_type @ (MediaType::Png | MediaType::Jpeg) => {
-                    let bytes = document.bytes().clone();
-                    let page = self.image(move || image_page(&bytes)).await?;
+                    let page = self.image_header(document.bytes().clone()).await?;
                     Ok(Inspection {
                         media_type,
                         pages: vec![page],
@@ -406,25 +430,10 @@ impl Renderer for PdfiumRenderer {
         max_px: u32,
     ) -> RenderFuture<'a, PagePreview> {
         Box::pin(async move {
-            match document.media_type() {
-                MediaType::Pdf => self.preview_pdf(document, page_index, max_px).await,
-                MediaType::Png | MediaType::Jpeg => {
-                    only_page(page_index)?;
-                    let bytes = document.bytes().clone();
-                    self.image(move || {
-                        let decoded = raster::decode(&bytes)?;
-                        let (png, width_px, height_px, pixels_per_point) =
-                            raster::image_preview(&decoded, max_px)?;
-                        Ok(PagePreview {
-                            png: Bytes::from(png),
-                            width_px,
-                            height_px,
-                            pixels_per_point,
-                        })
-                    })
-                    .await
-                }
+            if document.media_type() != MediaType::Pdf {
+                only_page(page_index)?;
             }
+            self.preview_in_worker(document, page_index, max_px).await
         })
     }
 
@@ -434,28 +443,10 @@ impl Renderer for PdfiumRenderer {
         crop: &'a Crop,
     ) -> RenderFuture<'a, LabelBitmap> {
         Box::pin(async move {
-            match document.media_type() {
-                MediaType::Pdf => self.label_pdf(document, crop).await,
-                media_type @ (MediaType::Png | MediaType::Jpeg) => {
-                    only_page(crop.page_index())?;
-                    let bytes = document.bytes().clone();
-                    let crop = *crop;
-                    self.image(move || {
-                        let decoded = raster::decode(&bytes)?;
-                        let page = decoded.page_size();
-                        crop.check_page(page)?;
-                        let gray = raster::to_gray(&decoded.image);
-                        drop(decoded);
-                        let dots = raster::sample_label(&gray, &crop);
-                        LabelBitmap::from_gray(
-                            &dots,
-                            crop.scale_percent(),
-                            crop.warnings(media_type, page),
-                        )
-                    })
-                    .await
-                }
+            if document.media_type() != MediaType::Pdf {
+                only_page(crop.page_index())?;
             }
+            self.label_in_worker(document, crop).await
         })
     }
 
@@ -469,8 +460,7 @@ impl Renderer for PdfiumRenderer {
                 MediaType::Pdf => self.suggest_pdf(document, page_index).await,
                 MediaType::Png | MediaType::Jpeg => {
                     only_page(page_index)?;
-                    let bytes = document.bytes().clone();
-                    let page = self.image(move || image_page(&bytes)).await?;
+                    let page = self.image_header(document.bytes().clone()).await?;
                     let rotation = if page.size.is_landscape() {
                         Rotation::Clockwise90
                     } else {

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.files SET owner_kind = $2 WHERE id = $1 AND owner_kind IS NULL AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bb529ccb3e420b50aa077a5ff0a8578331b68b04001633c8caa7143dc1281782"
+}

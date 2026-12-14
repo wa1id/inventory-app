@@ -459,7 +459,7 @@ impl Worker {
 /// Errors retrying cannot fix: the job fails at once.
 fn is_permanent(err: &Error) -> bool {
     matches!(
-        err,
+        err.base(),
         Error::Invalid(_)
             | Error::Forbidden(_)
             | Error::NotFound(_)
@@ -472,7 +472,7 @@ fn is_permanent(err: &Error) -> bool {
 
 /// For `last_error` (admin only): the database's message too.
 fn describe(err: &Error) -> String {
-    match err {
+    match err.base() {
         Error::Database(source) => format!("database error: {source}"),
         other => other.to_string(),
     }

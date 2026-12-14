@@ -455,9 +455,10 @@ async fn the_app_bundle_with_newer_older_and_deleted_rows() {
     );
     assert_eq!(now["name"], "Bouten");
 
-    // A newer bundle row wins.
+    // A newer bundle row wins (newer, not from the future: see
+    // `a_bundle_from_the_future_does_not_win_every_rerun`).
     let mut newer = body.clone();
-    newer["items"][0]["updated_at"] = json!("2099-01-01T00:00:00Z");
+    newer["items"][0]["updated_at"] = json!(chrono::Utc::now().to_rfc3339());
     newer["items"][0]["name"] = json!("Moeren");
     let report = expect(&post(&app, "/imports", &ann, newer.clone()).await, 200);
     assert_eq!(tally(&report, "items").1, 1);
@@ -483,7 +484,7 @@ async fn the_app_bundle_with_newer_older_and_deleted_rows() {
         "{report}"
     );
     let mut revived = body.clone();
-    revived["items"][1]["updated_at"] = json!("2099-01-01T00:00:00Z");
+    revived["items"][1]["updated_at"] = json!(chrono::Utc::now().to_rfc3339());
     let report = expect(&post(&app, "/imports", &ann, revived).await, 200);
     assert_eq!(tally(&report, "items").3, 1);
     let back = expect(
@@ -502,6 +503,52 @@ async fn the_app_bundle_with_newer_older_and_deleted_rows() {
 /// A recovery code for tests (never a real one).
 fn test_code() -> String {
     recovery::encode(&[7u8; recovery::SECRET_BYTES])
+}
+
+/// A device whose clock ran a year ahead: its rows come in with now as
+/// their time, and running the same bundle again neither updates them nor
+/// overwrites an edit made on the server since.
+#[tokio::test]
+async fn a_bundle_from_the_future_does_not_win_every_rerun() {
+    let app = app().await;
+    let ann = person(&app, "Ann", "Partner").await;
+    let home = shared(&app, "Home", &[(&ann, SpaceRole::Editor)]).await;
+    let ahead = (chrono::Utc::now() + chrono::Duration::days(365)).to_rfc3339();
+    let item_id = "6f1c1a0e-1111-4c55-8d0e-2d1f6f3b7a03";
+    let mut body = bundle(home);
+    for table in ["places", "containers", "items", "qr_bindings"] {
+        for row in body[table].as_array_mut().unwrap() {
+            row["updated_at"] = json!(ahead);
+            row["created_at"] = json!(ahead);
+        }
+    }
+    let report = expect(&post(&app, "/imports", &ann, body.clone()).await, 200);
+    assert_eq!(tally(&report, "items"), (2, 0, 0, 0, 1), "{report}");
+    let item = expect(&get(&app, &format!("/items/{item_id}"), &ann).await, 200);
+    let stored: chrono::DateTime<chrono::Utc> =
+        item["updated_at"].as_str().unwrap().parse().unwrap();
+    assert!(
+        stored <= chrono::Utc::now() + chrono::Duration::minutes(1),
+        "stored as now, not a year ahead: {stored}"
+    );
+
+    // Edited here, then the same bundle again.
+    let edited = call(
+        &app,
+        Method::PATCH,
+        &format!("/items/{item_id}"),
+        Some(&ann.token),
+        Some(item["version"].as_i64().unwrap()),
+        Some(json!({"name": "Bouten"})),
+    )
+    .await;
+    expect(&edited, 200);
+    let report = expect(&post(&app, "/imports", &ann, body).await, 200);
+    let (_, updated, unchanged, _, _) = tally(&report, "items");
+    assert_eq!(updated, 0, "{report}");
+    assert_eq!(unchanged, 2, "{report}");
+    let item = expect(&get(&app, &format!("/items/{item_id}"), &ann).await, 200);
+    assert_eq!(item["name"], "Bouten", "the newer edit here stays");
 }
 
 #[tokio::test]

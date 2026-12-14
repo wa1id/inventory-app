@@ -113,6 +113,7 @@ pub async fn upload(
         NewFile {
             space_id: query.space_id,
             name: file_name.as_deref(),
+            owner: None,
         },
         &decision,
     )
@@ -121,7 +122,9 @@ pub async fn upload(
     Ok(with_etag(StatusCode::CREATED, file))
 }
 
-/// Files you can see, oldest first.
+/// Files you can see, oldest first. A file that belongs to a module (a
+/// return label, an item photo) is listed only for people who hold that
+/// module's read permission.
 #[utoipa::path(get, path = "/files", tag = "platform", operation_id = "platform_files_list",
     security(("bearer" = []), ("session_cookie" = [])),
     params(FileFilter, PageQuery),
@@ -131,12 +134,13 @@ pub async fn upload(
         (status = 422, description = "A bad filter", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn list(
+    Auth(actor): Auth,
     Db(db): Db,
     Query(filter): Query<FileFilter>,
     Query(page): Query<PageQuery>,
 ) -> ApiResult<Json<Page<FileRecord>>> {
     let mut tx = db.begin().await?;
-    let files = files::list(&mut tx, &filter, &page).await?;
+    let files = files::list(&mut tx, &actor, &filter, &page).await?;
     tx.commit().await?;
     Ok(Json(files))
 }
@@ -151,9 +155,9 @@ pub async fn list(
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such file, or not yours to see", body = Problem, content_type = "application/problem+json"),
     ))]
-pub async fn get_file(Db(db): Db, Path(id): Path<Uuid>) -> ApiResult<Response> {
+pub async fn get_file(Auth(actor): Auth, Db(db): Db, Path(id): Path<Uuid>) -> ApiResult<Response> {
     let mut tx = db.begin().await?;
-    let file = files::get(&mut tx, id).await?;
+    let file = files::get_visible(&mut tx, &actor, id).await?;
     tx.commit().await?;
     Ok(with_etag(StatusCode::OK, file))
 }
@@ -167,7 +171,7 @@ pub async fn get_file(Db(db): Db, Path(id): Path<Uuid>) -> ApiResult<Response> {
     responses(
         (status = 200, description = "Renamed", body = FileRecord,
          headers(("ETag" = String, description = "The new row version"))),
-        (status = 403, description = "You cannot change things in this space", body = Problem, content_type = "application/problem+json"),
+        (status = 403, description = "You cannot change things in this space, or not the module's files", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such file", body = Problem, content_type = "application/problem+json"),
         (status = 412, description = "Changed by someone else first", body = Problem, content_type = "application/problem+json"),
         (status = 422, description = "A bad name", body = Problem, content_type = "application/problem+json"),
@@ -186,7 +190,8 @@ pub async fn rename(
     Ok(with_etag(StatusCode::OK, file))
 }
 
-/// Deletes a file. It can be restored by the admin for 30 days.
+/// Deletes a file. It can be restored by the admin for 30 days. A file that
+/// belongs to a module needs that module's write permission too.
 #[utoipa::path(delete, path = "/files/{id}", tag = "platform", operation_id = "platform_files_delete",
     security(("bearer" = []), ("session_cookie" = [])),
     params(("id" = Uuid, Path, description = "File id"),
@@ -248,12 +253,13 @@ fn not_modified(headers: &HeaderMap, tag: &str) -> bool {
     ))]
 pub async fn content(
     State(state): State<AppState>,
+    Auth(actor): Auth,
     Db(db): Db,
     Path(id): Path<Uuid>,
     headers: HeaderMap,
 ) -> ApiResult<Response> {
     let mut tx = db.begin().await?;
-    let file = files::get(&mut tx, id).await?;
+    let file = files::get_visible(&mut tx, &actor, id).await?;
     tx.commit().await?;
 
     let hash = file.hash()?;

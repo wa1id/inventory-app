@@ -11,7 +11,9 @@
 //!    no file writes (`RLIMIT_FSIZE` 0), [`WORKER_CPU_SECONDS`] of CPU,
 //!    `SIGKILL` when the parent dies, and first in line for the OOM killer
 //!    (`oom_score_adj` 1000).
-//! 3. Reads one request (document bytes and what to do) from stdin.
+//! 3. Reads one request (document bytes and what to do) from stdin. A PNG
+//!    or JPEG (a preview or a label) is decoded here too
+//!    ([`crate::picture`]): without pdfium, after the sandbox below.
 //! 4. Loads pdfium from `--library`, then drops the right to open files,
 //!    connect or bind sockets and signal other processes (Landlock, as far
 //!    as the kernel supports it; a kernel or container without Landlock
@@ -91,6 +93,13 @@ fn serve(args: &WorkerArgs) -> Result<(), String> {
     limit_resources(args.memory_limit_bytes).map_err(|err| format!("limits: {err}"))?;
     let (request, document) =
         protocol::read_request(&mut io::stdin().lock()).map_err(|err| format!("request: {err}"))?;
+    if crate::picture::is_image(&document) {
+        let _ = sandbox();
+        let (response, payload) = crate::picture::handle(&request, &document);
+        drop(document);
+        return protocol::write_frame(&mut out, &response, &payload)
+            .map_err(|err| format!("response: {err}"));
+    }
     let (response, payload) = match Pdfium::bind_to_library(&args.library_path) {
         Err(err) => (
             Response::Failed {

@@ -19,7 +19,7 @@ use thuis_kernel::{Access, Actor, Error, Result};
 use thuis_render::Renderer;
 use uuid::Uuid;
 
-use crate::errors::{IdempotencyKey, recently_printed};
+use crate::errors::{self, IdempotencyKey, recently_printed};
 use crate::labels::{self, SharedRenderer};
 use crate::model::{
     PrintFindQuery, ReturnsPrint, ReturnsPrintList, ReturnsPrintRequest, ReturnsPrintResult,
@@ -31,7 +31,7 @@ use crate::{PRINT_PERMISSION, READ, cases, rules};
 /// Prints of a case shown at most.
 pub const PRINT_LIST_LIMIT: i64 = 20;
 
-/// The statuses that count as "printed recently".
+/// The statuses that count as "printed recently" (on its way or out).
 const RECENT: [&str; 4] = ["submitting", "queued", "sent", "printed"];
 
 /// What a print request led to.
@@ -39,11 +39,14 @@ const RECENT: [&str; 4] = ["submitting", "queued", "sent", "printed"];
 pub enum PrintAnswer {
     /// Queued (or the same print again for a known key).
     Queued(ReturnsPrintResult),
-    /// A print of this case was made less than ten minutes ago: ask the
-    /// person, then send again with `confirm` and a new key.
+    /// The same label, framed the same way, went to the printer less than
+    /// ten minutes ago: ask the person, then send again with `confirm` and
+    /// a new key.
     RecentlyPrinted {
         /// When.
         printed_at: DateTime<Utc>,
+        /// How far it got: `printed`, or still on its way.
+        status: ReturnsPrintStatus,
     },
 }
 
@@ -107,7 +110,11 @@ async fn by_id(tx: &mut ScopedTx, id: Uuid) -> Result<PrintRow> {
 fn copies(input: &ReturnsPrintRequest) -> Result<u8> {
     let copies = input.copies.unwrap_or(1);
     if !(1..=5).contains(&copies) {
-        return Err(Error::invalid("copies must be 1 to 5"));
+        return Err(
+            errors::invalid("returns.copies", "copies", "copies must be 1 to 5")
+                .param("min", 1)
+                .param("max", 5),
+        );
     }
     Ok(copies)
 }
@@ -130,7 +137,9 @@ pub async fn print_case(
     actor.require_permission(PRINT_PERMISSION)?;
     actor.require_permission(printing::PRINT)?;
     if !rules::valid_print_key(key) {
-        return Err(Error::invalid(
+        return Err(errors::invalid(
+            "returns.print_key",
+            "Idempotency-Key",
             "the Idempotency-Key must be 1 to 100 visible ASCII characters",
         ));
     }
@@ -142,7 +151,9 @@ pub async fn print_case(
     tx.commit().await?;
     let (row, replayed) = match earlier {
         Some(row) if row.case_id != case_id => {
-            return Err(Error::invalid(
+            return Err(errors::invalid(
+                "returns.print_key_reused",
+                "Idempotency-Key",
                 "This Idempotency-Key was used for another print",
             ));
         }
@@ -155,8 +166,12 @@ pub async fn print_case(
             }));
         }
         // Submitted before without a job (a crash, or the printer was
-        // missing): try again with the same row.
-        Some(row) => (row, true),
+        // missing): try again with the same row, if the case still allows
+        // this print.
+        Some(row) => {
+            still_printable(db, actor, case_id, &row).await?;
+            (row, true)
+        }
         None => match check_and_insert(db, actor, now, case_id, key, copies, &input).await? {
             Ok(row) => (row, false),
             Err(answer) => return Ok(answer),
@@ -267,6 +282,36 @@ pub async fn print_case(
     }))
 }
 
+/// A key's earlier print that never reached the printer is only sent again
+/// when it still could be asked for now: the person may still print this
+/// case, it is open, and its label is the one that print was of (not
+/// cancelled, closed or given a new label meanwhile).
+async fn still_printable(
+    db: &ScopedDb,
+    actor: &Actor,
+    case_id: Uuid,
+    row: &PrintRow,
+) -> Result<()> {
+    let mut tx = db.begin().await?;
+    let (case, _) =
+        cases::authorized(&mut tx, actor, case_id, PRINT_PERMISSION, Access::Write).await?;
+    tx.commit().await?;
+    if !rules::is_open(case.status()?) {
+        return Err(closed());
+    }
+    if case.label_id != Some(row.label_id) {
+        return Err(Error::conflict(
+            "This return has another label now. Print it again to send that one.",
+        )
+        .reason("returns.label_changed"));
+    }
+    Ok(())
+}
+
+fn closed() -> Error {
+    Error::conflict("This return is closed.").reason("returns.closed")
+}
+
 /// Step 2 in one serializable transaction: access, the case can print,
 /// the ten-minute question, the new row.
 async fn check_and_insert(
@@ -282,27 +327,39 @@ async fn check_and_insert(
     let (case, _) =
         cases::authorized(&mut tx, actor, case_id, PRINT_PERMISSION, Access::Write).await?;
     if !rules::is_open(case.status()?) {
-        return Err(Error::conflict("This return is closed."));
+        return Err(closed());
     }
     let Some(label_id) = case.label_id else {
-        return Err(Error::conflict("Add a label first."));
+        return Err(Error::conflict("Add a label first.").reason("returns.no_label"));
     };
+    // The latest print of this label as it is framed now (a moved frame
+    // or a new label is a different print, not a repeat).
     let since = now - Duration::minutes(rules::REPRINT_CONFIRM_MINUTES);
-    let recent = sqlx::query_scalar!(
-        "SELECT max(created_at) FROM returns.prints \
-         WHERE space_id = $1 AND case_id = $2 AND status = ANY($3) AND created_at > $4",
+    let recent = sqlx::query!(
+        "SELECT p.created_at, p.status FROM returns.prints p \
+         WHERE p.space_id = $1 AND p.case_id = $2 AND p.label_id = $3 \
+           AND p.status = ANY($4) AND p.created_at > $5 \
+           AND NOT EXISTS ( \
+               SELECT 1 FROM returns.timeline t \
+               WHERE t.space_id = p.space_id AND t.case_id = p.case_id \
+                 AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at) \
+         ORDER BY p.created_at DESC LIMIT 1",
         case.space_id,
         case_id,
+        label_id,
         &RECENT.map(str::to_owned)[..],
         since,
     )
-    .fetch_one(&mut *tx)
+    .fetch_optional(&mut *tx)
     .await?;
-    if let Some(printed_at) = recent
+    if let Some(recent) = recent
         && input.confirm != Some(true)
     {
         tx.commit().await?;
-        return Ok(Err(PrintAnswer::RecentlyPrinted { printed_at }));
+        return Ok(Err(PrintAnswer::RecentlyPrinted {
+            printed_at: recent.created_at,
+            status: ReturnsPrintStatus::parse(&recent.status)?,
+        }));
     }
     let inserted = sqlx::query_as!(
         PrintRow,
@@ -602,7 +659,9 @@ pub async fn case_print(
     .await?;
     Ok(match answer {
         PrintAnswer::Queued(result) => (StatusCode::ACCEPTED, Json(result)).into_response(),
-        PrintAnswer::RecentlyPrinted { printed_at } => recently_printed(printed_at, now),
+        PrintAnswer::RecentlyPrinted { printed_at, status } => {
+            recently_printed(printed_at, status.as_str(), now)
+        }
     })
 }
 

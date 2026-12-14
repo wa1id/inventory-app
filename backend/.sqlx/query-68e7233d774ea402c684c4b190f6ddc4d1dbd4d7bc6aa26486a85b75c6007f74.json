@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE returns.cases SET drop_off_by = requested_on + $3::integer WHERE space_id = $1 AND shop_id = $2 AND NOT drop_off_by_set AND dropped_off_on IS NULL AND deleted_at IS NULL AND status IN ('imported', 'printed', 'partly_refunded', 'disputed') AND drop_off_by IS DISTINCT FROM requested_on + $3::integer RETURNING id, version, status",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "68e7233d774ea402c684c4b190f6ddc4d1dbd4d7bc6aa26486a85b75c6007f74"
+}

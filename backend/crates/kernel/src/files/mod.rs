@@ -31,6 +31,15 @@
 //! and has no system policy, so always act as a person (or the system
 //! identity, `acting::system()`).
 //!
+//! **Files that belong to a module** (a return label, its rendered picture,
+//! a drop-off receipt, an item photo) name their record kind in
+//! `owner_kind` (migration 1401): pass it as [`NewFile::owner`], or adopt an
+//! upload with [`adopt`]. The API's `/files` routes then ask for that kind's
+//! `read_permission` (`returns.read`) to list or download the file and its
+//! `write_permission` to rename or delete it, on top of the space role
+//! ([`get_visible`], [`list`], [`rename`], [`delete`]). Module code reads
+//! its own files with [`get`] after its own checks.
+//!
 //! Settings: `THUIS_FILES_DIR` (required, see `config`) and
 //! `THUIS_FILES_MAX_MB` (per-file limit in MiB, 1-1024, default 50).
 
@@ -116,6 +125,9 @@ pub struct FileRecord {
     pub width: Option<i32>,
     /// Image height in pixels, when known.
     pub height: Option<i32>,
+    /// The record kind it belongs to (`returns.case`, `inventory.item`):
+    /// that kind's permissions guard it. `null` for a plain upload.
+    pub owner_kind: Option<String>,
     /// Who uploaded it.
     pub created_by: Option<Uuid>,
     /// When.
@@ -135,6 +147,9 @@ struct Row {
     sha256: Vec<u8>,
     width: Option<i32>,
     height: Option<i32>,
+    owner_kind: Option<String>,
+    read_permission: Option<String>,
+    write_permission: Option<String>,
     created_by: Option<Uuid>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
@@ -153,6 +168,7 @@ impl From<Row> for FileRecord {
             sha256,
             width: r.width,
             height: r.height,
+            owner_kind: r.owner_kind,
             created_by: r.created_by,
             created_at: r.created_at,
             updated_at: r.updated_at,
@@ -176,6 +192,34 @@ pub struct NewFile<'a> {
     pub space_id: Uuid,
     /// The name it was given; cleaned, and `file.<ext>` when missing.
     pub name: Option<&'a str>,
+    /// The record kind it belongs to (`returns.case`): a kind in
+    /// `core.entity_kinds`, whose permissions then guard the file. `None`
+    /// for a plain upload.
+    pub owner: Option<&'a str>,
+}
+
+/// Whether `actor` may see a file of this owner kind (its kind's read
+/// permission; the admin passes).
+fn may_read(actor: &Actor, read_permission: Option<&str>) -> bool {
+    read_permission.is_none_or(|p| actor.has_permission(p))
+}
+
+/// The row with its kind's permissions, or 404.
+async fn fetch_row(tx: &mut ScopedTx, id: Uuid) -> Result<Row> {
+    sqlx::query_as!(
+        Row,
+        r#"SELECT f.id, f.space_id, f.original_name, f.mime, f.bytes, f.sha256, f.width, f.height,
+                  f.owner_kind, k.read_permission AS "read_permission?",
+                  k.write_permission AS "write_permission?",
+                  f.created_by, f.created_at, f.updated_at, f.version
+           FROM core.files f
+           LEFT JOIN core.entity_kinds k ON k.kind = f.owner_kind
+           WHERE f.id = $1 AND f.deleted_at IS NULL"#,
+        id
+    )
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or_else(|| Error::not_found("file"))
 }
 
 fn to_i32(n: u32) -> Option<i32> {
@@ -203,12 +247,11 @@ pub async fn create(
         .map_or((None, None), |(w, h)| (to_i32(w), to_i32(h)));
 
     store::lock(tx, &hash).await?;
-    let row = sqlx::query_as!(
-        Row,
-        "INSERT INTO core.files (space_id, sha256, mime, bytes, width, height, original_name) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7) \
-         RETURNING id, space_id, original_name, mime, bytes, sha256, width, height, \
-                   created_by, created_at, updated_at, version",
+    let id = sqlx::query_scalar!(
+        "INSERT INTO core.files \
+             (space_id, sha256, mime, bytes, width, height, original_name, owner_kind) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
+         RETURNING id",
         new.space_id,
         hash.as_bytes().as_slice(),
         file_type.mime(),
@@ -216,11 +259,28 @@ pub async fn create(
         width,
         height,
         name,
+        new.owner,
     )
     .fetch_one(&mut **tx)
     .await?;
     store.place(staged).await?;
-    Ok(row.into())
+    Ok(fetch_row(tx, id).await?.into())
+}
+
+/// Marks an upload as belonging to a record kind (a receipt linked to a
+/// return): from now on that kind's permissions guard it too. A file that
+/// already belongs to a kind keeps it. The caller has checked its own
+/// permission and that the person may write in the file's space.
+pub async fn adopt(tx: &mut ScopedTx, id: Uuid, owner: &str) -> Result<()> {
+    sqlx::query!(
+        "UPDATE core.files SET owner_kind = $2 \
+         WHERE id = $1 AND owner_kind IS NULL AND deleted_at IS NULL",
+        id,
+        owner,
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 /// The Rust-side check before an upload is read: the person may write in
@@ -255,18 +315,29 @@ pub async fn upload(
     Ok(file)
 }
 
-/// A file the person may see (404 otherwise, also when deleted).
+/// A file in a space the person `tx` acts for may see (404 otherwise, also
+/// when deleted). For module code that checked its own permissions; the
+/// API's routes use [`get_visible`].
 pub async fn get(tx: &mut ScopedTx, id: Uuid) -> Result<FileRecord> {
-    let row = sqlx::query_as!(
-        Row,
-        "SELECT id, space_id, original_name, mime, bytes, sha256, width, height, \
-                created_by, created_at, updated_at, version \
-         FROM core.files WHERE id = $1 AND deleted_at IS NULL",
-        id
-    )
-    .fetch_optional(&mut **tx)
-    .await?;
-    row.map(Into::into).ok_or_else(|| Error::not_found("file"))
+    Ok(fetch_row(tx, id).await?.into())
+}
+
+/// [`get`], also checking the owner kind's read permission: a return label
+/// is 404 for someone without `returns.read`, as if it were not there.
+pub async fn get_visible(tx: &mut ScopedTx, actor: &Actor, id: Uuid) -> Result<FileRecord> {
+    let row = fetch_row(tx, id).await?;
+    if !may_read(actor, row.read_permission.as_deref()) {
+        return Err(Error::not_found("file"));
+    }
+    Ok(row.into())
+}
+
+/// The owner kind's write permission, or 403.
+fn require_write(actor: &Actor, row: &Row) -> Result<()> {
+    match row.write_permission.as_deref() {
+        Some(permission) => actor.require_permission(permission),
+        None => Ok(()),
+    }
 }
 
 /// Filters of `GET /api/v1/files`.
@@ -279,26 +350,35 @@ pub struct FileFilter {
     pub scope: Option<SpaceScope>,
 }
 
-/// Files the person may see, oldest first.
+/// Files the person may see, oldest first: in spaces they can see, and of
+/// an owner kind whose read permission they hold.
 pub async fn list(
     tx: &mut ScopedTx,
+    actor: &Actor,
     filter: &FileFilter,
     page: &PageQuery,
 ) -> Result<Page<FileRecord>> {
+    let permissions: Vec<String> = actor.permissions().iter().cloned().collect();
     let rows = sqlx::query_as!(
         Row,
-        "SELECT id, space_id, original_name, mime, bytes, sha256, width, height, \
-                created_by, created_at, updated_at, version \
-         FROM core.files \
-         WHERE deleted_at IS NULL \
-           AND CASE WHEN $1::uuid IS NULL THEN core.space_in_scope(space_id, $2) \
-                    ELSE space_id = $1 END \
-           AND ($3::uuid IS NULL OR id > $3) \
-         ORDER BY id LIMIT $4",
+        r#"SELECT f.id, f.space_id, f.original_name, f.mime, f.bytes, f.sha256, f.width, f.height,
+                  f.owner_kind, k.read_permission AS "read_permission?",
+                  k.write_permission AS "write_permission?",
+                  f.created_by, f.created_at, f.updated_at, f.version
+           FROM core.files f
+           LEFT JOIN core.entity_kinds k ON k.kind = f.owner_kind
+           WHERE f.deleted_at IS NULL
+             AND CASE WHEN $1::uuid IS NULL THEN core.space_in_scope(f.space_id, $2)
+                      ELSE f.space_id = $1 END
+             AND ($3::uuid IS NULL OR f.id > $3)
+             AND ($5 OR k.read_permission IS NULL OR k.read_permission = ANY($6))
+           ORDER BY f.id LIMIT $4"#,
         filter.space_id,
         SpaceScope::as_sql(filter.scope),
         page.after,
         page.fetch_limit(),
+        actor.is_admin(),
+        &permissions,
     )
     .fetch_all(&mut **tx)
     .await?;
@@ -306,7 +386,8 @@ pub async fn list(
     Ok(Page::from_rows(files, page, |f| f.id))
 }
 
-/// Renames a file (editor of its space, or the admin), if it is still at
+/// Renames a file (editor of its space, or the admin; for a file that
+/// belongs to a module also its kind's write permission), if it is still at
 /// `version`. Audited as `file.renamed`.
 pub async fn rename(
     tx: &mut ScopedTx,
@@ -315,7 +396,12 @@ pub async fn rename(
     version: i32,
     new_name: &str,
 ) -> Result<FileRecord> {
-    let current = get(tx, id).await?;
+    let row = fetch_row(tx, id).await?;
+    if !may_read(actor, row.read_permission.as_deref()) {
+        return Err(Error::not_found("file"));
+    }
+    require_write(actor, &row)?;
+    let current: FileRecord = row.into();
     let decision = authz::require(tx, actor, None, current.space_id, Access::Write).await?;
     // Cleaned like an upload's name; the type's extension is added when the
     // new name has none.
@@ -324,24 +410,22 @@ pub async fn rename(
         Some(file_type) => name::sanitize(Some(&cleaned), file_type),
         None => cleaned,
     };
-    let row = sqlx::query_as!(
-        Row,
+    let renamed = sqlx::query_scalar!(
         "UPDATE core.files SET original_name = $3 \
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL \
-         RETURNING id, space_id, original_name, mime, bytes, sha256, width, height, \
-                   created_by, created_at, updated_at, version",
+         RETURNING id",
         id,
         version,
         name,
     )
     .fetch_optional(&mut **tx)
     .await?;
-    let Some(row) = row else {
+    if renamed.is_none() {
         return Err(Error::PreconditionFailed(
             "someone else changed this file first".into(),
         ));
-    };
-    let file: FileRecord = row.into();
+    }
+    let file: FileRecord = fetch_row(tx, id).await?.into();
     audit::record(
         tx,
         AuditEntry::new("file.renamed")
@@ -354,12 +438,18 @@ pub async fn rename(
     Ok(file)
 }
 
-/// Soft-deletes a file (editor of its space, or the admin), if it is still
+/// Soft-deletes a file (editor of its space, or the admin; for a file that
+/// belongs to a module also its kind's write permission), if it is still
 /// at `version`. The blob stays for 30 days, then garbage collection removes
 /// the row and, when nothing else uses the content, the blob. Audited as
 /// `file.deleted`.
 pub async fn delete(tx: &mut ScopedTx, actor: &Actor, id: Uuid, version: i32) -> Result<()> {
-    let current = get(tx, id).await?;
+    let row = fetch_row(tx, id).await?;
+    if !may_read(actor, row.read_permission.as_deref()) {
+        return Err(Error::not_found("file"));
+    }
+    require_write(actor, &row)?;
+    let current: FileRecord = row.into();
     let decision = authz::require(tx, actor, None, current.space_id, Access::Write).await?;
     let deleted = sqlx::query_scalar!(
         "UPDATE core.files SET deleted_at = now() \

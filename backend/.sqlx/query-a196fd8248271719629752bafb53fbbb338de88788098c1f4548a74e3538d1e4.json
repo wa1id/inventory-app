@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE returns.cases SET title = $3, shop_id = $4, order_ref = $5, tracking_number = $6, carrier = $7, requested_on = $8, drop_off_by = $9, refund_days = $10, expected_amount_cents = $11, currency = $12, notes = $13, owner_id = $14, dropped_off_on = $15, refunded_on = $16, refund_due_on = $17, status = $18 WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
+  "query": "UPDATE returns.cases SET title = $3, shop_id = $4, order_ref = $5, tracking_number = $6, carrier = $7, requested_on = $8, drop_off_by = $9, refund_days = $10, expected_amount_cents = $11, currency = $12, notes = $13, owner_id = $14, dropped_off_on = $15, refunded_on = $16, refund_due_on = $17, status = $18, drop_off_by_set = $19 WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
   "describe": {
     "columns": [
       {
@@ -34,12 +34,13 @@
         "Date",
         "Date",
         "Date",
-        "Text"
+        "Text",
+        "Bool"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "2c654a0dfd36460d217bc20af9a57eb322cfb2005bdc9e8a0f7043a5af395e5f"
+  "hash": "a196fd8248271719629752bafb53fbbb338de88788098c1f4548a74e3538d1e4"
 }

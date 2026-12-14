@@ -28,13 +28,13 @@ use super::{
 use crate::cases::{self, get_case};
 use crate::labels::{self, LabelUpload, SharedRenderer, add_label as add_label_file};
 use crate::model::{
-    ReturnsCancel, ReturnsCarrier, ReturnsCaseDetail, ReturnsCaseField, ReturnsCaseUpdate,
-    ReturnsDispute, ReturnsDropOff, ReturnsLabel, ReturnsPrint, ReturnsPrintRequest,
-    ReturnsPrintStatus, ReturnsReceipt, ReturnsRefund, ReturnsReminderKind, ReturnsTimelineEntry,
-    ReturnsTimelineKind, ReturnsWarning, ReturnsWarningKind,
+    ReturnsAction, ReturnsCancel, ReturnsCarrier, ReturnsCase, ReturnsCaseDetail, ReturnsCaseField,
+    ReturnsCaseUpdate, ReturnsDispute, ReturnsDropOff, ReturnsLabel, ReturnsPrint,
+    ReturnsPrintRequest, ReturnsPrintStatus, ReturnsReceipt, ReturnsRefund, ReturnsReminderKind,
+    ReturnsTimelineEntry, ReturnsTimelineKind, ReturnsWarning, ReturnsWarningKind,
 };
 use crate::print::{PrintAnswer, print_case};
-use crate::rules::{self, Action};
+use crate::rules;
 
 /// Everything the page shows.
 struct View {
@@ -83,7 +83,7 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
     Ok(render(&cx, &view, None))
 }
 
-fn render(cx: &Console, view: &View, ask: Option<DateTime<Utc>>) -> Response {
+fn render(cx: &Console, view: &View, ask: Option<Asked>) -> Response {
     let t = words(cx);
     let c = &view.detail.case;
     let space = view.house.space(c.space_id);
@@ -123,9 +123,23 @@ fn render(cx: &Console, view: &View, ask: Option<DateTime<Utc>>) -> Response {
 // The label and printing
 // ---------------------------------------------------------------------------
 
-/// A print of this case that the ten-minute question counts.
-fn recent_print(print: Option<&ReturnsPrint>, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
-    let print = print?;
+/// A print the ten-minute question is about: when it was sent, and whether
+/// it came out (`printed`) or is still on its way.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Asked {
+    at: DateTime<Utc>,
+    printed: bool,
+}
+
+/// The last print, when a new Print would ask first: of this label and
+/// frame, on its way or out, less than ten minutes ago (as the module's
+/// check).
+fn recent_print(c: &ReturnsCase, now: DateTime<Utc>) -> Option<Asked> {
+    recent(c.last_print.as_ref(), c.last_print_current, now)
+}
+
+fn recent(print: Option<&ReturnsPrint>, current: bool, now: DateTime<Utc>) -> Option<Asked> {
+    let print = print.filter(|_| current)?;
     let recent = matches!(
         print.status,
         ReturnsPrintStatus::Submitting
@@ -133,7 +147,32 @@ fn recent_print(print: Option<&ReturnsPrint>, now: DateTime<Utc>) -> Option<Date
             | ReturnsPrintStatus::Sent
             | ReturnsPrintStatus::Printed
     ) && now - print.created_at < Duration::minutes(rules::REPRINT_CONFIRM_MINUTES);
-    recent.then_some(print.created_at)
+    recent.then_some(Asked {
+        at: print.created_at,
+        printed: print.status == ReturnsPrintStatus::Printed,
+    })
+}
+
+/// The question's words: printed, or sent and not out yet.
+fn asked_words(
+    t: &Strings,
+    asked: Asked,
+    now: DateTime<Utc>,
+) -> (&'static str, String, &'static str) {
+    let minutes = (now - asked.at).num_minutes().max(0);
+    if asked.printed {
+        (
+            t.print_again_title,
+            (t.printed_minutes_ago)(minutes),
+            t.print_again,
+        )
+    } else {
+        (
+            t.send_again_title,
+            (t.sent_minutes_ago)(minutes),
+            t.send_again,
+        )
+    }
 }
 
 fn print_status_words(t: &Strings, status: ReturnsPrintStatus) -> (&'static str, Tone) {
@@ -170,7 +209,7 @@ fn printer_words(t: &Strings, state: PrinterState) -> &'static str {
 
 /// The label card (`#label`): also what Print swaps in (htmx), with
 /// `notice` after a print and the question when `ask` is set.
-fn label_card(cx: &Console, view: &View, ask: Option<DateTime<Utc>>, notice: Option<&str>) -> Html {
+fn label_card(cx: &Console, view: &View, ask: Option<Asked>, notice: Option<&str>) -> Html {
     let t = words(cx);
     let c = &view.detail.case;
     let open = rules::is_open(c.status);
@@ -209,10 +248,12 @@ fn label_card(cx: &Console, view: &View, ask: Option<DateTime<Utc>>, notice: Opt
                     }
                 }
                 None => {
-                    (layout::empty(t.no_label, t.no_label_hint))
                     @if open {
+                        (layout::empty(t.no_label, t.no_label_hint))
                         (file_form(cx, &format!("{}/labels", case_path(c.id)), "add-label", "file", t.label_file, t.add_label_file,
                             ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"))
+                    } @else {
+                        p.muted { (t.no_label) }
                     }
                 }
             }
@@ -230,49 +271,54 @@ fn label_preview(t: &Strings, label: &ReturnsLabel) -> Html {
 }
 
 /// The Print button (or what stands in for it) and the words under it.
-fn print_controls(
-    cx: &Console,
-    t: &Strings,
-    view: &View,
-    ask: Option<DateTime<Utc>>,
-) -> (Html, Html) {
+fn print_controls(cx: &Console, t: &Strings, view: &View, ask: Option<Asked>) -> (Html, Html) {
     let c = &view.detail.case;
     let action = format!("{}/print", case_path(c.id));
     let Some(printer) = &view.printer else {
         return (html! {}, html! { p.muted { (t.no_print_permission) } });
     };
     if !printer.ready {
+        let hint = if printer.state == PrinterState::NotSetUp {
+            t.printer_set_up_first
+        } else {
+            t.printer_waits_hint
+        };
         return (
             html! { button.button #print type="button" disabled { (printer_words(t, printer.state)) } },
-            html! { p.hint { (t.printer_waits_hint) } },
+            html! { p.hint { (hint) } },
         );
     }
-    if let Some(at) = ask {
-        // The server asked: printed less than ten minutes ago.
-        let minutes = (cx.now() - at).num_minutes().max(0);
+    if let Some(asked) = ask {
+        // The server asked: the same label went out less than ten
+        // minutes ago.
+        let (title, text, again) = asked_words(t, asked, cx.now());
         return (
-            print_form(cx, &action, t.print_again, true),
+            print_form(cx, &action, again, true),
             html! {
-                p.ask role="alert" { strong { (t.print_again_title) } " " ((t.printed_minutes_ago)(minutes)) }
+                p.ask role="alert" { strong { (title) } " " (text) }
             },
         );
     }
-    match recent_print(c.last_print.as_ref(), cx.now()) {
-        Some(at) => {
-            let minutes = (cx.now() - at).num_minutes().max(0);
-            let text = (t.printed_minutes_ago)(minutes);
+    match recent_print(c, cx.now()) {
+        Some(asked) => {
+            let (title, text, again) = asked_words(t, asked, cx.now());
             let key = Uuid::new_v4().to_string();
             (
                 layout::confirm(
                     cx,
                     &Confirm {
                         id: "print-again",
-                        open_label: t.print_again,
+                        // "Print" until a print has come out.
+                        open_label: if asked.printed {
+                            t.print_again
+                        } else {
+                            t.print
+                        },
                         whose: None,
-                        title: t.print_again_title,
+                        title,
                         text: &text,
                         action: &action,
-                        confirm_label: t.print_again,
+                        confirm_label: again,
                         danger: false,
                         hidden: &[("key", key), ("confirm", "1".to_owned())],
                     },
@@ -427,16 +473,10 @@ fn actions_card(cx: &Console, t: &Strings, view: &View) -> Html {
     let today = time::today(cx.now());
     let today_input = today.format("%Y-%m-%d").to_string();
     let version = c.version.to_string();
-    let can = |action: Action| rules::check(action, c.status).is_ok();
-    let any = [
-        Action::DropOff,
-        Action::Refund,
-        Action::Dispute,
-        Action::Cancel,
-        Action::Reopen,
-    ]
-    .into_iter()
-    .any(can);
+    // What the module allows now (the same list the app gets); Print has
+    // its own place on the label card.
+    let can = |action: ReturnsAction| c.actions.contains(&action);
+    let any = c.actions.iter().any(|a| *a != ReturnsAction::Print);
     html! {
         section.card aria-labelledby="actions-h" {
             h2 #actions-h { (t.actions_heading) }
@@ -444,7 +484,7 @@ fn actions_card(cx: &Console, t: &Strings, view: &View) -> Html {
                 p.muted { (t.nothing_to_do) }
             } @else {
                 div.button-row role="group" aria-labelledby="actions-h" {
-                    @if can(Action::DropOff) {
+                    @if can(ReturnsAction::DropOff) {
                         (form_dialog(cx, &FormDialog {
                             id: "drop-off",
                             open_label: t.dropped_off_button,
@@ -467,7 +507,7 @@ fn actions_card(cx: &Console, t: &Strings, view: &View) -> Html {
                             }
                         }))
                     }
-                    @if can(Action::Refund) {
+                    @if can(ReturnsAction::Refund) {
                         (form_dialog(cx, &FormDialog {
                             id: "refund",
                             open_label: t.refunded_button,
@@ -490,7 +530,7 @@ fn actions_card(cx: &Console, t: &Strings, view: &View) -> Html {
                             }
                         }))
                     }
-                    @if can(Action::Dispute) {
+                    @if can(ReturnsAction::Dispute) {
                         (form_dialog(cx, &FormDialog {
                             id: "dispute",
                             open_label: t.dispute_button,
@@ -512,11 +552,11 @@ fn actions_card(cx: &Console, t: &Strings, view: &View) -> Html {
                             }
                         }))
                     }
-                    @if can(Action::Reopen) {
+                    @if can(ReturnsAction::Reopen) {
                         (layout::action_button(cx, &format!("{base}/reopen"), t.reopen_button, "button secondary", None,
                             &[("version", version.clone())]))
                     }
-                    @if can(Action::Cancel) {
+                    @if can(ReturnsAction::Cancel) {
                         (form_dialog(cx, &FormDialog {
                             id: "cancel-return",
                             open_label: t.cancel_button,
@@ -893,12 +933,16 @@ pub async fn print(
             }
             Ok(cx.redirect(&format!("{}?done={done}", case_path(case_id))))
         }
-        PrintAnswer::RecentlyPrinted { printed_at } => {
+        PrintAnswer::RecentlyPrinted { printed_at, status } => {
             let view = View::load(&cx, case_id).await?;
+            let asked = Asked {
+                at: printed_at,
+                printed: status == ReturnsPrintStatus::Printed,
+            };
             if cx.is_htmx() {
-                return Ok(label_card(&cx, &view, Some(printed_at), None).into_response());
+                return Ok(label_card(&cx, &view, Some(asked), None).into_response());
             }
-            Ok(render(&cx, &view, Some(printed_at)))
+            Ok(render(&cx, &view, Some(asked)))
         }
     }
 }
@@ -928,6 +972,7 @@ async fn store_receipt(
         NewFile {
             space_id,
             name: file.name.as_deref(),
+            owner: Some(crate::store::CASE),
         },
         &decision,
     )
@@ -1248,9 +1293,17 @@ mod tests {
             created_at: now - Duration::minutes(minutes),
             updated_at: now,
         };
-        assert!(recent_print(Some(&print(3, ReturnsPrintStatus::Printed)), now).is_some());
-        assert!(recent_print(Some(&print(11, ReturnsPrintStatus::Printed)), now).is_none());
-        assert!(recent_print(Some(&print(3, ReturnsPrintStatus::Failed)), now).is_none());
-        assert!(recent_print(None, now).is_none());
+        let printed = recent(Some(&print(3, ReturnsPrintStatus::Printed)), true, now).unwrap();
+        assert!(printed.printed);
+        let waiting = recent(Some(&print(1, ReturnsPrintStatus::Queued)), true, now).unwrap();
+        assert!(!waiting.printed, "on its way: \"Send it again?\"");
+        let (_, text, again) = asked_words(&super::super::strings::EN, waiting, now);
+        assert!(text.contains("hasn't come out yet"), "{text}");
+        assert_eq!(again, "Send again");
+        assert!(recent(Some(&print(11, ReturnsPrintStatus::Printed)), true, now).is_none());
+        assert!(recent(Some(&print(3, ReturnsPrintStatus::Failed)), true, now).is_none());
+        // Another label or a moved frame since: no question.
+        assert!(recent(Some(&print(3, ReturnsPrintStatus::Printed)), false, now).is_none());
+        assert!(recent(None, true, now).is_none());
     }
 }

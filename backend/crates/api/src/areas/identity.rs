@@ -117,13 +117,13 @@ fn addresses(parts: &Parts) -> (Option<IpAddr>, Option<IpAddr>) {
 
 /// 429 problem with `Retry-After` (the JSON routes).
 fn too_many_problem(wait: Duration) -> Response {
-    let problem = Problem {
-        kind: "/problems/too-many-requests".to_owned(),
-        title: "Too many requests".to_owned(),
-        status: StatusCode::TOO_MANY_REQUESTS.as_u16(),
-        detail: "too many sign-in attempts; wait a minute and try again".to_owned(),
-        code: "too_many_requests".to_owned(),
-    };
+    let problem = Problem::new(
+        "/problems/too-many-requests",
+        "Too many requests",
+        StatusCode::TOO_MANY_REQUESTS,
+        "too many sign-in attempts; wait a minute and try again",
+        "too_many_requests",
+    );
     let mut response = (StatusCode::TOO_MANY_REQUESTS, axum::Json(problem)).into_response();
     let headers = response.headers_mut();
     headers.insert(

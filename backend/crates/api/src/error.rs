@@ -6,7 +6,12 @@
 //! ```
 //!
 //! `code` is the stable, machine-readable part clients switch on; `detail`
-//! is for people. The request id is in the `x-request-id` response header.
+//! is for people (English). A refusal the apps show in their own words also
+//! carries `reason` (`returns.already_refunded`) and `params` (`{"minutes":
+//! "3"}`): the apps translate the reason, never the detail. The request id
+//! is in the `x-request-id` response header.
+
+use std::collections::BTreeMap;
 
 use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
 use axum::http::{HeaderValue, StatusCode, header};
@@ -41,25 +46,65 @@ pub struct Problem {
     /// `payload_too_large`, `unsupported_media_type`, `invalid`,
     /// `precondition_required`, `unavailable`, `internal`.
     pub code: String,
+    /// Why, as a stable key the apps translate (`returns.already_refunded`,
+    /// `recognize.not_configured`); `null` when the detail is all there is.
+    /// Each module's contract lists its reasons.
+    #[serde(default)]
+    pub reason: Option<String>,
+    /// Values for the reason's words (`{"minutes": "3", "field":
+    /// "dropped_off_on"}`), always strings; empty without a reason.
+    #[serde(default)]
+    pub params: BTreeMap<String, String>,
+}
+
+impl Problem {
+    /// A problem document of this module's own `type` (like
+    /// `/problems/recently-printed`), with a reason.
+    pub fn new(
+        kind: impl Into<String>,
+        title: impl Into<String>,
+        status: StatusCode,
+        detail: impl Into<String>,
+        code: impl Into<String>,
+    ) -> Self {
+        Self {
+            kind: kind.into(),
+            title: title.into(),
+            status: status.as_u16(),
+            detail: detail.into(),
+            code: code.into(),
+            reason: None,
+            params: BTreeMap::new(),
+        }
+    }
+
+    /// With a reason key and its values.
+    #[must_use]
+    pub fn with_reason(mut self, reason: &thuis_kernel::Reason) -> Self {
+        self.reason = Some(reason.key.clone());
+        self.params = reason.params.iter().cloned().collect();
+        self
+    }
 }
 
 impl ApiError {
     /// The problem document and status for this error. 5xx details are
     /// generic; the cause is logged instead.
     pub fn problem(&self) -> Problem {
-        let (status, code, title, detail) = match &self.0 {
+        let base = self.0.base();
+        let (status, code, title, detail) = match base {
             Error::Unauthenticated => (
                 StatusCode::UNAUTHORIZED,
                 "unauthenticated",
                 "Sign-in required",
-                self.0.to_string(),
+                base.to_string(),
             ),
             Error::Forbidden(d) => (StatusCode::FORBIDDEN, "forbidden", "Forbidden", d.clone()),
             Error::NotFound(_) => (
                 StatusCode::NOT_FOUND,
                 "not_found",
                 "Not found",
-                self.0.to_string(),
+                base.to_string(),
             ),
             Error::Conflict(d) => (StatusCode::CONFLICT, "conflict", "Conflict", d.clone()),
             Error::PreconditionFailed(d) => (
@@ -96,7 +141,7 @@ impl ApiError {
                 StatusCode::METHOD_NOT_ALLOWED,
                 "method_not_allowed",
                 "Method not allowed",
-                self.0.to_string(),
+                base.to_string(),
             ),
             Error::Unavailable(d) => (
                 StatusCode::SERVICE_UNAVAILABLE,
@@ -104,19 +149,27 @@ impl ApiError {
                 "Temporarily unavailable",
                 d.clone(),
             ),
-            Error::Database(_) | Error::Internal(_) => (
+            Error::Database(_) | Error::Internal(_) | Error::Reasoned { .. } => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "internal",
                 "Internal error",
                 "something went wrong on the server".to_owned(),
             ),
         };
-        Problem {
-            kind: format!("/problems/{}", code.replace('_', "-")),
-            title: title.to_owned(),
-            status: status.as_u16(),
+        let problem = Problem::new(
+            format!("/problems/{}", code.replace('_', "-")),
+            title,
+            status,
             detail,
-            code: code.to_owned(),
+            code,
+        );
+        // A 5xx says nothing more than "internal"; anything else may carry
+        // its reason.
+        match self.0.reason_of() {
+            Some(reason) if status != StatusCode::INTERNAL_SERVER_ERROR => {
+                problem.with_reason(reason)
+            }
+            _ => problem,
         }
     }
 }

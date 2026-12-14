@@ -32,6 +32,7 @@ zeroize.workspace = true
 futures-util.workspace = true
 
 [dev-dependencies]
+sqlx.workspace = true
 thuis-testkit.workspace = true
 tokio.workspace = true
 tracing-subscriber.workspace = true

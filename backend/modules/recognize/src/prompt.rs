@@ -3,7 +3,10 @@
 //!
 //! The prompts are word for word today's `server/src/prompt.ts` (the Vercel
 //! recognition function): the same photo should get the same answer from the
-//! new server as from the old one.
+//! new server as from the old one. One addition: in Dutch ([`Language::Nl`])
+//! the user turn ends with [`DUTCH`], so name, category and tags come back
+//! in the words the household types and searches with ("Accuboormachine",
+//! "Gereedschap").
 
 use std::collections::HashSet;
 
@@ -33,6 +36,41 @@ a wrong answer is worse than none, because the user must then notice and undo it
 /// The user turn without a hint (`USER_PROMPT`).
 pub const USER_PROMPT: &str = "Identify the item in this photo.";
 
+/// Added to the user turn in Dutch.
+pub const DUTCH: &str = "Answer in Dutch (Nederlands): write name, category and tags in Dutch, \
+as a Dutch-speaking owner in Belgium would say them, for example \"Accuboormachine\" and \
+category \"Gereedschap\". Keep a brand name as it is written.";
+
+/// The language the suggestion is written in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    /// Dutch.
+    Nl,
+    /// English (today's app).
+    #[default]
+    En,
+}
+
+impl Language {
+    /// From a person's locale (`nl`, `en`); English for anything else.
+    pub fn from_locale(locale: &str) -> Self {
+        if locale.eq_ignore_ascii_case("nl") || locale.to_ascii_lowercase().starts_with("nl-") {
+            Self::Nl
+        } else {
+            Self::En
+        }
+    }
+
+    /// `nl` or `en`, for the logs.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Nl => "nl",
+            Self::En => "en",
+        }
+    }
+}
+
 /// Longest accepted name hint, in characters (the app's name field clamps
 /// at the same length).
 pub const MAX_HINT_CHARS: usize = 80;
@@ -52,7 +90,16 @@ const MAX_TAGS: usize = 8;
 /// so the corrected name steers the second pass. The hint is already one
 /// short line ([`clean_hint`]); every field of the answer is still checked
 /// and clamped ([`Extraction::into_suggestion`]).
-pub fn user_prompt(name_hint: Option<&str>) -> String {
+pub fn user_prompt(name_hint: Option<&str>, language: Language) -> String {
+    let turn = english_user_prompt(name_hint);
+    match language {
+        Language::En => turn,
+        Language::Nl => format!("{turn}\n\n{DUTCH}"),
+    }
+}
+
+/// Today's user turn, word for word.
+fn english_user_prompt(name_hint: Option<&str>) -> String {
     let Some(hint) = name_hint else {
         return USER_PROMPT.to_owned();
     };
@@ -235,12 +282,12 @@ mod tests {
         );
         assert!(SYSTEM_PROMPT.ends_with("must then notice and undo it."));
         assert_eq!(SYSTEM_PROMPT.lines().count(), 17);
-        assert_eq!(user_prompt(None), USER_PROMPT);
+        assert_eq!(user_prompt(None, Language::En), USER_PROMPT);
     }
 
     #[test]
     fn the_hinted_turn_says_the_name_is_the_persons() {
-        let hinted = user_prompt(Some("Angle grinder"));
+        let hinted = user_prompt(Some("Angle grinder"), Language::En);
         assert!(hinted.starts_with(
             "The user looked at your previous answer and corrected the item's name to: \"Angle grinder\".\n\nThat name is authoritative."
         ));

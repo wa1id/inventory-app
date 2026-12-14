@@ -176,13 +176,30 @@ async fn each_kind_comes_on_its_day_and_overdue_weekly() {
         })
         .collect();
     assert_eq!(sent, expected);
-    // Home cases reach the owner; the personal one does not.
-    let owner = received(&h, h.owner.id).await;
-    assert_eq!(owner.len() - before, 10);
-    assert!(
-        owner
+    // Every case here was added and is handled by the editor: only the
+    // editor hears about them, the other members of Home don't.
+    assert_eq!(received(&h, h.owner.id).await.len(), before);
+    let editor = received(&h, h.editor.id).await;
+    assert_eq!(editor.len(), 11);
+    // The first overdue reminder says "due yesterday", later ones count.
+    let kinds: Vec<&str> = editor
+        .iter()
+        .filter(|(_, case)| *case == c.overdue.to_string())
+        .map(|(kind, _)| kind.as_str())
+        .collect();
+    assert_eq!(
+        kinds
             .iter()
-            .all(|(_, case)| *case != c.personal.to_string())
+            .filter(|k| **k == "returns.refund_due_yesterday")
+            .count(),
+        1
+    );
+    assert_eq!(
+        kinds
+            .iter()
+            .filter(|k| **k == "returns.refund_overdue")
+            .count(),
+        3
     );
 }
 
@@ -215,8 +232,8 @@ async fn running_twice_sends_once() {
     let c = cases(&h).await;
     let first = run_at(&h, nine(2027, 3, 28)).await;
     assert_eq!(first.sent, 3);
-    // Admin, owner, editor and viewer of Home; the editor for the personal case.
-    assert_eq!(first.notifications, 4 * 2 + 1);
+    // The editor added and handles all three.
+    assert_eq!(first.notifications, 3);
     let again = run_at(&h, nine(2027, 3, 28)).await;
     assert_eq!(again.due, 3);
     assert_eq!(again.sent, 0);
@@ -249,11 +266,30 @@ async fn running_twice_sends_once() {
     assert_eq!(reminders[0]["actor_id"], SYSTEM_USER_ID.to_string());
 }
 
+/// A Home return reminds the person handling it and whoever added it, if
+/// they can still see returns there; not every member of Home.
 #[tokio::test]
-async fn reminders_go_to_people_who_can_read_returns() {
+async fn reminders_go_to_the_person_handling_it_and_who_added_it() {
     let h = household().await;
     let c = cases(&h).await;
-    // An expired membership with the permission: nothing.
+    // Coat is handed to the owner (the admin may); the editor added it.
+    let detail = h
+        .app
+        .get_as(&api(&format!("/cases/{}", c.refund_due)), &h.admin_token)
+        .await
+        .value();
+    let handed = act(
+        &h.app,
+        &h.admin_token,
+        Method::PATCH,
+        &format!("/cases/{}", c.refund_due),
+        version(&detail),
+        Some(json!({ "owner_id": h.owner.id })),
+    )
+    .await;
+    assert_eq!(handed.status, StatusCode::OK, "{}", handed.text());
+    // Boots is handled by someone whose membership ran out: only the
+    // editor, who added it, hears about it.
     let gone = h.app.db.user("Gone").await;
     h.app
         .db
@@ -265,12 +301,16 @@ async fn reminders_go_to_people_who_can_read_returns() {
         )
         .await;
     h.app.db.grant_permission(gone.id, "returns.read").await;
-    // A deactivated member: nothing.
-    h.app.db.deactivate(h.viewer.id).await;
+    sqlx::query("UPDATE returns.cases SET owner_id = $2 WHERE id = $1")
+        .bind(c.drop_off)
+        .bind(gone.id)
+        .execute(h.app.db.superuser())
+        .await
+        .unwrap();
     run_at(&h, nine(2027, 3, 28)).await;
     for (person, wanted) in [
-        (h.admin.id, 2),
-        (h.owner.id, 2),
+        (h.admin.id, 0),
+        (h.owner.id, 1),
         (h.editor.id, 3),
         (h.viewer.id, 0),
         (h.plain.id, 0),
@@ -293,24 +333,61 @@ async fn reminders_go_to_people_who_can_read_returns() {
     run_at(&h, nine(2027, 3, 30)).await;
     let (args, body): (Vec<String>, String) = sqlx::query_as(
         "SELECT loc_args, body FROM core.notifications \
-         WHERE user_id = $1 AND kind = 'returns.refund_overdue' ORDER BY created_at DESC LIMIT 1",
+         WHERE user_id = $1 AND kind = 'returns.refund_due_yesterday' \
+         ORDER BY created_at DESC LIMIT 1",
     )
     .bind(h.owner.id)
     .fetch_one(h.app.db.superuser())
     .await
     .unwrap();
-    // Lamp was due on the 26th: four days late on the 30th, but its
-    // weekly reminder is on the 27th and 3 April; Coat is one day late.
-    assert_eq!(args, ["Coat · Zalando", "1"]);
-    assert_eq!(body, "Coat · Zalando · 1 days late");
+    // Coat was due on the 29th: the first overdue reminder has no number.
+    assert_eq!(args, ["Coat · Zalando"]);
+    assert_eq!(body, "Coat · Zalando · due yesterday");
     let drop: (Vec<String>,) = sqlx::query_as(
-        "SELECT loc_args FROM core.notifications WHERE user_id = $1 AND kind = 'returns.drop_off_due'",
+        "SELECT loc_args FROM core.notifications \
+         WHERE user_id = $1 AND kind = 'returns.drop_off_due' AND data->>'case_id' = $2",
     )
-    .bind(h.owner.id)
+    .bind(h.editor.id)
+    .bind(c.drop_off.to_string())
     .fetch_one(h.app.db.superuser())
     .await
     .unwrap();
     assert_eq!(drop.0, ["Boots · Zalando"]);
+}
+
+/// Money that came before the parcel was handed in: the drop-off reminder
+/// still comes.
+#[tokio::test]
+async fn a_refund_before_the_drop_off_still_gets_the_drop_off_reminder() {
+    let h = household().await;
+    h.app.clock.set(nine(2027, 3, 20));
+    let made = created(
+        &h.app,
+        &h.editor_token,
+        h.home,
+        json!({
+            "title": "Boots", "shop_name": "Zalando", "drop_off_by": "2027-03-29",
+            "expected_amount_cents": 5000
+        }),
+    )
+    .await;
+    let id = case_id(&made);
+    let refunded = act(
+        &h.app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{id}/refund"),
+        version(&made),
+        Some(json!({ "amount_cents": 2000 })),
+    )
+    .await;
+    assert_eq!(refunded.status, StatusCode::OK, "{}", refunded.text());
+    assert_eq!(refunded.value()["case"]["status"], "partly_refunded");
+    assert_eq!(refunded.value()["case"]["needs_drop_off"], true);
+    let report = run_at(&h, nine(2027, 3, 28)).await;
+    assert_eq!(report.sent, 1);
+    let mine = received(&h, h.editor.id).await;
+    assert!(mine.contains(&("returns.drop_off_due".to_owned(), id.to_string())));
 }
 
 #[tokio::test]

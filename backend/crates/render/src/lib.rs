@@ -37,6 +37,7 @@ mod error;
 #[cfg(feature = "testing")]
 mod fake;
 mod pdf;
+mod picture;
 mod protocol;
 mod raster;
 mod suggest;

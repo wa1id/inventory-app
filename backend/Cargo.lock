@@ -3144,6 +3144,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "sqlx",
  "thiserror",
  "thuis-api",
  "thuis-kernel",

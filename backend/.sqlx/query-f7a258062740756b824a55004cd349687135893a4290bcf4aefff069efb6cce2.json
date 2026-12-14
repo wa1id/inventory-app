@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT c.space_id, s.kind AS space_kind, c.status, c.currency, c.expected_amount_cents,\n               c.refunded_amount_cents, c.drop_off_by, c.refund_due_on\n        FROM returns.cases c\n        JOIN core.spaces s ON s.id = c.space_id\n        WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)\n          AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')\n        ",
+  "query": "\n        SELECT c.space_id, s.kind AS space_kind, c.status, c.currency, c.expected_amount_cents,\n               c.refunded_amount_cents, c.dropped_off_on IS NOT NULL AS \"dropped_off!\",\n               c.drop_off_by, c.refund_due_on\n        FROM returns.cases c\n        JOIN core.spaces s ON s.id = c.space_id AND s.deleted_at IS NULL\n        WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)\n          AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')\n        ",
   "describe": {
     "columns": [
       {
@@ -71,6 +71,12 @@
       },
       {
         "ordinal": 6,
+        "name": "dropped_off!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
         "name": "drop_off_by",
         "type_info": "Date",
         "origin": {
@@ -81,7 +87,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "refund_due_on",
         "type_info": "Date",
         "origin": {
@@ -104,9 +110,10 @@
       false,
       true,
       false,
+      null,
       true,
       true
     ]
   },
-  "hash": "f3bd1375712022ac4beec793502a75fdfeaca28da8474a15ff8d8dbd9c12b943"
+  "hash": "f7a258062740756b824a55004cd349687135893a4290bcf4aefff069efb6cce2"
 }

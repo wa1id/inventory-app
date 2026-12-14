@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT c.id, c.space_id, c.owner_id, c.title, c.shop_id,\n               s.name AS \"shop_name?\", s.refund_days AS \"shop_refund_days?\",\n               c.order_ref, c.tracking_number, c.carrier, c.status, c.requested_on,\n               c.drop_off_by, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,\n               c.expected_amount_cents, c.refunded_amount_cents, c.currency, c.refunded_on,\n               c.disputed_on, c.cancelled_at, c.label_id, c.notes,\n               r.file_id AS \"receipt_file_id?\",\n               p.id AS \"print_id?\", p.label_id AS \"print_label_id?\",\n               p.print_job_id AS \"print_job_id?\", p.status AS \"print_status?\",\n               p.copies AS \"print_copies?\", p.created_by AS \"print_created_by?\",\n               p.created_at AS \"print_created_at?\", p.updated_at AS \"print_updated_at?\",\n               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version\n        FROM returns.cases c\n        LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id\n        LEFT JOIN LATERAL (\n            SELECT l.to_id AS file_id\n            FROM core.entity_links l\n            JOIN core.files f ON f.space_id = l.space_id AND f.id = l.to_id AND f.deleted_at IS NULL\n            WHERE l.space_id = c.space_id AND l.from_kind = 'returns.case' AND l.from_id = c.id\n              AND l.to_kind = 'core.file' AND l.relation = 'receipt' AND l.deleted_at IS NULL\n            ORDER BY l.created_at DESC, l.id DESC\n            LIMIT 1\n        ) r ON true\n        LEFT JOIN LATERAL (\n            SELECT pr.id, pr.label_id, pr.print_job_id, pr.status, pr.copies, pr.created_by,\n                   pr.created_at, pr.updated_at\n            FROM returns.prints pr\n            WHERE pr.space_id = c.space_id AND pr.case_id = c.id\n            ORDER BY pr.created_at DESC, pr.id DESC\n            LIMIT 1\n        ) p ON true\n        WHERE c.id = ANY($1) AND c.deleted_at IS NULL\n        ORDER BY array_position($1, c.id)\n        ",
+  "query": "\n        SELECT c.id, c.space_id, c.owner_id, coalesce(o.display_name, '') AS \"owner_name!\",\n               c.title, c.shop_id,\n               s.name AS \"shop_name?\", s.refund_days AS \"shop_refund_days?\",\n               s.drop_off_days AS \"shop_drop_off_days?\",\n               c.order_ref, c.tracking_number, c.carrier, c.status, c.requested_on,\n               c.drop_off_by, c.drop_off_by_set, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,\n               c.expected_amount_cents, c.refunded_amount_cents, c.currency, c.refunded_on,\n               c.disputed_on, c.cancelled_at, c.label_id, c.notes,\n               r.file_id AS \"receipt_file_id?\",\n               p.id AS \"print_id?\", p.label_id AS \"print_label_id?\",\n               p.print_job_id AS \"print_job_id?\", p.status AS \"print_status?\",\n               p.copies AS \"print_copies?\", p.created_by AS \"print_created_by?\",\n               p.created_at AS \"print_created_at?\", p.updated_at AS \"print_updated_at?\",\n               (p.label_id = c.label_id AND NOT EXISTS (\n                    SELECT 1 FROM returns.timeline t\n                    WHERE t.space_id = c.space_id AND t.case_id = c.id\n                      AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at\n               )) AS \"print_current?\",\n               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version\n        FROM returns.cases c\n        LEFT JOIN core.users o ON o.id = c.owner_id\n        LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id\n        LEFT JOIN LATERAL (\n            SELECT l.to_id AS file_id\n            FROM core.entity_links l\n            JOIN core.files f ON f.space_id = l.space_id AND f.id = l.to_id AND f.deleted_at IS NULL\n            WHERE l.space_id = c.space_id AND l.from_kind = 'returns.case' AND l.from_id = c.id\n              AND l.to_kind = 'core.file' AND l.relation = 'receipt' AND l.deleted_at IS NULL\n            ORDER BY l.created_at DESC, l.id DESC\n            LIMIT 1\n        ) r ON true\n        LEFT JOIN LATERAL (\n            SELECT pr.id, pr.label_id, pr.print_job_id, pr.status, pr.copies, pr.created_by,\n                   pr.created_at, pr.updated_at\n            FROM returns.prints pr\n            WHERE pr.space_id = c.space_id AND pr.case_id = c.id\n            ORDER BY pr.created_at DESC, pr.id DESC\n            LIMIT 1\n        ) p ON true\n        WHERE c.id = ANY($1) AND c.deleted_at IS NULL\n        ORDER BY array_position($1, c.id)\n        ",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,12 @@
       },
       {
         "ordinal": 3,
+        "name": "owner_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -48,7 +54,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "shop_id",
         "type_info": "Uuid",
         "origin": {
@@ -59,7 +65,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "shop_name?",
         "type_info": "Text",
         "origin": {
@@ -70,7 +76,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "shop_refund_days?",
         "type_info": "Int4",
         "origin": {
@@ -81,7 +87,18 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
+        "name": "shop_drop_off_days?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "drop_off_days"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "order_ref",
         "type_info": "Text",
         "origin": {
@@ -92,7 +109,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 10,
         "name": "tracking_number",
         "type_info": "Text",
         "origin": {
@@ -103,7 +120,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 11,
         "name": "carrier",
         "type_info": "Text",
         "origin": {
@@ -114,7 +131,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 12,
         "name": "status",
         "type_info": "Text",
         "origin": {
@@ -125,7 +142,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 13,
         "name": "requested_on",
         "type_info": "Date",
         "origin": {
@@ -136,7 +153,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 14,
         "name": "drop_off_by",
         "type_info": "Date",
         "origin": {
@@ -147,7 +164,18 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 15,
+        "name": "drop_off_by_set",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "drop_off_by_set"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
         "name": "printed_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -158,7 +186,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 17,
         "name": "dropped_off_on",
         "type_info": "Date",
         "origin": {
@@ -169,7 +197,7 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 18,
         "name": "refund_days",
         "type_info": "Int4",
         "origin": {
@@ -180,7 +208,7 @@
         }
       },
       {
-        "ordinal": 16,
+        "ordinal": 19,
         "name": "refund_due_on",
         "type_info": "Date",
         "origin": {
@@ -191,7 +219,7 @@
         }
       },
       {
-        "ordinal": 17,
+        "ordinal": 20,
         "name": "expected_amount_cents",
         "type_info": "Int8",
         "origin": {
@@ -202,7 +230,7 @@
         }
       },
       {
-        "ordinal": 18,
+        "ordinal": 21,
         "name": "refunded_amount_cents",
         "type_info": "Int8",
         "origin": {
@@ -213,7 +241,7 @@
         }
       },
       {
-        "ordinal": 19,
+        "ordinal": 22,
         "name": "currency",
         "type_info": "Bpchar",
         "origin": {
@@ -224,7 +252,7 @@
         }
       },
       {
-        "ordinal": 20,
+        "ordinal": 23,
         "name": "refunded_on",
         "type_info": "Date",
         "origin": {
@@ -235,7 +263,7 @@
         }
       },
       {
-        "ordinal": 21,
+        "ordinal": 24,
         "name": "disputed_on",
         "type_info": "Date",
         "origin": {
@@ -246,7 +274,7 @@
         }
       },
       {
-        "ordinal": 22,
+        "ordinal": 25,
         "name": "cancelled_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -257,7 +285,7 @@
         }
       },
       {
-        "ordinal": 23,
+        "ordinal": 26,
         "name": "label_id",
         "type_info": "Uuid",
         "origin": {
@@ -268,7 +296,7 @@
         }
       },
       {
-        "ordinal": 24,
+        "ordinal": 27,
         "name": "notes",
         "type_info": "Text",
         "origin": {
@@ -279,7 +307,7 @@
         }
       },
       {
-        "ordinal": 25,
+        "ordinal": 28,
         "name": "receipt_file_id?",
         "type_info": "Uuid",
         "origin": {
@@ -290,7 +318,7 @@
         }
       },
       {
-        "ordinal": 26,
+        "ordinal": 29,
         "name": "print_id?",
         "type_info": "Uuid",
         "origin": {
@@ -301,7 +329,7 @@
         }
       },
       {
-        "ordinal": 27,
+        "ordinal": 30,
         "name": "print_label_id?",
         "type_info": "Uuid",
         "origin": {
@@ -312,7 +340,7 @@
         }
       },
       {
-        "ordinal": 28,
+        "ordinal": 31,
         "name": "print_job_id?",
         "type_info": "Uuid",
         "origin": {
@@ -323,7 +351,7 @@
         }
       },
       {
-        "ordinal": 29,
+        "ordinal": 32,
         "name": "print_status?",
         "type_info": "Text",
         "origin": {
@@ -334,7 +362,7 @@
         }
       },
       {
-        "ordinal": 30,
+        "ordinal": 33,
         "name": "print_copies?",
         "type_info": "Int2",
         "origin": {
@@ -345,7 +373,7 @@
         }
       },
       {
-        "ordinal": 31,
+        "ordinal": 34,
         "name": "print_created_by?",
         "type_info": "Uuid",
         "origin": {
@@ -356,7 +384,7 @@
         }
       },
       {
-        "ordinal": 32,
+        "ordinal": 35,
         "name": "print_created_at?",
         "type_info": "Timestamptz",
         "origin": {
@@ -367,7 +395,7 @@
         }
       },
       {
-        "ordinal": 33,
+        "ordinal": 36,
         "name": "print_updated_at?",
         "type_info": "Timestamptz",
         "origin": {
@@ -378,7 +406,13 @@
         }
       },
       {
-        "ordinal": 34,
+        "ordinal": 37,
+        "name": "print_current?",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 38,
         "name": "created_by",
         "type_info": "Uuid",
         "origin": {
@@ -389,7 +423,7 @@
         }
       },
       {
-        "ordinal": 35,
+        "ordinal": 39,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -400,7 +434,7 @@
         }
       },
       {
-        "ordinal": 36,
+        "ordinal": 40,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -411,7 +445,7 @@
         }
       },
       {
-        "ordinal": 37,
+        "ordinal": 41,
         "name": "deleted_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -422,7 +456,7 @@
         }
       },
       {
-        "ordinal": 38,
+        "ordinal": 42,
         "name": "version",
         "type_info": "Int4",
         "origin": {
@@ -442,16 +476,10 @@
       false,
       false,
       false,
+      null,
       false,
       true,
       false,
-      true,
-      true,
-      true,
-      true,
-      false,
-      false,
-      true,
       true,
       true,
       true,
@@ -460,12 +488,21 @@
       false,
       false,
       true,
+      false,
+      true,
       true,
       true,
       true,
       true,
       false,
       false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
       false,
       true,
       false,
@@ -473,6 +510,7 @@
       false,
       false,
       false,
+      null,
       false,
       false,
       false,
@@ -480,5 +518,5 @@
       false
     ]
   },
-  "hash": "e63bfd1c782ad5c88adb592ae2e622e8e144930544ecbd1d1c664ce9239ddc79"
+  "hash": "90b19e23dec4fb09d110ed2ef1e1e7683ffb5ece49c0cbda94d022352e10908f"
 }

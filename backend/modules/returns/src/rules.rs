@@ -4,11 +4,12 @@
 //! and the reminders job use them, and the tests below pin them down.
 
 use chrono::{DateTime, Days, NaiveDate, Utc};
+use thuis_kernel::Error;
 use thuis_kernel::jobs::BRUSSELS;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
-use crate::model::{ReturnsReminderKind, ReturnsStatus};
+use crate::model::{ReturnsAction, ReturnsReminderKind, ReturnsStatus};
 
 /// Refund days when neither the case nor its shop says otherwise (the EU's
 /// 14 days from the withdrawal notice).
@@ -117,6 +118,15 @@ pub enum Action {
 }
 
 impl Action {
+    /// Every action, in the order the apps show them.
+    pub const ALL: [Self; 5] = [
+        Self::DropOff,
+        Self::Refund,
+        Self::Dispute,
+        Self::Cancel,
+        Self::Reopen,
+    ];
+
     /// For messages: "dropped off", "refunded", ...
     pub fn words(self) -> &'static str {
         match self {
@@ -127,19 +137,68 @@ impl Action {
             Self::Reopen => "reopened",
         }
     }
+
+    /// The API's name for it.
+    pub fn api(self) -> ReturnsAction {
+        match self {
+            Self::DropOff => ReturnsAction::DropOff,
+            Self::Refund => ReturnsAction::Refund,
+            Self::Dispute => ReturnsAction::Dispute,
+            Self::Cancel => ReturnsAction::Cancel,
+            Self::Reopen => ReturnsAction::Reopen,
+        }
+    }
+}
+
+/// Why an action is refused: a stable key the apps translate (the
+/// problem's `reason`) and the English words (its `detail`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    /// `returns.already_refunded`, ...
+    pub reason: &'static str,
+    /// "This return is already refunded."
+    pub detail: String,
+}
+
+impl Refusal {
+    fn new(reason: &'static str, detail: impl Into<String>) -> Self {
+        Self {
+            reason,
+            detail: detail.into(),
+        }
+    }
+}
+
+impl From<Refusal> for Error {
+    /// A 409 with the refusal's reason.
+    fn from(refusal: Refusal) -> Self {
+        Error::conflict(refusal.detail).reason(refusal.reason)
+    }
+}
+
+/// Whether a case still has to be handed in: imported or printed, or money
+/// came back (partly) before the parcel was dropped off.
+pub fn needs_drop_off(status: ReturnsStatus, dropped_off: bool) -> bool {
+    use ReturnsStatus as S;
+    match status {
+        S::Imported | S::Printed => true,
+        S::PartlyRefunded | S::Disputed => !dropped_off,
+        S::DroppedOff | S::Refunded | S::Cancelled => false,
+    }
 }
 
 /// Whether `action` may happen to a case in `from` (all but reopen; see
-/// [`reopen_to`]). The error is the plain 409 detail.
-pub fn check(action: Action, from: ReturnsStatus) -> Result<(), String> {
+/// [`reopen_to`]); `dropped_off` says whether the parcel was handed in
+/// (a shop may refund before that). The error is the plain 409.
+pub fn check(action: Action, from: ReturnsStatus, dropped_off: bool) -> Result<(), Refusal> {
     use ReturnsStatus as S;
     let allowed = match action {
-        Action::DropOff => matches!(from, S::Imported | S::Printed),
+        Action::DropOff => needs_drop_off(from, dropped_off),
         Action::Refund => matches!(
             from,
             S::Imported | S::Printed | S::DroppedOff | S::PartlyRefunded | S::Disputed
         ),
-        Action::Dispute => matches!(from, S::DroppedOff | S::PartlyRefunded),
+        Action::Dispute => matches!(from, S::DroppedOff | S::PartlyRefunded) && dropped_off,
         Action::Cancel => is_open(from),
         Action::Reopen => matches!(from, S::Cancelled | S::Refunded),
     };
@@ -147,19 +206,55 @@ pub fn check(action: Action, from: ReturnsStatus) -> Result<(), String> {
         return Ok(());
     }
     Err(match (action, from) {
-        (_, S::Cancelled) => "This return is cancelled. Reopen it first.".to_owned(),
-        (Action::Reopen, _) => "This return is still open.".to_owned(),
-        (_, S::Refunded) => "This return is already refunded.".to_owned(),
-        (Action::DropOff, S::DroppedOff) => "This return is already dropped off.".to_owned(),
-        (Action::DropOff, _) => "This parcel was already dropped off.".to_owned(),
-        (Action::Dispute, S::Disputed) => "This return is already disputed.".to_owned(),
-        (Action::Dispute, _) => "Drop the parcel off before disputing the refund.".to_owned(),
-        (action, from) => format!(
-            "A return that is {} can't be {}.",
-            from.words(),
-            action.words()
+        (_, S::Cancelled) => Refusal::new(
+            "returns.cancelled",
+            "This return is cancelled. Reopen it first.",
+        ),
+        (Action::Reopen, _) => Refusal::new("returns.still_open", "This return is still open."),
+        (_, S::Refunded) => Refusal::new(
+            "returns.already_refunded",
+            "This return is already refunded.",
+        ),
+        (Action::DropOff, S::DroppedOff) => Refusal::new(
+            "returns.already_dropped_off",
+            "This return is already dropped off.",
+        ),
+        (Action::DropOff, _) => Refusal::new(
+            "returns.already_dropped_off",
+            "This parcel was already dropped off.",
+        ),
+        (Action::Dispute, S::Disputed) => Refusal::new(
+            "returns.already_disputed",
+            "This return is already disputed.",
+        ),
+        (Action::Dispute, _) => Refusal::new(
+            "returns.drop_off_first",
+            "Drop the parcel off before disputing the refund.",
+        ),
+        (action, from) => Refusal::new(
+            "returns.not_allowed",
+            format!(
+                "A return that is {} can't be {}.",
+                from.words(),
+                action.words()
+            ),
         ),
     })
+}
+
+/// What a person may do with a case now (`ReturnsCase.actions`): the
+/// actions [`check`] and [`reopen_to`] allow, then `print` while the case is
+/// open and has a label.
+pub fn actions(status: ReturnsStatus, dropped_off: bool, has_label: bool) -> Vec<ReturnsAction> {
+    let mut actions: Vec<ReturnsAction> = Action::ALL
+        .into_iter()
+        .filter(|a| check(*a, status, dropped_off).is_ok())
+        .map(Action::api)
+        .collect();
+    if is_open(status) && has_label {
+        actions.push(ReturnsAction::Print);
+    }
+    actions
 }
 
 /// Where reopening a case leads: from `cancelled` back to where it was
@@ -171,8 +266,8 @@ pub fn reopen_to(
     refunded_cents: i64,
     dropped_off: bool,
     printed: bool,
-) -> Result<ReturnsStatus, String> {
-    check(Action::Reopen, from)?;
+) -> Result<ReturnsStatus, Refusal> {
+    check(Action::Reopen, from, dropped_off)?;
     Ok(match from {
         ReturnsStatus::Refunded => ReturnsStatus::PartlyRefunded,
         _ if refunded_cents > 0 => ReturnsStatus::PartlyRefunded,
@@ -184,8 +279,9 @@ pub fn reopen_to(
 
 /// Which reminder a case gets on Brussels day `today`, if any:
 ///
-/// * `drop_off_due`: imported or printed, and the drop-off deadline is
-///   tomorrow;
+/// * `drop_off_due`: not handed in yet ([`needs_drop_off`]: imported,
+///   printed, or partly refunded before the drop-off), and the drop-off
+///   deadline is tomorrow;
 /// * `refund_due`: dropped off or partly refunded, and the refund is due
 ///   tomorrow;
 /// * `refund_overdue`: dropped off or partly refunded, the due day has
@@ -197,10 +293,13 @@ pub fn reminder_for(
     today: NaiveDate,
 ) -> Option<ReturnsReminderKind> {
     let tomorrow = add_days(today, 1)?;
+    // The refund is due only once the parcel was dropped off
+    // (`cases_due_after_drop_off`), so no due day means not handed in yet.
+    let dropped_off = refund_due_on.is_some();
+    if needs_drop_off(status, dropped_off) {
+        return (drop_off_by == Some(tomorrow)).then_some(ReturnsReminderKind::DropOffDue);
+    }
     match status {
-        ReturnsStatus::Imported | ReturnsStatus::Printed => {
-            (drop_off_by == Some(tomorrow)).then_some(ReturnsReminderKind::DropOffDue)
-        }
         ReturnsStatus::DroppedOff | ReturnsStatus::PartlyRefunded => {
             let due = refund_due_on?;
             if due == tomorrow {
@@ -400,19 +499,25 @@ mod tests {
         ];
         for (action, allowed) in table {
             for from in ALL {
-                let result = check(action, from);
+                // Dropped off exactly when the status says so.
+                let dropped_off = matches!(from, S::DroppedOff | S::PartlyRefunded | S::Disputed);
+                let result = check(action, from, dropped_off);
                 if allowed.contains(&from) {
                     assert!(result.is_ok(), "{action:?} from {from:?}");
                 } else {
-                    let detail = result.expect_err("refused");
-                    assert!(detail.ends_with('.'), "{detail}");
-                    assert!(!detail.contains('_'), "plain words: {detail}");
+                    let refusal = result.expect_err("refused");
+                    assert!(refusal.detail.ends_with('.'), "{refusal:?}");
+                    assert!(!refusal.detail.contains('_'), "plain words: {refusal:?}");
+                    assert!(refusal.reason.starts_with("returns."), "{refusal:?}");
                 }
             }
         }
         assert_eq!(
-            check(Action::Refund, S::Refunded).unwrap_err(),
-            "This return is already refunded."
+            check(Action::Refund, S::Refunded, true).unwrap_err(),
+            Refusal::new(
+                "returns.already_refunded",
+                "This return is already refunded."
+            )
         );
         for from in ALL {
             let result = reopen_to(from, 0, false, false);
@@ -422,6 +527,75 @@ mod tests {
                 "{from:?}"
             );
         }
+    }
+
+    /// A shop that refunds before the parcel is handed in: the case is
+    /// partly refunded, and can still (and should still) be dropped off.
+    #[test]
+    fn money_before_the_drop_off_still_needs_the_drop_off() {
+        assert!(check(Action::DropOff, S::PartlyRefunded, false).is_ok());
+        assert!(check(Action::DropOff, S::Disputed, false).is_ok());
+        assert_eq!(
+            check(Action::DropOff, S::PartlyRefunded, true)
+                .unwrap_err()
+                .reason,
+            "returns.already_dropped_off"
+        );
+        // Nothing to dispute before the parcel is with the shop.
+        assert_eq!(
+            check(Action::Dispute, S::PartlyRefunded, false)
+                .unwrap_err()
+                .reason,
+            "returns.drop_off_first"
+        );
+        // A full refund closes the case: nothing left to hand in.
+        assert!(check(Action::DropOff, S::Refunded, false).is_err());
+        assert!(needs_drop_off(S::PartlyRefunded, false));
+        assert!(!needs_drop_off(S::PartlyRefunded, true));
+        // The drop-off reminder still comes.
+        let d = day(2027, 3, 31);
+        assert_eq!(
+            reminder_for(S::PartlyRefunded, Some(day(2027, 4, 1)), None, d),
+            Some(ReturnsReminderKind::DropOffDue)
+        );
+        assert_eq!(
+            actions(S::PartlyRefunded, false, true),
+            vec![
+                ReturnsAction::DropOff,
+                ReturnsAction::Refund,
+                ReturnsAction::Cancel,
+                ReturnsAction::Print
+            ]
+        );
+    }
+
+    #[test]
+    fn actions_follow_the_table() {
+        assert_eq!(
+            actions(S::Imported, false, false),
+            vec![
+                ReturnsAction::DropOff,
+                ReturnsAction::Refund,
+                ReturnsAction::Cancel
+            ]
+        );
+        assert_eq!(
+            actions(S::DroppedOff, true, true),
+            vec![
+                ReturnsAction::Refund,
+                ReturnsAction::Dispute,
+                ReturnsAction::Cancel,
+                ReturnsAction::Print
+            ]
+        );
+        assert_eq!(
+            actions(S::Refunded, true, true),
+            vec![ReturnsAction::Reopen]
+        );
+        assert_eq!(
+            actions(S::Cancelled, false, true),
+            vec![ReturnsAction::Reopen]
+        );
     }
 
     #[test]

@@ -627,7 +627,9 @@ Opaque to clients: base64url (no padding) of JSON
 transaction; `s`: the spaces the cursor covers (sorted); `q`: the scope;
 `d`: the database's `oid` (detects a restore into a new database); `t`:
 when issued. No signature: a forged cursor can only make the server send
-more rows the person may see anyway (row-level security decides).
+more rows the person may see anyway (row-level security decides). Page
+tokens are checked on every page for the same reason they are unsigned:
+the server never trusts their time, table, size or spaces (below).
 
 ### Request and response
 
@@ -639,7 +641,7 @@ response's `next_page` (other parameters are taken from the token).
 ```text
 InventorySyncPage {
   reset: bool,                    // first page only: true = drop the whole cache first
-  dropped_space_ids: [uuid],      // first page only: drop every cached row of these spaces
+  dropped_space_ids: [uuid],      // drop every cached row of these spaces (first page, or lost mid-sync)
   places: [InventoryPlace], containers: [InventoryContainer], tags: [InventoryTag],
   items: [InventoryItem], item_tags: [InventoryItemTag], photos: [InventoryPhoto],
   qr_bindings: [InventoryQrBinding], departures: [InventoryDeparture],
@@ -686,13 +688,26 @@ scope, the table position and the last id, and its own issue time):
   exhausted. If rows remain: `next_page` = token at (table, last id).
   Otherwise the page is the last: `cursor` = `{x: x_new, s: V, q, d, t:
   now}`.
-* A page token older than **1 hour** is refused: 422 "Start the sync
-  again" (the app restarts from its stored cursor).
+* A page token is checked on every page: its version, this database
+  (`d`), a known table, issued at most **1 hour** ago and not more than 60
+  seconds in the future (`t`), and its `limit` brought back into 1-1000.
+  Otherwise 422 "Start the sync again" with `reason`
+  `inventory.sync_restart` (the app restarts from its stored cursor). A
+  token cannot be kept alive by moving its time forward.
+* The spaces of the token (`kept` and `gained`) are checked again on
+  every later page: a space the person lost since the first page is
+  reported in that page's `dropped_space_ids` (the client drops its rows
+  then, as on a first page) and leaves the pass, so the final `cursor`
+  does not list it. If access comes back, the next sync sees it as
+  gained and sends it whole, so rows changed while it was out of reach are
+  not missed.
 
 **Why it is correct.** Keyset paging by the immutable `id` never skips a
 row that exists for the whole sync: a row changed while paging is either
 still ahead (sent in its newer version) or already sent (its newer
-version has `sync_xid >= x_new` and comes next sync). Every change
+version has `sync_xid >= x_new` and comes next sync). A space lost and
+regained between two pages is not in the final cursor's `s` (above), so
+it is not treated as kept by the next sync. Every change
 committed after the first page's snapshot has `sync_xid >= x_new`, because
 its transaction had not finished when that snapshot was taken; so the next
 sync, which asks for `sync_xid >= x_new`, gets it. Rows at or above `x_new`
@@ -703,7 +718,8 @@ yielding rows at once, and the next sync reports it as dropped.
 ### Client rules
 
 1. `reset`: delete the whole inventory cache, then apply.
-   `dropped_space_ids`: delete every cached row with those `space_id`s.
+   `dropped_space_ids` (on any page): delete every cached row with those
+   `space_id`s.
 2. Apply rows in the order received. Replace the cached row when the
    incoming `version` is greater than or equal to the cached one; keep the
    cached row when it is newer (a write the app just made). Tombstones
@@ -748,6 +764,7 @@ For an incoming row with id `I` and target space `T`:
 
 | Situation | Outcome |
 |---|---|
+| an incoming `created_at`/`updated_at` more than 5 minutes after the server's now (a phone clock that ran ahead) | taken as now: a new row is inserted with the server's time; for an existing row it is never "later" (`unchanged`, or `skipped` `deleted`), so a re-run cannot win again and again |
 | `I` is new | insert with `I`, the bundle's `created_at`/`updated_at` (`created`) |
 | `I` is live in `T` and the incoming `updated_at` is later than the stored one | update the fields, `version` + 1 (`updated`); a container whose `place_id` changed moves within `T` |
 | `I` is live in `T`, incoming not later | nothing (`unchanged`) |
@@ -934,13 +951,22 @@ has its own configuration. No tables, no jobs, no tab:
 | Method | Path | Operation id | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/v1/recognize/status` | `recognize_status_get` | | 200 `RecognizeStatus {available, max_image_bytes, accepted_types: [string]}` |
-| POST | `/api/v1/recognize` | `recognize_suggestion_create` | raw image body; `Content-Type` `image/jpeg`, `image/png`, `image/webp` or `image/gif` (also accepted: `application/octet-stream` or none; the type sent to the API is always read from the bytes); query `name_hint` optional | 200 `RecognizeResult` |
+| POST | `/api/v1/recognize` | `recognize_suggestion_create` | raw image body; `Content-Type` `image/jpeg`, `image/png`, `image/webp` or `image/gif` (also accepted: `application/octet-stream` or none; the type sent to the API is always read from the bytes); query `name_hint` optional, `language` optional (`nl` or `en`) | 200 `RecognizeResult` |
 
 ```text
 RecognizeResult     { outcome: RecognizeOutcome, suggestion: RecognizeSuggestion|null }
 RecognizeOutcome    "suggested" | "unrecognized"
 RecognizeSuggestion { name, category|null, tags: [string], confidence }   // confidence 0..1
 ```
+
+**Language.** The suggestion is written in `?language=` (`nl` or `en`),
+else in the person's own language (`locale` on `/me`: `nl` or `nl-*` is
+Dutch, anything else English). Dutch adds one paragraph to the user turn
+(`prompt::DUTCH`: name, category and tags in Dutch as a Dutch-speaking
+owner in Belgium says them, brand names as written); English is
+today's prompt word for word. The household's names are Dutch, so
+an English suggestion ("Cordless drill") no longer lands next to
+"Accuboormachine".
 
 Same meaning as today's `server/src/contract.ts` v1 (`{suggestion}` or
 `{status: "unrecognized"}`), as one schema; the image is the raw body
@@ -1018,11 +1044,11 @@ word.
 
 | Situation | Response |
 |---|---|
-| no key configured | 503 `unavailable` "Photo recognition isn't set up on this server." (`status.available` false; no outbound call) |
-| API 429 or 529 (busy) | 503 `unavailable` "Photo recognition is busy. Try again in a minute." with `Retry-After` (from the API, 1 to 60; 60 when it gives none) |
-| API 5xx, 401/403 (bad key), other 4xx, network error | 503 `unavailable` "Photo recognition isn't working right now." (status and request id logged) |
-| timeout | 503 `unavailable` "Photo recognition took too long. Try again." |
-| person over the limit | 429 `too_many_requests` |
+| no key configured | 503 `unavailable` "Photo recognition isn't set up on this server." (`status.available` false; no outbound call), reason `recognize.not_configured` |
+| API 429 or 529 (busy), or 4 calls already running | 503 `unavailable` "Photo recognition is busy. Try again in a minute." with `Retry-After` (from the API, 1 to 60; 60 when it gives none), reason `recognize.busy` |
+| API 5xx, 401/403 (bad key), other 4xx, network error | 503 `unavailable` "Photo recognition isn't working right now." (status and request id logged), reason `recognize.not_working` |
+| timeout | 503 `unavailable` "Photo recognition took too long. Try again.", reason `recognize.timeout` |
+| person over the limit | 429 `too_many_requests`, reason `recognize.too_many` |
 
 At most one retry, only for 529/5xx, after 1 s, only if time remains.
 The API's error message is never passed on or logged (it could echo the

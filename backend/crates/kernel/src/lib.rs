@@ -45,7 +45,7 @@ pub use access::{Access, SpaceKind, SpaceRole};
 pub use actor::{AGENT_SCOPES, Actor, SessionKind};
 pub use clock::{Clock, SharedClock, SystemClock};
 pub use config::Config;
-pub use error::{Error, Result};
+pub use error::{Error, Reason, Result};
 pub use module::{
     ClientEntry, ConsolePages, ManifestContext, Module, ModuleMigrations, ModuleRegistry,
 };

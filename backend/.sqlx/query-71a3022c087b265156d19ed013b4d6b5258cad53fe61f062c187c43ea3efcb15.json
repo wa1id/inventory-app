@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, space_id, original_name, mime, bytes, sha256, width, height, created_by, created_at, updated_at, version FROM core.files WHERE deleted_at IS NULL AND CASE WHEN $1::uuid IS NULL THEN core.space_in_scope(space_id, $2) ELSE space_id = $1 END AND ($3::uuid IS NULL OR id > $3) ORDER BY id LIMIT $4",
+  "query": "SELECT f.id, f.space_id, f.original_name, f.mime, f.bytes, f.sha256, f.width, f.height,\n                  f.owner_kind, k.read_permission AS \"read_permission?\",\n                  k.write_permission AS \"write_permission?\",\n                  f.created_by, f.created_at, f.updated_at, f.version\n           FROM core.files f\n           LEFT JOIN core.entity_kinds k ON k.kind = f.owner_kind\n           WHERE f.deleted_at IS NULL\n             AND CASE WHEN $1::uuid IS NULL THEN core.space_in_scope(f.space_id, $2)\n                      ELSE f.space_id = $1 END\n             AND ($3::uuid IS NULL OR f.id > $3)\n             AND ($5 OR k.read_permission IS NULL OR k.read_permission = ANY($6))\n           ORDER BY f.id LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,39 @@
       },
       {
         "ordinal": 8,
+        "name": "owner_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "owner_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "read_permission?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "read_permission"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "write_permission?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "write_permission"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
         "name": "created_by",
         "type_info": "Uuid",
         "origin": {
@@ -103,7 +136,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 12,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -114,7 +147,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 13,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -125,7 +158,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 14,
         "name": "version",
         "type_info": "Int4",
         "origin": {
@@ -141,7 +174,9 @@
         "Uuid",
         "Text",
         "Uuid",
-        "Int8"
+        "Int8",
+        "Bool",
+        "TextArray"
       ]
     },
     "nullable": [
@@ -154,10 +189,13 @@
       true,
       true,
       true,
+      true,
+      true,
+      true,
       false,
       false,
       false
     ]
   },
-  "hash": "b13a1a8e0ff04b5cc19f3da1c3adf88cec2918b35f02820e6edd2ac1c9c8b82c"
+  "hash": "71a3022c087b265156d19ed013b4d6b5258cad53fe61f062c187c43ea3efcb15"
 }

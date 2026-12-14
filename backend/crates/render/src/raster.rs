@@ -1,12 +1,14 @@
 //! Pixel work shared by both renderers' sides: decoding PNG and JPEG labels
 //! (EXIF orientation, transparency on white, size limits), sampling an
 //! image through a [`Crop`] onto the 812 x 1218 dots, RGBA to gray, and PNG
-//! encoding. CPU-bound: the parent calls it from `spawn_blocking`.
+//! encoding. Full decodes run in the worker process only
+//! ([`crate::picture`]); the parent reads image headers ([`image_size`])
+//! and the fake renderer uses the rest in tests.
 
 use std::io::Cursor;
 
 use image::codecs::png::{CompressionType, FilterType as PngFilter, PngEncoder};
-use image::imageops::{self, FilterType};
+use image::imageops::FilterType;
 use image::metadata::Orientation;
 use image::{
     DynamicImage, GrayImage, ImageDecoder, ImageEncoder, ImageFormat, ImageReader, Limits, RgbImage,
@@ -15,8 +17,8 @@ use image::{
 use crate::error::RenderError;
 use crate::geometry::{Crop, Size};
 use crate::limits::{
-    IMAGE_POINTS_PER_PIXEL, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS, MAX_IMAGE_PIXELS,
-    MAX_IMAGE_SIDE_PX,
+    BYTES_PER_ROW, IMAGE_POINTS_PER_PIXEL, LABEL_HEIGHT_DOTS, LABEL_WIDTH_DOTS, MAX_IMAGE_PIXELS,
+    MAX_IMAGE_SIDE_PX, PACKED_LEN, THRESHOLD,
 };
 use crate::{PixelSize, preview_size};
 
@@ -73,18 +75,35 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Decoded, RenderError> {
     Ok(Decoded { image })
 }
 
-/// The image as gray values, transparency flattened onto white.
-pub(crate) fn to_gray(image: &DynamicImage) -> GrayImage {
-    if !image.color().has_alpha() {
-        return image.to_luma8();
+/// The image as gray values, transparency flattened onto white. Takes the
+/// image so a gray one is not copied, and at most one full-size buffer
+/// besides it exists at a time.
+pub(crate) fn to_gray(image: DynamicImage) -> GrayImage {
+    match image {
+        DynamicImage::ImageLuma8(gray) => gray,
+        DynamicImage::ImageLumaA8(gray_alpha) => {
+            let (width, height) = gray_alpha.dimensions();
+            let flat: Vec<u8> = gray_alpha
+                .pixels()
+                .map(|p| on_white(p.0[0], p.0[1]))
+                .collect();
+            drop(gray_alpha);
+            GrayImage::from_raw(width, height, flat).unwrap_or_else(|| GrayImage::new(0, 0))
+        }
+        image if !image.color().has_alpha() => image.to_luma8(),
+        image => {
+            let (width, height) = (image.width(), image.height());
+            let mut out = GrayImage::new(width, height);
+            // Row by row through RGBA, so no second full-size RGBA copy.
+            for y in 0..height {
+                for x in 0..width {
+                    let [r, g, b, a] = image::GenericImageView::get_pixel(&image, x, y).0;
+                    out.put_pixel(x, y, image::Luma([on_white(luma(r, g, b), a)]));
+                }
+            }
+            out
+        }
     }
-    let gray_alpha = image.to_luma_alpha8();
-    let mut out = GrayImage::new(gray_alpha.width(), gray_alpha.height());
-    for (pixel, source) in out.pixels_mut().zip(gray_alpha.pixels()) {
-        let [luma, alpha] = source.0;
-        pixel.0[0] = on_white(luma, alpha);
-    }
-    out
 }
 
 /// The image as RGB, transparency flattened onto white.
@@ -99,6 +118,23 @@ pub(crate) fn to_rgb(image: &DynamicImage) -> RgbImage {
         pixel.0 = [on_white(r, a), on_white(g, a), on_white(b, a)];
     }
     out
+}
+
+/// Gray label dots (812 x 1218, row by row) as 1-bit rows: black below
+/// [`THRESHOLD`], no dithering. What the worker sends back.
+pub(crate) fn pack(gray: &[u8]) -> Vec<u8> {
+    let mut packed = vec![0_u8; PACKED_LEN];
+    for (y, row) in gray.chunks_exact(LABEL_WIDTH_DOTS as usize).enumerate() {
+        let Some(out) = packed.get_mut(y * BYTES_PER_ROW..(y + 1) * BYTES_PER_ROW) else {
+            break;
+        };
+        for (x, value) in row.iter().enumerate() {
+            if *value < THRESHOLD {
+                out[x / 8] |= 0x80 >> (x % 8);
+            }
+        }
+    }
+    packed
 }
 
 /// The 812 x 1218 gray dots of `crop` on an upright image: each dot
@@ -126,21 +162,20 @@ pub(crate) fn sample_label(gray: &GrayImage, crop: &Crop) -> Vec<u8> {
 }
 
 /// An RGB PNG of the whole image scaled to the preview size, and its
-/// pixels per crop-space point.
+/// pixels per crop-space point. Scales first, then flattens transparency
+/// on the small picture: no full-size RGB copy.
 pub(crate) fn image_preview(
-    decoded: &Decoded,
+    decoded: Decoded,
     max_px: u32,
 ) -> Result<(Vec<u8>, u32, u32, f64), RenderError> {
     let page = decoded.page_size();
     let (width, height, _) = preview_size(page, max_px);
-    let rgb = to_rgb(&decoded.image);
-    let scaled = imageops::resize(&rgb, width, height, FilterType::Triangle);
-    let png = encode_png(
-        scaled.as_raw(),
-        width,
-        height,
-        image::ExtendedColorType::Rgb8,
-    )?;
+    let scaled = decoded
+        .image
+        .resize_exact(width, height, FilterType::Triangle);
+    drop(decoded);
+    let rgb = to_rgb(&scaled);
+    let png = encode_png(rgb.as_raw(), width, height, image::ExtendedColorType::Rgb8)?;
     Ok((png, width, height, f64::from(width) / page.width))
 }
 
@@ -406,7 +441,7 @@ mod tests {
         let size = image_size(&bytes).unwrap();
         assert_eq!((size.width, size.height), (30, 10));
         let decoded = decode(&bytes).unwrap();
-        let gray = to_gray(&decoded.image);
+        let gray = to_gray(decoded.image);
         assert_eq!(gray.get_pixel(0, 0).0[0], 0);
         assert_eq!(gray.get_pixel(5, 5).0[0], 255, "transparent is white");
     }
@@ -438,7 +473,7 @@ mod tests {
     fn previews_and_gray_conversion() {
         let image = DynamicImage::ImageLuma8(GrayImage::from_pixel(406, 609, Luma([0])));
         let decoded = decode(&png(&image)).unwrap();
-        let (png, w, h, scale) = image_preview(&decoded, 300).unwrap();
+        let (png, w, h, scale) = image_preview(decoded, 300).unwrap();
         assert_eq!((w, h), (200, 300));
         assert!((scale - 200.0 / (406.0 * IMAGE_POINTS_PER_PIXEL)).abs() < 1e-9);
         assert!(png.starts_with(b"\x89PNG"));

@@ -26,12 +26,12 @@ use uuid::Uuid;
 use crate::model::{
     CaseListQuery, ReturnsCancel, ReturnsCarrier, ReturnsCase, ReturnsCaseCreate,
     ReturnsCaseDetail, ReturnsCaseField, ReturnsCaseUpdate, ReturnsDispute, ReturnsDropOff,
-    ReturnsReceipt, ReturnsRefund, ReturnsStatus, ReturnsTimelineEntry, ReturnsTimelineKind,
-    TimelineDetails,
+    ReturnsPerson, ReturnsReceipt, ReturnsRefund, ReturnsStatus, ReturnsTimelineEntry,
+    ReturnsTimelineKind, TimelineDetails,
 };
 use crate::rules::{self, Action};
 use crate::store::{self, CASE, CaseRow, RECEIPT};
-use crate::{READ, WRITE};
+use crate::{READ, WRITE, errors};
 
 // ---------------------------------------------------------------------------
 // Input rules
@@ -49,9 +49,12 @@ pub(crate) fn optional_text(
     field: &str,
 ) -> Result<Option<String>> {
     match trimmed(raw) {
-        Some(text) if text.chars().count() > max => Err(Error::invalid(format!(
-            "{field} must be at most {max} characters"
-        ))),
+        Some(text) if text.chars().count() > max => Err(errors::invalid(
+            "returns.too_long",
+            field,
+            format!("{field} must be at most {max} characters"),
+        )
+        .param("max", max)),
         other => Ok(other),
     }
 }
@@ -60,42 +63,67 @@ pub(crate) fn optional_text(
 pub(crate) fn title(raw: &str) -> Result<String> {
     let title = raw.trim();
     if title.is_empty() || title.chars().count() > 120 {
-        return Err(Error::invalid("title must be 1 to 120 characters"));
+        return Err(errors::invalid(
+            "returns.title_invalid",
+            "title",
+            "title must be 1 to 120 characters",
+        )
+        .param("max", 120));
     }
     Ok(title.to_owned())
 }
 
 fn days(value: Option<i32>, field: &str) -> Result<Option<i32>> {
     match value {
-        Some(d) if !(1..=365).contains(&d) => {
-            Err(Error::invalid(format!("{field} must be 1 to 365 days")))
-        }
+        Some(d) if !(1..=365).contains(&d) => Err(errors::days_out_of_range(field)),
         other => Ok(other),
     }
 }
 
 fn amount(value: Option<i64>) -> Result<Option<i64>> {
     match value {
-        Some(a) if a < 0 => Err(Error::invalid("expected_amount_cents must be 0 or more")),
+        Some(a) if a < 0 => Err(errors::invalid(
+            "returns.amount_negative",
+            "expected_amount_cents",
+            "expected_amount_cents must be 0 or more",
+        )),
         other => Ok(other),
     }
 }
 
 fn tracking(raw: Option<String>) -> Result<Option<String>> {
     trimmed(raw)
-        .map(|t| rules::normalize_tracking(&t).map_err(Error::invalid))
+        .map(|t| {
+            rules::normalize_tracking(&t)
+                .map_err(|m| errors::invalid("returns.tracking_invalid", "tracking_number", m))
+        })
         .transpose()
 }
 
 fn currency(raw: Option<String>) -> Result<Option<String>> {
     trimmed(raw)
-        .map(|c| rules::normalize_currency(&c).map_err(Error::invalid))
+        .map(|c| {
+            rules::normalize_currency(&c)
+                .map_err(|m| errors::invalid("returns.currency_invalid", "currency", m))
+        })
         .transpose()
+}
+
+/// The drop-off deadline from the shop: its days after the request.
+pub(crate) fn derived_drop_off(
+    requested_on: NaiveDate,
+    shop_days: Option<i32>,
+) -> Option<NaiveDate> {
+    shop_days.and_then(|d| rules::add_days(requested_on, d))
 }
 
 fn not_after_today(day: NaiveDate, today: NaiveDate, field: &str) -> Result<NaiveDate> {
     if day > today {
-        return Err(Error::invalid(format!("{field} can't be in the future")));
+        return Err(errors::invalid(
+            "returns.day_in_future",
+            field,
+            format!("{field} can't be in the future"),
+        ));
     }
     Ok(day)
 }
@@ -159,8 +187,9 @@ pub async fn get_case(
     Ok(detail)
 }
 
-/// Live cases in scope (`returns.read`; row-level security decides which
-/// spaces), by `id`.
+/// Live cases of live spaces in scope (`returns.read`; row-level security
+/// decides which spaces), by `id` or by due day (`?sort=due`, keyset on
+/// the rank, the day and the id; `after` is the last id either way).
 pub async fn list_cases(
     db: &ScopedDb,
     actor: &Actor,
@@ -174,11 +203,46 @@ pub async fn list_cases(
         after: query.after,
     };
     let filter = query.status.unwrap_or_default();
+    let sort = query.sort.unwrap_or_default();
     let mut tx = db.begin().await?;
+    // `rank`, `key` for `due`: 0 late refunds (the longest late first),
+    // 1 open with a next due day (that day), 2 open without one, 3 done
+    // (newest first: minus the day it closed). Days count from 2000-01-01.
     let ids = sqlx::query_scalar!(
         r#"
+        WITH keyed AS (
+            SELECT c.id,
+                   CASE WHEN $7::text <> 'due' THEN 0
+                        WHEN c.status IN ('refunded', 'cancelled') THEN 3
+                        WHEN c.status IN ('dropped_off', 'partly_refunded')
+                             AND c.refund_due_on < $4 THEN 0
+                        WHEN d.due IS NOT NULL THEN 1
+                        ELSE 2
+                   END AS rank,
+                   CASE WHEN $7::text <> 'due' THEN 0
+                        WHEN c.status IN ('refunded', 'cancelled')
+                          THEN DATE '2000-01-01' - coalesce(
+                                   c.refunded_on,
+                                   (c.cancelled_at AT TIME ZONE 'Europe/Brussels')::date,
+                                   (c.updated_at AT TIME ZONE 'Europe/Brussels')::date)
+                        ELSE coalesce(d.due - DATE '2000-01-01', 0)
+                   END AS key
+            FROM returns.cases c
+            CROSS JOIN LATERAL (
+                SELECT CASE
+                         WHEN c.status IN ('imported', 'printed')
+                              OR (c.status IN ('partly_refunded', 'disputed')
+                                  AND c.dropped_off_on IS NULL)
+                           THEN c.drop_off_by
+                         WHEN c.status IN ('dropped_off', 'partly_refunded', 'disputed')
+                           THEN c.refund_due_on
+                       END AS due
+            ) d
+        )
         SELECT c.id
         FROM returns.cases c
+        JOIN keyed k ON k.id = c.id
+        JOIN core.spaces sp ON sp.id = c.space_id AND sp.deleted_at IS NULL
         WHERE c.deleted_at IS NULL
           AND core.space_in_scope(c.space_id, $1)
           AND ($2::uuid IS NULL OR c.space_id = $2)
@@ -191,8 +255,12 @@ pub async fn list_cases(
                                     AND c.refund_due_on < $4
                 ELSE c.status = $3
               END
-          AND ($5::uuid IS NULL OR c.id > $5)
-        ORDER BY c.id
+          AND ($5::uuid IS NULL OR CASE
+                WHEN $7::text = 'due' THEN (k.rank, k.key, c.id) >
+                     (SELECT a.rank, a.key, a.id FROM keyed a WHERE a.id = $5)
+                ELSE c.id > $5
+              END)
+        ORDER BY k.rank, k.key, c.id
         LIMIT $6
         "#,
         SpaceScope::as_sql(query.scope),
@@ -201,6 +269,7 @@ pub async fn list_cases(
         today,
         page.after,
         page.fetch_limit(),
+        sort.as_str(),
     )
     .fetch_all(&mut *tx)
     .await?;
@@ -223,14 +292,17 @@ pub async fn timeline(
     let mut tx = db.begin().await?;
     let (row, _) = authorized(&mut tx, actor, case_id, READ, Access::Read).await?;
     let rows = sqlx::query!(
-        "SELECT id, case_id, kind, occurred_at, created_by, details \
-         FROM returns.timeline \
-         WHERE space_id = $1 AND case_id = $2 AND ($3::uuid IS NULL OR id > $3) \
-         ORDER BY id LIMIT $4",
+        r#"SELECT t.id, t.case_id, t.kind, t.occurred_at, t.created_by, t.details,
+                  u.display_name AS "actor_name?"
+           FROM returns.timeline t
+           LEFT JOIN core.users u ON u.id = t.created_by AND u.id <> $5
+           WHERE t.space_id = $1 AND t.case_id = $2 AND ($3::uuid IS NULL OR t.id > $3)
+           ORDER BY t.id LIMIT $4"#,
         row.space_id,
         case_id,
         page.after,
         page.fetch_limit(),
+        thuis_kernel::acting::SYSTEM_USER_ID,
     )
     .fetch_all(&mut *tx)
     .await?;
@@ -245,6 +317,10 @@ pub async fn timeline(
                 kind: ReturnsTimelineKind::parse(&r.kind)?,
                 occurred_at: r.occurred_at,
                 actor_id: r.created_by,
+                actor: r.actor_name.map(|display_name| ReturnsPerson {
+                    id: r.created_by,
+                    display_name,
+                }),
                 from_status: details.from_status,
                 to_status: details.to_status,
                 amount_cents: details.amount_cents,
@@ -277,7 +353,9 @@ pub(crate) async fn new_owner(
             .owner_id
             .ok_or_else(|| Error::internal("a personal space has no owner"))?;
         if wanted.is_some_and(|w| w != owner) {
-            return Err(Error::invalid(
+            return Err(errors::invalid(
+                "returns.personal_owner",
+                "owner_id",
                 "a return in a personal space always belongs to that space's owner",
             ));
         }
@@ -320,16 +398,18 @@ pub async fn create_case(
         ),
         None => None,
     };
-    let drop_off_by = input.drop_off_by.or_else(|| {
-        shop.as_ref()
-            .and_then(|s| s.drop_off_days)
-            .and_then(|d| rules::add_days(requested_on, d))
-    });
+    // Set by the person, or the shop's days after the request (then it
+    // follows the shop and the request day: `drop_off_by_set` false).
+    let drop_off_by_set = input.drop_off_by.is_some();
+    let drop_off_by = input
+        .drop_off_by
+        .or_else(|| derived_drop_off(requested_on, shop.as_ref().and_then(|s| s.drop_off_days)));
     let created = sqlx::query!(
         "INSERT INTO returns.cases \
              (space_id, owner_id, title, shop_id, order_ref, tracking_number, carrier, \
-              requested_on, drop_off_by, refund_days, expected_amount_cents, currency, notes) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) \
+              requested_on, drop_off_by, refund_days, expected_amount_cents, currency, notes, \
+              drop_off_by_set) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) \
          RETURNING id, version",
         input.space_id,
         owner_id,
@@ -344,6 +424,7 @@ pub async fn create_case(
         expected,
         currency,
         notes,
+        drop_off_by_set,
     )
     .fetch_one(&mut *tx)
     .await?;
@@ -403,7 +484,7 @@ pub async fn update_case(
 
     // Each field: present, cleared, or kept.
     fn conflict(field: ReturnsCaseField) -> Error {
-        Error::invalid(format!("{} is both set and cleared", field.as_str()))
+        errors::both_set_and_cleared(field.as_str())
     }
 
     let new_title = match &input.title {
@@ -419,12 +500,14 @@ pub async fn update_case(
 
     let mut shop_id = row.shop_id;
     let mut shop_refund_days = row.shop_refund_days;
+    let mut shop_drop_off_days = row.shop_drop_off_days;
     if clear(ReturnsCaseField::Shop) {
         if input.shop_name.is_some() {
             return Err(conflict(ReturnsCaseField::Shop));
         }
         shop_id = None;
         shop_refund_days = None;
+        shop_drop_off_days = None;
     } else if let Some(raw) = &input.shop_name {
         match trimmed(Some(raw.clone())) {
             Some(name) => {
@@ -433,10 +516,12 @@ pub async fn update_case(
                         .await?;
                 shop_id = Some(shop.id);
                 shop_refund_days = shop.refund_days;
+                shop_drop_off_days = shop.drop_off_days;
             }
             None => {
                 shop_id = None;
                 shop_refund_days = None;
+                shop_drop_off_days = None;
             }
         }
     }
@@ -498,16 +583,8 @@ pub async fn update_case(
         changed.push("carrier");
     }
 
-    let drop_off_by = if clear(ReturnsCaseField::DropOffBy) {
-        if input.drop_off_by.is_some() {
-            return Err(conflict(ReturnsCaseField::DropOffBy));
-        }
-        None
-    } else {
-        input.drop_off_by.or(row.drop_off_by)
-    };
-    if drop_off_by != row.drop_off_by {
-        changed.push("drop_off_by");
+    if clear(ReturnsCaseField::DropOffBy) && input.drop_off_by.is_some() {
+        return Err(conflict(ReturnsCaseField::DropOffBy));
     }
 
     let refund_days = if clear(ReturnsCaseField::RefundDays) {
@@ -537,7 +614,9 @@ pub async fn update_case(
     let currency = match currency(input.currency.clone())? {
         Some(c) if c != row.currency => {
             if row.refunded_amount_cents > 0 {
-                return Err(Error::invalid(
+                return Err(errors::invalid(
+                    "returns.currency_fixed",
+                    "currency",
                     "the currency can't change after money came back",
                 ));
             }
@@ -555,7 +634,9 @@ pub async fn update_case(
     let dropped_off_on = match input.dropped_off_on {
         Some(day) => {
             if row.dropped_off_on.is_none() {
-                return Err(Error::invalid(
+                return Err(errors::invalid(
+                    "returns.not_dropped_off",
+                    "dropped_off_on",
                     "dropped_off_on can only be corrected once the parcel was dropped off",
                 ));
             }
@@ -571,7 +652,9 @@ pub async fn update_case(
     let refunded_on = match input.refunded_on {
         Some(day) => {
             if row.refunded_on.is_none() {
-                return Err(Error::invalid(
+                return Err(errors::invalid(
+                    "returns.not_refunded",
+                    "refunded_on",
                     "refunded_on can only be corrected once money came back",
                 ));
             }
@@ -588,7 +671,9 @@ pub async fn update_case(
         Some(owner) if owner != row.owner_id => {
             let space = store::space_head(&mut tx, row.space_id).await?;
             if space.personal {
-                return Err(Error::invalid(
+                return Err(errors::invalid(
+                    "returns.personal_owner",
+                    "owner_id",
                     "a return in a personal space always belongs to that space's owner",
                 ));
             }
@@ -598,6 +683,24 @@ pub async fn update_case(
         }
         _ => row.owner_id,
     };
+
+    // The drop-off deadline: a day the person sets stays; cleared, or
+    // never set, it is the shop's days after the request and moves when
+    // the shop or the request day changes.
+    let (drop_off_by, drop_off_by_set) = if clear(ReturnsCaseField::DropOffBy) {
+        (derived_drop_off(requested_on, shop_drop_off_days), false)
+    } else if let Some(day) = input.drop_off_by {
+        (Some(day), true)
+    } else if row.drop_off_by_set {
+        (row.drop_off_by, true)
+    } else if shop_id != row.shop_id || requested_on != row.requested_on {
+        (derived_drop_off(requested_on, shop_drop_off_days), false)
+    } else {
+        (row.drop_off_by, false)
+    };
+    if drop_off_by != row.drop_off_by || drop_off_by_set != row.drop_off_by_set {
+        changed.push("drop_off_by");
+    }
 
     let to = match from {
         ReturnsStatus::Refunded | ReturnsStatus::PartlyRefunded => {
@@ -622,7 +725,8 @@ pub async fn update_case(
              title = $3, shop_id = $4, order_ref = $5, tracking_number = $6, carrier = $7, \
              requested_on = $8, drop_off_by = $9, refund_days = $10, \
              expected_amount_cents = $11, currency = $12, notes = $13, owner_id = $14, \
-             dropped_off_on = $15, refunded_on = $16, refund_due_on = $17, status = $18 \
+             dropped_off_on = $15, refunded_on = $16, refund_due_on = $17, status = $18, \
+             drop_off_by_set = $19 \
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL \
          RETURNING version",
         case_id,
@@ -643,6 +747,7 @@ pub async fn update_case(
         refunded_on,
         refund_due_on,
         to.as_str(),
+        drop_off_by_set,
     )
     .fetch_optional(&mut *tx)
     .await?;
@@ -742,7 +847,7 @@ pub async fn restore_case(
     .ok_or_else(|| Error::not_found("return"))?;
     let decision = authz::require(&mut tx, actor, Some(WRITE), row.space_id, Access::Write).await?;
     if !row.deleted {
-        return Err(Error::conflict("This return isn't deleted."));
+        return Err(Error::conflict("This return isn't deleted.").reason("returns.not_deleted"));
     }
     store::check_version(version, row.version)?;
     let restored = sqlx::query!(
@@ -824,27 +929,40 @@ async fn finish_action(
 }
 
 /// Links the case to its drop-off receipt, replacing an earlier one. The
-/// file must be a photo or PDF of the same space (422 otherwise).
+/// file must be a photo or PDF of the same space that the person can see
+/// (422 otherwise). From then on the file belongs to returns: only people
+/// with `returns.read` see it through `/api/v1/files` (`files::adopt`).
 pub(crate) async fn link_receipt(
     tx: &mut ScopedTx,
+    actor: &Actor,
     space_id: Uuid,
     case_id: Uuid,
     file_id: Uuid,
 ) -> Result<()> {
-    let file = match files::get(tx, file_id).await {
+    let file = match files::get_visible(tx, actor, file_id).await {
         Ok(file) => file,
         Err(Error::NotFound(_)) => {
-            return Err(Error::invalid("receipt_file_id: there is no such file"));
+            return Err(errors::invalid(
+                "returns.receipt_missing",
+                "receipt_file_id",
+                "receipt_file_id: there is no such file",
+            ));
         }
         Err(e) => return Err(e),
     };
     if file.space_id != space_id {
-        return Err(Error::invalid(
+        return Err(errors::invalid(
+            "returns.receipt_other_space",
+            "receipt_file_id",
             "the receipt must be a file of the same space as the return",
         ));
     }
     if !(file.mime.starts_with("image/") || file.mime == "application/pdf") {
-        return Err(Error::invalid("the receipt must be a photo or a PDF"));
+        return Err(errors::invalid(
+            "returns.receipt_type",
+            "receipt_file_id",
+            "the receipt must be a photo or a PDF",
+        ));
     }
     let case = EntityRef::new(CASE, case_id);
     let target = EntityRef::new(files::ENTITY, file_id);
@@ -862,6 +980,7 @@ pub(crate) async fn link_receipt(
         },
     )
     .await?;
+    files::adopt(tx, file_id, CASE).await?;
     Ok(())
 }
 
@@ -877,14 +996,19 @@ pub async fn drop_off(
 ) -> Result<ReturnsCaseDetail> {
     let today = rules::today(now);
     let (mut tx, row, decision, from) = begin_action(db, actor, case_id, version).await?;
-    rules::check(Action::DropOff, from).map_err(Error::Conflict)?;
+    rules::check(Action::DropOff, from, row.dropped_off_on.is_some())?;
     let day = not_after_today(
         input.dropped_off_on.unwrap_or(today),
         today,
         "dropped_off_on",
     )?;
     let due = rules::refund_due_on(row.requested_on, row.effective_refund_days(), Some(day));
-    let to = ReturnsStatus::DroppedOff;
+    // Money that came back before the drop-off keeps the case partly
+    // refunded; it now waits for the rest by the due day.
+    let to = match from {
+        ReturnsStatus::Imported | ReturnsStatus::Printed => ReturnsStatus::DroppedOff,
+        other => other,
+    };
     let updated = sqlx::query_scalar!(
         "UPDATE returns.cases SET status = $3, dropped_off_on = $4, refund_due_on = $5 \
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
@@ -899,7 +1023,7 @@ pub async fn drop_off(
     if updated.is_some()
         && let Some(file_id) = input.receipt_file_id
     {
-        link_receipt(&mut tx, row.space_id, case_id, file_id).await?;
+        link_receipt(&mut tx, actor, row.space_id, case_id, file_id).await?;
     }
     finish_action(
         tx,
@@ -908,8 +1032,8 @@ pub async fn drop_off(
         now,
         ReturnsTimelineKind::DroppedOff,
         TimelineDetails {
-            from_status: Some(from),
-            to_status: Some(to),
+            from_status: (from != to).then_some(from),
+            to_status: (from != to).then_some(to),
             date: Some(day),
             ..TimelineDetails::default()
         },
@@ -939,19 +1063,28 @@ pub async fn refund(
 ) -> Result<ReturnsCaseDetail> {
     let today = rules::today(now);
     let (mut tx, row, decision, from) = begin_action(db, actor, case_id, version).await?;
-    rules::check(Action::Refund, from).map_err(Error::Conflict)?;
+    rules::check(Action::Refund, from, row.dropped_off_on.is_some())?;
     if input.amount_cents <= 0 {
-        return Err(Error::invalid("amount_cents must be more than 0"));
+        return Err(errors::invalid(
+            "returns.amount_not_positive",
+            "amount_cents",
+            "amount_cents must be more than 0",
+        ));
     }
     let currency = match currency(input.currency)? {
         Some(c) if c != row.currency => {
             if row.refunded_amount_cents == 0 && row.expected_amount_cents.is_none() {
                 c
             } else {
-                return Err(Error::invalid(format!(
-                    "this return is in {}; record the refund in {}",
-                    row.currency, row.currency
-                )));
+                return Err(errors::invalid(
+                    "returns.currency_fixed",
+                    "currency",
+                    format!(
+                        "this return is in {}; record the refund in {}",
+                        row.currency, row.currency
+                    ),
+                )
+                .param("currency", &row.currency));
             }
         }
         _ => row.currency.clone(),
@@ -960,7 +1093,13 @@ pub async fn refund(
     let total = row
         .refunded_amount_cents
         .checked_add(input.amount_cents)
-        .ok_or_else(|| Error::invalid("amount_cents is too large"))?;
+        .ok_or_else(|| {
+            errors::invalid(
+                "returns.amount_too_large",
+                "amount_cents",
+                "amount_cents is too large",
+            )
+        })?;
     let to = rules::refund_status(row.expected_amount_cents, total);
     let updated = sqlx::query_scalar!(
         "UPDATE returns.cases SET status = $3, refunded_amount_cents = $4, refunded_on = $5, \
@@ -1019,7 +1158,7 @@ pub async fn dispute(
 ) -> Result<ReturnsCaseDetail> {
     let today = rules::today(now);
     let (mut tx, row, decision, from) = begin_action(db, actor, case_id, version).await?;
-    rules::check(Action::Dispute, from).map_err(Error::Conflict)?;
+    rules::check(Action::Dispute, from, row.dropped_off_on.is_some())?;
     let day = not_after_today(input.disputed_on.unwrap_or(today), today, "disputed_on")?;
     let note = note(input.note)?;
     let to = ReturnsStatus::Disputed;
@@ -1065,7 +1204,7 @@ pub async fn cancel(
     input: ReturnsCancel,
 ) -> Result<ReturnsCaseDetail> {
     let (mut tx, row, decision, from) = begin_action(db, actor, case_id, version).await?;
-    rules::check(Action::Cancel, from).map_err(Error::Conflict)?;
+    rules::check(Action::Cancel, from, row.dropped_off_on.is_some())?;
     let note = note(input.note)?;
     let to = ReturnsStatus::Cancelled;
     let updated = sqlx::query_scalar!(
@@ -1114,8 +1253,7 @@ pub async fn reopen(
         row.refunded_amount_cents,
         row.dropped_off_on.is_some(),
         row.printed_at.is_some(),
-    )
-    .map_err(Error::Conflict)?;
+    )?;
     let updated = sqlx::query_scalar!(
         "UPDATE returns.cases SET status = $3, cancelled_at = NULL \
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
@@ -1156,7 +1294,7 @@ pub async fn set_receipt(
 ) -> Result<ReturnsCaseDetail> {
     let mut tx = db.begin().await?;
     let (row, decision) = authorized(&mut tx, actor, case_id, WRITE, Access::Write).await?;
-    link_receipt(&mut tx, row.space_id, case_id, input.file_id).await?;
+    link_receipt(&mut tx, actor, row.space_id, case_id, input.file_id).await?;
     store::audit(
         &mut tx,
         store::case_audit("returns.case.receipt_set", row.space_id, case_id)

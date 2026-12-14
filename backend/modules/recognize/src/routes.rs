@@ -17,10 +17,19 @@ use utoipa::ToSchema;
 
 use crate::anthropic::{Answer, CallError, Reply, Unrecognized};
 use crate::image::{self, Declared, MAX_IMAGE_BYTES, MediaType};
-use crate::prompt::{self, HintError};
+use crate::prompt::{self, HintError, Language};
 use crate::{Provider, REQUIRED_PERMISSION, Service};
 
-/// Words people see (the app shows `detail`).
+/// The reasons the app translates (the problem's `reason`).
+mod reasons {
+    pub const NOT_SET_UP: &str = "recognize.not_configured";
+    pub const BUSY: &str = "recognize.busy";
+    pub const NOT_WORKING: &str = "recognize.not_working";
+    pub const TOO_SLOW: &str = "recognize.timeout";
+    pub const TOO_MANY: &str = "recognize.too_many";
+}
+
+/// Words people see (the app shows `detail` for a reason it doesn't know).
 mod words {
     pub const NOT_SET_UP: &str = "Photo recognition isn't set up on this server.";
     pub const BUSY: &str = "Photo recognition is busy. Try again in a minute.";
@@ -63,6 +72,10 @@ pub struct SuggestionQuery {
     /// as given. Whitespace is collapsed; at most 80 characters (422
     /// beyond); blank means no hint.
     pub name_hint: Option<String>,
+    /// The language to suggest in: `nl` or `en`. Default: the person's
+    /// own language (`locale` on `/me`).
+    #[param(value_type = Option<String>, example = "nl")]
+    pub language: Option<Language>,
 }
 
 /// What the model made of the photo.
@@ -163,8 +176,12 @@ pub(crate) async fn create_suggestion(
     // Before reading a byte: no key, no call.
     let client = match &service.provider {
         Provider::Ready(client) => client,
-        Provider::Off => return Ok(unavailable(words::NOT_SET_UP, None)),
-        Provider::Broken => return Ok(unavailable(words::NOT_WORKING, None)),
+        Provider::Off => {
+            return Ok(unavailable(words::NOT_SET_UP, reasons::NOT_SET_UP, None));
+        }
+        Provider::Broken => {
+            return Ok(unavailable(words::NOT_WORKING, reasons::NOT_WORKING, None));
+        }
     };
     let content_type = headers.get(CONTENT_TYPE).and_then(|v| v.to_str().ok());
     if image::declared(content_type) == Declared::Refused {
@@ -196,11 +213,20 @@ pub(crate) async fn create_suggestion(
     else {
         service.limiter.refund(person, counted_at);
         tracing::warn!("recognition: every slot busy; refused");
-        return Ok(unavailable(words::BUSY, Some(LOCAL_BUSY_SECONDS)));
+        return Ok(unavailable(
+            words::BUSY,
+            reasons::BUSY,
+            Some(LOCAL_BUSY_SECONDS),
+        ));
     };
 
+    let language = query
+        .language
+        .unwrap_or_else(|| Language::from_locale(actor.locale()));
     let started = Instant::now();
-    let result = client.recognize(&photo, media_type, hint.as_deref()).await;
+    let result = client
+        .recognize(&photo, media_type, hint.as_deref(), language)
+        .await;
     let latency_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
     Ok(match result {
         Ok(reply) => {
@@ -239,6 +265,7 @@ pub(crate) async fn create_suggestion(
                 image_bytes = photo.len(),
                 media_type = media_type.as_str(),
                 hinted = hint.is_some(),
+                language = language.as_str(),
                 "recognition finished"
             );
             Json(result).into_response()
@@ -252,10 +279,12 @@ pub(crate) async fn create_suggestion(
                 hint.is_some(),
             );
             match err {
-                CallError::Busy { retry_after, .. } => unavailable(words::BUSY, Some(retry_after)),
-                CallError::Timeout => unavailable(words::TOO_SLOW, None),
+                CallError::Busy { retry_after, .. } => {
+                    unavailable(words::BUSY, reasons::BUSY, Some(retry_after))
+                }
+                CallError::Timeout => unavailable(words::TOO_SLOW, reasons::TOO_SLOW, None),
                 CallError::Failed { .. } | CallError::Network(_) => {
-                    unavailable(words::NOT_WORKING, None)
+                    unavailable(words::NOT_WORKING, reasons::NOT_WORKING, None)
                 }
             }
         }
@@ -320,21 +349,27 @@ async fn read_photo(body: Body, declared_length: Option<u64>) -> Result<Vec<u8>,
     Ok(photo)
 }
 
-/// A problem document with an optional `Retry-After`.
+/// A problem document with a reason and an optional `Retry-After`.
 fn problem(
     status: StatusCode,
     code: &str,
     title: &str,
     detail: &str,
+    reason: &str,
     retry_after: Option<u64>,
 ) -> Response {
-    let body = Problem {
-        kind: format!("/problems/{}", code.replace('_', "-")),
-        title: title.to_owned(),
-        status: status.as_u16(),
-        detail: detail.to_owned(),
-        code: code.to_owned(),
-    };
+    let mut body = Problem::new(
+        format!("/problems/{}", code.replace('_', "-")),
+        title,
+        status,
+        detail,
+        code,
+    );
+    body.reason = Some(reason.to_owned());
+    if let Some(seconds) = retry_after {
+        body.params
+            .insert("retry_after".to_owned(), seconds.max(1).to_string());
+    }
     let mut response = (status, axum::Json(body)).into_response();
     let headers = response.headers_mut();
     headers.insert(
@@ -348,12 +383,13 @@ fn problem(
 }
 
 /// 503 `unavailable`.
-fn unavailable(detail: &str, retry_after: Option<u64>) -> Response {
+fn unavailable(detail: &str, reason: &str, retry_after: Option<u64>) -> Response {
     problem(
         StatusCode::SERVICE_UNAVAILABLE,
         "unavailable",
         "Temporarily unavailable",
         detail,
+        reason,
         retry_after,
     )
 }
@@ -374,6 +410,7 @@ fn too_many(wait: Duration) -> Response {
         "too_many_requests",
         "Too many requests",
         detail,
+        reasons::TOO_MANY,
         Some(seconds),
     )
 }

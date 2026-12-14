@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation FROM returns.templates WHERE space_id = $1 AND deleted_at IS NULL ORDER BY last_used_at DESC NULLS LAST, created_at DESC, id DESC LIMIT 200",
+  "query": "SELECT id, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation FROM returns.templates WHERE space_id = $1 AND deleted_at IS NULL ORDER BY GREATEST(last_used_at, created_at) DESC, id DESC LIMIT 200",
   "describe": {
     "columns": [
       {
@@ -108,5 +108,5 @@
       false
     ]
   },
-  "hash": "b275e84f0fa4a11d788aac9dd5e1c4de63d752fc327064e2e573e8af57b67f11"
+  "hash": "9561250c6a4ecdfc0d88255aeecbadfb11f4ada80d89fa169bc1e88d584dce93"
 }

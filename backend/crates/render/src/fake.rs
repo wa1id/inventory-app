@@ -40,6 +40,9 @@ pub struct FakePage {
     pub size: Size,
     /// What `inspect` returns as its text.
     pub text: String,
+    /// A drawn label outline on the page: [`Renderer::suggest_crop`]
+    /// returns it (`label_outline`) instead of the whole page.
+    pub outline: Option<crate::geometry::Rect>,
 }
 
 impl FakePage {
@@ -48,7 +51,15 @@ impl FakePage {
         Self {
             size,
             text: text.into(),
+            outline: None,
         }
+    }
+
+    /// The page with a label outline at `rect` (upright).
+    #[must_use]
+    pub fn with_outline(mut self, rect: crate::geometry::Rect) -> Self {
+        self.outline = Some(rect);
+        self
     }
 }
 
@@ -210,6 +221,15 @@ impl FakeRenderer {
     ) -> Result<Option<Suggestion>, RenderError> {
         let inspection = self.inspect_now(document)?;
         let page = inspection.page(page_index)?;
+        let outline = (document.media_type() == MediaType::Pdf)
+            .then(|| self.pages.get(page_index as usize).and_then(|p| p.outline))
+            .flatten();
+        if let Some(rect) = outline {
+            return Ok(Some(Suggestion {
+                crop: Crop::new(page_index, rect, Rotation::Upright)?,
+                reason: SuggestionReason::LabelOutline,
+            }));
+        }
         let rotation = if page.size.is_landscape() {
             Rotation::Clockwise90
         } else {

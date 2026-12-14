@@ -447,7 +447,7 @@ impl ConsoleError {
 impl From<Error> for ConsoleError {
     fn from(err: Error) -> Self {
         let t = &strings::EN;
-        match err {
+        match err.into_base() {
             Error::Unauthenticated => Self::new(StatusCode::UNAUTHORIZED, t.session_ended),
             Error::Forbidden(m) => Self::new(StatusCode::FORBIDDEN, sentence(&m)),
             Error::NotFound(_) => Self::new(StatusCode::NOT_FOUND, t.not_found),
@@ -461,7 +461,7 @@ impl From<Error> for ConsoleError {
                 Self::new(StatusCode::UNPROCESSABLE_ENTITY, t.form_unreadable)
             }
             Error::Unavailable(_) => Self::new(StatusCode::SERVICE_UNAVAILABLE, t.busy),
-            err @ (Error::Database(_) | Error::Internal(_)) => {
+            err @ (Error::Database(_) | Error::Internal(_) | Error::Reasoned { .. }) => {
                 tracing::error!(error = %err, "console request failed");
                 Self::new(StatusCode::INTERNAL_SERVER_ERROR, t.server_error)
             }

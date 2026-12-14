@@ -12,7 +12,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use common::*;
 use serde_json::{Value, json};
-use thuis_recognize::prompt::{SYSTEM_PROMPT, USER_PROMPT, user_prompt};
+use thuis_recognize::prompt::{DUTCH, Language, SYSTEM_PROMPT, USER_PROMPT, user_prompt};
 use thuis_recognize::{RateLimits, RecognizeConfig, RecognizeResult, RecognizeStatus, Tuning};
 
 #[tokio::test]
@@ -69,7 +69,54 @@ async fn suggests_a_name_category_and_tags() {
             .unwrap(),
         jpeg()
     );
-    assert_eq!(content[1], json!({"type": "text", "text": USER_PROMPT}));
+    // In the person's language: Dutch, the default.
+    assert_eq!(
+        content[1],
+        json!({"type": "text", "text": user_prompt(None, Language::Nl)})
+    );
+}
+
+#[tokio::test]
+async fn suggestions_come_in_the_persons_language() {
+    let api = MockApi::start(Reply::drill()).await;
+    let app = app(api.config()).await;
+    let people = people(&app).await;
+    let text = |i: usize| {
+        api.seen()[i].body["messages"][0]["content"][1]["text"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+
+    // A Dutch person (the default) is answered in Dutch.
+    assert_eq!(recognize_jpeg(&app, &people.kid).await.status, 200);
+    assert_eq!(text(0), format!("{USER_PROMPT}\n\n{DUTCH}"));
+
+    // `language` overrides it, both ways.
+    for (i, (query, expected)) in [
+        ("language=en", USER_PROMPT.to_owned()),
+        ("language=nl", format!("{USER_PROMPT}\n\n{DUTCH}")),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let response = recognize(&app, Some(&people.kid), query, Some("image/jpeg"), jpeg()).await;
+        assert_eq!(response.status, 200, "{}", response.text());
+        assert_eq!(text(i + 1), expected, "{query}");
+    }
+
+    // Someone who chose English gets today's English question.
+    let ann = app.db.user("Ann").await;
+    let preset = app.db.preset("Kid").await;
+    app.db.set_preset(ann.id, Some(preset)).await;
+    sqlx::query("UPDATE core.users SET locale = 'en' WHERE id = $1")
+        .bind(ann.id)
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    let token = app.db.session(ann.id).await;
+    assert_eq!(recognize_jpeg(&app, &token).await.status, 200);
+    assert_eq!(text(3), USER_PROMPT);
 }
 
 #[tokio::test]
@@ -116,7 +163,7 @@ async fn a_name_hint_steers_the_question_and_wins() {
     assert_eq!(response.value()["suggestion"]["name"], "Angle grinder");
     assert_eq!(
         api.seen()[0].body["messages"][0]["content"][1]["text"],
-        user_prompt(Some("Angle grinder"))
+        user_prompt(Some("Angle grinder"), Language::Nl)
     );
 
     // A blank hint is no hint.
@@ -130,7 +177,7 @@ async fn a_name_hint_steers_the_question_and_wins() {
     .await;
     assert_eq!(
         api.seen()[1].body["messages"][0]["content"][1]["text"],
-        USER_PROMPT
+        user_prompt(None, Language::Nl)
     );
 
     // 80 characters is fine, 81 is a 422 and no call.
@@ -574,12 +621,15 @@ async fn without_a_key_it_says_so_and_calls_nobody() {
             ],
         }
     );
+    let refused = recognize_jpeg(&app, &people.kid).await;
     assert_problem(
-        &recognize_jpeg(&app, &people.kid).await,
+        &refused,
         503,
         "unavailable",
         "Photo recognition isn't set up on this server.",
     );
+    // The reason the app shows in its own words.
+    assert_eq!(refused.value()["reason"], "recognize.not_configured");
     // The permission still comes first.
     assert_eq!(recognize_jpeg(&app, &people.sitter).await.status, 403);
     assert_eq!(api.calls(), 0);

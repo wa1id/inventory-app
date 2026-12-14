@@ -118,14 +118,32 @@ async fn a_full_sync_paged_by_three_sends_every_row_once() {
     let c = decode_cursor(&cursor).unwrap();
     assert_eq!(c.s.len(), 2);
 
-    // Nothing changed: an empty sync, same spaces.
-    let (pages, _) = pull(&app, &ann, Some(&cursor), 3).await;
-    assert_eq!(pages.len(), 1);
-    assert!(
-        rows(&pages).values().all(BTreeMap::is_empty),
-        "{:?}",
-        rows(&pages)
-    );
+    // Nothing changed: nothing new, same spaces, and soon an empty sync.
+    // The cursor is the cluster-wide snapshot xmin, so while another
+    // transaction (another test's, in another database) was running when
+    // the first page started, rows already sent may come once more:
+    // duplicates, allowed by design. Never a row the first sync missed.
+    let mut cursor = cursor;
+    let mut empty = false;
+    for _ in 0..20 {
+        let (pages, next) = pull(&app, &ann, Some(&cursor), 3).await;
+        for (table, again) in rows(&pages) {
+            for id in again.keys() {
+                assert!(
+                    seen.get(table).is_some_and(|s| s.contains_key(id)),
+                    "{table} {id} is new"
+                );
+            }
+        }
+        assert_eq!(decode_cursor(&next).unwrap().s.len(), 2);
+        if pages.len() == 1 && rows(&pages).values().all(BTreeMap::is_empty) {
+            empty = true;
+            break;
+        }
+        cursor = next;
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert!(empty, "an unchanged inventory syncs empty");
 }
 
 #[tokio::test]
@@ -286,6 +304,81 @@ async fn gaining_and_losing_a_space() {
     assert!(ids(&pages, "places").is_empty());
     let c = decode_cursor(&cursor).unwrap();
     assert!(!c.s.contains(&home));
+}
+
+/// A space lost and regained while a sync is paging: the rows skipped
+/// while it was out of reach must still arrive. The page that notices the
+/// loss drops the space, the final cursor leaves it out, and the next sync
+/// sends it whole.
+#[tokio::test]
+async fn a_space_lost_and_regained_mid_sync_is_sent_whole_next_time() {
+    let app = app().await;
+    let ann = person(&app, "Ann", "Partner").await;
+    let bob = person(&app, "Bob", "Partner").await;
+    let home = shared(&app, "Home", &[(&bob, SpaceRole::Owner)]).await;
+    let (hp, hc, hi) = tree(&app, &bob, home).await;
+    app.db
+        .add_member(home, ann.id, SpaceRole::Viewer, None)
+        .await;
+    let remove = || async {
+        sqlx::query("DELETE FROM core.space_members WHERE space_id = $1 AND user_id = $2")
+            .bind(home)
+            .bind(ann.id)
+            .execute(app.db.superuser())
+            .await
+            .unwrap();
+    };
+
+    // Page 1 (one row: the place), then Home goes away and comes back
+    // while the next pages are fetched.
+    let first = expect(&get(&app, "/sync?limit=1", &ann).await, 200);
+    assert_eq!(
+        ids(std::slice::from_ref(&first), "places"),
+        BTreeSet::from([id(&hp).to_string()])
+    );
+    let mut next = first["next_page"].as_str().unwrap().to_owned();
+    remove().await;
+    let during = expect(&get(&app, &format!("/sync?page={next}"), &ann).await, 200);
+    assert_eq!(during["dropped_space_ids"], json!([home]));
+    app.db
+        .add_member(home, ann.id, SpaceRole::Viewer, None)
+        .await;
+    let mut page = during;
+    let cursor = loop {
+        if let Some(cursor) = page["cursor"].as_str() {
+            break cursor.to_owned();
+        }
+        next = page["next_page"].as_str().unwrap().to_owned();
+        page = expect(&get(&app, &format!("/sync?page={next}"), &ann).await, 200);
+    };
+    let c = decode_cursor(&cursor).unwrap();
+    assert!(!c.s.contains(&home), "the cursor does not claim Home");
+
+    // The next sync sends Home whole, the rows skipped above included.
+    let (pages, cursor) = pull(&app, &ann, Some(&cursor), 500).await;
+    assert!(ids(&pages, "places").contains(&id(&hp).to_string()));
+    assert!(ids(&pages, "containers").contains(&id(&hc).to_string()));
+    assert!(ids(&pages, "items").contains(&id(&hi).to_string()));
+    assert!(decode_cursor(&cursor).unwrap().s.contains(&home));
+}
+
+/// A page token with a bigger page or a date in the future is not
+/// believed.
+#[tokio::test]
+async fn a_forged_page_token_is_refused() {
+    use base64::Engine;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    let app = app().await;
+    let ann = person(&app, "Ann", "Partner").await;
+    let (_, _, _) = tree(&app, &ann, ann.personal).await;
+    let first = expect(&get(&app, "/sync?limit=1", &ann).await, 200);
+    let next = first["next_page"].as_str().unwrap();
+    let mut token: Value = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(next).unwrap()).unwrap();
+    token["t"] = json!((Utc::now() + Duration::days(365)).to_rfc3339());
+    let forged = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&token).unwrap());
+    let refused = get(&app, &format!("/sync?page={forged}"), &ann).await;
+    assert_eq!(refused.status, 422, "{}", refused.text());
+    assert_eq!(refused.value()["reason"], "inventory.sync_restart");
 }
 
 #[tokio::test]

@@ -1,8 +1,6 @@
 //! `GET /admin/returns`: the money waiting, the upload, and the returns,
 //! late ones first, then by the next day something is due.
 
-use std::cmp::Ordering;
-
 use axum::extract::multipart::{Multipart, MultipartRejection};
 use axum::extract::{Extension, RawQuery, State};
 use axum::response::Response;
@@ -21,7 +19,8 @@ use super::{BASE, Household, Parts, plain, refused, show, status_pills, tabs, wo
 use crate::cases::list_cases;
 use crate::labels::{LabelUpload, SharedRenderer, import_case};
 use crate::model::{
-    CaseListQuery, ReturnsCase, ReturnsCaseFilter, ReturnsMoney, ReturnsStatus, ReturnsSummary,
+    CaseListQuery, ReturnsCase, ReturnsCaseFilter, ReturnsCaseSort, ReturnsMoney, ReturnsStatus,
+    ReturnsSummary,
 };
 use crate::rules;
 use crate::summary::summary;
@@ -75,36 +74,6 @@ struct ListQuery {
 /// Late first (most days late first), then open returns by the next day
 /// something is due (refund, else drop-off), then open ones without a
 /// day, then closed ones, newest change first.
-fn order(a: &ReturnsCase, b: &ReturnsCase) -> Ordering {
-    fn group(c: &ReturnsCase) -> u8 {
-        if c.overdue {
-            0
-        } else if !rules::is_open(c.status) {
-            3
-        } else if due_day(c).is_some() {
-            1
-        } else {
-            2
-        }
-    }
-    group(a).cmp(&group(b)).then_with(|| match group(a) {
-        0 => b.days_overdue.cmp(&a.days_overdue),
-        1 => due_day(a).cmp(&due_day(b)),
-        _ => b.updated_at.cmp(&a.updated_at),
-    })
-}
-
-/// The next day that matters for an open case.
-fn due_day(c: &ReturnsCase) -> Option<NaiveDate> {
-    match c.status {
-        ReturnsStatus::Imported | ReturnsStatus::Printed => c.drop_off_by,
-        ReturnsStatus::DroppedOff | ReturnsStatus::PartlyRefunded | ReturnsStatus::Disputed => {
-            c.refund_due_on
-        }
-        ReturnsStatus::Refunded | ReturnsStatus::Cancelled => None,
-    }
-}
-
 /// What is due, in words, and whether it needs attention.
 pub(super) fn due_words(cx: &Console, t: &Strings, c: &ReturnsCase) -> (String, Tone) {
     let today = time::today(cx.now());
@@ -115,12 +84,16 @@ pub(super) fn due_words(cx: &Console, t: &Strings, c: &ReturnsCase) -> (String, 
             Tone::Bad,
         );
     }
-    match c.status {
-        ReturnsStatus::Imported | ReturnsStatus::Printed => match c.drop_off_by {
+    if c.needs_drop_off {
+        // Imported or printed, or money came before the drop-off.
+        return match c.drop_off_by {
             Some(d) if d < today => ((t.drop_off_passed)(&day(d)), Tone::Warn),
             Some(d) => ((t.drop_off_by)(&day(d)), Tone::Neutral),
             None => (String::new(), Tone::Neutral),
-        },
+        };
+    }
+    match c.status {
+        ReturnsStatus::Imported | ReturnsStatus::Printed => (String::new(), Tone::Neutral),
         ReturnsStatus::DroppedOff | ReturnsStatus::PartlyRefunded | ReturnsStatus::Disputed => {
             match c.refund_due_on {
                 Some(d) => ((t.refund_due)(&day(d)), Tone::Neutral),
@@ -163,7 +136,7 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
     let money = summary(db, actor, now, Some(SpaceScope::All))
         .await
         .map_err(plain)?;
-    let mut cases = all_pages(|q| async move {
+    let cases = all_pages(|q| async move {
         list_cases(
             db,
             actor,
@@ -172,6 +145,7 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
                 scope: Some(SpaceScope::All),
                 space_id: space,
                 status: Some(which.filter()),
+                sort: Some(ReturnsCaseSort::Due),
                 limit: q.limit,
                 after: q.after,
             },
@@ -180,7 +154,6 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
     })
     .await
     .map_err(plain)?;
-    cases.sort_by(order);
 
     let link = |s: Show, sp: Option<Uuid>| {
         let mut out = format!("{BASE}?show={}", s.key());
@@ -303,11 +276,21 @@ fn totals_line(totals: &[ReturnsMoney], overdue: bool) -> String {
 fn money_card(cx: &Console, t: &Strings, money: &ReturnsSummary, space: Option<Uuid>) -> Html {
     let _ = cx;
     // A chosen space: its own totals; otherwise the household's.
-    let (totals, open, late) =
+    let (totals, open, late, without) =
         match space.and_then(|id| money.spaces.iter().find(|s| s.space_id == id)) {
-            Some(s) => (s.totals.clone(), s.open_cases, s.overdue_cases),
-            None if space.is_some() => (Vec::new(), 0, 0),
-            None => (money.totals.clone(), money.open_cases, money.overdue_cases),
+            Some(s) => (
+                s.totals.clone(),
+                s.open_cases,
+                s.overdue_cases,
+                s.cases_without_amount,
+            ),
+            None if space.is_some() => (Vec::new(), 0, 0, 0),
+            None => (
+                money.totals.clone(),
+                money.open_cases,
+                money.overdue_cases,
+                money.cases_without_amount,
+            ),
         };
     let waiting: Vec<ReturnsMoney> = totals
         .iter()
@@ -326,9 +309,11 @@ fn money_card(cx: &Console, t: &Strings, money: &ReturnsSummary, space: Option<U
                 p.big { (t.nothing_waiting) }
             } @else {
                 p.amount {
-                    @if waiting.is_empty() { (super::money(0, "EUR")) } @else { (totals_line(&waiting, false)) }
+                    @if !waiting.is_empty() { (totals_line(&waiting, false)) }
+                    @else if without > 0 { (t.amount_unknown) }
+                    @else { (super::money(0, "EUR")) }
                 }
-                p.muted { ((t.on_returns)(open)) }
+                p.muted { ((t.from_returns)(open - without, without)) }
                 @if late > 0 {
                     p.problem { ((t.late_money)(&totals_line(&late_money, true), late)) }
                 }
@@ -338,9 +323,6 @@ fn money_card(cx: &Console, t: &Strings, money: &ReturnsSummary, space: Option<U
                             ((t.to_drop_off)(money.to_drop_off))
                             @if money.drop_off_soon > 0 { " " ((t.drop_off_soon)(money.drop_off_soon)) }
                         }
-                    }
-                    @if money.cases_without_amount > 0 {
-                        p.muted { ((t.without_amount)(money.cases_without_amount)) }
                     }
                 }
             }

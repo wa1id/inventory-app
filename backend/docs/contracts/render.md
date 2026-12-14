@@ -175,9 +175,12 @@ prints one page's frame. Up to `MAX_PAGES` (20) pages.
    the crop-space size (refuse a side over 14 400 pt, `PageTooLarge`) and
    the text (pdfium text API, characters in pdfium's order, lines joined
    with `\n`, cut at 20 000 characters). A PDF needing a user password is
-   `Encrypted` (an owner-password-only PDF opens normally). Images: decode
-   the header with `image` (limits: 10 000 px a side, 50 megapixels),
-   apply EXIF orientation to the size, no text.
+   `Encrypted` (an owner-password-only PDF opens normally). Images: read
+   only the header with `image` in the server (limits: 10 000 px a side,
+   50 megapixels), apply EXIF orientation to the size, no text. Decoding
+   the pixels of a PNG or JPEG (previews, the label, suggestions) happens
+   in the worker process, like pdfium, so a crafted or huge picture runs
+   into the worker's memory limit and timeout, never the server's.
 2. **page_preview**: the whole page, white background, 8-bit RGB PNG, the
    longest side `max_px` clamped to 64..=2048 (`preview_size`).
    `pixels_per_point` is the scale used; preview pixel / scale = crop
@@ -253,8 +256,14 @@ process:
   exchange, then kills the child: `RenderError::Timeout`. A child that
   dies or answers garbage: `RenderError::Internal`. A child that cannot
   start or cannot load the library: `RendererUnavailable`.
-* At most `max_concurrent` (default **2**) children at once (semaphore);
-  waiting for a slot does not count towards the timeout.
+* At most `max_concurrent` (default **2**) children at once (semaphore).
+  Waiting for a slot does not count towards the timeout, but is bounded
+  by `queue_wait` (default **30 s**, `limits::QUEUE_WAIT`): after that the
+  call gives up with `RenderError::Busy` (503, "Many labels are being
+  prepared right now. Try again in a minute."), so a burst of uploads
+  cannot pile up requests (and their documents in memory) without end.
+* PNG and JPEG go through the same workers (`picture.rs` in the worker;
+  no pdfium needed, so they still work when the library is missing).
 * The framing (request and response encoding) is private to the crate
   (`protocol.rs`): both sides live in the same binary. Each direction is
   one frame: `u32` big-endian header length, a JSON header (at most
@@ -287,6 +296,7 @@ pub struct PdfiumConfig {
     pub timeout: Duration,          // limits::TIMEOUT = 20 s
     pub memory_limit_bytes: u64,    // limits::MEMORY_LIMIT_BYTES = 512 MiB
     pub max_concurrent: usize,      // limits::MAX_CONCURRENT = 2
+    pub queue_wait: Duration,       // limits::QUEUE_WAIT = 30 s
 }
 impl PdfiumConfig {
     pub fn new(library_path: PathBuf, worker: WorkerCommand) -> Self;
@@ -325,8 +335,8 @@ environment and uses the default path; those commands never render.
 
 `PdfiumRenderer::new` touches no files; a missing library is
 `RendererUnavailable` at first use (returns answers 503 "Label printing
-isn't set up on the server."; PNG and JPEG labels still work, they are
-decoded in-process), so `thuis serve` starts without pdfium in
+isn't set up on the server."; PNG and JPEG labels still work: the worker
+decodes them without pdfium), so `thuis serve` starts without pdfium in
 development. A relative `THUIS_PDFIUM_LIBRARY` stops `serve` with a
 message naming the variable. **Start-up check**: `thuis serve` runs
 `self_check` once in the background (`bins/thuis/src/render_check.rs`)
@@ -442,7 +452,7 @@ same coordinates).
 | `MAX_IMAGE_SIDE_PX` / `MAX_IMAGE_PIXELS` | 10 000 / 50 000 000 |
 | `MAX_TEXT_CHARS_PER_PAGE` | 20 000 |
 | `PREVIEW_MIN_PX` / `PREVIEW_MAX_PX` / `PREVIEW_DEFAULT_PX` | 64 / 2048 / 1200 |
-| `TIMEOUT` / `MEMORY_LIMIT_BYTES` / `MAX_CONCURRENT` | 20 s / 512 MiB / 2 |
+| `TIMEOUT` / `MEMORY_LIMIT_BYTES` / `MAX_CONCURRENT` / `QUEUE_WAIT` | 20 s / 512 MiB / 2 / 30 s |
 | `LABEL_DPI`, `LABEL_WIDTH_DOTS`, `LABEL_HEIGHT_DOTS` | 203, 812, 1218 |
 | `BYTES_PER_ROW`, `PACKED_LEN` | 102, 124 236 |
 | `FRAME_WIDTH_PT`, `FRAME_HEIGHT_PT` | 288, 432 |
@@ -457,7 +467,7 @@ same coordinates).
 
 `RenderError` is `#[non_exhaustive]`; `code()` gives a stable string.
 Returns maps them (it owns the HTTP layer; the render crate has no Thuis
-dependency):
+dependency), each with a `reason` (returns.md, "Reasons"):
 
 | Variant | HTTP | Problem code | Detail (plain words, shown to people) |
 |---|---|---|---|
@@ -470,7 +480,8 @@ dependency):
 | `NoSuchPage {..}` | 422 | `invalid` | "That page doesn't exist." |
 | `InvalidCrop(_)` | 422 | `invalid` | the variant's text (it names the rule) |
 | `Timeout {..}` | 503 | `unavailable` | "This file took too long to prepare. Try again." |
-| `RendererUnavailable(_)` | 503 | `unavailable` | "Label printing isn't set up on the server." |
+| `Busy` | 503 | `unavailable` | "Many labels are being prepared right now. Try again in a minute." |
+| `RendererUnavailable(_)` | 503 | `unavailable` | "This label can't be opened right now. Try a picture of it, or try again later." |
 | `Internal(_)` | 500 | `internal` | (generic; logged) |
 
 ## FakeRenderer (feature `testing`)

@@ -14,29 +14,42 @@ use thuis_render::RenderError;
 use crate::rules;
 
 /// The words people see for a rendering failure, with the status that goes
-/// with them.
+/// with them and a reason the apps translate (`returns.file_unreadable`).
 pub fn render_error(err: RenderError) -> Error {
     match err {
-        RenderError::UnsupportedType(_) => {
-            Error::UnsupportedMediaType("Use a PDF, PNG or JPEG file.".to_owned())
-        }
+        RenderError::UnsupportedType(_) => unsupported_type(),
         RenderError::Encrypted => Error::invalid(
             "This PDF is protected with a password. Save a copy without one and try again.",
-        ),
-        RenderError::Unreadable => Error::invalid("This file can't be opened. It may be damaged."),
+        )
+        .reason("returns.file_encrypted"),
+        RenderError::Unreadable => Error::invalid("This file can't be opened. It may be damaged.")
+            .reason("returns.file_unreadable"),
         RenderError::TooManyPages { pages, max } => Error::invalid(format!(
             "This PDF has {pages} pages; labels can have at most {max}."
-        )),
+        ))
+        .reason("returns.too_many_pages")
+        .param("pages", pages)
+        .param("max", max),
         RenderError::TooLarge { .. } => too_large(),
-        RenderError::PageTooLarge(_) => Error::invalid("This page or image is too large to print."),
+        RenderError::PageTooLarge(_) => Error::invalid("This page or image is too large to print.")
+            .reason("returns.page_too_large"),
         RenderError::NoSuchPage { .. } => no_such_page(),
-        RenderError::InvalidCrop(rule) => Error::invalid(rule),
+        RenderError::InvalidCrop(rule) => Error::invalid(rule).reason("returns.frame_invalid"),
         RenderError::Timeout { .. } => {
             Error::Unavailable("This file took too long to prepare. Try again.".to_owned())
+                .reason("returns.render_timeout")
         }
+        RenderError::Busy => Error::Unavailable(
+            "Many labels are being prepared right now. Try again in a minute.".to_owned(),
+        )
+        .reason("returns.render_busy"),
         RenderError::RendererUnavailable(why) => {
             tracing::warn!(%why, "the label renderer is not available");
-            Error::Unavailable("Label printing isn't set up on the server.".to_owned())
+            Error::Unavailable(
+                "This label can't be opened right now. Try a picture of it, or try again later."
+                    .to_owned(),
+            )
+            .reason("returns.render_unavailable")
         }
         other => Error::internal(format!("rendering: {other}")),
     }
@@ -45,34 +58,78 @@ pub fn render_error(err: RenderError) -> Error {
 /// 413 for a label file over 20 MB.
 pub fn too_large() -> Error {
     Error::PayloadTooLarge("This file is too large (at most 20 MB).".to_owned())
+        .reason("returns.file_too_large")
 }
 
 /// 415 for anything but PDF, PNG or JPEG.
 pub fn unsupported_type() -> Error {
     Error::UnsupportedMediaType("Use a PDF, PNG or JPEG file.".to_owned())
+        .reason("returns.file_type")
 }
 
 /// 422 for a page past the last one.
 pub fn no_such_page() -> Error {
-    Error::invalid("That page doesn't exist.")
+    Error::invalid("That page doesn't exist.").reason("returns.no_such_page")
 }
 
-/// The 409 the app recognises by its `type` and turns into "Print again?":
-/// a print of this case was made less than ten minutes ago.
-pub fn recently_printed(printed_at: DateTime<Utc>, now: DateTime<Utc>) -> Response {
+/// 422 for a field that breaks its rule: `detail` in English, `reason` and
+/// the field's name for the apps.
+pub fn invalid(reason: &'static str, field: &str, detail: impl Into<String>) -> Error {
+    Error::invalid(detail).reason(reason).param("field", field)
+}
+
+/// 422 for a number of days outside 1-365.
+pub fn days_out_of_range(field: &str) -> Error {
+    invalid(
+        "returns.days_out_of_range",
+        field,
+        format!("{field} must be 1 to 365 days"),
+    )
+    .param("min", 1)
+    .param("max", 365)
+}
+
+/// 422 for a field both given and listed in `clear`.
+pub fn both_set_and_cleared(field: &str) -> Error {
+    invalid(
+        "returns.set_and_cleared",
+        field,
+        format!("{field} is both set and cleared"),
+    )
+}
+
+/// The 409 the app recognises by its `type` (or `reason`
+/// `returns.recently_printed`) and turns into a question: the same label,
+/// framed the same way, went to the printer less than ten minutes ago.
+/// `status` is that print's (`printed`: "printed … Print it again?";
+/// otherwise it hasn't come out yet: "sent … Send it again?"); the params
+/// carry `minutes` and `status`.
+pub fn recently_printed(printed_at: DateTime<Utc>, status: &str, now: DateTime<Utc>) -> Response {
     let minutes = now.signed_duration_since(printed_at).num_minutes().max(0);
     let ago = match minutes {
         0 => "less than a minute ago".to_owned(),
         1 => "1 minute ago".to_owned(),
         n => format!("{n} minutes ago"),
     };
-    let problem = Problem {
-        kind: "/problems/recently-printed".to_owned(),
-        title: "Printed recently".to_owned(),
-        status: StatusCode::CONFLICT.as_u16(),
-        detail: format!("This label was printed {ago}. Print it again?"),
-        code: "conflict".to_owned(),
+    let detail = if status == "printed" {
+        format!("This label was printed {ago}. Print it again?")
+    } else {
+        format!("This label was sent to the printer {ago} and hasn't come out yet. Send it again?")
     };
+    let mut problem = Problem::new(
+        "/problems/recently-printed",
+        "Printed recently",
+        StatusCode::CONFLICT,
+        detail,
+        "conflict",
+    );
+    problem.reason = Some("returns.recently_printed".to_owned());
+    problem
+        .params
+        .insert("minutes".to_owned(), minutes.to_string());
+    problem
+        .params
+        .insert("status".to_owned(), status.to_owned());
     let mut response = (StatusCode::CONFLICT, axum::Json(problem)).into_response();
     response.headers_mut().insert(
         header::CONTENT_TYPE,
@@ -97,10 +154,16 @@ impl<S: Send + Sync> FromRequestParts<S> for IdempotencyKey {
             .map(str::trim)
             .filter(|v| !v.is_empty())
             .ok_or_else(|| {
-                Error::invalid("send an Idempotency-Key header, a new one for each print")
+                invalid(
+                    "returns.print_key",
+                    "Idempotency-Key",
+                    "send an Idempotency-Key header, a new one for each print",
+                )
             })?;
         if !rules::valid_print_key(value) {
-            return Err(Error::invalid(
+            return Err(invalid(
+                "returns.print_key",
+                "Idempotency-Key",
                 "the Idempotency-Key must be 1 to 100 visible ASCII characters",
             )
             .into());
@@ -167,12 +230,19 @@ mod tests {
             (
                 RenderError::RendererUnavailable("no pdfium".into()),
                 503,
-                "Label printing isn't set up on the server.",
+                "This label can't be opened right now. Try a picture of it, or try again later.",
+            ),
+            (
+                RenderError::Busy,
+                503,
+                "Many labels are being prepared right now. Try again in a minute.",
             ),
         ];
         for (err, status, detail) in cases {
             let problem = ApiError(render_error(err)).problem();
             assert_eq!((problem.status, problem.detail.as_str()), (status, detail));
+            let reason = problem.reason.expect("every refusal has a reason");
+            assert!(reason.starts_with("returns."), "{reason}");
         }
         let internal = ApiError(render_error(RenderError::Internal("boom".into()))).problem();
         assert_eq!(internal.status, 500);
@@ -181,7 +251,7 @@ mod tests {
     #[test]
     fn the_reprint_question_counts_minutes() {
         let now = Utc::now();
-        let response = recently_printed(now - chrono::Duration::seconds(200), now);
+        let response = recently_printed(now - chrono::Duration::seconds(200), "queued", now);
         assert_eq!(response.status(), StatusCode::CONFLICT);
         assert_eq!(
             response.headers()[header::CONTENT_TYPE],

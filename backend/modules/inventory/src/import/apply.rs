@@ -1,10 +1,15 @@
 //! `import::apply`: the one code path of all three imports. Per row: ids
 //! kept, the later `updated_at` wins, never overwrite a newer change here,
 //! a re-run changes nothing. One transaction (the caller's).
+//!
+//! A time later than now (a device whose clock ran ahead) is not believed:
+//! such a row is added with now as its times, and never overwrites or
+//! brings back a row that is already here, so a re-run cannot keep winning
+//! over newer edits made on the server.
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
 use serde_json::json;
 use thuis_kernel::access::Decision;
 use thuis_kernel::db::ScopedTx;
@@ -91,10 +96,19 @@ enum Plan {
     Skip(InventoryImportSkipReason),
 }
 
-fn plan(existing: &Existing, incoming: DateTime<Utc>) -> Plan {
+/// How far ahead of the server's clock a row's time may be and still be
+/// believed.
+const CLOCK_SKEW: Duration = Duration::minutes(5);
+
+fn plan(existing: &Existing, incoming: DateTime<Utc>, now: DateTime<Utc>) -> Plan {
+    let from_the_future = incoming > now + CLOCK_SKEW;
     match existing {
         Existing::None => Plan::Insert,
         Existing::Elsewhere => Plan::Skip(InventoryImportSkipReason::Elsewhere),
+        Existing::Live { .. } if from_the_future => Plan::Unchanged,
+        Existing::Deleted { .. } if from_the_future => {
+            Plan::Skip(InventoryImportSkipReason::Deleted)
+        }
         Existing::Live { updated_at } if incoming > *updated_at => Plan::Update,
         Existing::Live { .. } => Plan::Unchanged,
         Existing::Deleted { deleted_at } if incoming > *deleted_at => Plan::Restore,
@@ -104,12 +118,19 @@ fn plan(existing: &Existing, incoming: DateTime<Utc>) -> Plan {
 
 struct Run {
     space: Uuid,
+    /// The transaction's time: row times later than this are clamped.
+    now: DateTime<Utc>,
     created_by: Option<Uuid>,
     report: InventoryImportReport,
     skipped_total: usize,
 }
 
 impl Run {
+    /// A row's time as stored: never later than now.
+    fn at(&self, time: DateTime<Utc>) -> DateTime<Utc> {
+        time.min(self.now)
+    }
+
     fn skip(
         &mut self,
         entity: InventoryImportEntity,
@@ -177,6 +198,9 @@ pub async fn apply(
         )));
     }
     let space = bundle.space_id;
+    let now = sqlx::query_scalar!(r#"SELECT now() AS "now!""#)
+        .fetch_one(&mut **tx)
+        .await?;
     let space_live = sqlx::query_scalar!(
         r#"SELECT EXISTS (SELECT 1 FROM core.spaces WHERE id = $1 AND deleted_at IS NULL) AS "live!""#,
         space
@@ -191,6 +215,7 @@ pub async fn apply(
         .await?;
     let mut run = Run {
         space,
+        now,
         created_by: opts.created_by,
         report: InventoryImportReport {
             space_id: space,
@@ -330,7 +355,7 @@ async fn import_places(
             row.map(|r| (r.space_id, r.updated_at, r.deleted_at)),
             run.space,
         );
-        let mut plan = plan(&existing, p.updated_at);
+        let mut plan = plan(&existing, p.updated_at, run.now);
         match plan {
             Plan::Insert => {
                 let made = sqlx::query_scalar!(
@@ -338,7 +363,7 @@ async fn import_places(
                             (id, space_id, name, icon, color, search_doc, created_by, created_at, updated_at) \
                      VALUES ($1, $2, $3, $4, $5, $6, coalesce($7, core.current_user_id()), $8, $9) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
-                    id, run.space, name, icon, color, doc, run.created_by, p.created_at, p.updated_at,
+                    id, run.space, name, icon, color, doc, run.created_by, run.at(p.created_at), run.at(p.updated_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;
@@ -426,7 +451,7 @@ async fn import_containers(
             row.map(|r| (r.space_id, r.updated_at, r.deleted_at)),
             run.space,
         );
-        let mut plan = plan(&existing, c.updated_at);
+        let mut plan = plan(&existing, c.updated_at, run.now);
         match plan {
             Plan::Insert => {
                 let wanted = c.short_code.trim().to_uppercase();
@@ -444,7 +469,7 @@ async fn import_containers(
                      VALUES ($1, $2, $3, $4, $5, $6, $7, coalesce($8, core.current_user_id()), $9, $10) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
                     id, run.space, place, name, vt.as_str(), code, doc, run.created_by,
-                    c.created_at, c.updated_at,
+                    run.at(c.created_at), run.at(c.updated_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;
@@ -569,7 +594,7 @@ async fn import_tags(
             None => None,
         };
         let existing = Existing::of(row, run.space);
-        let mut plan = plan(&existing, t.created_at);
+        let mut plan = plan(&existing, t.created_at, run.now);
         // Tags are found by name, not referenced from outside: an id that is
         // taken elsewhere (or not a UUID) just gets a new one.
         let mut id = match (parsed, &existing) {
@@ -587,7 +612,7 @@ async fn import_tags(
                             (id, space_id, name, normalized_name, created_by, created_at, updated_at) \
                      VALUES (coalesce($1, uuidv7()), $2, $3, $4, coalesce($5, core.current_user_id()), $6, $6) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
-                    id, run.space, name, normalized, run.created_by, t.created_at,
+                    id, run.space, name, normalized, run.created_by, run.at(t.created_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;
@@ -600,7 +625,7 @@ async fn import_tags(
                                     (space_id, name, normalized_name, created_by, created_at, updated_at) \
                              VALUES ($1, $2, $3, coalesce($4, core.current_user_id()), $5, $5) \
                              RETURNING id",
-                            run.space, name, normalized, run.created_by, t.created_at,
+                            run.space, name, normalized, run.created_by, run.at(t.created_at),
                         )
                         .fetch_one(&mut **tx)
                         .await?,
@@ -692,7 +717,7 @@ async fn import_items(
             row.map(|r| (r.space_id, r.updated_at, r.deleted_at)),
             run.space,
         );
-        let mut plan = plan(&existing, i.updated_at);
+        let mut plan = plan(&existing, i.updated_at, run.now);
         match plan {
             Plan::Insert => {
                 let made = sqlx::query_scalar!(
@@ -702,7 +727,7 @@ async fn import_items(
                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, coalesce($9, core.current_user_id()), $10, $11) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
                     id, run.space, container, name, category, quantity, notes, doc,
-                    run.created_by, i.created_at, i.updated_at,
+                    run.created_by, run.at(i.created_at), run.at(i.updated_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;
@@ -857,7 +882,7 @@ async fn import_qr(
             row.map(|r| (r.space_id, r.updated_at, r.deleted_at)),
             run.space,
         );
-        let mut plan = plan(&existing, q.updated_at);
+        let mut plan = plan(&existing, q.updated_at, run.now);
         if plan == Plan::Update && same {
             plan = Plan::Unchanged;
         }
@@ -893,7 +918,7 @@ async fn import_qr(
                             (id, space_id, token, container_id, created_by, created_at, updated_at) \
                      VALUES ($1, $2, $3, $4, coalesce($5, core.current_user_id()), $6, $7) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
-                    id, run.space, token, container, run.created_by, q.created_at, q.updated_at,
+                    id, run.space, token, container, run.created_by, run.at(q.created_at), run.at(q.updated_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;
@@ -978,7 +1003,7 @@ async fn import_photos(
             row.map(|r| (r.space_id, r.updated_at, r.deleted_at)),
             run.space,
         );
-        let mut plan = plan(&existing, p.created_at);
+        let mut plan = plan(&existing, p.created_at, run.now);
         if plan == Plan::Update {
             // Photos do not change; only their bytes arrive later.
             plan = Plan::Unchanged;
@@ -1008,7 +1033,7 @@ async fn import_photos(
                      VALUES ($1, $2, $3, $4, $5, $6, $7, coalesce($8, core.current_user_id()), $9, $9) \
                      ON CONFLICT (id) DO NOTHING RETURNING id",
                     id, run.space, item, pos, positive(p.width), positive(p.height),
-                    p.byte_size.filter(|b| *b >= 0), run.created_by, p.created_at,
+                    p.byte_size.filter(|b| *b >= 0), run.created_by, run.at(p.created_at),
                 )
                 .fetch_optional(&mut **tx)
                 .await?;

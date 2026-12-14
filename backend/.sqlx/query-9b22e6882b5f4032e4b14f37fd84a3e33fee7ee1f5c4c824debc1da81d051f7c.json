@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE core.files SET original_name = $3 WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING id, space_id, original_name, mime, bytes, sha256, width, height, created_by, created_at, updated_at, version",
+  "query": "SELECT f.id, f.space_id, f.original_name, f.mime, f.bytes, f.sha256, f.width, f.height,\n                  f.owner_kind, k.read_permission AS \"read_permission?\",\n                  k.write_permission AS \"write_permission?\",\n                  f.created_by, f.created_at, f.updated_at, f.version\n           FROM core.files f\n           LEFT JOIN core.entity_kinds k ON k.kind = f.owner_kind\n           WHERE f.id = $1 AND f.deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,39 @@
       },
       {
         "ordinal": 8,
+        "name": "owner_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "owner_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "read_permission?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "read_permission"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "write_permission?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.entity_kinds",
+            "name": "write_permission"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
         "name": "created_by",
         "type_info": "Uuid",
         "origin": {
@@ -103,7 +136,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 12,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -114,7 +147,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 13,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -125,7 +158,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 14,
         "name": "version",
         "type_info": "Int4",
         "origin": {
@@ -138,9 +171,7 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
-        "Int4",
-        "Text"
+        "Uuid"
       ]
     },
     "nullable": [
@@ -153,10 +184,13 @@
       true,
       true,
       true,
+      true,
+      true,
+      true,
       false,
       false,
       false
     ]
   },
-  "hash": "abc6364453296ea10d06ec3c4dec915938265f0ac134999c72ae0ab59e2f3634"
+  "hash": "9b22e6882b5f4032e4b14f37fd84a3e33fee7ee1f5c4c824debc1da81d051f7c"
 }

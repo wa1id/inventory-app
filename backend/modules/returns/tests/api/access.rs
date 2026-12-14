@@ -868,3 +868,130 @@ async fn the_api_says_what_is_missing() {
         .await;
     assert_problem(&hidden, StatusCode::NOT_FOUND, "not_found");
 }
+
+/// A label file and a receipt belong to returns: through the files API
+/// (`/api/v1/files`) only people who may see returns in the space see
+/// them, and only people who may change returns rename or delete them.
+#[tokio::test]
+async fn return_files_follow_the_returns_permissions() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "owned").await;
+    let label_file = detail["label"]["file_id"].as_str().unwrap().to_owned();
+    // A receipt uploaded as a plain file, then given to the case.
+    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let case = case_id(&made);
+    let receipt = app
+        .upload(
+            &h.editor_token,
+            h.home,
+            Some("receipt.png"),
+            &samples::png(40, 60),
+        )
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let dropped = act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{case}/drop-off"),
+        1,
+        Some(json!({ "receipt_file_id": receipt })),
+    )
+    .await;
+    assert_eq!(dropped.status, StatusCode::OK, "{}", dropped.text());
+
+    // An editor of Home without returns permissions sees neither.
+    let listed = app
+        .get_as(
+            &format!("/api/v1/files?space_id={}&limit=200", h.home),
+            &h.plain_token,
+        )
+        .await;
+    assert_eq!(listed.status, StatusCode::OK, "{}", listed.text());
+    let ids: Vec<String> = listed.value()["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["id"].as_str().unwrap().to_owned())
+        .collect();
+    for file in [&label_file, &receipt] {
+        assert!(!ids.contains(file), "{file} listed: {ids:?}");
+        for path in [
+            format!("/api/v1/files/{file}"),
+            format!("/api/v1/files/{file}/content"),
+        ] {
+            let read = app.get_as(&path, &h.plain_token).await;
+            assert_eq!(
+                read.status,
+                StatusCode::NOT_FOUND,
+                "{path}: {}",
+                read.text()
+            );
+        }
+        let renamed = app
+            .send_if_match(
+                Method::PATCH,
+                &format!("/api/v1/files/{file}"),
+                &h.plain_token,
+                1,
+                Some(&json!({ "name": "mine.pdf" })),
+            )
+            .await;
+        assert_eq!(renamed.status, StatusCode::NOT_FOUND, "{}", renamed.text());
+        let deleted = app
+            .send_if_match(
+                Method::DELETE,
+                &format!("/api/v1/files/{file}"),
+                &h.plain_token,
+                1,
+                None,
+            )
+            .await;
+        assert_eq!(deleted.status, StatusCode::NOT_FOUND, "{}", deleted.text());
+    }
+
+    // Someone who may read returns but not change them: sees, can't delete.
+    let reader = app.db.user("Reader").await;
+    app.db
+        .add_member(h.home, reader.id, thuis_kernel::SpaceRole::Editor, None)
+        .await;
+    app.db.grant_permission(reader.id, "returns.read").await;
+    let reader_token = app.db.session(reader.id).await;
+    let file = app
+        .get_as(&format!("/api/v1/files/{label_file}"), &reader_token)
+        .await;
+    assert_eq!(file.status, StatusCode::OK, "{}", file.text());
+    assert_eq!(file.value()["owner_kind"], "returns.case");
+    let deleted = app
+        .send_if_match(
+            Method::DELETE,
+            &format!("/api/v1/files/{label_file}"),
+            &reader_token,
+            1,
+            None,
+        )
+        .await;
+    assert_eq!(deleted.status, StatusCode::FORBIDDEN, "{}", deleted.text());
+    // The receipt was adopted by the case when it was linked.
+    let file = app
+        .get_as(&format!("/api/v1/files/{receipt}"), &reader_token)
+        .await;
+    assert_eq!(file.value()["owner_kind"], "returns.case");
+    // An ordinary file stays everyone's in the space.
+    let plain_file = app
+        .upload(&h.editor_token, h.home, Some("notes.txt"), b"hello")
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let seen = app
+        .get_as(&format!("/api/v1/files/{plain_file}"), &h.plain_token)
+        .await;
+    assert_eq!(seen.status, StatusCode::OK, "{}", seen.text());
+    assert!(seen.value()["owner_kind"].is_null());
+}

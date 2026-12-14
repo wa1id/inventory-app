@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, case_id, kind, occurred_at, created_by, details FROM returns.timeline WHERE space_id = $1 AND case_id = $2 AND ($3::uuid IS NULL OR id > $3) ORDER BY id LIMIT $4",
+  "query": "SELECT t.id, t.case_id, t.kind, t.occurred_at, t.created_by, t.details,\n                  u.display_name AS \"actor_name?\"\n           FROM returns.timeline t\n           LEFT JOIN core.users u ON u.id = t.created_by AND u.id <> $5\n           WHERE t.space_id = $1 AND t.case_id = $2 AND ($3::uuid IS NULL OR t.id > $3)\n           ORDER BY t.id LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -68,6 +68,17 @@
             "name": "details"
           }
         }
+      },
+      {
+        "ordinal": 6,
+        "name": "actor_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.users",
+            "name": "display_name"
+          }
+        }
       }
     ],
     "parameters": {
@@ -75,7 +86,8 @@
         "Uuid",
         "Uuid",
         "Uuid",
-        "Int8"
+        "Int8",
+        "Uuid"
       ]
     },
     "nullable": [
@@ -84,8 +96,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "a70bcd1436fe3c141ea8b0dbafd728c5b3971d87636d654921409194d6824f5e"
+  "hash": "7722a4a63f8a59c7f94197cc104a3dd11ec7834f7504fceaee4f838cc7a90b45"
 }

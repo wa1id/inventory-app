@@ -182,6 +182,7 @@ pub async fn create(
         NewFile {
             space_id: item.space_id,
             name: file_name.as_deref(),
+            owner: Some(entity::ITEM),
         },
     )
     .await?;
@@ -415,6 +416,7 @@ pub async fn content_put(
                 NewFile {
                     space_id,
                     name: None,
+                    owner: Some(entity::ITEM),
                 },
             )
             .await?;
@@ -529,6 +531,7 @@ async fn set_thumbnail(
         NewFile {
             space_id,
             name: None,
+            owner: Some(entity::ITEM),
         },
     )
     .await?;

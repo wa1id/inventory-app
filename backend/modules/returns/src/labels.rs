@@ -40,7 +40,7 @@ use crate::model::{
     rotation,
 };
 use crate::rules;
-use crate::store::{self, LABEL, LabelRow, StoredPage};
+use crate::store::{self, CASE, LABEL, LabelRow, StoredPage, StoredSuggestion};
 use crate::{READ, WRITE};
 
 /// The renderer the module was built with.
@@ -56,6 +56,12 @@ const RENDERED_NAME: &str = "label.png";
 // Upload
 // ---------------------------------------------------------------------------
 
+/// The title of a return nothing else names, in the importer's language
+/// (it is stored as data, so it is written once, in their words).
+pub fn fallback_title(locale: &str) -> &'static str {
+    if locale == "en" { "Return" } else { "Retour" }
+}
+
 /// A label file as uploaded.
 #[derive(Debug, Clone)]
 pub struct LabelUpload {
@@ -70,7 +76,7 @@ impl LabelUpload {
     /// 413, 415 or 422 (empty) otherwise.
     pub fn new(bytes: Bytes, file_name: Option<String>) -> Result<(Self, MediaType)> {
         if bytes.is_empty() {
-            return Err(Error::invalid("The file is empty."));
+            return Err(Error::invalid("The file is empty.").reason("returns.file_empty"));
         }
         if bytes.len() > MAX_DOCUMENT_BYTES {
             return Err(errors::too_large());
@@ -91,7 +97,13 @@ pub(crate) fn file_name(headers: &HeaderMap) -> Result<Option<String>> {
         .get(name::FILENAME_HEADER)
         .map(|v| {
             v.to_str()
-                .map_err(|_| Error::invalid("X-File-Name must be percent-encoded"))
+                .map_err(|_| {
+                    errors::invalid(
+                        "returns.file_name_invalid",
+                        "X-File-Name",
+                        "X-File-Name must be percent-encoded",
+                    )
+                })
                 .and_then(name::decode_header)
         })
         .transpose()
@@ -111,7 +123,9 @@ pub(crate) async fn read_body(headers: &HeaderMap, body: Body) -> Result<Bytes> 
     let mut stream = body.into_data_stream();
     let mut out = BytesMut::new();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|_| Error::invalid("The upload was interrupted."))?;
+        let chunk = chunk.map_err(|_| {
+            Error::invalid("The upload was interrupted.").reason("returns.upload_interrupted")
+        })?;
         if out.len() + chunk.len() > MAX_DOCUMENT_BYTES {
             return Err(errors::too_large());
         }
@@ -139,7 +153,7 @@ async fn candidates(tx: &mut ScopedTx, space_id: Uuid) -> Result<Vec<Candidate>>
         "SELECT id, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation \
          FROM returns.templates \
          WHERE space_id = $1 AND deleted_at IS NULL \
-         ORDER BY last_used_at DESC NULLS LAST, created_at DESC, id DESC \
+         ORDER BY GREATEST(last_used_at, created_at) DESC, id DESC \
          LIMIT 200",
         space_id
     )
@@ -188,6 +202,23 @@ fn upright_for(size: thuis_render::Size) -> Rotation {
     }
 }
 
+/// Pages asked where their label is, from the first: a label file of more
+/// pages is instructions after the label, and each ask costs a worker.
+pub const SUGGESTED_PAGES: u32 = 4;
+
+/// How sure a suggestion is that the page holds the label: a page with a
+/// tracking number in its text beats one without, a drawn outline beats
+/// the printed area, which beats the whole page; then the earlier page.
+fn page_score(text: &str, reason: Option<ReturnsSuggestionReason>) -> (bool, u8) {
+    let tracking = extract_fields(text).tracking.is_some();
+    let found = match reason {
+        Some(ReturnsSuggestionReason::LabelOutline) => 2,
+        Some(ReturnsSuggestionReason::ContentBounds) => 1,
+        Some(ReturnsSuggestionReason::WholePage) | None => 0,
+    };
+    (tracking, found)
+}
+
 async fn prepare(
     renderer: &dyn Renderer,
     upload: &LabelUpload,
@@ -199,11 +230,24 @@ async fn prepare(
     let first = inspection
         .pages
         .first()
-        .ok_or_else(|| Error::invalid("This file can't be opened. It may be damaged."))?;
+        .ok_or_else(|| render_error(thuis_render::RenderError::Unreadable))?;
+
+    // Where the label is on each of the first pages: kept per page, so Fit
+    // snaps to it on whichever page the person picks.
+    let mut suggestions: Vec<Option<thuis_render::Suggestion>> = Vec::new();
+    for page in inspection.pages.iter().take(SUGGESTED_PAGES as usize) {
+        suggestions.push(
+            renderer
+                .suggest_crop(&doc, page.index)
+                .await
+                .map_err(render_error)?,
+        );
+    }
     let pages: Vec<StoredPage> = inspection
         .pages
         .iter()
-        .map(|p| StoredPage {
+        .enumerate()
+        .map(|(i, p)| StoredPage {
             index: p.index,
             width: p.size.width,
             height: p.size.height,
@@ -211,6 +255,10 @@ async fn prepare(
             source_width_px: p.source_pixels.map(|s| s.width),
             source_height_px: p.source_pixels.map(|s| s.height),
             signature: template::signature(p),
+            suggested: suggestions
+                .get(i)
+                .and_then(Option::as_ref)
+                .map(StoredSuggestion::of),
         })
         .collect();
 
@@ -243,15 +291,24 @@ async fn prepare(
         ));
         break;
     }
+    // Else the page that most looks like the label (not the instructions
+    // page that often comes first), framed where its label was found.
     let (crop, origin) = match chosen {
         Some(found) => found,
         None => {
-            let suggestion = renderer
-                .suggest_crop(&doc, first.index)
-                .await
-                .map_err(render_error)?;
-            match suggestion {
-                Some(s) => (
+            let best = inspection
+                .pages
+                .iter()
+                .zip(&suggestions)
+                .filter_map(|(page, s)| s.as_ref().map(|s| (page, s)))
+                .max_by_key(|(page, s)| {
+                    (
+                        page_score(&page.text, Some(s.reason.into())),
+                        std::cmp::Reverse(page.index),
+                    )
+                });
+            match best {
+                Some((_, s)) => (
                     s.crop,
                     Origin {
                         source: ReturnsCropSource::Suggested,
@@ -349,6 +406,7 @@ async fn insert_label(
         NewFile {
             space_id,
             name: upload.file_name.as_deref(),
+            owner: Some(CASE),
         },
     )
     .await?;
@@ -359,6 +417,7 @@ async fn insert_label(
         NewFile {
             space_id,
             name: Some(RENDERED_NAME),
+            owner: Some(CASE),
         },
     )
     .await?;
@@ -532,11 +591,8 @@ pub async fn import_case(
         .or_else(|| shop.as_ref().map(|s| s.name.clone()))
         .or_else(|| order_ref.clone())
         .or_else(|| stem(upload.file_name.as_deref()))
-        .unwrap_or_else(|| "Return".to_owned());
-    let drop_off_by = shop
-        .as_ref()
-        .and_then(|s| s.drop_off_days)
-        .and_then(|d| rules::add_days(today, d));
+        .unwrap_or_else(|| fallback_title(actor.locale()).to_owned());
+    let drop_off_by = cases::derived_drop_off(today, shop.as_ref().and_then(|s| s.drop_off_days));
 
     let case_id = sqlx::query_scalar!(
         "INSERT INTO returns.cases \
@@ -735,8 +791,21 @@ fn media_of(row: &LabelRow) -> Result<MediaType> {
     })
 }
 
+/// Whether `input` is the label's stored frame (to a thousandth of a
+/// point, what the forms carry).
+pub(crate) fn same_frame(row: &LabelRow, input: &ReturnsCropInput) -> bool {
+    let close = |a: f64, b: f64| (a - b).abs() < 0.001;
+    i64::from(input.page_index) == i64::from(row.crop_page_index)
+        && i64::from(input.rotation) == i64::from(row.crop_rotation)
+        && close(input.rect.x, row.crop_x)
+        && close(input.rect.y, row.crop_y)
+        && close(input.rect.width, row.crop_width)
+        && close(input.rect.height, row.crop_height)
+}
+
 /// Moves a label's frame (`returns.write`, editor, `If-Match` of the
-/// label): checks it, renders it, stores the new picture.
+/// label): checks it, renders it, stores the new picture. The frame it
+/// already has changes nothing (same version, no timeline entry).
 #[allow(clippy::too_many_arguments)]
 pub async fn set_crop(
     db: &ScopedDb,
@@ -751,6 +820,12 @@ pub async fn set_crop(
     let mut tx = db.begin().await?;
     let (row, _) = authorized(&mut tx, actor, label_id, WRITE, Access::Write).await?;
     store::check_version(version, row.version)?;
+    // The same frame again (Next without moving anything): nothing changes,
+    // so a template-placed label stays the template's.
+    if same_frame(&row, &input) {
+        tx.commit().await?;
+        return row.into_label();
+    }
     let (_, bytes) = store::read_file(&mut tx, store, row.file_id, MAX_DOCUMENT_BYTES).await?;
     tx.commit().await?;
 
@@ -775,6 +850,7 @@ pub async fn set_crop(
         NewFile {
             space_id: row.space_id,
             name: Some(RENDERED_NAME),
+            owner: Some(CASE),
         },
     )
     .await?;
@@ -872,9 +948,13 @@ pub async fn page_preview(
 ) -> Result<Option<PagePicture>> {
     let max_px = max_px.unwrap_or(PREVIEW_DEFAULT_PX);
     if !(PREVIEW_MIN_PX..=PREVIEW_MAX_PX).contains(&max_px) {
-        return Err(Error::invalid(format!(
-            "max_px must be {PREVIEW_MIN_PX} to {PREVIEW_MAX_PX}"
-        )));
+        return Err(errors::invalid(
+            "returns.preview_size",
+            "max_px",
+            format!("max_px must be {PREVIEW_MIN_PX} to {PREVIEW_MAX_PX}"),
+        )
+        .param("min", PREVIEW_MIN_PX)
+        .param("max", PREVIEW_MAX_PX));
     }
     let mut tx = db.begin().await?;
     let (row, _) = authorized(&mut tx, actor, label_id, READ, Access::Read).await?;
@@ -945,6 +1025,7 @@ pub(crate) async fn rendered_png(
                 NewFile {
                     space_id: row.space_id,
                     name: Some(RENDERED_NAME),
+                    owner: Some(CASE),
                 },
             )
             .await?;

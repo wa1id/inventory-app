@@ -34,8 +34,14 @@ pub const TIMEOUT: Duration = Duration::from_secs(20);
 /// Address-space limit of a pdfium child process.
 pub const MEMORY_LIMIT_BYTES: u64 = 512 * 1024 * 1024;
 
-/// pdfium child processes at once; further calls wait.
+/// Worker processes at once (PDFs and image previews and labels alike);
+/// further calls wait, at most [`QUEUE_WAIT`].
 pub const MAX_CONCURRENT: usize = 2;
+
+/// How long a render waits for a free worker slot before it is refused as
+/// busy (503, "try again"): a burst of uploads queues briefly instead of
+/// piling up requests that each hold their upload in memory.
+pub const QUEUE_WAIT: Duration = Duration::from_secs(30);
 
 /// Printer resolution, dots per inch (Zebra GK420d).
 pub const LABEL_DPI: u32 = 203;

@@ -17,12 +17,11 @@ pub struct Strings {
 
     // Money waiting.
     pub money_waiting: &'static str,
-    pub on_returns: fn(i64) -> String,
+    pub from_returns: fn(i64, i64) -> String,
     pub nothing_waiting: &'static str,
     pub late_money: fn(&str, i64) -> String,
     pub to_drop_off: fn(i64) -> String,
     pub drop_off_soon: fn(i64) -> String,
-    pub without_amount: fn(i64) -> String,
 
     // The list.
     pub show_label: &'static str,
@@ -89,10 +88,14 @@ pub struct Strings {
     pub print_again: &'static str,
     pub print_again_title: &'static str,
     pub printed_minutes_ago: fn(i64) -> String,
+    pub send_again: &'static str,
+    pub send_again_title: &'static str,
+    pub sent_minutes_ago: fn(i64) -> String,
     pub printer_off: &'static str,
     pub computer_off: &'static str,
     pub printer_not_set_up: &'static str,
     pub printer_waits_hint: &'static str,
+    pub printer_set_up_first: &'static str,
     pub no_print_permission: &'static str,
     pub closed_no_print: &'static str,
     pub last_print: &'static str,
@@ -211,8 +214,8 @@ pub struct Strings {
     pub remember_hint: fn(&str) -> String,
     pub remember_needs_shop: &'static str,
     pub remembered_for: fn(&str) -> String,
+    pub replace_for: fn(&str) -> String,
     pub next: &'static str,
-    pub position_name: fn(&str) -> String,
 
     // Shops and positions.
     pub shops_title: &'static str,
@@ -298,7 +301,21 @@ pub static EN: Strings = Strings {
     tab_shops: "Shops and positions",
 
     money_waiting: "Money waiting",
-    on_returns: |n| format!("on {}", plural(n, "open return", "open returns")),
+    from_returns: |with, without| match (with, without) {
+        (with, 0) => format!("from {}", plural(with, "return", "returns")),
+        (0, without) => {
+            if without == 1 {
+                "1 return has no amount yet".to_owned()
+            } else {
+                format!("{without} returns have no amount yet")
+            }
+        }
+        (with, without) => format!(
+            "from {} · {without} more {} no amount yet",
+            plural(with, "return", "returns"),
+            if without == 1 { "has" } else { "have" }
+        ),
+    },
     nothing_waiting: "Nothing is waiting.",
     late_money: |amount, n| {
         if n == 1 {
@@ -313,13 +330,6 @@ pub static EN: Strings = Strings {
             "1 of them must go within two days.".to_owned()
         } else {
             format!("{n} of them must go within two days.")
-        }
-    },
-    without_amount: |n| {
-        if n == 1 {
-            "1 return has no amount yet.".to_owned()
-        } else {
-            format!("{n} returns have no amount yet.")
         }
     },
 
@@ -348,7 +358,7 @@ pub static EN: Strings = Strings {
     no_shop: "No shop yet",
 
     add_return: "Add a return",
-    add_return_text: "Drop a return label anywhere on this page, or choose the file. A PDF, PNG or JPEG.",
+    add_return_text: "Drop the return label anywhere on this page, or choose it.",
     drop_here: "Drop the label here",
     for_space: "For",
     label_file: "Label file",
@@ -383,7 +393,7 @@ pub static EN: Strings = Strings {
     label_heading: "Label",
     label_alt: "The label exactly as it prints",
     no_label: "No label yet",
-    no_label_hint: "Add the label file the shop sent: a PDF, PNG or JPEG.",
+    no_label_hint: "Add the label the shop sent.",
     add_label_file: "Add a label file",
     change_position: "Change position",
     print: "Print",
@@ -394,10 +404,22 @@ pub static EN: Strings = Strings {
         1 => "This label was printed 1 minute ago. Print it again?".to_owned(),
         n => format!("This label was printed {n} minutes ago. Print it again?"),
     },
+    send_again: "Send again",
+    send_again_title: "Send it again?",
+    sent_minutes_ago: |n| {
+        match n {
+        0 => "This label was sent to the printer less than a minute ago and hasn't come out yet. Send it again?".to_owned(),
+        1 => "This label was sent to the printer 1 minute ago and hasn't come out yet. Send it again?".to_owned(),
+        n => format!(
+            "This label was sent to the printer {n} minutes ago and hasn't come out yet. Send it again?"
+        ),
+    }
+    },
     printer_off: "The printer is off",
     computer_off: "The print computer is off",
     printer_not_set_up: "No printer set up yet",
     printer_waits_hint: "The label stays on this return. Print it when the printer is back.",
+    printer_set_up_first: "Set up the printer first.",
     no_print_permission: "You can't print labels.",
     closed_no_print: "This return is closed, so its label isn't printed any more.",
     last_print: "Last print",
@@ -406,7 +428,7 @@ pub static EN: Strings = Strings {
     print_sent: "Printing",
     print_printed: "Printed",
     print_failed: "Didn't print",
-    print_expired: "Didn't print: the printer didn't take it in time",
+    print_expired: "Didn't print: the printer was off.",
     print_cancelled: "Cancelled",
     warn_smaller: |p| {
         format!(
@@ -527,11 +549,11 @@ pub static EN: Strings = Strings {
     scale_smaller: "Smaller than actual size. The barcode may not scan.",
     scale_blurry: "Low resolution: the label may print blurry.",
     remember_for: |shop| format!("Remember this position for {shop}"),
+    replace_for: |shop| format!("Replace the saved position for {shop}"),
     remember_hint: |shop| format!("The next label from {shop} opens here."),
     remember_needs_shop: "Add the shop to this return to remember the position for its next label.",
-    remembered_for: |shop| format!("This position is remembered for {shop}."),
+    remembered_for: |shop| format!("{shop} has a saved position for labels like this one."),
     next: "Next",
-    position_name: |shop| format!("{shop} label"),
 
     shops_title: "Shops and positions",
     shops_lead: "How long each shop takes to pay back, and the label positions Thuis remembers.",
@@ -543,7 +565,7 @@ pub static EN: Strings = Strings {
     days_suffix: "days",
     usual_days: |days| format!("Empty: the usual {days} days."),
     no_drop_off_limit: "Empty: no drop-off day.",
-    shops_hint: "Days count from the day the return was asked for. A change moves the due day of open returns too.",
+    shops_hint: "Days count from the day the return was asked for. A change moves the due days of open returns too, unless a return has its own.",
     no_shops: "No shops yet",
     no_shops_hint: "A shop is added when a return names it.",
     positions_heading: "Saved positions",
@@ -627,8 +649,12 @@ mod tests {
 
     #[test]
     fn words_with_numbers() {
-        assert_eq!((EN.on_returns)(1), "on 1 open return");
-        assert_eq!((EN.on_returns)(3), "on 3 open returns");
+        assert_eq!((EN.from_returns)(1, 0), "from 1 return");
+        assert_eq!(
+            (EN.from_returns)(2, 3),
+            "from 2 returns · 3 more have no amount yet"
+        );
+        assert_eq!((EN.from_returns)(0, 1), "1 return has no amount yet");
         assert_eq!((EN.days_late)(1), "Refund 1 day late");
         assert_eq!((EN.used_times)(2), "twice");
         assert_eq!(

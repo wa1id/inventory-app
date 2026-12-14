@@ -81,6 +81,36 @@ unit test next to `manifest_follows_permissions`). Default method, so no
 other module changes. No other builder edits `crates/kernel` or
 `crates/api`, except the console words file below.
 
+## Kernel changes after the review (Phase 2 and 3 follow-up)
+
+* **Reasons on problems.** A refusal can carry a machine-readable reason
+  next to its English `detail`: `Error::invalid("..").reason("returns.closed")
+  .param("max", 80)` (`thuis_kernel::Error::Reasoned`). Problem documents
+  gain two optional members:
+
+  ```json
+  {"type": "/problems/invalid", "title": "Invalid request", "status": 422,
+   "detail": "title must be at most 120 characters", "code": "invalid",
+   "reason": "returns.too_long", "params": {"field": "title", "max": "120"}}
+  ```
+
+  `reason` is `<module>.<words>`; `params` values are strings (numbers as
+  digits). The apps show their own nl/en sentence for a reason they
+  know and fall back to `detail` for one they don't. `code` and the
+  status are unchanged, so older apps keep working. The returns, recognize
+  and inventory reasons are listed in their contracts.
+* **Who may see a file.** `core.files.owner_kind` (migration 1401) names
+  the entity kind a file belongs to (`"returns.case"`, `"inventory.item"`,
+  or NULL for a plain upload); it is set once and never changes. The
+  platform files API (`GET/PATCH/DELETE /api/v1/files..`) checks the owner
+  kind's module permission (`returns.read` to see a return's label or
+  receipt, `returns.write` to rename or delete it; `inventory.*` likewise)
+  on top of space access, and lists only files the person may see. A
+  file without an owner kind is checked on space access only. `File`
+  gains `owner_kind: string|null`. Modules pass `NewFile.owner`, and
+  `files::adopt` sets the kind on a plain upload a module takes over (a
+  drop-off receipt).
+
 ## Event types (SSE and subscriptions)
 
 Every event is emitted with `events::emit` inside the writing transaction,
@@ -127,11 +157,24 @@ kind below.
 | `printing.job_failed` | kernel (exists) | the agent reported failure | none | The label didn't print / Check the printer and try again. | Label niet afgedrukt / Kijk de printer na en probeer opnieuw. |
 | `returns.drop_off_due` | returns | 09:00, the day before `drop_off_by` | `[display]` | Drop off by tomorrow / `%1$@` | Morgen afgeven / `%1$@` |
 | `returns.refund_due` | returns | 09:00, the day before `refund_due_on` | `[display]` | Refund due tomorrow / `%1$@` | Terugbetaling morgen verwacht / `%1$@` |
-| `returns.refund_overdue` | returns | 09:00, the day after `refund_due_on`, then every 7 days | `[display, days_late]` | Refund overdue / `%1$@` · `%2$@` days late | Terugbetaling te laat / `%1$@` · `%2$@` dagen te laat |
+| `returns.refund_due_yesterday` | returns | 09:00, the day after `refund_due_on` (the first overdue reminder) | `[display]` | Refund overdue / `%1$@` · due yesterday | Terugbetaling te laat / `%1$@` · gisteren verwacht |
+| `returns.refund_overdue` | returns | 09:00, 8, 15, 22, .. days after `refund_due_on` (every 7 days after the first) | `[display, days_late]` | Refund overdue / `%1$@` · `%2$@` days late | Terugbetaling te laat / `%1$@` · `%2$@` dagen te laat |
 
-`display` is `"<case title> · <shop name>"`, or the title alone when the
-shop is unknown (the server builds it; no words in it). `days_late` is
-digits. `data` is `{"case_id", "space_id"}` for every returns kind; the
+`display` is `"<case title> · <shop name>"`; the title alone when the
+shop is unknown; and when the title is the shop's name (an imported
+label is titled after its shop), `"<title> · <order number>"`, or the
+title alone without one, never "Zalando · Zalando" (the server builds
+it; no words in it). `days_late` is digits, at least 8 (one day late is
+`returns.refund_due_yesterday`, so no "1 days late"). The day-after
+reminder used to be `returns.refund_overdue` with `days_late` 1: an app
+without the `returns.refund_due_yesterday` strings shows the server's
+English fallback for it.
+
+**Who gets a reminder.** A case in a personal space: the space's owner.
+A case in a shared space: the person handling it (`owner_id`) and the
+person who added it (`created_by`), when they are active, may read
+returns there (`returns.read`) and are still members with an unexpired
+membership, or are the admin. Not every member of the space. `data` is `{"case_id", "space_id"}` for every returns kind; the
 printing kinds carry `{"job_id", "space_id"}` and the app finds the case
 through `GET /api/v1/returns/prints?print_job_id=<job_id>` (the print
 carries `case_id`); the case's `last_print` and `GET
