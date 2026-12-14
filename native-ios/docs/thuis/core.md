@@ -20,8 +20,8 @@ Everything the other areas stand on, the shell they live in, and the rename. Mer
 
 ## First work, in this order
 
-1. The signing check of the shared Keychain group (release.md, "Signing"), once the user has
-   answered the App ID question. Its outcome decides whether the session store can rely on the
+1. The signing check of the shared Keychain group (release.md, "Signing"); the user chose
+   automatic signing to create the extension's App ID. Its outcome decides whether the session store can rely on the
    shared group in TestFlight builds.
 2. The shared dev server, the tunnel and the people for each builder (dev-loop.md), and
    `mint-session.sh` checked against it. Tell the other areas the ports and their person.
@@ -87,7 +87,7 @@ Server-driven: `GET /me` lists `modules` (`key`, `title`, `icon` an SF Symbol, `
    "Returns"/"Retouren"): `/me`'s `title` follows the account's language setting, not the
    phone's, and would mix languages. Unknown keys are left out. No modules: Home only.
 
-The Inventory tab holds today's whole app: its tabs (Home, Spaces -> Places, Add, Scan, Drop
+The Inventory tab holds today's whole app: its tabs (Home, Spaces -> Locations, Add, Scan, Drop
 zone with its badge) become the Inventory tab's own navigation (inventory decides how), Add and
 Quick Snap move to the Inventory tab's toolbar and its `bottomAccessory()`, and the Quick Snap
 Home Screen shortcut stays (core hands it to `handleQuickAction`). Core owns the outer `TabView`;

@@ -50,8 +50,9 @@ So, before any area relies on the shared group:
 
 1. Fill both entitlement files (the app: its own group, then the shared one; ThuisShare: the
    shared one). Run `scripts/release/archive-and-upload.sh --archive-only` on the skeleton plus
-   that change (this needs the extension's App ID, the user's answer to the signing question;
-   until then do not run it, since `-allowProvisioningUpdates` would create it).
+   that change. The user decided that automatic signing creates the extension's App ID
+   (`-allowProvisioningUpdates` may register `com.wystudio.inventory.share` with Keychain
+   Sharing and its profiles). `--archive-only` never uploads.
 2. Read `codesign -d --entitlements - --xml` of the exported app **and** of
    `PlugIns/ThuisShare.appex`. Both groups present in the right order: done, keep the flow.
 3. Missing: sign the archive itself so the export keeps its entitlements. Either archive with
@@ -65,9 +66,9 @@ So, before any area relies on the shared group:
    both; it fails the upload otherwise.
 
 The extension's App ID `com.wystudio.inventory.share` must exist in the developer account with the
-Keychain Sharing capability (no App Group, no push). Automatic signing creates it when the Mac's
-Xcode account may; otherwise it is made in the portal first (question for the user). The archive
-needs a distribution profile for both bundle ids.
+Keychain Sharing capability (no App Group, no push). Decided: automatic signing creates it (the
+Mac's Xcode account must be allowed to; if it is not, stop and report, do not work around it).
+The archive needs a distribution profile for both bundle ids.
 
 ## Cut-over (the order of things on the day)
 

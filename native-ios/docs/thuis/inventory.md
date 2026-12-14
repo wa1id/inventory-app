@@ -60,9 +60,10 @@ live composition root provides once signed in, and keeps the protocol so screens
   "Edits"), apply the returned row to the cache at once, then trigger a sync. Offline: refused
   with the offline text, except item creates, which become drafts.
 - **Words.** The server's "places" are build 18's "spaces" (rooms); "space" now means a Thuis
-  space (personal or shared). In the UI, rooms become **Places** ("Spaces" tab -> "Places",
-  Dutch "Plekken"); `SpacesRepository` may keep its name in code. (Question for the user; this is
-  the default.)
+  space (personal or shared). In the UI, rooms become **Locations**, Dutch **Locaties** (decided
+  by the user): the "Spaces" tab becomes "Locations", "Add space" becomes "Add location", every
+  English and Dutch string that means a room (including Dutch "opbergplek(ken)") says
+  location(s) / locatie(s). `SpacesRepository` may keep its name in code; the API keeps "place".
 - **Moves between spaces**: `inventory_{item,container,place}_move` with the target; only spaces
   where `me.mayWrite("inventory.write", in:)` holds are offered, and only when the source allows
   it too.
@@ -145,7 +146,7 @@ paired).
 New copy in `native/inventory.ts` (group `inventory`): import offer and report, drafts ("Waiting
 for internet", "This item may have been added already", the sign-out count), offline refusals,
 412 "changed on another device", the refusals table above, sync and recognition problem texts.
-Renamed copy for Places in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
+Renamed copy for Locations (Locaties) in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
 `src/i18n/strings.ts` is the React Native app's: where a build 18 string must change for Thuis,
 override it in a native file (the generator merges native over strings.ts) rather than editing
 `strings.ts`.
