@@ -112,7 +112,7 @@ struct LabelPreviewStep: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.labelProminent)
                 .controlSize(.large)
                 .disabled(flow.printing == .sending)
                 .accessibilityIdentifier("label-print")
@@ -125,7 +125,7 @@ struct LabelPreviewStep: View {
                 }
             }
             if isSent || !flow.offersPrint {
-                doneButton.buttonStyle(.borderedProminent)
+                doneButton.buttonStyle(.labelProminent)
             } else {
                 doneButton.buttonStyle(.bordered)
             }

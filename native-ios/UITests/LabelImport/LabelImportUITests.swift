@@ -74,7 +74,8 @@ final class LabelImportUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(element("label-source-files").waitForExistence(timeout: 30))
         XCTAssertTrue(element("label-source-photos").exists)
-        XCTAssertTrue(element("label-source-paste").exists)
+        // The system draws PasteButton itself, a moment later and not always with its identifier.
+        XCTAssertTrue(element("label-source-paste").waitForExistence(timeout: 10) || app.buttons["Paste"].waitForExistence(timeout: 5))
         attachScreenshot("sources")
     }
 

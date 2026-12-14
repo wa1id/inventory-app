@@ -66,7 +66,9 @@ struct ReleaseBundleTests {
             == "Thuis can use a photo from your library: a picture of an item or a return label.")
         for absent in [
             "NSMicrophoneUsageDescription", "NSFaceIDUsageDescription", "NSPhotoLibraryAddUsageDescription",
-            "UIBackgroundModes", "UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace",
+            // LSSupportsOpeningDocumentsInPlace is NO from build 19 on (release.md, "Document
+            // types"; LabelImportHostedTests checks it).
+            "UIBackgroundModes", "UIFileSharingEnabled",
             "UIDesignRequiresCompatibility", "NSUserActivityTypes", "UILaunchStoryboardName",
         ] {
             #expect(info[absent] == nil, "\(absent)")

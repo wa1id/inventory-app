@@ -38,8 +38,6 @@ struct ShareRootView: View {
                     }
                 }
             }
-            .navigationTitle(model.state == .importing ? "" : L10n.Thuis.appName)
-            .navigationBarTitleDisplayMode(.inline)
         }
         .task { await model.start() }
         .accessibilityIdentifier("share-root")
@@ -60,7 +58,7 @@ struct ShareRootView: View {
                         .accessibilityIdentifier("share-message")
                     if retry {
                         Button(L10n.Common.tryAgain) { Task { await model.start() } }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.labelProminent)
                     }
                     Button(L10n.Common.close, action: close)
                         .buttonStyle(.bordered)
@@ -70,5 +68,7 @@ struct ShareRootView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .navigationTitle(L10n.Thuis.appName)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

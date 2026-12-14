@@ -20,7 +20,7 @@ struct LabelEditorView: View {
         case .failed(let text):
             LabelProblemView(text: text, systemImage: "exclamationmark.triangle") {
                 Button(L10n.Common.tryAgain) { Task { await model.load() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.labelProminent)
                     .accessibilityIdentifier("label-editor-retry")
             }
         case .ready:
@@ -40,6 +40,8 @@ struct LabelEditorView: View {
                 ScrollView {
                     LabelEditorControls(model: model, notice: notice)
                         .padding(16)
+                        .frame(maxWidth: 640)
+                        .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(width: sideBySide ? min(max(proxy.size.width * 0.4, 300), 420) : nil)
@@ -294,5 +296,25 @@ struct LabelProblemView<Actions: View>: View {
             .padding(28)
             .frame(maxWidth: 520)
     }
+}
+
+/// `.borderedProminent` with its words in the background colour: the app's tint is near black in
+/// light mode and near white in dark mode, where the stock white words would not read.
+public struct LabelProminentButtonStyle: PrimitiveButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .foregroundStyle(Color(.systemBackground))
+                .tint(Color(.systemBackground))
+        }
+        .buttonStyle(.borderedProminent)
+    }
+}
+
+public extension PrimitiveButtonStyle where Self == LabelProminentButtonStyle {
+    /// See ``LabelProminentButtonStyle``.
+    static var labelProminent: LabelProminentButtonStyle { LabelProminentButtonStyle() }
 }
 #endif

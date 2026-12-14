@@ -47,7 +47,7 @@ public struct LabelImportFlow: View {
         case .noSpace:
             LabelProblemView(text: L10n.LabelEditor.Space.none, systemImage: "lock") {
                 Button(L10n.Common.close) { finished(flow.finish()) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.labelProminent)
             }
         case .failed(let text, let isFileProblem):
             LabelProblemView(text: text, systemImage: isFileProblem ? "doc.badge.ellipsis" : "wifi.exclamationmark") {
@@ -57,12 +57,12 @@ public struct LabelImportFlow: View {
                             _ = flow.finish()
                             chooseAnother()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.labelProminent)
                         .accessibilityIdentifier("label-choose-another")
                     }
                 } else {
                     Button(L10n.Common.tryAgain) { Task { await flow.retry() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.labelProminent)
                         .accessibilityIdentifier("label-retry")
                 }
             }
