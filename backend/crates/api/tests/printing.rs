@@ -812,6 +812,41 @@ async fn cancelled_jobs_never_print() {
     assert_eq!(late.value()["reason"], "printing.not_cancellable");
     assert_eq!(late.value()["params"]["status"], "sent");
 
+    // Still queued but past its two minutes (the sweep has not marked it
+    // yet): the refusal says expired, not that it went to the printer. (A
+    // job the agent takes between the read and the UPDATE is read again,
+    // so it says sent; that race is not reproducible here.)
+    let stale = job_id(&create(app, &h.alice_token, Some("c3"), &test_label(h.home)).await);
+    // The request guard keeps the times fixed; this connection skips it.
+    let mut conn = app.db.superuser_connection().await;
+    sqlx::query("SET session_replication_role = replica")
+        .execute(&mut conn)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE printing.print_jobs SET created_at = created_at - interval '3 minutes', \
+         expires_at = expires_at - interval '3 minutes' WHERE id = $1",
+    )
+    .bind(stale)
+    .execute(&mut conn)
+    .await
+    .unwrap();
+    drop(conn);
+    let expired = post(
+        app,
+        &format!("/api/v1/printing/jobs/{stale}/cancel"),
+        &h.alice_token,
+        None,
+    )
+    .await;
+    assert_code(&expired, StatusCode::CONFLICT, "conflict");
+    assert_eq!(
+        expired.value()["params"]["status"],
+        "expired",
+        "{}",
+        expired.text()
+    );
+
     // A failed print keeps the agent's reason, for the console.
     let failed = post(
         app,

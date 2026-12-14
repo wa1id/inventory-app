@@ -103,8 +103,9 @@ other module changes. No other builder edits `crates/kernel` or
   `printing.no_printer` (409, no printer was ever set up),
   `printing.key_reused` (422: the same `Idempotency-Key` for a different
   print; 409: for a print the person can no longer see) and
-  `printing.not_cancellable` (409 on cancel, `params.status` the job's:
-  `sent`, `printed`, `failed`, `expired` or `cancelled`).
+  `printing.not_cancellable` (409 on cancel, `params.status` where the job
+  is at that moment: `sent`, `printed`, `failed`, `expired` or
+  `cancelled`; a job still queued past its two minutes says `expired`).
 * **Who may see a file.** `core.files.owner_kind` (migration 1401) names
   the entity kind a file belongs to (`"returns.case"`, `"inventory.item"`,
   or NULL for a plain upload); it is set once and never changes. The

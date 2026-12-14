@@ -890,6 +890,8 @@ async fn only_an_upload_made_for_it_becomes_a_receipt() {
             "{}",
             r.text()
         );
+        // PUT /receipt sends `file_id`; the app marks that field.
+        assert_eq!(r.value()["params"]["field"], "file_id", "{}", r.text());
     };
 
     // Erin (no returns permissions) shares a warranty in Home; Partner

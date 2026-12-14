@@ -162,6 +162,15 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
             None => break,
         }
     }
+    // With sort=due a case that changed between two pages can come back at
+    // its new place: keep only its last copy, the newest.
+    let mut seen = std::collections::HashSet::new();
+    let mut cases: Vec<_> = cases
+        .into_iter()
+        .rev()
+        .filter(|c| seen.insert(c.id))
+        .collect();
+    cases.reverse();
 
     let link = |s: Show, sp: Option<Uuid>| {
         let mut out = format!("{BASE}?show={}", s.key());

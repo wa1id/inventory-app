@@ -718,8 +718,8 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.owner_invalid`, `returns.personal_owner`, `returns.owner_admin_only` | 422 | `field` | `owner_id` rules |
 | `returns.not_dropped_off`, `returns.not_refunded` | 422 | `field` | correcting a day the case does not have |
 | `returns.list_restart` | 422 | `field` (`after`) | `GET /cases` with an `after` that is not a `next_after` of that `sort`: load the first page again |
-| `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` | the receipt file |
-| `returns.receipt_in_use` | 422 | `field` | the receipt is not a new upload of the person's own (another member's file, a label file, a file linked to something, another case's receipt) |
+| `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` (`file_id` on `PUT /receipt`, `receipt_file_id` on drop-off) | the receipt file |
+| `returns.receipt_in_use` | 422 | `field` (as above) | the receipt is not a new upload of the person's own (another member's file, a label file, a file linked to something, another case's receipt) |
 | `returns.shop_exists` | 409 | | a shop of that name in the space |
 | `returns.shop_changed` | 409 | | a shop of that name appeared and went again while it was being made: try again |
 | `returns.template_needs_shop` | 422 | `field` | `replace_shop_positions` without a shop |

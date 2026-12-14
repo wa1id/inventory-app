@@ -455,13 +455,20 @@ pub async fn cancel(db: &ScopedDb, actor: &Actor, id: Uuid) -> Result<PrintJob> 
     .fetch_optional(&mut *tx)
     .await?;
     let Some(row) = updated else {
-        return Err(Error::conflict(match job.status {
+        // Say where the job is now, not where it was when read above: the
+        // agent may have taken it in between (READ COMMITTED sees that, and
+        // by_id calls a queued job past its two minutes expired).
+        let status = match by_id(&mut tx, id).await? {
+            Some(now) => now.into_job()?.status,
+            None => job.status,
+        };
+        return Err(Error::conflict(match status {
             JobStatus::Expired => "this label was not printed in time and will not print",
             JobStatus::Cancelled => "this label was already cancelled",
             _ => "this label already went to the printer",
         })
         .reason("printing.not_cancellable")
-        .param("status", job.status.as_str()));
+        .param("status", status.as_str()));
     };
     let job = row.into_job()?;
     record::audit(

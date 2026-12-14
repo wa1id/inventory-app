@@ -1022,14 +1022,15 @@ pub(crate) async fn link_receipt(
     space_id: Uuid,
     case_id: Uuid,
     file_id: Uuid,
+    field: &'static str,
 ) -> Result<()> {
     let file = match files::get_visible(tx, actor, file_id).await {
         Ok(file) => file,
         Err(Error::NotFound(_)) => {
             return Err(errors::invalid(
                 "returns.receipt_missing",
-                "receipt_file_id",
-                "receipt_file_id: there is no such file",
+                field,
+                "there is no such file",
             ));
         }
         Err(e) => return Err(e),
@@ -1037,14 +1038,14 @@ pub(crate) async fn link_receipt(
     if file.space_id != space_id {
         return Err(errors::invalid(
             "returns.receipt_other_space",
-            "receipt_file_id",
+            field,
             "the receipt must be a file of the same space as the return",
         ));
     }
     if !(file.mime.starts_with("image/") || file.mime == "application/pdf") {
         return Err(errors::invalid(
             "returns.receipt_type",
-            "receipt_file_id",
+            field,
             "the receipt must be a photo or a PDF",
         ));
     }
@@ -1056,7 +1057,7 @@ pub(crate) async fn link_receipt(
     {
         return Err(errors::invalid(
             "returns.receipt_in_use",
-            "receipt_file_id",
+            field,
             "the receipt must be a photo or PDF you uploaded for this return, \
              not someone else's file or one that is already in use",
         ));
@@ -1119,7 +1120,15 @@ pub async fn drop_off(
     if updated.is_some()
         && let Some(file_id) = input.receipt_file_id
     {
-        link_receipt(&mut tx, actor, row.space_id, case_id, file_id).await?;
+        link_receipt(
+            &mut tx,
+            actor,
+            row.space_id,
+            case_id,
+            file_id,
+            "receipt_file_id",
+        )
+        .await?;
     }
     finish_action(
         tx,
@@ -1395,7 +1404,15 @@ pub async fn set_receipt(
 ) -> Result<ReturnsCaseDetail> {
     let mut tx = db.begin().await?;
     let (row, decision) = authorized(&mut tx, actor, case_id, WRITE, Access::Write).await?;
-    link_receipt(&mut tx, actor, row.space_id, case_id, input.file_id).await?;
+    link_receipt(
+        &mut tx,
+        actor,
+        row.space_id,
+        case_id,
+        input.file_id,
+        "file_id",
+    )
+    .await?;
     store::audit(
         &mut tx,
         store::case_audit("returns.case.receipt_set", row.space_id, case_id)

@@ -147,9 +147,11 @@
     }
 
     // Asks the server where the label is on page `index` (once); then Fit
-    // again if the person is still on that page.
+    // again if the person is still on that page and has not moved the page
+    // or the frame meanwhile (the answer is kept for the Fit button).
     function askFit(index) {
       var p = pages[index];
+      var seen = changes;
       p.asking = true;
       var request = { credentials: "same-origin", headers: { Accept: "application/json" } };
       var answer =
@@ -168,7 +170,7 @@
           if (usable(found)) {
             p.fit = found;
           }
-          if (state.page === index) {
+          if (state.page === index && changes === seen) {
             fit();
           }
         });
@@ -250,7 +252,9 @@
     }
 
     var pending = false;
+    var changes = 0;
     function changed() {
+      changes += 1;
       clamp();
       writeForm();
       writeScale();
