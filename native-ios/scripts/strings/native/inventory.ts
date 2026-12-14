@@ -90,6 +90,14 @@ export const strings = {
     /** The Account row that opens the inventory's own settings. */
     settingsRow: 'Inventory settings',
 
+    /** "How it works" in Thuis (inventory.md, "Screens that change"): no joining, no phone on its own. */
+    onboarding: {
+      server: 'Your things are kept in Thuis, shared with the people in each space.',
+      offline: 'This phone keeps a copy, so you can look things up without internet.',
+      quickSnap: 'Quick Snap: take the photos now, add the details later.',
+      labels: 'Print a label for a box. Scan it to see what is inside.',
+    },
+
     /** Home's card of the newest items. */
     homeCard: {
       title: 'Recently added',

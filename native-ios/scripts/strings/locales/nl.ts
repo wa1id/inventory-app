@@ -1349,6 +1349,12 @@ export const strings = {
       done: (space: string) => `Verplaatst naar ${space}`,
     },
     settingsRow: 'Voorraadinstellingen',
+    onboarding: {
+      server: 'Je spullen staan in Thuis, gedeeld met de mensen in elke ruimte.',
+      offline: 'Deze telefoon bewaart een kopie, zodat je ook zonder internet kunt opzoeken waar iets ligt.',
+      quickSnap: 'Snelfoto: maak nu de foto’s, vul de details later aan.',
+      labels: 'Print een label voor een doos. Scan het om te zien wat erin zit.',
+    },
     homeCard: {
       title: 'Net toegevoegd',
       empty: 'Nog niets toegevoegd',

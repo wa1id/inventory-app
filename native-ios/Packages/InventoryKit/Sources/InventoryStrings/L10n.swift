@@ -3070,6 +3070,25 @@ public enum L10n {
         /// "Inventory settings"
         public static var settingsRow: String { L10nRuntime.text("inventory.settingsRow", "Inventory settings") }
 
+        /// "How it works" in Thuis (inventory.md, "Screens that change"): no joining, no phone on its own.
+        public enum Onboarding {
+            /// Native only (native/inventory.ts).
+            /// "Your things are kept in Thuis, shared with the people in each space."
+            public static var server: String { L10nRuntime.text("inventory.onboarding.server", "Your things are kept in Thuis, shared with the people in each space.") }
+
+            /// Native only (native/inventory.ts).
+            /// "This phone keeps a copy, so you can look things up without internet."
+            public static var offline: String { L10nRuntime.text("inventory.onboarding.offline", "This phone keeps a copy, so you can look things up without internet.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Quick Snap: take the photos now, add the details later."
+            public static var quickSnap: String { L10nRuntime.text("inventory.onboarding.quickSnap", "Quick Snap: take the photos now, add the details later.") }
+
+            /// Native only (native/inventory.ts).
+            /// "Print a label for a box. Scan it to see what is inside."
+            public static var labels: String { L10nRuntime.text("inventory.onboarding.labels", "Print a label for a box. Scan it to see what is inside.") }
+        }
+
         /// Home's card of the newest items.
         public enum HomeCard {
             /// Native only (native/inventory.ts).

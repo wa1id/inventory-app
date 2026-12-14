@@ -8452,6 +8452,78 @@
         }
       }
     },
+    "inventory.onboarding.labels" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print a label for a box. Scan it to see what is inside."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print een label voor een doos. Scan het om te zien wat erin zit."
+          }
+        }
+      }
+    },
+    "inventory.onboarding.offline" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone keeps a copy, so you can look things up without internet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon bewaart een kopie, zodat je ook zonder internet kunt opzoeken waar iets ligt."
+          }
+        }
+      }
+    },
+    "inventory.onboarding.quickSnap" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Snap: take the photos now, add the details later."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelfoto: maak nu de foto’s, vul de details later aan."
+          }
+        }
+      }
+    },
+    "inventory.onboarding.server" : {
+      "comment" : "Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your things are kept in Thuis, shared with the people in each space."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je spullen staan in Thuis, gedeeld met de mensen in elke ruimte."
+          }
+        }
+      }
+    },
     "inventory.problems.keyReused" : {
       "comment" : "Native only (native/inventory.ts).",
       "extractionState" : "manual",

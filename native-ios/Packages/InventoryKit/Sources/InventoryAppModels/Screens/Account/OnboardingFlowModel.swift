@@ -38,6 +38,11 @@ public final class OnboardingFlowModel {
     /// The household joined on the Join step, for "You are in".
     public private(set) var joinedHouseholdName = ""
 
+    /// Thuis (inventory.md, "Screens that change"): Welcome explains the server, the copy on the
+    /// phone, Quick Snap and labels, and offers only Start. Signing in already happened; there is
+    /// no household to join and no phone on its own.
+    public let isThuis: Bool
+
     @ObservationIgnored private let onboarding: OnboardingModel
     @ObservationIgnored private let household: HouseholdModel
     @ObservationIgnored private let makeJoinForm: @MainActor (JoinDraft?) -> JoinFormModel
@@ -49,8 +54,10 @@ public final class OnboardingFlowModel {
         onboarding: OnboardingModel,
         household: HouseholdModel,
         makeJoinForm: @escaping @MainActor (JoinDraft?) -> JoinFormModel,
+        isThuis: Bool = false,
         telemetry: TelemetryReporter = .shared
     ) {
+        self.isThuis = isThuis
         self.onboarding = onboarding
         self.household = household
         self.makeJoinForm = makeJoinForm
@@ -62,7 +69,15 @@ public final class OnboardingFlowModel {
     /// Welcome offers only Continue: replayed from Settings on a phone that already joined, there
     /// is nothing to choose. RN's condition is the session alone (app/onboarding.tsx:82), so a
     /// keychain session that survived a reinstall without the onboarding flag also reads this way.
-    public var offersOnlyContinue: Bool { household.session != nil }
+    public var offersOnlyContinue: Bool { isThuis || household.session != nil }
+
+    /// What Welcome lists in Thuis, in the order she will meet them.
+    public static let thuisFacts: [String] = [
+        L10n.Inventory.Onboarding.server,
+        L10n.Inventory.Onboarding.offline,
+        L10n.Inventory.Onboarding.quickSnap,
+        L10n.Inventory.Onboarding.labels,
+    ]
 
     /// "Join your household": the Join step, with what was typed before.
     public func showJoin() {

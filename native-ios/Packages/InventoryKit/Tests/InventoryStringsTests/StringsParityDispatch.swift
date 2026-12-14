@@ -728,6 +728,10 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.moveSpace.title": return L10n.Inventory.MoveSpace.title
     case "inventory.moveSpace.done": return L10n.Inventory.MoveSpace.done(space: try args.string(0))
     case "inventory.settingsRow": return L10n.Inventory.settingsRow
+    case "inventory.onboarding.server": return L10n.Inventory.Onboarding.server
+    case "inventory.onboarding.offline": return L10n.Inventory.Onboarding.offline
+    case "inventory.onboarding.quickSnap": return L10n.Inventory.Onboarding.quickSnap
+    case "inventory.onboarding.labels": return L10n.Inventory.Onboarding.labels
     case "inventory.homeCard.title": return L10n.Inventory.HomeCard.title
     case "inventory.homeCard.empty": return L10n.Inventory.HomeCard.empty
     case "inventory.homeCard.showAll": return L10n.Inventory.HomeCard.showAll

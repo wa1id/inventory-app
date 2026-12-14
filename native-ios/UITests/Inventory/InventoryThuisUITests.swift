@@ -50,6 +50,13 @@ final class InventoryThuisUITests: XCTestCase {
         // Add, with a photo from the camera.
         let add = app.buttons["tab-add"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 30), "the Inventory tab did not show its sections")
+        // "How it works" on a phone that has not seen it yet: Thuis's welcome, then Start.
+        let start = app.buttons["onboarding-start"]
+        if start.waitForExistence(timeout: 5) {
+            XCTAssertFalse(app.buttons["onboarding-join"].exists, "Thuis has no household to join")
+            attachScreenshot("how it works")
+            start.tap()
+        }
         XCTAssertTrue(element("screen-home").waitForExistence(timeout: 30))
         add.tap()
         XCTAssertTrue(element("screen-add").waitForExistence(timeout: 10))
@@ -78,7 +85,11 @@ final class InventoryThuisUITests: XCTestCase {
 
         // Moved into a container.
         XCTAssertTrue(element("screen-item").waitForExistence(timeout: 10))
-        app.buttons["item-move"].tap()
+        // Saved from the Add section, it is in the drop zone: "File it…" (else "Move…").
+        let file = app.buttons["item-file"]
+        let move = file.waitForExistence(timeout: 5) ? file : app.buttons["item-move"]
+        XCTAssertTrue(move.waitForExistence(timeout: 5))
+        move.tap()
         XCTAssertTrue(element("screen-move").waitForExistence(timeout: 10))
         let target = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'move-to-'")).firstMatch
         XCTAssertTrue(target.waitForExistence(timeout: 10), "the move offers no container")

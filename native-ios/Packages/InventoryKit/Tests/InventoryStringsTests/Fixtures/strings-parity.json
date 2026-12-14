@@ -432,6 +432,10 @@
   "inventory.moveSpace.title",
   "inventory.offline.body",
   "inventory.offline.title",
+  "inventory.onboarding.labels",
+  "inventory.onboarding.offline",
+  "inventory.onboarding.quickSnap",
+  "inventory.onboarding.server",
   "inventory.problems.keyReused",
   "inventory.problems.recognize.busy",
   "inventory.problems.recognize.hintTooLong",
@@ -49772,6 +49776,46 @@
     {
      "args": [],
      "expected": "Inventory settings"
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.server",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Your things are kept in Thuis, shared with the people in each space."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.offline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This phone keeps a copy, so you can look things up without internet."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.quickSnap",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Quick Snap: take the photos now, add the details later."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.labels",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print a label for a box. Scan it to see what is inside."
     }
    ]
   },

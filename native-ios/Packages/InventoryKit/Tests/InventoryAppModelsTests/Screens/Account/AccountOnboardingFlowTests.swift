@@ -47,6 +47,32 @@ struct AccountOnboardingFlowTests {
         #expect(accountFlow(joined, telemetry: joinedTelemetry).offersOnlyContinue)
     }
 
+    @Test("in Thuis, Welcome lists the server, the copy, Quick Snap and labels, and Start finishes it")
+    func thuisWelcome() async {
+        let (app, telemetry) = await accountOnboardingApp(.onboarding)
+        let flow = OnboardingFlowModel(
+            onboarding: app.onboarding,
+            household: app.household,
+            makeJoinForm: { app.makeJoinForm(initialDraft: $0) },
+            isThuis: true,
+            telemetry: TelemetryReporter(sink: telemetry)
+        )
+        #expect(app.household.session == nil)
+        #expect(flow.offersOnlyContinue, "no household to join and no phone on its own")
+        #expect(OnboardingFlowModel.thuisFacts == [
+            "Your things are kept in Thuis, shared with the people in each space.",
+            "This phone keeps a copy, so you can look things up without internet.",
+            "Quick Snap: take the photos now, add the details later.",
+            "Print a label for a box. Scan it to see what is inside.",
+        ])
+        #expect(!OnboardingFlowModel.thuisFacts.contains { $0.localizedCaseInsensitiveContains("household") })
+
+        flow.continueJoined()
+
+        #expect(app.onboarding.status == .completed)
+        #expect(telemetry.events.first?.payload == ["outcome": .string("completed"), "step": .int(0)])
+    }
+
     @Test("Use this phone on its own finishes as skipped at Welcome, and the gate flips")
     func useOnItsOwn() async {
         let (app, telemetry) = await accountOnboardingApp(.onboarding)

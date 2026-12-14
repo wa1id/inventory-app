@@ -99,6 +99,11 @@ private struct OnboardingWelcomeStep: View {
 
     /// RN `FACT_ICONS`: search, plus, scan, in the order she will need them.
     private static let factGlyphs: [Glyph] = [.search, .plus, .scan]
+    /// Thuis: the server, the copy on this phone, Quick Snap, labels.
+    private static let thuisGlyphs: [Glyph] = [.server, .phone, .camera, .qr]
+
+    private var facts: [String] { flow.isThuis ? OnboardingFlowModel.thuisFacts : L10n.Onboarding.facts }
+    private var glyphs: [Glyph] { flow.isThuis ? Self.thuisGlyphs : Self.factGlyphs }
 
     var body: some View {
         ScreenFrame(.detail, banner: false, background: .plain) {
@@ -106,7 +111,7 @@ private struct OnboardingWelcomeStep: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 12) {
                         BrandMark(size: .large)
-                        Text(verbatim: L10n.Onboarding.brand)
+                        Text(verbatim: flow.isThuis ? L10n.Inventory.tabTitle : L10n.Onboarding.brand)
                             .textRole(.section)
                             .fontWeight(.heavy)
                     }
@@ -115,9 +120,9 @@ private struct OnboardingWelcomeStep: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityFocused(headingFocus, equals: .welcome)
                     VStack(alignment: .leading, spacing: 16) {
-                        ForEach(Array(L10n.Onboarding.facts.enumerated()), id: \.offset) { index, fact in
+                        ForEach(Array(facts.enumerated()), id: \.offset) { index, fact in
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Image(glyph: Self.factGlyphs.indices.contains(index) ? Self.factGlyphs[index] : .info)
+                                Image(glyph: glyphs.indices.contains(index) ? glyphs[index] : .info)
                                     .font(.title3)
                                     // An inline icon grows with the text only so far (RN `inlineIconSize`).
                                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -134,7 +139,11 @@ private struct OnboardingWelcomeStep: View {
             }
         } bottomBar: {
             OnboardingActions {
-                if flow.offersOnlyContinue {
+                if flow.isThuis {
+                    LoadingButton(label: L10n.Onboarding.start, fullWidth: true, identifier: "onboarding-start") {
+                        flow.continueJoined()
+                    }
+                } else if flow.offersOnlyContinue {
                     LoadingButton(label: L10n.Onboarding.`continue`, fullWidth: true, identifier: "onboarding-continue") {
                         flow.continueJoined()
                     }

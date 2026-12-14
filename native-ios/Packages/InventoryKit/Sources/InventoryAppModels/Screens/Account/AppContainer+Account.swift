@@ -72,6 +72,7 @@ extension AppContainer {
             onboarding: onboarding,
             household: household,
             makeJoinForm: { draft in self.makeJoinForm(initialDraft: draft) },
+            isThuis: repositoryProvider.isThuis,
             telemetry: telemetry
         )
     }

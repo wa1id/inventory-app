@@ -48686,6 +48686,46 @@
    ]
   },
   {
+   "path": "inventory.onboarding.server",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Je spullen staan in Thuis, gedeeld met de mensen in elke ruimte."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.offline",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze telefoon bewaart een kopie, zodat je ook zonder internet kunt opzoeken waar iets ligt."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.quickSnap",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Snelfoto: maak nu de foto’s, vul de details later aan."
+    }
+   ]
+  },
+  {
+   "path": "inventory.onboarding.labels",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print een label voor een doos. Scan het om te zien wat erin zit."
+    }
+   ]
+  },
+  {
    "path": "inventory.homeCard.title",
    "kind": "text",
    "cases": [
