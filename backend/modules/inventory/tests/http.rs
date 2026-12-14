@@ -778,3 +778,56 @@ async fn every_route_has_an_operation_id() {
     }
     assert_eq!(count, 43);
 }
+
+/// Photo files stored before migration 1401 named no owner kind; migration
+/// 3001 gives them `inventory.item` (picture and thumbnail), so the `/files`
+/// checks cover them too.
+#[tokio::test]
+async fn photo_files_from_before_the_owner_kind_get_it() {
+    let app = app().await;
+    let ann = person(&app, "Ann", "Partner").await;
+    let (_, _, i) = tree(&app, &ann, ann.personal).await;
+    let r = upload(
+        &app,
+        Method::POST,
+        &format!("/items/{}/photos", id(&i)),
+        &ann.token,
+        samples::png(40, 30),
+        "image/png",
+    )
+    .await;
+    let photo = expect(&r, 201);
+    let mut superuser = app.db.superuser_connection().await;
+    for sql in [
+        "ALTER TABLE core.files DISABLE TRIGGER files_keep_owner",
+        "UPDATE core.files SET owner_kind = NULL",
+        "ALTER TABLE core.files ENABLE TRIGGER files_keep_owner",
+    ] {
+        sqlx::raw_sql(sql).execute(&mut superuser).await.unwrap();
+    }
+    let mut owner = app.db.owner_connection().await;
+    sqlx::raw_sql(include_str!("../migrations/3001_inventory_photo_owner.sql"))
+        .execute(&mut owner)
+        .await
+        .unwrap();
+    let kinds: Vec<Option<String>> = sqlx::query_scalar(
+        "SELECT f.owner_kind FROM inventory.item_photos p \
+           JOIN core.files f ON f.id IN (p.file_id, p.thumb_file_id) \
+          WHERE p.id = $1",
+    )
+    .bind(Uuid::parse_str(photo["id"].as_str().unwrap()).unwrap())
+    .fetch_all(app.db.superuser())
+    .await
+    .unwrap();
+    assert!(!kinds.is_empty());
+    assert!(
+        kinds.iter().all(|k| k.as_deref() == Some("inventory.item")),
+        "{kinds:?}"
+    );
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM pg_policies WHERE policyname LIKE '%backfill%'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
+}

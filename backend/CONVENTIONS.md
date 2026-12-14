@@ -1155,7 +1155,10 @@ How to use the platform from another area or a module:
   member without `returns.read` cannot fetch a return label through
   `/files`. `owner_kind` never changes once set (a trigger). Code that
   shows a file to a person outside your module's checks uses
-  `files::get_visible`.
+  `files::get_visible`. Files your module stored before it named their
+  kind get it from a migration of yours (inventory 3001, returns 4002:
+  temporary `TO thuis_owner` policies, the `UPDATE`, then `DROP POLICY`,
+  all in the migration's transaction).
 * **Purge and files.** The 30-day purge deletes rows, not blobs; when your
   records own files, release them in an `AFTER DELETE` trigger of your own
   (soft-delete the `core.files` rows nothing else uses), as returns does

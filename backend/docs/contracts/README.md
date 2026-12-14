@@ -109,7 +109,9 @@ other module changes. No other builder edits `crates/kernel` or
   file without an owner kind is checked on space access only. `File`
   gains `owner_kind: string|null`. Modules pass `NewFile.owner`, and
   `files::adopt` sets the kind on a plain upload a module takes over (a
-  drop-off receipt).
+  drop-off receipt). Files stored before 1401 get their kind from the
+  modules' migrations 3001 (item photos) and 4002 (return labels, their
+  pictures, linked receipts).
 
 ## Event types (SSE and subscriptions)
 

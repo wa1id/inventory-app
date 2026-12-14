@@ -995,3 +995,76 @@ async fn return_files_follow_the_returns_permissions() {
     assert_eq!(seen.status, StatusCode::OK, "{}", seen.text());
     assert!(seen.value()["owner_kind"].is_null());
 }
+
+/// Label files stored before migration 1401 named no owner kind; migration
+/// 4002 gives them `returns.case`, so the `/files` checks cover them too. An
+/// unrelated upload stays plain.
+#[tokio::test]
+async fn label_files_from_before_the_owner_kind_get_it() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "old-label").await;
+    let label_file: Uuid = detail["label"]["file_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let plain: Uuid = app
+        .upload(&h.editor_token, h.home, Some("notes.txt"), b"hello")
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    // As stored before 1401.
+    let mut superuser = app.db.superuser_connection().await;
+    for sql in [
+        "ALTER TABLE core.files DISABLE TRIGGER files_keep_owner",
+        "UPDATE core.files SET owner_kind = NULL",
+        "ALTER TABLE core.files ENABLE TRIGGER files_keep_owner",
+    ] {
+        sqlx::raw_sql(sql).execute(&mut superuser).await.unwrap();
+    }
+    let kinds = |label: Uuid| async move {
+        sqlx::query_scalar::<_, Option<String>>("SELECT owner_kind FROM core.files WHERE id = $1")
+            .bind(label)
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap()
+    };
+    assert_eq!(kinds(label_file).await, None);
+    // The migration, as the runner runs it.
+    let mut owner = app.db.owner_connection().await;
+    sqlx::raw_sql(include_str!("../../migrations/4002_returns_file_owner.sql"))
+        .execute(&mut owner)
+        .await
+        .unwrap();
+    assert_eq!(kinds(label_file).await.as_deref(), Some("returns.case"));
+    let rendered: Vec<Option<String>> = sqlx::query_scalar(
+        "SELECT f.owner_kind FROM returns.labels l \
+           JOIN core.files f ON f.id = l.rendered_file_id",
+    )
+    .fetch_all(app.db.superuser())
+    .await
+    .unwrap();
+    assert!(!rendered.is_empty());
+    assert!(
+        rendered
+            .iter()
+            .all(|k| k.as_deref() == Some("returns.case"))
+    );
+    assert_eq!(kinds(plain).await, None, "a plain upload stays plain");
+    // The plain member now gets a 404 for the old label too.
+    let file = app
+        .get_as(&format!("/api/v1/files/{label_file}"), &h.plain_token)
+        .await;
+    assert_eq!(file.status, StatusCode::NOT_FOUND, "{}", file.text());
+    // And the migration left no policy behind.
+    let left: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM pg_policies WHERE policyname LIKE '%backfill%'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(left, 0);
+}

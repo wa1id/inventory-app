@@ -654,6 +654,15 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 Kernel refusals (403 permission, 404, 412, 428) carry no reason yet: the
 apps use `code`.
 
+## Files
+
+A return's files (the label file, its rendered PNG, a linked receipt) carry
+`owner_kind "returns.case"` (kernel migration 1401; files stored earlier
+get it from migration 4002), so the platform `/files` routes ask for
+`returns.read` to list or download them and `returns.write` to rename or
+delete them, on top of space access. A member without returns
+permissions cannot fetch a label through `/files`.
+
 ## Purge
 
 The kernel's 30-day purge deletes soft-deleted cases (and their labels and
