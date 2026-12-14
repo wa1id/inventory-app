@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory.item_tags (space_id, item_id, tag_id) SELECT $1, $2, t FROM unnest($3::uuid[]) AS t ON CONFLICT (space_id, item_id, tag_id) DO UPDATE SET deleted_at = NULL WHERE inventory.item_tags.deleted_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13db4bd0c5ab99afc59224f61032961afbefe34d5bdf21146dd6a51bf081a80f"
+}

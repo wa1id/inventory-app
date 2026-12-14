@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH t AS (SELECT * FROM unnest($1::text[], $2::text[], $3::text[]) AS t(term, pat, pat2))\n           SELECT kind AS \"kind!\", id AS \"id!\", space_id AS \"space_id!\", title AS \"title!\",\n                  subtitle, short_code, item_count AS \"item_count!\"\n             FROM (\n               SELECT 'place' AS kind, p.id, p.space_id, p.name AS title,\n                      NULL::text AS subtitle, NULL::text AS short_code,\n                      (SELECT count(*) FROM inventory.items i\n                         JOIN inventory.containers c2\n                           ON c2.space_id = i.space_id AND c2.id = i.container_id\n                        WHERE c2.space_id = p.space_id AND c2.place_id = p.id\n                          AND c2.deleted_at IS NULL AND i.deleted_at IS NULL) AS item_count\n                 FROM inventory.places p\n                WHERE p.deleted_at IS NULL\n                  AND CASE WHEN $4::uuid IS NOT NULL THEN p.space_id = $4\n                           ELSE core.space_in_scope(p.space_id, $5) END\n                  AND (SELECT bool_and(p.search_doc LIKE t.pat OR p.search_doc LIKE t.pat2\n                                       OR to_tsvector('pg_catalog.dutch', p.search_doc)\n                                          @@ plainto_tsquery('pg_catalog.dutch', t.term))\n                         FROM t)\n               UNION ALL\n               SELECT 'container', c.id, c.space_id, coalesce(c.name, c.short_code),\n                      p.name, c.short_code,\n                      (SELECT count(*) FROM inventory.items i\n                        WHERE i.space_id = c.space_id AND i.container_id = c.id\n                          AND i.deleted_at IS NULL)\n                 FROM inventory.containers c\n                 JOIN inventory.places p ON p.space_id = c.space_id AND p.id = c.place_id\n                WHERE c.deleted_at IS NULL\n                  AND CASE WHEN $4::uuid IS NOT NULL THEN c.space_id = $4\n                           ELSE core.space_in_scope(c.space_id, $5) END\n                  AND (SELECT bool_and(c.search_doc LIKE t.pat OR c.search_doc LIKE t.pat2\n                                       OR to_tsvector('pg_catalog.dutch', c.search_doc)\n                                          @@ plainto_tsquery('pg_catalog.dutch', t.term))\n                         FROM t)\n             ) AS hits\n            ORDER BY kind = 'place' DESC, lower(title), id\n            LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "space_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "subtitle",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "short_code",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "item_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "5a2b097f3cd8e467664b198489958072ed508ba3684c82027fea3dfb819ccb78"
+}

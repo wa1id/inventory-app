@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE returns.prints SET status = 'failed', updated_at = $2 WHERE id = $1 AND print_job_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "22caef80cb62af8a379e333defc88e6c815b95da462634de5df7ccb0e47390b1"
+}

@@ -11,7 +11,7 @@ use thuis_kernel::{SharedClock, SystemClock, migrations};
 use tokio::net::TcpListener;
 
 use crate::error::CliError;
-use crate::{registry, telemetry};
+use crate::{registry, render_check, telemetry};
 
 /// `thuis serve`: migrate (if configured), check that the API's database
 /// role is bound by row-level security, start the kernel areas, serve until
@@ -29,7 +29,7 @@ pub async fn run() -> Result<(), CliError> {
         migration_url,
         max_connections,
     } = DbConfig::load(&Env)?;
-    let modules = registry::modules()?;
+    let registry::Serving { modules, labels } = registry::for_serving()?;
     let plan = migrations::plan(&modules)?;
     tracing::info!(
         version = env!("CARGO_PKG_VERSION"),
@@ -78,6 +78,16 @@ pub async fn run() -> Result<(), CliError> {
         tasks: &mut tasks,
     })
     .await?;
+    // Whether PDF labels work (pdfium present, the worker starts): logged,
+    // and recorded as `render.pdfium` for the System page. Never stops the
+    // server; without pdfium only PDF labels answer 503.
+    {
+        let db = db.clone();
+        let now = clock.now();
+        tasks.spawn("render.check", async move {
+            render_check::run(&labels, &db, now).await;
+        });
+    }
 
     let bind = config.http.bind;
     let state = AppState::new(AppStateParts {

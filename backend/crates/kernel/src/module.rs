@@ -115,6 +115,13 @@ pub trait Module<S>: Send + Sync + 'static {
     fn console(&self) -> Option<ConsolePages<S>> {
         None
     }
+
+    /// Whether the apps list this module (tab bar, home screen). Default true.
+    /// A module that only offers an API (recognize) returns false: it then
+    /// never appears in `GET /api/v1/me`, whatever the person may do.
+    fn shows_in_apps(&self) -> bool {
+        true
+    }
 }
 
 /// Pages a module adds to the admin web console ([`Module::console`]).
@@ -372,9 +379,12 @@ where
 
     /// The entries `cx` may see: admin sees all; others see a module when
     /// they hold at least one of its permissions (or it declares none).
+    /// Modules that do not show in the apps ([`Module::shows_in_apps`]) are
+    /// left out for everyone.
     pub fn manifest(&self, cx: &ManifestContext<'_>) -> Vec<ClientEntry> {
         let mut entries: Vec<ClientEntry> = self
             .iter()
+            .filter(|m| m.shows_in_apps())
             .filter(|m| {
                 cx.is_admin
                     || m.permissions().is_empty()
@@ -452,6 +462,7 @@ mod tests {
         key: &'static str,
         perms: &'static [Permission],
         range: Option<RangeInclusive<i64>>,
+        hidden: bool,
     }
 
     impl Module<()> for Demo {
@@ -479,6 +490,9 @@ mod tests {
                 home_card: false,
             }
         }
+        fn shows_in_apps(&self) -> bool {
+            !self.hidden
+        }
     }
 
     const RETURNS_PERMS: &[Permission] = &[
@@ -493,6 +507,7 @@ mod tests {
             key,
             perms,
             range: None,
+            hidden: false,
         }
     }
 
@@ -515,7 +530,8 @@ mod tests {
             ModuleRegistry::new().register(Demo {
                 key: "returns",
                 perms: &[],
-                range: Some(1500..=1599)
+                range: Some(1500..=1599),
+                hidden: false,
             }),
             Err(RegistryError::MigrationRange { .. })
         ));
@@ -524,13 +540,15 @@ mod tests {
                 key: "inventory",
                 perms: &[],
                 range: Some(3000..=3999),
+                hidden: false,
             })
             .unwrap();
         assert!(matches!(
             reg.register(Demo {
                 key: "returns",
                 perms: &[],
-                range: Some(3500..=4999)
+                range: Some(3500..=4999),
+                hidden: false,
             }),
             Err(RegistryError::MigrationRange { .. })
         ));
@@ -558,5 +576,34 @@ mod tests {
         assert!(reg.manifest(&cx(false, &none)).is_empty());
         assert_eq!(reg.manifest(&cx(false, &some))[0].key, "returns");
         assert_eq!(reg.manifest(&cx(true, &none)).len(), 1);
+    }
+
+    #[test]
+    fn manifest_leaves_out_modules_hidden_from_the_apps() {
+        // An API-only module without permissions would otherwise show to
+        // everyone; hidden, it shows to no one, the admin included.
+        let reg = ModuleRegistry::new()
+            .register(demo("returns", RETURNS_PERMS))
+            .unwrap()
+            .register(Demo {
+                hidden: true,
+                ..demo("recognize", &[])
+            })
+            .unwrap();
+        let none = BTreeSet::new();
+        let some: BTreeSet<String> = ["returns.read".to_owned()].into();
+        let cx = |is_admin, permissions| ManifestContext {
+            is_admin,
+            permissions,
+            locale: "en",
+        };
+        let keys = |entries: Vec<ClientEntry>| -> Vec<String> {
+            entries.into_iter().map(|e| e.key).collect()
+        };
+        assert_eq!(keys(reg.manifest(&cx(false, &none))), Vec::<String>::new());
+        assert_eq!(keys(reg.manifest(&cx(false, &some))), vec!["returns"]);
+        assert_eq!(keys(reg.manifest(&cx(true, &none))), vec!["returns"]);
+        // Still a registered module: its routes are mounted.
+        assert_eq!(reg.keys().len(), 2);
     }
 }

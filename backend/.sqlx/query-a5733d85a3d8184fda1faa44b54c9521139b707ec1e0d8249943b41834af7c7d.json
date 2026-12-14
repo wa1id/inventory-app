@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pg_snapshot_xmin(pg_current_snapshot())::text AS \"xmin!\",\n                  pg_snapshot_xmax(pg_current_snapshot())::text AS \"xmax!\",\n                  (SELECT oid::int8 FROM pg_database WHERE datname = current_database()) AS \"db!\",\n                  now() AS \"now!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "xmin!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "xmax!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "db!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "now!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a5733d85a3d8184fda1faa44b54c9521139b707ec1e0d8249943b41834af7c7d"
+}

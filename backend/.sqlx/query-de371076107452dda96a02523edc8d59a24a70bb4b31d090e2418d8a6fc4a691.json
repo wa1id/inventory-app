@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.qr_bindings q SET deleted_at = NULL WHERE q.space_id = $1 AND q.container_id = ANY($2) AND q.deleted_at = $3 AND NOT EXISTS (SELECT 1 FROM inventory.qr_bindings o WHERE o.space_id = q.space_id AND o.deleted_at IS NULL AND (o.token = q.token OR o.container_id = q.container_id))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de371076107452dda96a02523edc8d59a24a70bb4b31d090e2418d8a6fc4a691"
+}

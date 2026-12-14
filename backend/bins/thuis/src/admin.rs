@@ -1,7 +1,9 @@
 use clap::Subcommand;
 use thuis_db::{Database, PoolSettings};
-use thuis_kernel::acting::SYSTEM_USER_ID;
-use thuis_kernel::config::{DbConfig, Env, HttpConfig, LogConfig};
+use thuis_inventory::InventoryCommand;
+use thuis_kernel::acting::{self, SYSTEM_USER_ID};
+use thuis_kernel::config::{DbConfig, Env, HttpConfig, LogConfig, StorageConfig};
+use thuis_kernel::files::{FileStore, FilesConfig};
 use thuis_kernel::identity::invites::{self, Invitee, SpaceGrant};
 use thuis_kernel::identity::{agents, qr};
 use thuis_kernel::ids::Uuid;
@@ -67,6 +69,9 @@ pub enum AdminCommand {
         #[arg(long)]
         user: Option<Uuid>,
     },
+    /// The inventory: import today's household server or a phone backup.
+    #[command(subcommand)]
+    Inventory(InventoryCommand),
 }
 
 /// Runs an admin command against THUIS_DATABASE_URL (system context).
@@ -161,6 +166,17 @@ pub async fn run(command: AdminCommand) -> Result<(), CliError> {
             println!("owner:   {}", agent.user_id);
             println!("token (shown once; revoke with DELETE /api/v1/sessions/<session>):");
             println!("{}", agent.session.token.expose());
+        }
+        AdminCommand::Inventory(command) => {
+            let storage = StorageConfig::load(&Env)?;
+            let files = FilesConfig::load(&Env)?;
+            let store = FileStore::new(storage.files_dir, files.max_bytes);
+            let output =
+                thuis_inventory::cli::run(command, &db.scoped(acting::system()), &store).await?;
+            print!("{output}");
+            if !output.ends_with('\n') {
+                println!();
+            }
         }
     }
     db.close().await;

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.places SET name = $2, icon = $3, color = $4, search_doc = $5, deleted_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1559af0fa1b23e2088ac89d4c4e543e6dae0f418f0758d91535e2eea4a8f08f1"
+}

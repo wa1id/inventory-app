@@ -1,0 +1,280 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT l.id, l.case_id, l.space_id, l.file_id,\n               f.original_name AS \"file_name?\", l.media_type, l.pages, l.crop_page_index, l.crop_x, l.crop_y,\n               l.crop_width, l.crop_height, l.crop_rotation, l.crop_source, l.suggestion_reason,\n               l.template_id, l.fields, rf.id AS \"rendered_file_id?\", l.warnings,\n               l.created_at, l.updated_at, l.version\n        FROM returns.labels l\n        JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id\n                            AND c.deleted_at IS NULL\n        LEFT JOIN core.files f ON f.space_id = l.space_id AND f.id = l.file_id\n        LEFT JOIN core.files rf ON rf.space_id = l.space_id AND rf.id = l.rendered_file_id\n                               AND rf.deleted_at IS NULL\n        WHERE l.id = $1 AND l.deleted_at IS NULL\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "file_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "media_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "media_type"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "pages",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "pages"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "crop_page_index",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_page_index"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "crop_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_x"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "crop_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_y"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "crop_width",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_width"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "crop_height",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_height"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "crop_rotation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_rotation"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "crop_source",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "crop_source"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "suggestion_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "suggestion_reason"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "template_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "template_id"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "fields",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "fields"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "rendered_file_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "warnings",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "warnings"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ba571a0ee216d33ff024fd0848711b1660fabbf6be7b1151339c448226b12518"
+}

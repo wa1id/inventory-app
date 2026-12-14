@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.item_tags it SET deleted_at = NULL WHERE it.space_id = $1 AND it.item_id = ANY($2) AND it.deleted_at = $3 AND EXISTS (SELECT 1 FROM inventory.tags t WHERE t.space_id = it.space_id AND t.id = it.tag_id AND t.deleted_at IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3bf174ec1d89249e0f5d67188d091e6b99f037968f2b6acd8ce0cfacd66858bd"
+}

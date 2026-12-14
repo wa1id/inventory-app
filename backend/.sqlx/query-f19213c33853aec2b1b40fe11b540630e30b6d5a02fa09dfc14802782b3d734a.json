@@ -1,0 +1,280 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.space_id, c.place_id, c.name,\n                  c.visual_type AS \"visual_type: InventoryVisualType\", c.short_code,\n                  c.kind AS \"kind: InventoryContainerKind\",\n                  c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version,\n                  p.name AS place_name, p.icon AS place_icon, p.color AS place_color,\n                  p.kind AS \"place_kind: InventoryPlaceKind\",\n                  (SELECT count(*) FROM inventory.items i\n                    WHERE i.space_id = c.space_id AND i.container_id = c.id\n                      AND i.deleted_at IS NULL) AS \"item_count!\",\n                  q.id AS \"qr_id?\", q.token AS \"qr_token?\", q.created_at AS \"qr_created_at?\",\n                  q.updated_at AS \"qr_updated_at?\", q.version AS \"qr_version?\"\n             FROM inventory.containers c\n             JOIN inventory.places p ON p.space_id = c.space_id AND p.id = c.place_id\n             LEFT JOIN inventory.qr_bindings q\n                    ON q.space_id = c.space_id AND q.container_id = c.id AND q.deleted_at IS NULL\n            WHERE CASE WHEN $1::uuid IS NOT NULL THEN c.id = $1\n                       ELSE c.deleted_at IS NULL\n                            AND ($2::uuid IS NULL OR c.place_id = $2)\n                            AND CASE WHEN $3::uuid IS NOT NULL THEN c.space_id = $3\n                                     ELSE core.space_in_scope(c.space_id, $4) END\n                            AND ($5::uuid IS NULL OR c.id > $5)\n                  END\n            ORDER BY c.id\n            LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "place_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "place_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "visual_type: InventoryVisualType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "visual_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "short_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "short_code"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "kind: InventoryContainerKind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "place_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "place_icon",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "place_color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "place_kind: InventoryPlaceKind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "item_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "qr_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "qr_token?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "token"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "qr_created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "qr_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "qr_version?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f19213c33853aec2b1b40fe11b540630e30b6d5a02fa09dfc14802782b3d734a"
+}

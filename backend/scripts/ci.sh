@@ -13,6 +13,10 @@
 # roles and the database, applies every migration, and points DATABASE_URL and
 # THUIS_TEST_DATABASE_URL at it (the macros, `sqlx prepare --check` and the
 # tests all need a migrated database).
+# The PDF label tests (crates/render) need libpdfium: this script fetches the
+# pinned build (scripts/fetch-pdfium.sh, cached in ~/.cache/thuis/pdfium)
+# unless THUIS_TEST_PDFIUM_LIBRARY points at one. Locally they are skipped
+# with a note when it cannot be fetched; on CI they must run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-8}"
@@ -25,6 +29,17 @@ if [[ -n "${PGHOST:-}" ]]; then
   echo "== database (${PGHOST}:${PGPORT:-5432})"
   eval "$(scripts/db-bootstrap.sh)"
 fi
+
+if [[ -z "${THUIS_TEST_PDFIUM_LIBRARY:-}" ]]; then
+  echo "== pdfium"
+  if THUIS_TEST_PDFIUM_LIBRARY="$(scripts/fetch-pdfium.sh)"; then
+    export THUIS_TEST_PDFIUM_LIBRARY
+  else
+    echo "   libpdfium unavailable: the PDF label tests will be skipped" >&2
+    unset THUIS_TEST_PDFIUM_LIBRARY
+  fi
+fi
+[[ "${CI:-}" == "true" ]] && export THUIS_TEST_PDFIUM_REQUIRED=1
 
 if [[ "${1:-}" == "--fix" ]]; then
   cargo fmt --all

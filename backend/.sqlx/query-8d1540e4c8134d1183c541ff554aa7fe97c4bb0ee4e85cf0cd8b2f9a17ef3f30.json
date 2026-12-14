@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM inventory.departures WHERE created_at < now() - interval '30 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "8d1540e4c8134d1183c541ff554aa7fe97c4bb0ee4e85cf0cd8b2f9a17ef3f30"
+}

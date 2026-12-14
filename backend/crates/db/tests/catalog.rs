@@ -1,5 +1,5 @@
 //! Structural security rules, read from the Postgres catalog of a fully
-//! migrated database (kernel and demo module). The text checks in
+//! migrated database (kernel, demo module and the feature modules). The text checks in
 //! `crates/testkit/tests/architecture.rs` are an early warning; this is the
 //! real thing: it sees what the migrations actually did, however they were
 //! written.
@@ -14,6 +14,18 @@ use thuis_testkit::demo::DEMO_RANGE;
 async fn migrated() -> TestDb {
     let plan = MigrationPlan::new(vec![
         thuis_kernel::migrations::kernel().unwrap(),
+        MigrationSet::new(
+            "inventory",
+            3000..=3999,
+            sqlx::migrate!("../../modules/inventory/migrations"),
+        )
+        .unwrap(),
+        MigrationSet::new(
+            "returns",
+            4000..=4999,
+            sqlx::migrate!("../../modules/returns/migrations"),
+        )
+        .unwrap(),
         MigrationSet::new(
             "demo",
             DEMO_RANGE,
@@ -79,6 +91,8 @@ async fn every_table_is_owned_by_thuis_owner_and_forces_row_level_security() {
     }
 
     // Every schema, function and type of ours belongs to thuis_owner too.
+    // Functions of a trusted extension (pg_trgm, for inventory search) belong
+    // to the bootstrap superuser by Postgres' design and are left out.
     let foreign_owned = strings(
         pool,
         format!(
@@ -88,7 +102,10 @@ async fn every_table_is_owned_by_thuis_owner_and_forces_row_level_security() {
              UNION ALL \
              SELECT format('function %s', p.oid::regprocedure) FROM pg_proc p \
              JOIN pg_namespace n ON n.oid = p.pronamespace \
-             WHERE {OURS} AND pg_get_userbyid(p.proowner) <> 'thuis_owner'"
+             WHERE {OURS} AND pg_get_userbyid(p.proowner) <> 'thuis_owner' \
+               AND NOT EXISTS (SELECT 1 FROM pg_depend d \
+                                WHERE d.classid = 'pg_proc'::regclass \
+                                  AND d.objid = p.oid AND d.deptype = 'e')"
         ),
     )
     .await;

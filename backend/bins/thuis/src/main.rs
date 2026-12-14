@@ -11,6 +11,10 @@
 //! thuis openapi                                print the OpenAPI document
 //! thuis healthcheck [--live]                   probe this server's /readyz (or /healthz); the image's HEALTHCHECK
 //! ```
+//!
+//! Hidden: `thuis render-worker --library <path> --memory-limit-bytes <n>`,
+//! the label renderer's sandboxed child process (`thuis_render::worker`),
+//! started by the server itself, one per PDF operation.
 
 // A command-line tool prints its results.
 #![allow(clippy::print_stdout, clippy::print_stderr)]
@@ -20,10 +24,12 @@ mod error;
 mod healthcheck;
 mod migrate;
 mod registry;
+mod render_check;
 mod serve;
 mod telemetry;
 mod verify;
 
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -68,11 +74,47 @@ enum Command {
         #[arg(long)]
         live: bool,
     },
+    /// The label renderer's worker: renders one PDF request from stdin
+    /// under a memory limit and a sandbox. Started by the server.
+    #[command(hide = true)]
+    RenderWorker {
+        /// Absolute path of libpdfium.so.
+        #[arg(long)]
+        library: PathBuf,
+        /// The address-space limit the worker sets on itself first.
+        #[arg(long)]
+        memory_limit_bytes: u64,
+    },
 }
 
-#[tokio::main]
-async fn main() -> ExitCode {
+fn main() -> ExitCode {
     let cli = Cli::parse();
+    // The render worker runs before any runtime, thread or logging starts:
+    // it limits its own address space, so it must stay a lean,
+    // single-threaded process.
+    if let Command::RenderWorker {
+        library,
+        memory_limit_bytes,
+    } = cli.command
+    {
+        return thuis_render::worker::run(&thuis_render::WorkerArgs {
+            library_path: library,
+            memory_limit_bytes,
+        });
+    }
+    match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime.block_on(run(cli)),
+        Err(err) => {
+            eprintln!("error: the async runtime did not start: {err}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn run(cli: Cli) -> ExitCode {
     let result = match cli.command {
         Command::Serve => serve::run().await.map(|()| ExitCode::SUCCESS),
         Command::Migrate { status } => migrate::run(status).await.map(|()| ExitCode::SUCCESS),
@@ -80,6 +122,8 @@ async fn main() -> ExitCode {
         Command::Admin { command } => admin::run(command).await.map(|()| ExitCode::SUCCESS),
         Command::Openapi => print_openapi().map(|()| ExitCode::SUCCESS),
         Command::Healthcheck { live } => healthcheck::run(live).await,
+        // Handled in main, before the runtime starts.
+        Command::RenderWorker { .. } => Ok(ExitCode::FAILURE),
     };
     match result {
         Ok(code) => code,
@@ -190,6 +234,34 @@ mod tests {
             ("Print agent", vec!["printing.agent".to_owned()], None)
         );
         assert!(Cli::try_parse_from(["thuis", "admin", "agent-token", "--name", "x"]).is_err());
+    }
+
+    #[test]
+    fn parses_the_hidden_render_worker() {
+        // The renderer starts `thuis <SUBCOMMAND> --library .. --memory-limit-bytes ..`.
+        let cli = Cli::parse_from([
+            "thuis",
+            thuis_render::WorkerCommand::SUBCOMMAND,
+            "--library",
+            "/usr/local/lib/libpdfium.so",
+            "--memory-limit-bytes",
+            "536870912",
+        ]);
+        let Command::RenderWorker {
+            library,
+            memory_limit_bytes,
+        } = cli.command
+        else {
+            panic!("wrong command");
+        };
+        assert_eq!(
+            library,
+            std::path::PathBuf::from("/usr/local/lib/libpdfium.so")
+        );
+        assert_eq!(memory_limit_bytes, 536_870_912);
+        // Not in the help.
+        let help = Cli::command().render_help().to_string();
+        assert!(!help.contains("render-worker"), "{help}");
     }
 
     #[test]

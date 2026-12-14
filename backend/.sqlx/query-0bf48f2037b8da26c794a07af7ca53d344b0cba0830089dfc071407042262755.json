@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory.containers (space_id, place_id, name, visual_type, short_code, search_doc) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (space_id, short_code) WHERE deleted_at IS NULL DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0bf48f2037b8da26c794a07af7ca53d344b0cba0830089dfc071407042262755"
+}

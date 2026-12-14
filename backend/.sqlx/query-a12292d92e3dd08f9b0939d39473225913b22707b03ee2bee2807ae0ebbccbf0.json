@@ -1,0 +1,206 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.space_id, p.item_id, p.position, p.file_id, p.thumb_file_id,\n                          (p.file_id IS NOT NULL) AS \"has_content!\",\n                          f.mime AS \"mime?\", encode(f.sha256, 'hex') AS \"sha256?\",\n                          encode(tf.sha256, 'hex') AS \"thumb_sha256?\",\n                          coalesce(f.width, p.width) AS width, coalesce(f.height, p.height) AS height,\n                          coalesce(f.bytes, p.byte_size) AS byte_size,\n                          p.created_by, p.created_at, p.updated_at, p.deleted_at, p.version\n                     FROM inventory.item_photos p\n                     LEFT JOIN core.files f ON f.id = p.file_id\n                     LEFT JOIN core.files tf ON tf.id = p.thumb_file_id\n                    WHERE (p.space_id = ANY($1)\n                           OR (p.space_id = ANY($2) AND p.sync_xid >= $3::text::xid8))\n                      AND ($4::uuid IS NULL OR p.id > $4)\n                    ORDER BY p.id LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "thumb_file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "thumb_file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "has_content!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "mime?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.files",
+            "name": "mime"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "sha256?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "thumb_sha256?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "width",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "height",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "byte_size",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_photos",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "a12292d92e3dd08f9b0939d39473225913b22707b03ee2bee2807ae0ebbccbf0"
+}

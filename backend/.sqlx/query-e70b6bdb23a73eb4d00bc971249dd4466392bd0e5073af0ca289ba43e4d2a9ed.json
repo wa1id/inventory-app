@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.qr_bindings q SET space_id = $2, deleted_at = CASE WHEN q.deleted_at IS NULL AND EXISTS ( SELECT 1 FROM inventory.qr_bindings o WHERE o.space_id = $2 AND o.token = q.token AND o.deleted_at IS NULL) THEN now() ELSE q.deleted_at END WHERE q.space_id = $1 AND q.container_id = ANY($3) RETURNING id, version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.qr_bindings",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "e70b6bdb23a73eb4d00bc971249dd4466392bd0e5073af0ca289ba43e4d2a9ed"
+}

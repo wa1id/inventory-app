@@ -1,8 +1,12 @@
 # Thuis backend CI (the Expo app's ci.yml and release.yml are separate).
 # backend/deploy/ci/check-deploy.sh checks that every action here is pinned.
+# The source of this file is backend/deploy/ci/backend.yml; it is copied to
+# .github/workflows/backend.yml (the copy GitHub runs).
 #
 #   test    backend/scripts/ci.sh (fmt, clippy -D warnings, .sqlx freshness,
-#           tests) against a postgres:18 service
+#           tests) against a postgres:18 service; the PDF label tests run
+#           on the pinned libpdfium (scripts/fetch-pdfium.sh, cached) and
+#           may not be skipped
 #   deploy  backend/deploy/ci/check-deploy.sh (shellcheck, compose config, pins)
 #   images  on main only, after both: builds and pushes
 #           ghcr.io/<owner>/thuis:sha-<short> and ghcr.io/<owner>/thuis-backup:sha-<short>
@@ -66,6 +70,8 @@ jobs:
       PGPORT: '5432'
       PGUSER: postgres
       PGPASSWORD: postgres
+      # A missing libpdfium fails the render tests instead of skipping them.
+      THUIS_TEST_PDFIUM_REQUIRED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,6 +121,20 @@ jobs:
       - name: Install sqlx-cli
         if: steps.sqlx-cache.outputs.cache-hit != 'true'
         run: cargo install sqlx-cli --version "$SQLX_CLI_VERSION" --no-default-features --features postgres,rustls --locked
+
+      # The pinned pdfium build for the render tests; the key changes when
+      # the script's pin does. On a miss the script downloads it and checks
+      # its SHA-256.
+      - name: Cache pdfium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/thuis/pdfium
+          key: pdfium-${{ runner.os }}-${{ hashFiles('backend/scripts/fetch-pdfium.sh') }}
+
+      - name: Fetch pdfium
+        run: |
+          lib="$(scripts/fetch-pdfium.sh)"
+          echo "THUIS_TEST_PDFIUM_LIBRARY=$lib" >>"$GITHUB_ENV"
 
       - name: scripts/ci.sh
         run: scripts/ci.sh

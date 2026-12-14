@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.name, i.category, i.search_doc,\n                  coalesce(array_agg(t.name ORDER BY t.normalized_name)\n                           FILTER (WHERE t.id IS NOT NULL), '{}') AS \"tags!: Vec<String>\"\n             FROM inventory.items i\n             LEFT JOIN inventory.item_tags it\n                    ON it.space_id = i.space_id AND it.item_id = i.id AND it.deleted_at IS NULL\n             LEFT JOIN inventory.tags t\n                    ON t.space_id = it.space_id AND t.id = it.tag_id AND t.deleted_at IS NULL\n            WHERE i.id = ANY($1)\n            GROUP BY i.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "search_doc",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "search_doc"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tags!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "8e8358661e6207b7feef2fc54d8f093435e00f287d105ce0895adbb04be25041"
+}

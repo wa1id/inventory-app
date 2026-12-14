@@ -9,6 +9,7 @@
 //! | `storage.files` | free space under `THUIS_FILES_DIR` (warning under 10 %) | yes |
 //! | `storage.database` | database size | no |
 //! | `files.gc` | file garbage collection | no |
+//! | `render.pdfium` | `thuis serve` at start-up (`bins/thuis/src/render_check.rs`): whether PDF return labels can be rendered | no |
 //!
 //! **Incidents.** A check with alerts opens an incident when it goes
 //! `failed` or `warning` (`incident_at` is set and the admin is notified

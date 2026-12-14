@@ -10,7 +10,9 @@
 #   include stub TrueNAS uses, with .env.example and placeholder secrets;
 # * pins: no `latest`, every third-party image in compose.yaml and every
 #   base image in the Dockerfiles pinned by digest, every GitHub Action in
-#   the workflow (.github/workflows/backend.yml) pinned by commit SHA.
+#   the workflow (.github/workflows/backend.yml) pinned by commit SHA, and
+#   the pdfium release pinned alike in the Dockerfile and
+#   scripts/fetch-pdfium.sh.
 #
 # Needs bash and docker (with compose).
 set -euo pipefail
@@ -33,6 +35,7 @@ scripts=(
     deploy/truenas/make-secrets.sh
     scripts/ci.sh
     scripts/db-bootstrap.sh
+    scripts/fetch-pdfium.sh
 )
 docker run --rm -v "$PWD:/mnt:ro" -w /mnt "$SHELLCHECK_IMAGE" -x -S style "${scripts[@]}" ||
     problem "shellcheck"
@@ -43,7 +46,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config/secrets"
 for name in postgres_password thuis_owner_password thuis_app_password thuis_backup_password \
     pocket_id_db_password pocket_id_encryption_key master_key restic_password backup_agent_token \
-    oidc_client_secret pocket_id_api_key apns_key.p8 \
+    oidc_client_secret pocket_id_api_key apns_key.p8 anthropic_api_key \
     thuis_database_url thuis_migration_database_url pocket_id_database_url r2.env; do
     : >"$tmp/config/secrets/$name"
 done
@@ -74,6 +77,14 @@ done < <(grep -hE '^ARG [A-Z_]*IMAGE=' deploy/docker/Dockerfile deploy/backup/Do
 if grep -nE '^FROM [^$ ]*[:/]' deploy/docker/Dockerfile deploy/backup/Dockerfile | grep -v '@sha256:'; then
     problem "FROM without a digest"
 fi
+# pdfium: the image and the tests use the same build.
+for pin in PDFIUM_VERSION PDFIUM_SHA256; do
+    in_image="$(sed -n "s/^ARG $pin=//p" deploy/docker/Dockerfile)"
+    in_script="$(sed -n "s/^$pin=//p" scripts/fetch-pdfium.sh)"
+    if [[ -z "$in_image" || "$in_image" != "$in_script" ]]; then
+        problem "$pin differs: Dockerfile '$in_image', scripts/fetch-pdfium.sh '$in_script'"
+    fi
+done
 # The workflow lives at the repository root (.github/workflows/backend.yml).
 workflow=../.github/workflows/backend.yml
 if [[ ! -f "$workflow" ]]; then

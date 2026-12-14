@@ -1,0 +1,37 @@
+[package]
+name = "thuis-returns"
+description = "Thuis returns module: return parcels from label to refund (cases, labels and crops, printing, drop-off, refunds, reminders)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thuis-kernel.workspace = true
+thuis-api.workspace = true
+thuis-render.workspace = true
+axum.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+unicode-normalization.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+thuis-testkit.workspace = true
+thuis-render = { workspace = true, features = ["testing"] }
+image.workspace = true
+tokio.workspace = true

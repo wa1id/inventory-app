@@ -1,0 +1,220 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT t.id, t.space_id, t.name, t.shop_id, s.name AS \"shop_name?\", t.signature,\n               t.crop_x, t.crop_y, t.crop_width, t.crop_height, t.crop_rotation, t.use_count,\n               t.last_used_at, t.created_by, t.created_at, t.updated_at, t.version\n        FROM returns.templates t\n        LEFT JOIN returns.shops s ON s.space_id = t.space_id AND s.id = t.shop_id\n        WHERE t.id = ANY($1) AND t.deleted_at IS NULL\n        ORDER BY t.id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "shop_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "shop_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "shop_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "signature",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "signature"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "crop_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_x"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "crop_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_y"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "crop_width",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_width"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "crop_height",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_height"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "crop_rotation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_rotation"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "use_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "use_count"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8fbc27e0b9f03f934fb481e447b503fe50ec4c7334e638fb16e394c9cea46239"
+}

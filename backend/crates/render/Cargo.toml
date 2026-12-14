@@ -1,0 +1,44 @@
+[package]
+name = "thuis-render"
+description = "Return labels: inspect PDFs and images, preview pages and render the 4x6 in, 203 dpi label bitmap (pdfium in a child process)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# FakeRenderer: deterministic, no pdfium. For other crates' tests
+# (`thuis-render = { workspace = true, features = ["testing"] }` in
+# [dev-dependencies]).
+testing = []
+
+# The crate's own worker executable, for its tests (production re-executes
+# `thuis render-worker`). It is never installed: the Docker image builds
+# only `--bin thuis`.
+[[bin]]
+name = "thuis-render-worker"
+path = "src/bin/worker.rs"
+test = false
+doc = false
+
+[dependencies]
+bytes.workspace = true
+image.workspace = true
+pdfium-render.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process", "io-util", "time", "sync", "rt"] }
+tracing.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock.workspace = true
+
+[dev-dependencies]
+rxing.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

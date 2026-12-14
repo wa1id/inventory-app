@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO returns.labels (space_id, case_id, file_id, media_type, page_count, pages, crop_page_index, crop_x, crop_y, crop_width, crop_height, crop_rotation, crop_source, suggestion_reason, template_id, fields, rendered_file_id, warnings, black_dots) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Jsonb",
+        "Int4",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int2",
+        "Text",
+        "Text",
+        "Uuid",
+        "Jsonb",
+        "Uuid",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1dc2431b6b56503edca7d781d3aa1edbdd1459bddd25985d9f3f39d959e85689"
+}

@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH t AS (SELECT * FROM unnest($1::text[], $2::text[], $3::text[]) AS t(term, pat, pat2)),\n           cand AS (\n             SELECT i.id, i.space_id, i.container_id, i.name, i.category, i.quantity,\n                    c.name AS container_name, c.short_code, p.name AS place_name,\n                    (SELECT bool_and(i.search_doc LIKE t.pat OR i.search_doc LIKE t.pat2\n                                     OR i.search_vector @@ plainto_tsquery('pg_catalog.dutch', t.term))\n                       FROM t) AS direct,\n                    (SELECT bool_and(i.search_doc LIKE t.pat OR i.search_doc LIKE t.pat2\n                                     OR i.search_vector @@ plainto_tsquery('pg_catalog.dutch', t.term)\n                                     OR c.search_doc LIKE t.pat OR c.search_doc LIKE t.pat2\n                                     OR to_tsvector('pg_catalog.dutch', c.search_doc)\n                                        @@ plainto_tsquery('pg_catalog.dutch', t.term)\n                                     OR p.search_doc LIKE t.pat OR p.search_doc LIKE t.pat2\n                                     OR to_tsvector('pg_catalog.dutch', p.search_doc)\n                                        @@ plainto_tsquery('pg_catalog.dutch', t.term))\n                       FROM t) AS matched\n               FROM inventory.items i\n               JOIN inventory.containers c ON c.space_id = i.space_id AND c.id = i.container_id\n               JOIN inventory.places p ON p.space_id = c.space_id AND p.id = c.place_id\n              WHERE i.deleted_at IS NULL\n                AND CASE WHEN $4::uuid IS NOT NULL THEN i.space_id = $4\n                         ELSE core.space_in_scope(i.space_id, $5) END)\n           SELECT id AS \"id!\", space_id AS \"space_id!\", container_id AS \"container_id!\",\n                  name AS \"name!\", category, quantity AS \"quantity!\",\n                  container_name, short_code AS \"short_code!\", place_name AS \"place_name!\",\n                  coalesce(direct, false) AS \"direct!\"\n             FROM cand\n            WHERE matched\n            ORDER BY coalesce(direct, false) DESC, lower(name), id\n            LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "container_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "container_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "container_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "short_code!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.containers",
+            "name": "short_code"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "place_name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "direct!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1242abdeb1273c751821b2435aa7caf46d37f24f9d737f3e8f2532a3655a00f6"
+}

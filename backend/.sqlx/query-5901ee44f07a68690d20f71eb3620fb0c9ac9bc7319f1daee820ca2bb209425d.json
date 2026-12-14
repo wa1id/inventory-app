@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.containers SET deleted_at = NULL, short_code = $2, search_doc = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5901ee44f07a68690d20f71eb3620fb0c9ac9bc7319f1daee820ca2bb209425d"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM inventory.containers\n                               WHERE space_id = $1 AND short_code = $2 AND deleted_at IS NULL)\n                      AS \"taken!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "taken!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "be98c90d37c1d84d1bfbc1aaec83874fcfd50b26b0ae53e08f3fb48d8cdbf297"
+}

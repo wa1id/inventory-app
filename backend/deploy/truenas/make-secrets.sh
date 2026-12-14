@@ -19,9 +19,10 @@
 #   and those you wrote yourself, such as the ones restored after a
 #   disaster) to THUIS_UID:THUIS_GID with mode 0600, so the containers can
 #   read them.
-# * Leaves r2.env, backup_agent_token, oidc_client_secret, pocket_id_api_key
-#   and apns_key.p8 for you to fill in (it creates them empty, because the
-#   app does not start while a secret file is missing).
+# * Leaves r2.env, backup_agent_token, oidc_client_secret, pocket_id_api_key,
+#   apns_key.p8 and anthropic_api_key for you to fill in (it creates them
+#   empty, because the app does not start while a secret file is missing;
+#   an empty anthropic_api_key means photo suggestions are off).
 #
 # THUIS_DB_NAME, POCKET_ID_DB_NAME, THUIS_UID and THUIS_GID are read from
 # <config>/thuis.env when it exists.
@@ -128,8 +129,9 @@ if [[ ! -e "$SECRETS/backup_agent_token" ]]; then
     echo "created   backup_agent_token (empty: fill it in after the first start)"
 fi
 # Sign-in (identity) and push (events): filled in from Pocket ID and Apple,
-# used only once the matching thuis.env lines are set.
-for name in oidc_client_secret pocket_id_api_key apns_key.p8; do
+# used only once the matching thuis.env lines are set. Photo suggestions
+# (recognize): on as soon as anthropic_api_key holds a key.
+for name in oidc_client_secret pocket_id_api_key apns_key.p8 anthropic_api_key; do
     if [[ ! -e "$SECRETS/$name" ]]; then
         : | put "$name"
         echo "created   $name (empty: fill it in when you set it up)"

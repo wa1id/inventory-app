@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE returns.cases c\n                   SET status = CASE WHEN c.status = 'imported' THEN 'printed' ELSE c.status END,\n                       printed_at = $3\n                   WHERE c.space_id = $1 AND c.id = $2 AND c.printed_at IS NULL\n                   RETURNING new.version AS \"version!\", new.status AS \"status!\",\n                             old.status AS \"before!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "before!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e552191c0114febe549e5c5d6e7009965cc8a7590e650b4e80b2779897ff4f30"
+}

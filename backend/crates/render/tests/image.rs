@@ -1,0 +1,244 @@
+//! The production renderer on PNG and JPEG labels (decoded in-process; no
+//! pdfium needed).
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    // Fixture geometry: small, positive numbers.
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss
+)]
+
+mod support;
+
+use std::io::Cursor;
+use std::time::Duration;
+
+use bytes::Bytes;
+use image::{ImageFormat, Luma, RgbImage};
+use rxing::{BarcodeFormat, Writer};
+use support::decode;
+use thuis_render::geometry::{Crop, Rotation, Size};
+use thuis_render::{
+    Document, MediaType, PixelSize, RenderError, Renderer, SuggestionReason, Warning,
+};
+
+const TRACKING: &str = "CD123456789BE";
+const QR_DATA: &str = "https://example.test/r/IMG42";
+
+fn renderer() -> thuis_render::PdfiumRenderer {
+    // Images never reach the worker: the library path is never used.
+    support::renderer_with(
+        "/nonexistent/libpdfium.so".into(),
+        &[],
+        Duration::from_secs(5),
+    )
+}
+
+/// A label photo or scan: white, `scale` pixels per label dot, a Code 128
+/// (3 dots a module) and a QR code (6 dots a module).
+fn label_image(width: u32, height: u32, scale: u32) -> image::GrayImage {
+    let mut img = image::GrayImage::from_pixel(width, height, Luma([255]));
+    let mut draw = |x0: u32, y0: u32, w: u32, h: u32| {
+        for y in y0..(y0 + h).min(height) {
+            for x in x0..(x0 + w).min(width) {
+                img.put_pixel(x, y, Luma([0]));
+            }
+        }
+    };
+    let bars = rxing::MultiFormatWriter
+        .encode(TRACKING, &BarcodeFormat::CODE_128, 0, 0)
+        .unwrap();
+    for c in 0..bars.getWidth() {
+        if bars.get(c, 0) {
+            draw((60 + c * 3) * scale, 100 * scale, 3 * scale, 200 * scale);
+        }
+    }
+    let qr = rxing::MultiFormatWriter
+        .encode(QR_DATA, &BarcodeFormat::QR_CODE, 0, 0)
+        .unwrap();
+    for r in 0..qr.getHeight() {
+        for c in 0..qr.getWidth() {
+            if qr.get(c, r) {
+                draw(
+                    (300 + c * 6) * scale,
+                    (500 + r * 6) * scale,
+                    6 * scale,
+                    6 * scale,
+                );
+            }
+        }
+    }
+    img
+}
+
+fn encode(img: &image::GrayImage, format: ImageFormat) -> Bytes {
+    let mut out = Cursor::new(Vec::new());
+    if format == ImageFormat::Jpeg {
+        let rgb: RgbImage = image::DynamicImage::ImageLuma8(img.clone()).to_rgb8();
+        rgb.write_to(&mut out, format).unwrap();
+    } else {
+        img.write_to(&mut out, format).unwrap();
+    }
+    Bytes::from(out.into_inner())
+}
+
+#[tokio::test]
+async fn a_203_dpi_png_label_prints_dot_for_dot() {
+    let renderer = renderer();
+    let png = encode(&label_image(812, 1218, 1), ImageFormat::Png);
+    let document = Document::sniffed(png).unwrap();
+    assert_eq!(document.media_type(), MediaType::Png);
+
+    let inspection = renderer.inspect(&document).await.unwrap();
+    let page = &inspection.pages[0];
+    assert_eq!(
+        page.source_pixels,
+        Some(PixelSize {
+            width: 812,
+            height: 1218
+        })
+    );
+    assert!((page.size.width - 288.0).abs() < 1e-9 && (page.size.height - 432.0).abs() < 1e-9);
+    assert!(page.text.is_empty());
+
+    let suggestion = renderer.suggest_crop(&document, 0).await.unwrap().unwrap();
+    assert_eq!(suggestion.reason, SuggestionReason::WholePage);
+    let label = renderer
+        .render_label(&document, &suggestion.crop)
+        .await
+        .unwrap();
+    assert!((label.scale_percent() - 100.0).abs() < 1e-9);
+    assert!(label.warnings().is_empty(), "{:?}", label.warnings());
+    assert_same_dots(
+        &label,
+        &image::load_from_memory(document.bytes())
+            .unwrap()
+            .to_luma8(),
+    );
+    assert_eq!(
+        decode(&label, BarcodeFormat::CODE_128).as_deref(),
+        Some(TRACKING)
+    );
+    assert_eq!(
+        decode(&label, BarcodeFormat::QR_CODE).as_deref(),
+        Some(QR_DATA)
+    );
+
+    let preview = renderer.page_preview(&document, 0, 600).await.unwrap();
+    assert_eq!((preview.width_px, preview.height_px), (400, 600));
+    assert!(preview.png.starts_with(b"\x89PNG"));
+}
+
+#[tokio::test]
+async fn a_300_dpi_jpeg_scan_is_reduced_and_still_scans() {
+    let renderer = renderer();
+    // 1.5 pixels a dot, roughly a 300 dpi scan; JPEG blurs the edges.
+    let img = label_image(812, 1218, 1);
+    let big = image::imageops::resize(&img, 1218, 1827, image::imageops::FilterType::Triangle);
+    let document = Document::new(encode(&big, ImageFormat::Jpeg), MediaType::Jpeg).unwrap();
+    let inspection = renderer.inspect(&document).await.unwrap();
+    let size = inspection.pages[0].size;
+    let crop = Crop::fit(0, size, Rotation::Upright);
+    let label = renderer.render_label(&document, &crop).await.unwrap();
+    support::save(&label, "jpeg_scan");
+    assert!(
+        (label.scale_percent() - 66.7).abs() < 0.1,
+        "{}",
+        label.scale_percent()
+    );
+    // 1218 source pixels across the label: enough, no warning.
+    assert!(label.warnings().is_empty(), "{:?}", label.warnings());
+    assert_eq!(
+        decode(&label, BarcodeFormat::CODE_128).as_deref(),
+        Some(TRACKING)
+    );
+    assert_eq!(
+        decode(&label, BarcodeFormat::QR_CODE).as_deref(),
+        Some(QR_DATA)
+    );
+
+    // The same frame at the scan's own scale: 1.5 px a dot is a frame of
+    // 1.5 x 288 pt in image points.
+    let one_to_one = crop.with_scale_percent(100.0).unwrap();
+    let label = renderer.render_label(&document, &one_to_one).await.unwrap();
+    assert!(label.black_dots() > 0);
+
+    // A small photo: fewer source pixels than dots is a warning.
+    let small = image::imageops::resize(&img, 406, 609, image::imageops::FilterType::Triangle);
+    let document = Document::new(encode(&small, ImageFormat::Png), MediaType::Png).unwrap();
+    let size = renderer.inspect(&document).await.unwrap().pages[0].size;
+    let label = renderer
+        .render_label(&document, &Crop::fit(0, size, Rotation::Upright))
+        .await
+        .unwrap();
+    assert_eq!(
+        label.warnings(),
+        [Warning::LowResolution { source_pixels: 406 }]
+    );
+}
+
+/// The label's dots are exactly the image's dark pixels.
+fn assert_same_dots(label: &thuis_render::LabelBitmap, img: &image::GrayImage) {
+    assert_eq!(img.dimensions(), (812, 1218));
+    let mut differ = 0;
+    for (x, y, pixel) in img.enumerate_pixels() {
+        if label.is_black(x, y) != (pixel.0[0] < 128) {
+            differ += 1;
+        }
+    }
+    assert_eq!(differ, 0, "dots that differ from the image");
+}
+
+#[tokio::test]
+async fn a_landscape_photo_is_suggested_sideways() {
+    let renderer = renderer();
+    let img = label_image(812, 1218, 1);
+    // The label photographed lying on its side (turned counter-clockwise).
+    let turned = image::imageops::rotate270(&img);
+    let document = Document::new(encode(&turned, ImageFormat::Png), MediaType::Png).unwrap();
+    let suggestion = renderer.suggest_crop(&document, 0).await.unwrap().unwrap();
+    assert_eq!(suggestion.crop.rotation(), Rotation::Clockwise90);
+    let label = renderer
+        .render_label(&document, &suggestion.crop)
+        .await
+        .unwrap();
+    // Turned back: every dot is where it was.
+    assert_same_dots(&label, &img);
+    assert_eq!(
+        decode(&label, BarcodeFormat::CODE_128).as_deref(),
+        Some(TRACKING)
+    );
+}
+
+#[tokio::test]
+async fn bad_images_are_typed_errors() {
+    let renderer = renderer();
+    let garbage =
+        Document::new(Bytes::from_static(b"\x89PNG\r\n\x1a\nnope"), MediaType::Png).unwrap();
+    assert_eq!(
+        renderer.inspect(&garbage).await.unwrap_err(),
+        RenderError::Unreadable
+    );
+    let png = encode(&label_image(812, 1218, 1), ImageFormat::Png);
+    let document = Document::new(png, MediaType::Png).unwrap();
+    assert!(matches!(
+        renderer.page_preview(&document, 1, 600).await,
+        Err(RenderError::NoSuchPage {
+            page_index: 1,
+            pages: 1
+        })
+    ));
+    let away = Crop::actual_size(0, (5000.0, 5000.0), Rotation::Upright);
+    assert!(matches!(
+        renderer.render_label(&document, &away).await,
+        Err(RenderError::InvalidCrop(_))
+    ));
+    let other_page = Crop::fit(1, Size::new(288.0, 432.0), Rotation::Upright);
+    assert!(matches!(
+        renderer.render_label(&document, &other_page).await,
+        Err(RenderError::NoSuchPage { .. })
+    ));
+}

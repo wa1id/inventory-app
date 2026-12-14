@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, name, refund_days, drop_off_days FROM returns.shops WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "refund_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "refund_days"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "drop_off_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "drop_off_days"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "af5ede8842a09bdfa48ba6bbc9a6ac8811e7732b5b74f9674729c62274a7361a"
+}

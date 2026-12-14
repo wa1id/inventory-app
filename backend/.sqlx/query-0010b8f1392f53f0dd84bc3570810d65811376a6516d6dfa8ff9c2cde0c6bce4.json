@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.qr_bindings SET token = $2, container_id = $3, deleted_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0010b8f1392f53f0dd84bc3570810d65811376a6516d6dfa8ff9c2cde0c6bce4"
+}

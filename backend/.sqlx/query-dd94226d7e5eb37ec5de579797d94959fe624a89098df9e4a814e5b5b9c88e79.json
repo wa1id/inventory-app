@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.qr_bindings SET deleted_at = now() WHERE space_id = $1 AND container_id = ANY($2) AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dd94226d7e5eb37ec5de579797d94959fe624a89098df9e4a814e5b5b9c88e79"
+}

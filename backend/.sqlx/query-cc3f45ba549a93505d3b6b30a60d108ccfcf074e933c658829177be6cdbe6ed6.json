@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inventory.places (space_id, name, icon, color, kind, search_doc, created_by) VALUES ($1, $2, $3, $4, 'drop_zone', $5, coalesce($6, core.current_user_id())) ON CONFLICT (space_id) WHERE kind = 'drop_zone' AND deleted_at IS NULL DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cc3f45ba549a93505d3b6b30a60d108ccfcf074e933c658829177be6cdbe6ed6"
+}

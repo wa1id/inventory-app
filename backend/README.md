@@ -25,15 +25,23 @@ map).
 
 ```
 bins/thuis/              the server binary: serve | migrate | verify | healthcheck | openapi | admin ...
+                         (and the hidden `render-worker`, which the server starts itself)
 bins/thuis-print-agent/  the print agent, run on the label printer's computer
 crates/kernel/           thuis_kernel: Actor, access rules, config, errors, Module trait, areas
 crates/db/               thuis_db: pool, ScopedDb, SystemDb, migration runner, role bootstrap
 crates/api/              thuis_api: router, problem JSON, auth + ScopedDb extractors, OpenAPI,
                          and the admin web console (src/console/, HTML under /admin)
 crates/testkit/          thuis_testkit: per-test databases, fixtures, FakeClock, TestApp
+crates/render/           thuis_render: return labels (PDF/PNG/JPEG) to 812 x 1218 one-bit dots;
+                         pdfium in a sandboxed child process (docs/contracts/render.md)
 migrations/kernel/       core schema (versions 1000-1999)
+modules/inventory/       thuis_inventory: the inventory module (/api/v1/inventory, migrations
+                         3000-3999, `thuis admin inventory ...` imports)
+modules/recognize/       thuis_recognize: photo suggestions (name, category, tags) via Claude
+modules/returns/         thuis_returns: return parcels from label to refund (migrations 4000-4999)
 deploy/                  Docker images, thuis-backup, TrueNAS compose, print agent install, runbook
-scripts/                 dev-db.sh, dev-seed.sh, sqlx-prepare.sh, ci.sh, db-bootstrap.sh
+scripts/                 dev-db.sh, dev-seed.sh, sqlx-prepare.sh, ci.sh, db-bootstrap.sh,
+                         fetch-pdfium.sh
 .sqlx/                   offline query metadata (commit it)
 ```
 
@@ -41,6 +49,15 @@ CI is `.github/workflows/backend.yml` at the repository root.
 
 Modules (`modules/inventory`, `modules/returns`, ...) are added as their own
 crates; see CONVENTIONS.md §3.
+
+**Photo suggestions** (`modules/recognize`) replace the Vercel function in
+`server/`: the app sends a photo of an item and gets a suggested name,
+category and tags from Claude (Anthropic Messages API, `claude-haiku-5-5`
+by default), with the same prompt and rules as before, now behind sign-in
+and the `inventory.write` permission. Without an API key file it is off:
+the status endpoint says so and the app lets people type. Each person may
+ask 6 times a minute and 60 an hour, the household 500 times a day; the
+photo, the hint and the answer are never logged or stored.
 
 ## Quick start
 
@@ -84,8 +101,16 @@ cargo run -p thuis -- admin login-link          # then http://127.0.0.1:8080/adm
 cargo run -p thuis -- verify
 
 # 7. Test. Each test gets its own throwaway database in the same container.
+#    The PDF label tests need pdfium (downloaded once, checksum-checked);
+#    without it they are skipped with a note.
+scripts/fetch-pdfium.sh
 cargo test --workspace
 ```
+
+PDF return labels need pdfium at run time too: `export
+THUIS_PDFIUM_LIBRARY="$(scripts/fetch-pdfium.sh)"` before `thuis serve`
+(without it the server starts, label PDFs answer 503, and the System
+page's "Label printing" check says why).
 
 Everything CI runs (fmt, clippy `-D warnings`, `.sqlx` freshness, tests).
 In CI, set `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD` to a postgres:18
@@ -135,9 +160,40 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_APNS_KEY_ID` | with the key | its 10-character key id |
 | `THUIS_APNS_TEAM_ID` | with the key | the 10-character Apple team id |
 | `THUIS_APNS_TOPIC` | with the key | the app's bundle id |
+| `THUIS_ANTHROPIC_API_KEY_FILE` | unset = photo suggestions off | absolute path of a file holding the Anthropic API key; an empty file also means off. Read once at start, never logged |
+| `THUIS_RECOGNIZE_MODEL` | `claude-haiku-5-5` | the model photo suggestions ask |
+| `THUIS_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | where the Messages API is; `https` except for `localhost`/`127.0.0.1` (tests) |
+| `THUIS_PDFIUM_LIBRARY` | `/usr/local/lib/libpdfium.so` (the image has it there) | absolute path of `libpdfium.so`, the library the label renderer's worker loads (returns labels). Missing: the server starts, label import, previews and printing answer 503 "Label printing isn't set up on the server.", everything else works |
 
 The three OIDC client settings come together, and so do the four
-`THUIS_APNS_*`; a partial set is a start-up error.
+`THUIS_APNS_*`; a partial set is a start-up error. A recognition setting
+that is set but unusable (a key file that cannot be read, a relative path,
+a bad model or URL), or a relative `THUIS_PDFIUM_LIBRARY`, stops `thuis
+serve` naming the variable; `migrate`, `verify` and `openapi` never read
+them. A pdfium library that is missing does not stop it: `serve` checks
+the label renderer once at start-up and records the result as the system
+check `render.pdfium` ("Label printing" on the console's System page,
+`GET /api/v1/system/status`), with the reason when PDF labels can't be
+printed.
+
+**`thuis admin inventory ...`** (the imports of today's data; besides
+`THUIS_DATABASE_URL`/`_FILE` and `THUIS_LOG`):
+
+| Variable | Default | What it does |
+|---|---|---|
+| `THUIS_FILES_DIR` | required | the file store the imported photos go into (the API's own) |
+| `THUIS_FILES_MAX_MB` | 50 | largest file the store accepts |
+
+```sh
+# The household server's SQLite (read from a private copy), into the shared space "Home":
+thuis admin inventory import-household --sqlite /import/inventory.db --space home \
+    [--photos-dir <dir> | --photos-worker <origin> --photos-secret-file <file>] \
+    [--created-by <person id or name>] [--dry-run] [--json]
+# A phone backup (the recovery code from a file or stdin, never an argument):
+thuis admin inventory import-r2-backup --space personal:<person id or name> \
+    (--worker <origin> | --mirror <dir>) [--backup <id|latest>] [--code-file <file>] \
+    [--app-key-file <file>] [--created-by ..] [--dry-run] [--json]
+```
 
 **`thuis-print-agent`** (on the printer's computer; most settings are in
 its `print-agent.toml`, see `deploy/print-agent/README.md`):
@@ -189,6 +245,9 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | `THUIS_DEV_DB_NAME` | `thuis_dev` | `scripts/dev-db.sh`: the database to use in the dev container |
 | `THUIS_DEV_DB_PORT`, `THUIS_DEV_DB_CONTAINER`, `THUIS_DEV_DB_IMAGE` | 55433, `thuis-dev-db`, `postgres:18` | `scripts/dev-db.sh`: the dev container |
 | `THUIS_LOCAL_API_PORT`, `THUIS_LOCAL_POCKET_ID_PORT`, `THUIS_LOCAL_TEST_DIR` | 18180, 18181, a temp dir | `deploy/local/run-local-test.sh` |
+| `THUIS_TEST_PDFIUM_LIBRARY` | `scripts/fetch-pdfium.sh`'s cache | the `libpdfium.so` the render tests use (`scripts/ci.sh` sets it) |
+| `THUIS_TEST_PDFIUM_REQUIRED` | unset | `1`: a missing libpdfium fails the render tests instead of skipping them (CI) |
+| `THUIS_PDFIUM_CACHE` | `~/.cache/thuis/pdfium` | `scripts/fetch-pdfium.sh`: where the pinned pdfium build goes |
 
 ## Endpoints
 
@@ -222,7 +281,7 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | GET | `/api/v1/files/{id}/content` | download (attachment, `ETag` = SHA-256) |
 | POST, GET, DELETE | `/api/v1/links`, `/api/v1/links/{id}` | link two records of one space, list a record's links, unlink |
 | GET | `/api/v1/audit` | the audit log (admin) |
-| GET | `/api/v1/system/status` | health checks: backups, storage, file clean-up (admin) |
+| GET | `/api/v1/system/status` | health checks: backups, storage, file clean-up, label printing (`render.pdfium`) (admin) |
 | POST | `/api/v1/system/backup-reports` | thuis-backup reports a run (agent token with `system.backup_report`) |
 | GET, PUT, DELETE | `/api/v1/settings/global/...`, `/settings/spaces/{space_id}/...`, `/settings/me/...` | household, space and personal settings |
 | GET, POST | `/api/v1/spaces` | the spaces you can see (`?scope=mine\|shared\|all`); create a shared space (admin) |
@@ -250,6 +309,37 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | GET | `/api/v1/printing/status` | whether a label sent now would print |
 | GET | `/api/v1/printing/agent/stream` | the print agent's event stream (agent token with `printing.agent`) |
 | POST | `/api/v1/printing/agent/heartbeat`, `/agent/jobs/{id}/claim`, `/agent/jobs/{id}/result` | the print agent registers its printer, claims a job, reports how it went. Taking over a printer bound to another person's still-valid agent is a 409 (admins may) |
+| GET, POST | `/api/v1/inventory/places`, `/containers`, `/tags` | inventory lists (`?scope&space_id&limit&after`) and new rows (`inventory.read` / `inventory.write` and editor access) |
+| GET, PATCH, DELETE | `/api/v1/inventory/places/{id}`, `/containers/{id}`, `/items/{id}`, `/photos/{id}`, `/tags/{id}` (no GET) | one row (deleted ones too, for undo); changes need `If-Match: "<version>"` (428 without, 412 when someone else changed it) |
+| POST | `/api/v1/inventory/{places,containers,items}/{id}/restore`, `/{id}/move` | undo a delete (with everything deleted with it); move within or between spaces (ids, tags, photos and QR labels kept) |
+| GET | `/api/v1/inventory/{places,containers}/{id}/deletion-impact` | what a delete would take with it |
+| GET, POST | `/api/v1/inventory/items`, `/items/recent`, `/items/counts` | items (`?container_id`, `?unsorted=true` for the drop zone), the newest, totals; a new item (no container: the space's drop zone) |
+| GET, POST | `/api/v1/inventory/items/{id}/photos` | an item's photos (cover first); add one (raw image body, 10 MiB) |
+| PUT | `/api/v1/inventory/photos/{id}/content`, `/thumbnail` | an imported photo's picture (once; the same bytes again is a no-op), a thumbnail (1 MiB) |
+| POST, DELETE | `/api/v1/inventory/containers/{id}/qr` | a new QR label for a container; take its label off |
+| POST | `/api/v1/inventory/qr/resolve`, `/qr/bindings` | what a scanned label points to; link a scanned label to a container |
+| GET | `/api/v1/inventory/search` | search items, places and containers (`?q`, Dutch words, accents and dashes ignored, "did you mean") |
+| GET | `/api/v1/inventory/sync` | the app's read cache: everything, then only changes (`?cursor`, `?page`, `?limit` 1-1000) |
+| POST | `/api/v1/inventory/imports` | copy the phone's inventory into a space (ids kept; safe to send again; 16 MiB) |
+| GET | `/api/v1/recognize/status` | whether photo suggestions are set up, the largest photo and the accepted types (`inventory.write`) |
+| POST | `/api/v1/recognize[?name_hint=]` | the photo as the body (JPEG, PNG, WebP or GIF, at most 5 MB): a suggested name, category and tags, or `unrecognized` (`inventory.write`; 6 a minute and 60 an hour per person, 500 a day per household) |
+| GET, POST | `/api/v1/returns/cases` | return cases (`?scope`, `space_id`, `status=open\|done\|overdue\|all\|<status>`, paged); add one by hand (`returns.read` / `returns.write`) |
+| POST | `/api/v1/returns/cases/import?space_id=` | a return label (PDF, PNG or JPEG, raw body, name in `X-File-Name`, at most 20 MB) becomes a case with its label, frame and guessed fields; the same file again answers 200 with `already_imported` |
+| GET, PATCH, DELETE | `/api/v1/returns/cases/{id}` | a case with its label; edit fields (`clear` to empty them); delete (kept 30 days) |
+| POST | `/api/v1/returns/cases/{id}/restore`, `/drop-off`, `/refund`, `/dispute`, `/cancel`, `/reopen` | bring back a deleted case; move it through its states (409 with the reason when a step isn't possible) |
+| PUT, DELETE | `/api/v1/returns/cases/{id}/receipt` | link or unlink the drop-off receipt (a file of the same space) |
+| GET | `/api/v1/returns/cases/{id}/timeline` | what happened to a case, and who did it |
+| POST | `/api/v1/returns/cases/{id}/print` | print its label (`Idempotency-Key`; `returns.print` and `printing.print`); 409 `/problems/recently-printed` within 10 minutes of the last print unless `confirm: true` |
+| GET | `/api/v1/returns/cases/{id}/prints`, `/api/v1/returns/prints?print_job_id=` | a case's prints; the print (and case) behind a printing notification |
+| POST | `/api/v1/returns/cases/{id}/labels` | a new label for a case (becomes its label) |
+| GET | `/api/v1/returns/labels/{id}` | a label: pages, frame, warnings, fields |
+| PUT | `/api/v1/returns/labels/{id}/crop` | move the frame (If-Match); the label is rendered again |
+| GET | `/api/v1/returns/labels/{id}/pages/{index}/preview`, `/labels/{id}/preview` | a page as PNG (`?max_px=64..2048`); the label as it prints (812×1218, 1-bit) |
+| GET, POST | `/api/v1/returns/templates` | saved frames per page layout; save one from a label |
+| PATCH, DELETE | `/api/v1/returns/templates/{id}` | rename or move to another shop; delete |
+| GET, POST | `/api/v1/returns/shops` | shops and their refund and drop-off days; add one |
+| PATCH, DELETE | `/api/v1/returns/shops/{id}` | change (open cases follow new refund days); delete |
+| GET | `/api/v1/returns/summary` | money waiting per currency and space, what to drop off, what is overdue (the home card) |
 
 Authentication uses `Authorization: Bearer <token>` for app and agent
 sessions, and the `__Host-thuis_session` cookie for web-console sessions
@@ -259,6 +349,17 @@ Agent tokens (print agent, backup) work only on agent routes. A request
 that changes something with the cookie needs `X-CSRF-Token` and our
 `Origin`. Errors are RFC 9457 `application/problem+json` with a stable
 `code`.
+
+**Returns** (`modules/returns`, contract `docs/contracts/returns.md`): a
+return label from a shop becomes a case that is printed on the label
+printer, dropped off (with a photo of the receipt) and refunded, in part
+or in full. Labels are rendered by `thuis-render` (pdfium in a
+`thuis render-worker` child process, `THUIS_PDFIUM_LIBRARY`). Every day at
+09:00 Brussels the `returns.reminders` job reminds the people who can see
+a case the day before its drop-off deadline, the day before its refund is
+due, and weekly once the refund is late (`returns.drop_off_due`,
+`returns.refund_due`, `returns.refund_overdue`). Permissions
+`returns.read`, `returns.write` and `returns.print`; no CLI commands.
 
 `/api/openapi.json` is the full contract (`thuis openapi` prints it
 without a server). Who owns what, and how the areas call each other, is in

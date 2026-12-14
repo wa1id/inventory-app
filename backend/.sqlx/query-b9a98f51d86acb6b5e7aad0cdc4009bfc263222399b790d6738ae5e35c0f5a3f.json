@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.item_tags SET deleted_at = now() WHERE space_id = $1 AND tag_id = $2 AND deleted_at IS NULL RETURNING item_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.item_tags",
+            "name": "item_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b9a98f51d86acb6b5e7aad0cdc4009bfc263222399b790d6738ae5e35c0f5a3f"
+}

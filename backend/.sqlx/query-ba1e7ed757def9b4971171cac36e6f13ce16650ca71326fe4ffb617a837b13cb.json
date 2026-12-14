@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.item_photos SET file_id = $2, thumb_file_id = coalesce($3, thumb_file_id), width = coalesce($4, width), height = coalesce($5, height), byte_size = $6 WHERE id = $1 AND file_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba1e7ed757def9b4971171cac36e6f13ce16650ca71326fe4ffb617a837b13cb"
+}

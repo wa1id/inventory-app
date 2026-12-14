@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE returns.labels SET rendered_file_id = $3, warnings = $4, black_dots = $5 WHERE id = $1 AND version = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "798b912a5ea61268f297b7087af71975f187696a2e2fdac1ec6a9f0162033649"
+}

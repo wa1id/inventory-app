@@ -237,12 +237,18 @@ services:
       THUIS_APNS_KEY_ID: ${THUIS_APNS_KEY_ID:-}
       THUIS_APNS_TEAM_ID: ${THUIS_APNS_TEAM_ID:-}
       THUIS_APNS_TOPIC: ${THUIS_APNS_TOPIC:-}
+      # Photo suggestions (recognize): on once config/secrets/anthropic_api_key
+      # holds an Anthropic API key; while the file is empty they are off.
+      # The API reaches api.anthropic.com through the tunnel network.
+      THUIS_ANTHROPIC_API_KEY_FILE: /run/secrets/anthropic_api_key
+      THUIS_RECOGNIZE_MODEL: ${THUIS_RECOGNIZE_MODEL:-claude-haiku-5-5}
     secrets:
       - thuis_database_url
       - master_key
       - oidc_client_secret
       - pocket_id_api_key
       - apns_key
+      - anthropic_api_key
     volumes:
       - ${THUIS_HOST_FILES_DIR:-/mnt/tank/private/thuis-app/files}:/data/files
     read_only: true
@@ -413,3 +419,7 @@ secrets:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/pocket_id_api_key
   apns_key:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/apns_key.p8
+  # Empty: photo suggestions off. Not on the recovery sheet (a new key can
+  # be made in the Anthropic Console).
+  anthropic_api_key:
+    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/anthropic_api_key

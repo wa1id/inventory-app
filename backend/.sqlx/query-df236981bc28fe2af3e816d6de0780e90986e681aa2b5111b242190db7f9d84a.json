@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inventory.items i SET search_doc = d.doc FROM unnest($1::uuid[], $2::text[]) AS d(id, doc) WHERE i.id = d.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df236981bc28fe2af3e816d6de0780e90986e681aa2b5111b242190db7f9d84a"
+}

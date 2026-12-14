@@ -102,9 +102,9 @@ The smallest complete example is `crates/testkit/src/demo.rs` with
 `crates/testkit/migrations/demo/9000_demo_notes.sql`.
 
 1. `cargo new --lib modules/<key>` and name the package `thuis-<key>`.
-   With the first module, add `"modules/*"` to `members` in the root
-   `Cargo.toml`. Cargo rejects a glob that matches nothing, so it is absent
-   now.
+   The root `Cargo.toml` already has `"modules/*"` in `members`; add a
+   `thuis-<key> = { path = "modules/<key>" }` line to
+   `[workspace.dependencies]`.
 2. `[lints] workspace = true`. Use `*.workspace = true` dependencies:
    `thuis-kernel`, `thuis-api`, `sqlx`, `serde`, `utoipa`, `utoipa-axum`,
    `uuid`, `chrono`, `thiserror`, `tracing`. Dev-deps: `thuis-testkit`,
@@ -128,6 +128,17 @@ The smallest complete example is `crates/testkit/src/demo.rs` with
    * `jobs()` and `subscriptions()` are optional (see below).
    * `console()` is optional: the module's pages in the admin web
      console, under `/admin/<key>` (§13).
+   * `shows_in_apps()` is optional (default `true`). A module that only
+     offers an API and has no tab (recognize) returns `false`: the registry
+     then leaves it out of `GET /api/v1/me` for everyone, whatever their
+     permissions. Its `manifest()` must still return an entry.
+   * Settings from the environment: the module never reads them itself.
+     It takes a config struct in its constructor with a
+     `load(&dyn thuis_kernel::config::Source)` function;
+     `bins/thuis/src/registry.rs` calls it with `Env` for `thuis serve`
+     only (`registry::for_serving`) and builds the module "off" for
+     `migrate`, `verify` and `openapi` (`registry::modules`), so a missing
+     or bad setting never stops those. Example: `RecognizeConfig`.
 4. Add a `build.rs` so a new migration file triggers a rebuild
    (`sqlx::migrate!` only notices files it already embedded):
 
@@ -635,6 +646,10 @@ cargo run -p thuis -- verify     # migrations, row counts, the API role check
 | `THUIS_APNS_KEY_ID` | for push | its 10-character key id |
 | `THUIS_APNS_TEAM_ID` | for push | the 10-character Apple team id |
 | `THUIS_APNS_TOPIC` | for push | the app's bundle id |
+| `THUIS_PDFIUM_LIBRARY` | no (`/usr/local/lib/libpdfium.so`, where the image has it) | absolute path of `libpdfium.so` for PDF return labels (`scripts/fetch-pdfium.sh` prints one for development); read by `registry::label_renderer` for `thuis serve` only (relative = start-up error); a missing library only makes label PDFs answer 503, and the system check `render.pdfium` says why |
+| `THUIS_ANTHROPIC_API_KEY_FILE` | no (unset: photo suggestions off) | absolute path of the Anthropic API key file (empty file: off); `thuis serve` only |
+| `THUIS_RECOGNIZE_MODEL` | no (`claude-haiku-5-5`) | the model photo suggestions ask |
+| `THUIS_ANTHROPIC_BASE_URL` | no (`https://api.anthropic.com`) | the Messages API; `https` except loopback (tests) |
 
 The four `THUIS_APNS_*` go together: none (no push; notifications are only
 listed in the app) or all (a partial set is a start-up error).
@@ -648,8 +663,12 @@ shared edit point. Document new variables in your area's module docs.
 **Phase 1 is done**: the six areas below were built in parallel and merged
 (identity, authz, events, platform, printing, ops), and every
 `TODO(integration)` but one (module settings) is wired (see "Integrated
-contracts" below). The table still says who owns which files; keep to
-the "shared" rules when you change another area's code.
+contracts" below). **Phases 2 and 3 are merged too**: the render crate and
+the inventory, recognize and returns modules (contracts in
+`docs/contracts/`), with their integration wired (the label renderer in
+`bins/thuis/src/registry.rs`, its start-up check). The table still says
+who owns which files; keep to the "shared" rules when you change another
+area's code.
 
 | Area | Kernel code | HTTP (mounted under `/api/v1`) | Migrations | Test fixtures | Tag |
 |---|---|---|---|---|---|
@@ -658,7 +677,11 @@ the "shared" rules when you change another area's code.
 | **events + jobs + SSE + notifications**: outbox writer and dispatcher (`core.events`), LISTEN/NOTIFY, job queue and workers (`core.jobs`, `SKIP LOCKED`, retries, unique keys), SSE stream, notifications, soft-delete purge job | `crates/kernel/src/events/`, `jobs/`, `notifications/` (owns `JobSpec` and `Subscription` used by the `Module` trait; both `#[non_exhaustive]`, extend freely) | `crates/api/src/areas/events.rs`: `/events` (SSE), `/notifications` | 1300-1399 | `crates/testkit/src/areas/events.rs` | `events` |
 | **files + links + audit + status**: file storage (content-addressed under `THUIS_FILES_DIR`, upload/download, `core.files`), entity links, audit log writer, system status, backup-status ingest from thuis-backup, settings, secrets at rest (XChaCha20 helper, `THUIS_MASTER_KEY_FILE`) | `crates/kernel/src/files/`, `links/`, `audit/`, `status/`, `settings/`, `secrets/` | `crates/api/src/areas/platform.rs` and `platform/`: `/files`, `/links`, `/audit`, `/system`, `/settings` | 1400-1499 | `crates/testkit/src/areas/platform.rs` | `platform` |
 | **printing**: label printer (Zebra GK420d, 4×6): print jobs (idempotent, 2-minute expiry), image → 1-bit ZPL, test label, printer status, the agent API (SSE stream, claim, result, heartbeat), the print agent binary | `crates/kernel/src/printing/` | `crates/api/src/areas/printing.rs`: `/printing`; `bins/thuis-print-agent/`, `deploy/print-agent/` | 1500-1599 | `crates/testkit/src/areas/printing.rs` | `printing` |
+| **inventory** (a module, `modules/inventory`, package `thuis-inventory`): places, containers, items, photos, tags, QR labels, search, the app's read-cache sync, cross-space moves, the imports of today's data (app bundle, household SQLite, phone backup) | none (module code in `modules/inventory/src/`; `thuis admin inventory ...` in `cli.rs`) | `/api/v1/inventory/*` (`modules/inventory/src/{places,containers,items,photos,tags,qr,search,sync,import}`) | 3000-3999 (`modules/inventory/migrations/`) | `modules/inventory/tests/common/mod.rs`, fixtures in `modules/inventory/tests/fixtures/` | `inventory` |
+| **recognize** (module): a photo of an item in, a suggested name, category and tags out, through the Anthropic Messages API (the port of the Vercel function in `server/`); no tables, no jobs, no tab (`shows_in_apps` false) | none: `modules/recognize/` | `modules/recognize/src/routes.rs`: `/recognize` (POST), `/recognize/status` | none | `modules/recognize/tests/common/` (a local Messages API on an ephemeral port) | `recognize` |
 | **ops**: Dockerfiles, thuis-backup image (pg_dump 18, off-site to R2, weekly restore test running `thuis verify`), TrueNAS compose, CI | `deploy/` (`docker/`, `backup/`, `truenas/`, `postgres/`, `ci/`, `local/`, `README.md`), `scripts/ci.sh`, `scripts/db-bootstrap.sh`, `bins/thuis/src/healthcheck.rs` | none | none | none | none |
+| **render** (a crate, not a kernel area): return labels (PDF, PNG, JPEG) to the printer's 812 x 1218 one-bit dots; inspection (pages, sizes, text), page previews, crop suggestions, shop/order/tracking guesses, template signatures; pdfium in a sandboxed child process per operation | `crates/render/` (package `thuis-render`, depends on no Thuis crate; contract `docs/contracts/render.md`), the hidden `thuis render-worker` subcommand in `bins/thuis/src/main.rs`, `scripts/fetch-pdfium.sh`, the `pdfium` stage of `deploy/docker/Dockerfile` | none (returns serves it) | none | `FakeRenderer` (feature `testing`); PDF fixtures in `crates/render/tests/support/` | none |
+| **returns** (module `thuis-returns`): return parcels from label to refund: cases and their state machine, label import (PDF/PNG/JPEG into core files, crop, templates), printing through the kernel, drop-off receipts, refunds, shops, the money-waiting summary, 09:00 reminders | none (module crate `modules/returns/`, contract `docs/contracts/returns.md`) | `modules/returns/src/*.rs`: `/returns` (32 operations) | 4000-4999 (`modules/returns/migrations/`) | `modules/returns/tests/api/common.rs` (the `Household`) | `returns` |
 
 Shared files and how to touch them:
 
@@ -667,9 +690,10 @@ Shared files and how to touch them:
 | `Cargo.toml` (root) `[workspace.dependencies]` | Add a line, keep it sorted, and never change another area's dependency version without asking. Adding a feature to an existing line is fine (additive only). `axum/multipart` and `tokio/fs,io-util` are already on. |
 | `Cargo.lock` | Changes with any dependency edit; on a conflict, take either side and run `cargo build` to regenerate. |
 | `crates/*/Cargo.toml` | Add the dependencies your area needs. |
-| `bins/thuis/src/admin.rs` | One `AdminCommand` variant and one match arm per area command (identity: `login-link`, `invite`, `agent-token`). Put the logic in your area's kernel code. |
+| `bins/thuis/src/admin.rs` | One `AdminCommand` variant and one match arm per area command (identity: `login-link`, `invite`, `agent-token`; inventory: `inventory ...`). Put the logic in your area's kernel or module code. |
+| `bins/thuis/src/registry.rs` | One `.register(..)` line per module in `build`, in tab-bar order (inventory, returns, recognize). Settings from the environment only in `serving_from` (`thuis serve`); `modules()` reads none. The label renderer is built here (`label_renderer`) and handed to `serve` for its start-up check (`render_check.rs`). |
 | `crates/testkit/src/app.rs` | Add helpers; don't change existing signatures. `request_stream` exists for SSE. |
-| `crates/kernel/src/module.rs` | The events area may change the derives on `JobSpec`, `Subscription` and `ModuleInfo` when it adds handlers. Nothing else. |
+| `crates/kernel/src/module.rs` | The events area may change the derives on `JobSpec`, `Subscription` and `ModuleInfo` when it adds handlers. The recognize module added `Module::shows_in_apps` (default `true`). Nothing else. |
 | `crates/kernel/src/boot.rs` | Already calls every area's `start` hook in order (printing's last). Don't reorder. |
 | `crates/api/src/router.rs` | Already merges every area router (identity, authz, events, platform, printing), and identity's browser routes (`/auth/*`, `/invite/*`) at the root. No edit needed. |
 | `crates/api/src/openapi.rs` | Add your schemas via `#[utoipa::path]` and `ToSchema` (collected automatically). Add a tag only for a new area. |
@@ -696,6 +720,12 @@ notes below):
 | Access events re-check SSE access at once: `ACCESS_EVENT_PREFIXES`, `ACCESS_ENTITIES` | events | authz's `space.*` and `person.*`, identity's `identity.session_revoked` |
 | Soft-deleted spaces: purge removes rows after 30 days; file GC hard-deletes the files of spaces deleted that long ago, then their blobs | events, platform | authz (`DELETE /spaces/{id}`) |
 | Shutdown: `thuis serve` cancels `BackgroundTasks` when the signal arrives, so SSE streams (people's and the print agent's) end before axum waits for connections | kernel | events, printing |
+| Label renderer: `Arc<dyn thuis_render::Renderer>` into `ReturnsModule::new`; production `PdfiumRenderer` from `registry::label_renderer` (`THUIS_PDFIUM_LIBRARY`), worker `thuis render-worker` (`main.rs`, before any runtime) | render | returns |
+| Start-up check `render.pdfium`: `serve` runs `PdfiumRenderer::self_check` once in the background and records it with `status::record` (no alert); a missing library never stops the server | bins/thuis (`render_check.rs`) | the System page, `GET /api/v1/system/status` |
+| Printing a label: `printing::submit(.. Source::Image(label.png()) ..)` (it checks `printing.print`); job results through the `printing.job_updated` subscription (`print_status`) | printing | returns |
+| Files: `FileStore` and `core.files` for photos (inventory) and labels, renders and receipts (returns); receipts are `core.entity_links` rows (`returns.case` → `core.file`, relation `receipt`) | platform | inventory, returns |
+| `Module::shows_in_apps`: false keeps an API-only module out of `GET /api/v1/me` | kernel (module.rs) | recognize |
+| Permission `inventory.write` (declared by inventory) | inventory | recognize (no permission of its own) |
 
 Left open: module settings. `settings::SOURCES` lists the kernel's
 settings; a module crate cannot be added to a kernel `const`, so the first
@@ -1220,6 +1250,54 @@ How to use the platform from another area or a module:
     it expired. Only a 401/403 problem document from Thuis stops the agent
     (exit 78); the same status from Cloudflare or a proxy (not
     `application/problem+json`) is retried like a network error.
+* **inventory** (contract: `docs/contracts/inventory.md`; module docs in
+  `modules/inventory/src/lib.rs`)
+  * Tables in schema `inventory` (3000): `places`, `containers`, `items`,
+    `tags`, `item_tags`, `item_photos`, `qr_bindings`, `departures`. Every
+    table has the §4 columns plus `sync_xid xid8` (set by
+    `inventory.stamp_sync_xid()` on insert and update: the sync's change
+    marker), `UNIQUE (space_id, id)` and composite foreign keys
+    `DEFERRABLE INITIALLY IMMEDIATE` (moves run `SET CONSTRAINTS ALL
+    DEFERRED`). Search uses `pg_trgm` (`CREATE EXTENSION ... WITH SCHEMA
+    public`; its functions belong to the bootstrap superuser, so the
+    catalog test skips extension members) and Dutch full text
+    (`pg_catalog.dutch`) over a precomputed, accent-folded `search_doc`.
+  * Module code may not name `PgConnection` (architecture test): helpers
+    take `&mut ScopedTx` and run queries on `&mut **tx`.
+  * Every handler: `actor.require_permission("inventory.read" |
+    "inventory.write")`, then `authz::require(.., space, Access::Write)`
+    for writes (the decision goes to `audit::record(..).via(..)`); RLS
+    checks again (`core.can_access`). Single-row GETs return soft-deleted
+    rows too (for undo); lists show live rows only.
+  * Drop zone: one `kind = 'drop_zone'` place and container per space,
+    made on first use (`dropzone::ensure`, idempotent under concurrency);
+    it cannot be renamed, deleted, moved, labelled or given containers
+    (409). Items may be unnamed (`name = ''`, today's quick snaps).
+  * Moves between spaces keep ids, re-create photo files in the target
+    space from the same blob, map tags by `normalized_name`, give clashing
+    short codes a new one, and write `departures` (pruned after 30 days by
+    the `inventory.prune_departures` job, 04:10).
+  * Sync (`GET /inventory/sync`): keyset pages by id per table in
+    `REPEATABLE READ, READ ONLY` transactions; the cursor is base64url JSON
+    `{v, x (pg_snapshot_xmin), s (spaces), q (scope), d (database oid), t}`.
+    Any change committed after a sync's first snapshot has `sync_xid >=
+    x`, so the next sync gets it; duplicates are harmless.
+  * Imports share `import::apply` (one transaction, ids kept, the later
+    `updated_at` wins, never overwrite a newer change, a re-run changes
+    nothing). The CLI acts as the system identity (`db.scoped(acting::
+    system())`) with `Decision::AllowedViaAdmin`; the household SQLite is
+    copied (with its WAL) to the file store's `tmp/` and the copy opened
+    read-only (`rusqlite` 0.43, `bundled`: its `libsqlite3-sys` must be
+    the one sqlx already locks). Recovery codes are read from a file or
+    stdin only and kept in `Zeroizing` buffers.
+  * How to: **add an inventory field**: migration (3001+), the row
+    struct in `model.rs`, `rows.rs` queries, the sync query in `sync.rs`
+    (all columns are sent), the import bundle if today's app has it.
+    **Regenerate the fixtures**: `cd home-server && node --import tsx
+    ../backend/modules/inventory/tests/fixtures/make_household.mts ..
+    ../backend/modules/inventory/tests/fixtures/household-v7.db` (today's
+    own migrations and repositories write the file; ids change each run,
+    the tests read them from the file).
 * **ops** (details and the runbook: `deploy/README.md`)
   * The Docker build context is `backend/`
     (`crates/db/src/bootstrap.rs` uses `include_str!` on
@@ -1288,6 +1366,187 @@ How to use the platform from another area or a module:
     `sha-<7 chars>`. `scripts/ci.sh` adds `--locked` when `CI=true` and
     takes `THUIS_TEST_THREADS`.
 
+* **render** (crate `thuis-render`; the contract, with every rule and
+  number, is `docs/contracts/render.md`; module docs in
+  `crates/render/src/lib.rs`, `pdfium.rs`, `worker.rs`, `suggest.rs`)
+  * **Process model.** `PdfiumRenderer` never opens a PDF in the server:
+    each operation starts `thuis render-worker --library <path>
+    --memory-limit-bytes <n>` (the server's own binary), sends one framed
+    request on stdin and reads one framed response from stdout. At most 2
+    workers at once (a semaphore; waiting is not timed), 20 s each (then
+    `SIGKILL`, `RenderError::Timeout`). The worker runs before any tokio
+    runtime or logging starts (`main` is synchronous for it), with an
+    empty environment and `/` as its directory. PNG and JPEG are decoded in the server with `image` (size
+    and allocation limits) on a blocking thread, under the same semaphore.
+  * **Sandbox.** The worker sets `RLIMIT_AS` 512 MiB, `RLIMIT_CORE` 0,
+    `RLIMIT_FSIZE` 0, `RLIMIT_CPU` 60 s, `PR_SET_PDEATHSIG` `SIGKILL` and
+    `oom_score_adj` 1000 (the OOM killer takes a worker before the
+    server), loads `libpdfium.so`, then restricts itself with Landlock (no
+    file access, no TCP bind/connect, no abstract sockets or signals out
+    of the process) as far as the kernel supports it (5.13 / 6.7 / 6.12;
+    best effort: a kernel or container without it keeps the limits). It
+    keeps stdout for the protocol and points fd 1 at stderr; its stderr
+    (first 4 KiB, never document text) is logged at `warn` by the server.
+    Not covered by Landlock: UDP and pathname Unix sockets (pdfium has no
+    networking code; the worker has no reason to reach them).
+  * **pdfium**: pdfium-binaries `chromium/8179` (linux x64, glibc; needs
+    nothing but glibc) through `pdfium-render` 0.9 (dynamic binding,
+    feature `pdfium_8179`). Pinned twice, version and SHA-256, in
+    `scripts/fetch-pdfium.sh` (development, CI) and
+    `deploy/docker/Dockerfile` (`ARG PDFIUM_VERSION`, `PDFIUM_SHA256`;
+    BuildKit `ADD --checksum`); `deploy/ci/check-deploy.sh` fails when
+    they differ. To update: pick a release, take the asset's SHA-256
+    (`gh release view chromium/<n> -R bblanchon/pdfium-binaries --json
+    assets`), change both pins and the `pdfium_<n>` feature in the root
+    `Cargo.toml` (if pdfium-render has it; else the newest below), run the
+    render tests (they decode barcodes, so a rendering change shows).
+    The image has the library at `/usr/local/lib/libpdfium.so` and sets
+    `THUIS_PDFIUM_LIBRARY` to it. pdfium starts after the sandbox, so it
+    never reads system fonts: unembedded fonts use its built-in ones,
+    everywhere alike.
+  * **Running it locally.** `scripts/fetch-pdfium.sh` downloads the
+    library once to `~/.cache/thuis/pdfium/8179/lib/libpdfium.so` and
+    prints the path; point `THUIS_PDFIUM_LIBRARY` at it for `thuis
+    serve`. Without it the server starts anyway and PDF operations
+    answer `RendererUnavailable` (returns: 503 "Label printing isn't set
+    up on the server."; PNG and JPEG labels still work). `serve` checks
+    the renderer once at start-up (`PdfiumRenderer::self_check`, a real
+    worker reading a built-in one-page PDF) and records the system check
+    `render.pdfium` ("Label printing" on the console's System page) with
+    the reason; it also logs it. A relative `THUIS_PDFIUM_LIBRARY` stops
+    `serve`, naming the variable.
+  * **Tests.** `cargo test -p thuis-render --all-features`: the real
+    renderer on PDFs written by the tests (`tests/support/`: hand-made
+    PDFs with vector Code 128 and QR codes from rxing's encoders, text,
+    dashed cut lines, `/Rotate`, raster images, encryption, form-XObject
+    bombs), decoding the barcodes from the one-bit output with rxing.
+    They find pdfium through `THUIS_TEST_PDFIUM_LIBRARY`, else the fetch
+    script's cache, and skip with a note without it; `scripts/ci.sh`
+    fetches it first and CI sets `THUIS_TEST_PDFIUM_REQUIRED=1` (a
+    missing library fails). The worker-failure, image and sandbox tests
+    need no pdfium; they use the crate's own `thuis-render-worker`
+    binary (`src/bin/worker.rs`, with `--test-hang`, `--test-crash`,
+    `--test-alloc`, `--test-sandbox`). Rendered labels are saved as PNGs
+    in `target/tmp/` for looking at. `bins/thuis/tests/render_print_path.rs`
+    proves `label.png()` goes through the kernel's raster path unchanged
+    into `^GFA`, and that `thuis render-worker` renders.
+  * **Measured** (release, per operation, including process start and
+    loading pdfium; `cargo test -p thuis-render --release --test pdf
+    measure -- --ignored --nocapture`): a vector A4 return-label page
+    (10 KiB): inspect 1-2 ms, suggest 5 ms, preview (1200 px) 5 ms, label
+    8 ms, 8-17 MiB peak worker RSS; the same page as a 200 dpi full-page
+    scan (3.8 MiB): 3 / 15 / 18 / 16 ms, 15-32 MiB. Real carrier PDFs
+    (embedded fonts and images) sit between the two.
+  * **Field guesses** never guess wildly: a number whose format names its
+    carrier is trusted; ambiguous digits need the carrier's name as a
+    whole word, or a "tracking number:" label. Mondial Relay, Vinted Go
+    and Homerr map to `Carrier::Other` (returns stores carriers in a
+    fixed list). The app pre-fills at confidence 0.6 or more.
+* **recognize** (module docs in `modules/recognize/src/lib.rs`; contract
+  `docs/contracts/inventory.md`, "Recognition")
+  * `POST /api/v1/recognize[?name_hint=]` takes the photo as the raw body
+    (JPEG, PNG, WebP or GIF, at most 5 MiB) and answers
+    `{outcome: suggested|unrecognized, suggestion}`; `GET
+    /api/v1/recognize/status` says whether a key is set up. Both need
+    `inventory.write` (admin passes); the module declares no permission
+    of its own, so its tests register a stand-in that declares
+    `inventory.read` and `inventory.write` for the presets to count.
+  * The type sent to the API is read from the bytes (the API rejects a
+    declared type that does not match). `Content-Type` may be one of the
+    four, `application/octet-stream` or absent; anything else (HEIC) is
+    415 before reading. 413 over 5 MiB (by `Content-Length`, and while
+    reading), 422 empty or a `name_hint` over 80 characters.
+  * The prompts (`src/prompt.rs`) are today's word for word; change them
+    in one place and keep the unit tests' spot checks. The request uses
+    `anthropic-version: 2026-10-21`, `output_config.effort: low` and a
+    JSON schema (structured outputs); no `temperature`, `top_p`, `top_k`
+    or `thinking`. The answer is read from the first text block (thinking
+    blocks may come first); `stop_reason: refusal`, no text or text that
+    is not the schema's JSON is `unrecognized`, never an error.
+  * Cost guard, in memory (reset on restart): per person 6 a minute and
+    60 an hour, the household 500 a day (429 `too_many_requests` with
+    `Retry-After`); only photos that pass the checks count. At most 4
+    calls at once; the 5th waits up to 5 s, then 503 busy and its count
+    is given back. 20 s per call in all, with one retry after a 529 or
+    5xx when time is left.
+  * Errors are 503 `unavailable` in plain words: not set up (no key; no
+    call is made), busy (API 429/529, `Retry-After` from the API, at
+    most 60 s), not working (5xx, 401/403, other 4xx, network), took too
+    long. The API's own message is never passed on or logged (it could
+    echo the request); the status, `error.type` and request id are.
+  * The key (`THUIS_ANTHROPIC_API_KEY_FILE`) is read once at start into
+    `ApiKey` (zeroized, `Debug` prints `[redacted]`), sent only as the
+    `x-api-key` header (marked sensitive). Logs carry outcome, latency,
+    model, token counts, image size and type, attempts and whether a hint
+    was given; never the image, the hint, the suggestion or the key
+    (`tests/logs.rs` checks with every crate logging at TRACE).
+  * No audit rows: a suggestion changes nothing.
+* **returns** (module `thuis-returns` in `modules/returns/`; the contract
+  is `docs/contracts/returns.md`, the label renderer `crates/render/`)
+  * Seven tables in `returns`, each space-scoped (§4) with
+    `by_space_read` / `by_space_write`: `shops`, `templates`, `cases`,
+    `labels`, `timeline`, `prints`, `reminders_sent`. Children reference
+    their case by `(space_id, case_id)` with `ON DELETE CASCADE`;
+    `cases.label_id` is `SET NULL`. Timeline and reminder rows are written
+    once: no UPDATE or DELETE grant to people. Entity kind `returns.case`
+    (`core.entity_kinds`), so a drop-off receipt is a `core.entity_links`
+    row (`returns.case` → `core.file`, relation `receipt`).
+  * The state machine lives in `rules.rs` (pure, unit-tested): `check`
+    refuses a transition with 409 and a sentence; every accepted one is a
+    timeline row with the actor, plus an audit row and an event. A partial
+    refund keeps the case open (`partly_refunded`); reopening goes back
+    to where the case was (`reopen_to`). Dates are Brussels days
+    (`rules::today`); due dates come from the case, then the shop, then 14
+    days, and never fall before the drop-off.
+  * Labels: the upload is sniffed (PDF, PNG, JPEG; 20 MB; checked from
+    `Content-Length` and again while reading) and stored as a core file;
+    the frame comes from a matching template, else the renderer's
+    suggestion, else `Crop::fit`; the 812×1218 render is stored as a
+    second file. Previews of a page go through the renderer, the label
+    preview is the stored render: the bytes that print. The renderer is
+    only ever `Arc<dyn Renderer>` (`ReturnsModule::new`); tests use
+    `FakeRenderer` (feature `testing`), production `PdfiumRenderer` from
+    `bins/thuis/src/registry.rs` (`THUIS_PDFIUM_LIBRARY`).
+  * Printing: `print::print_case` needs `returns.print` and
+    `printing.print`, an open case with a label and an `Idempotency-Key`
+    (1-100 visible ASCII). The same key from the same person is the same
+    print (`replayed: true`); a print within 10 minutes of another needs
+    `confirm: true`, else 409 `/problems/recently-printed`. The check and
+    the `returns.prints` row are one SERIALIZABLE transaction, so of two
+    taps one prints. The kernel job's key is `returns:{case}:{key}`. An
+    offline printer still queues the job (the answer's `printer.ready`
+    is false); a failed submission marks the print `failed` and the same
+    key may try again. The `print_status` subscription to
+    `printing.job_updated` moves the print forward only (never back) and
+    the case to `printed` once.
+  * Reminders: job `returns.reminders`, `0 9 * * *` in Brussels. One
+    transaction per case; `reminders_sent (case, kind, sent_on)` makes it
+    idempotent per case, kind and day. Notifications (`returns.drop_off_due`,
+    `returns.refund_due`, `returns.refund_overdue`; `loc_args` and
+    English text as in the README) go to the owner of a personal case, or
+    to the active members of a shared space who are admin or hold
+    `returns.read`.
+  * Permissions: `returns.read` (lists, details, previews, summary),
+    `returns.write` (everything that changes), `returns.print`. Writes in
+    a space also need an editor role (RLS); the admin may act in anyone's
+    personal space and is audited `via_admin`.
+  * How to read the returns state from another module or a console page:
+    the `pub` functions take a `ScopedDb` and the `Actor`, check access
+    themselves and return the API types, for example
+    `cases::list_cases(&db, &actor, now, &query)`,
+    `cases::get_case(&db, &actor, now, id)`,
+    `summary::summary(&db, &actor, now, scope)`,
+    `print::list_prints(&db, &actor, case)`. Change a case only through
+    the action functions (`cases::drop_off`, `refund`, `cancel`, ...), so
+    the timeline, audit and events stay complete.
+  * How to render something else with the label renderer: take the
+    `Arc<dyn Renderer>` the binary builds (`registry::label_renderer`),
+    make a `Document::new(bytes, media_type)?` and a `Crop`, then
+    `render_label(&doc, &crop).await?` gives a `LabelBitmap` whose `png()`
+    is exactly what `printing::submit(.. Source::Image(png) ..)` prints
+    (`raster::image_to_bitmap(png)` equals `packed()`). Map a
+    `RenderError` to the API with `errors::render_error`.
+
 ## 12. Deploying: what other areas need to know
 
 The production stack is `deploy/truenas/compose.yaml`; `deploy/README.md`
@@ -1315,8 +1574,8 @@ is the runbook. When your area needs something at run time:
   build time (`aws-lc-sys` needs `cmake`, `openssl-sys` needs
   `libssl-dev`; prefer rustls) needs an `apt-get install` in the
   `builder` stage of `deploy/docker/Dockerfile`. A shared library at run
-  time (pdfium for label PDFs) is copied into the runtime stage, pinned
-  by version and checksum; the Dockerfile marks the place.
+  time is copied into the runtime stage, pinned by version and checksum,
+  as pdfium is (the `pdfium` stage, `ARG PDFIUM_VERSION`/`PDFIUM_SHA256`).
 * **A new long-running process or port**: there is none outside
   `thuis serve`. Background work runs in `BackgroundTasks`; agents (the
   print agent) run elsewhere and reach the API through the tunnel with

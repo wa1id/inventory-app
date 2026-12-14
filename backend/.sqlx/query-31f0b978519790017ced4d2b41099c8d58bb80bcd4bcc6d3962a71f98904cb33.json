@@ -1,0 +1,166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.space_id, p.name, p.icon, p.color, p.kind AS \"kind: InventoryPlaceKind\",\n                  p.created_by, p.created_at, p.updated_at, p.deleted_at, p.version,\n                  (SELECT count(*) FROM inventory.containers c\n                    WHERE c.space_id = p.space_id AND c.place_id = p.id\n                      AND c.deleted_at IS NULL) AS \"container_count!\",\n                  (SELECT count(*) FROM inventory.items i\n                     JOIN inventory.containers c ON c.space_id = i.space_id AND c.id = i.container_id\n                    WHERE c.space_id = p.space_id AND c.place_id = p.id\n                      AND c.deleted_at IS NULL AND i.deleted_at IS NULL) AS \"item_count!\"\n             FROM inventory.places p\n            WHERE CASE WHEN $1::uuid IS NOT NULL THEN p.id = $1\n                       ELSE p.deleted_at IS NULL\n                            AND CASE WHEN $2::uuid IS NOT NULL THEN p.space_id = $2\n                                     ELSE core.space_in_scope(p.space_id, $3) END\n                            AND ($4::uuid IS NULL OR p.id > $4)\n                  END\n            ORDER BY p.id\n            LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "icon",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "icon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "kind: InventoryPlaceKind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "inventory.places",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "container_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "item_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "31f0b978519790017ced4d2b41099c8d58bb80bcd4bcc6d3962a71f98904cb33"
+}

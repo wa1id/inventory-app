@@ -1,9 +1,7 @@
 [workspace]
 resolver = "3"
-# Kernel crates and binaries. Feature modules live in modules/<key>/; add
-# "modules/*" here together with the first one (Cargo rejects a glob that
-# matches nothing).
-members = ["crates/*", "bins/*"]
+# Kernel crates, binaries and feature modules (modules/<key>/).
+members = ["crates/*", "bins/*", "modules/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -18,10 +16,14 @@ thuis-kernel = { path = "crates/kernel" }
 thuis-db = { path = "crates/db" }
 thuis-api = { path = "crates/api" }
 thuis-testkit = { path = "crates/testkit" }
+thuis-render = { path = "crates/render" }
+thuis-inventory = { path = "modules/inventory" }
+thuis-recognize = { path = "modules/recognize" }
+thuis-returns = { path = "modules/returns" }
 
 # Runtime and HTTP
 # fs and io-util: file storage (platform); multipart: uploads (platform).
-tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "fs", "io-util"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "net", "time", "sync", "fs", "io-util", "process"] }
 tokio-stream = "0.1.19"
 tokio-util = { version = "0.7.20", features = ["io"] }
 axum = { version = "0.8.9", features = ["macros", "multipart"] }
@@ -50,6 +52,14 @@ serde_json = "1.0.157"
 uuid = { version = "1.29.3", features = ["v7", "serde"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde", "std"] }
 url = "2.5.9"
+
+# Inventory (modules/inventory): today's SQLite files for the imports
+# (SQLite bundled, opened read-only) and accent folding for search (also
+# returns: shop names compared with accents folded).
+# rusqlite 0.43 because its libsqlite3-sys (0.40) must be the one sqlx's
+# lock already carries: only one crate may link sqlite3.
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+unicode-normalization = "0.1.26"
 
 # Errors, logs, CLI
 thiserror = "2.0.21"
@@ -80,7 +90,7 @@ serde_urlencoded = "0.7.1"
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
 futures-util = "0.3.34"
 percent-encoding = "2.3.2"
-rustix = { version = "1.1.6", features = ["fs"] }
+rustix = { version = "1.1.6", features = ["fs", "process", "stdio"] }
 zeroize = "1.9.2"
 
 # Events, jobs, push (events area): SSE streams, schedules in
@@ -91,6 +101,14 @@ hyper-rustls = { version = "0.27.10", default-features = false, features = ["htt
 hyper-util = { version = "0.1.22", features = ["client-legacy", "http2", "tokio"] }
 p256 = { version = "0.14.0", features = ["ecdsa", "pem", "pkcs8"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# Label rendering (crates/render): pdfium bound at run time to the pinned
+# libpdfium.so (scripts/fetch-pdfium.sh, deploy/docker/Dockerfile; the
+# feature names the pdfium API version), and the worker's Landlock sandbox.
+# rxing (tests only) encodes and decodes the barcodes the tests print.
+landlock = "0.4.8"
+pdfium-render = { version = "0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"] }
+rxing = { version = "0.9.4", default-features = false, features = ["decoders", "encoders", "oned", "qrcode", "encoding_rs"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

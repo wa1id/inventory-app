@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT s.id, s.space_id, s.name, s.refund_days, s.drop_off_days,\n               (SELECT count(*) FROM returns.cases c\n                WHERE c.space_id = s.space_id AND c.shop_id = s.id AND c.deleted_at IS NULL\n                  AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded',\n                                   'disputed')) AS \"open_cases!\",\n               s.created_at, s.updated_at, s.version\n        FROM returns.shops s\n        WHERE s.id = ANY($1) AND s.deleted_at IS NULL\n        ORDER BY s.id\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "refund_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "refund_days"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "drop_off_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "drop_off_days"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "open_cases!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "12f89e6f695034701b5c9c55fe0b06815149825fd2d1b7561dfe9e7799e72017"
+}

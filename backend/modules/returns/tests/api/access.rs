@@ -1,0 +1,870 @@
+//! Who may do what: every endpoint for the admin, owner, editor, viewer,
+//! a member of another space, a member without returns permissions, an
+//! agent token and no token; and the row-level security rules underneath
+//! (CONVENTIONS §7).
+
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode, header};
+use serde_json::{Value, json};
+use sqlx::Postgres;
+use sqlx::postgres::PgArguments;
+use sqlx::query::Query;
+use thuis_kernel::db::ScopedDb;
+use thuis_testkit::TestResponse;
+use thuis_testkit::areas::platform::samples;
+use uuid::Uuid;
+
+use crate::common::*;
+
+#[derive(Clone)]
+enum Payload {
+    Nothing,
+    Json(Value),
+    Raw(Vec<u8>),
+}
+
+#[derive(Clone)]
+struct Endpoint {
+    method: Method,
+    path: String,
+    payload: Payload,
+    /// The row is found by id (404 for someone who can't see it); `false`
+    /// for lists and space-wide reads.
+    by_id: bool,
+}
+
+fn ep(method: Method, path: String, payload: Payload, by_id: bool) -> Endpoint {
+    Endpoint {
+        method,
+        path: api(&path),
+        payload,
+        by_id,
+    }
+}
+
+async fn call(h: &Household, endpoint: &Endpoint, token: Option<&str>) -> TestResponse {
+    let mut builder = Request::builder()
+        .method(endpoint.method.clone())
+        .uri(&endpoint.path)
+        .header(header::IF_MATCH, "\"1\"")
+        .header("idempotency-key", format!("matrix-{}", Uuid::now_v7()));
+    if let Some(token) = token {
+        builder = builder.header(header::AUTHORIZATION, format!("Bearer {token}"));
+    }
+    let body = match &endpoint.payload {
+        Payload::Nothing => Body::empty(),
+        Payload::Json(value) => {
+            builder = builder.header(header::CONTENT_TYPE, "application/json");
+            Body::from(value.to_string())
+        }
+        Payload::Raw(bytes) => {
+            builder = builder
+                .header(header::CONTENT_TYPE, "application/octet-stream")
+                .header(header::CONTENT_LENGTH, bytes.len());
+            Body::from(bytes.clone())
+        }
+    };
+    h.app.request(builder.body(body).unwrap()).await
+}
+
+#[tokio::test]
+async fn every_endpoint_checks_who_is_asking() {
+    let h = household().await;
+    let app = &h.app;
+    let case = imported(app, &h.editor_token, h.home, "matrix").await;
+    let id = case_id(&case);
+    let label = label_id(&case);
+    let printed = print(app, &h.editor_token, id, Some("matrix-print"), json!({})).await;
+    assert_eq!(printed.status, StatusCode::ACCEPTED, "{}", printed.text());
+    let job = printed.value()["print"]["print_job_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let template = app
+        .send(
+            Method::POST,
+            &api("/templates"),
+            Some(&h.editor_token),
+            Some(&json!({ "label_id": label, "name": "Matrix" })),
+        )
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let shop = case["case"]["shop"]["id"].as_str().unwrap().to_owned();
+    let photo = app
+        .upload(
+            &h.editor_token,
+            h.home,
+            Some("r.png"),
+            &samples::png(10, 15),
+        )
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let crop = json!({ "page_index": 0, "rect": { "x": 0, "y": 0, "width": 288, "height": 432 }, "rotation": 0 });
+
+    let reads = vec![
+        ep(Method::GET, "/cases".into(), Payload::Nothing, false),
+        ep(Method::GET, format!("/cases/{id}"), Payload::Nothing, true),
+        ep(
+            Method::GET,
+            format!("/cases/{id}/timeline"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::GET,
+            format!("/cases/{id}/prints"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::GET,
+            format!("/prints?print_job_id={job}"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::GET,
+            format!("/labels/{label}"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::GET,
+            format!("/labels/{label}/pages/0/preview"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::GET,
+            format!("/labels/{label}/preview"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(Method::GET, "/templates".into(), Payload::Nothing, false),
+        ep(Method::GET, "/shops".into(), Payload::Nothing, false),
+        ep(Method::GET, "/summary".into(), Payload::Nothing, false),
+    ];
+    let writes = vec![
+        ep(
+            Method::POST,
+            format!("/cases/import?space_id={}", h.home),
+            Payload::Raw(samples::pdf("w")),
+            false,
+        ),
+        ep(
+            Method::POST,
+            "/cases".into(),
+            Payload::Json(json!({ "space_id": h.home, "title": "x" })),
+            false,
+        ),
+        ep(
+            Method::PATCH,
+            format!("/cases/{id}"),
+            Payload::Json(json!({ "title": "y" })),
+            true,
+        ),
+        ep(
+            Method::DELETE,
+            format!("/cases/{id}"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/restore"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/drop-off"),
+            Payload::Json(json!({})),
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/refund"),
+            Payload::Json(json!({ "amount_cents": 1 })),
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/dispute"),
+            Payload::Json(json!({})),
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/cancel"),
+            Payload::Json(json!({})),
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/reopen"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::PUT,
+            format!("/cases/{id}/receipt"),
+            Payload::Json(json!({ "file_id": photo })),
+            true,
+        ),
+        ep(
+            Method::DELETE,
+            format!("/cases/{id}/receipt"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/print"),
+            Payload::Json(json!({ "confirm": true })),
+            true,
+        ),
+        ep(
+            Method::POST,
+            format!("/cases/{id}/labels"),
+            Payload::Raw(samples::pdf("l")),
+            true,
+        ),
+        ep(
+            Method::PUT,
+            format!("/labels/{label}/crop"),
+            Payload::Json(crop.clone()),
+            true,
+        ),
+        ep(
+            Method::POST,
+            "/templates".into(),
+            Payload::Json(json!({ "label_id": label, "name": "T" })),
+            true,
+        ),
+        ep(
+            Method::PATCH,
+            format!("/templates/{template}"),
+            Payload::Json(json!({ "name": "U" })),
+            true,
+        ),
+        ep(
+            Method::DELETE,
+            format!("/templates/{template}"),
+            Payload::Nothing,
+            true,
+        ),
+        ep(
+            Method::POST,
+            "/shops".into(),
+            Payload::Json(json!({ "space_id": h.home, "name": "Shop" })),
+            false,
+        ),
+        ep(
+            Method::PATCH,
+            format!("/shops/{shop}"),
+            Payload::Json(json!({ "refund_days": 20 })),
+            true,
+        ),
+        ep(
+            Method::DELETE,
+            format!("/shops/{shop}"),
+            Payload::Nothing,
+            true,
+        ),
+    ];
+    assert_eq!(reads.len() + writes.len(), 32);
+
+    for endpoint in reads.iter().chain(&writes) {
+        let what = format!("{} {}", endpoint.method, endpoint.path);
+        let anonymous = call(&h, endpoint, None).await;
+        assert_eq!(
+            anonymous.status,
+            StatusCode::UNAUTHORIZED,
+            "{what}: {}",
+            anonymous.text()
+        );
+        let agent = call(&h, endpoint, Some(&h.agent_token)).await;
+        assert_eq!(
+            agent.status,
+            StatusCode::FORBIDDEN,
+            "{what}: {}",
+            agent.text()
+        );
+        let plain = call(&h, endpoint, Some(&h.plain_token)).await;
+        assert_eq!(
+            plain.status,
+            StatusCode::FORBIDDEN,
+            "{what}: {}",
+            plain.text()
+        );
+        let outsider = call(&h, endpoint, Some(&h.outsider_token)).await;
+        if endpoint.by_id {
+            assert_eq!(
+                outsider.status,
+                StatusCode::NOT_FOUND,
+                "{what}: {}",
+                outsider.text()
+            );
+        } else if endpoint.method == Method::GET {
+            assert_eq!(
+                outsider.status,
+                StatusCode::OK,
+                "{what}: {}",
+                outsider.text()
+            );
+            let body = outsider.value();
+            let empty =
+                body["items"].as_array().is_some_and(Vec::is_empty) || body["open_cases"] == 0;
+            assert!(empty, "{what}: an outsider sees {body}");
+        } else {
+            assert!(
+                matches!(
+                    outsider.status,
+                    StatusCode::FORBIDDEN | StatusCode::NOT_FOUND
+                ),
+                "{what}: {}",
+                outsider.text()
+            );
+        }
+    }
+    for endpoint in &reads {
+        let what = format!("{} {}", endpoint.method, endpoint.path);
+        for token in [
+            &h.viewer_token,
+            &h.editor_token,
+            &h.owner_token,
+            &h.admin_token,
+        ] {
+            let response = call(&h, endpoint, Some(token)).await;
+            assert_eq!(
+                response.status,
+                StatusCode::OK,
+                "{what}: {}",
+                response.text()
+            );
+        }
+    }
+    for endpoint in &writes {
+        let what = format!("{} {}", endpoint.method, endpoint.path);
+        let viewer = call(&h, endpoint, Some(&h.viewer_token)).await;
+        assert_eq!(
+            viewer.status,
+            StatusCode::FORBIDDEN,
+            "{what}: {}",
+            viewer.text()
+        );
+    }
+
+    // Now the writes succeed for the people allowed, in an order that
+    // keeps each one possible.
+    let ok = |r: &TestResponse, what: &str| {
+        assert!(r.status.is_success(), "{what}: {} {}", r.status, r.text());
+    };
+    let v =
+        |r: &TestResponse| i32::try_from(r.value()["case"]["version"].as_i64().unwrap()).unwrap();
+    let send = |method: Method, path: String, token: &str, version: i32, body: Option<Value>| {
+        let token = token.to_owned();
+        async move {
+            app.send_if_match(method, &api(&path), &token, version, body.as_ref())
+                .await
+        }
+    };
+    let r = import(app, &h.owner_token, h.home, &samples::pdf("owner"), None).await;
+    ok(&r, "import as owner");
+    let r = created(app, &h.admin_token, h.editor.personal_space, json!({})).await;
+    assert_eq!(
+        r["case"]["owner_id"],
+        h.editor.id.to_string(),
+        "the admin in a personal space"
+    );
+    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let b = case_id(&made);
+    let r = send(
+        Method::PATCH,
+        format!("/cases/{b}"),
+        &h.owner_token,
+        1,
+        Some(json!({ "title": "B" })),
+    )
+    .await;
+    ok(&r, "patch");
+    let r = app
+        .send(
+            Method::PUT,
+            &api(&format!("/cases/{b}/receipt")),
+            Some(&h.editor_token),
+            Some(&json!({ "file_id": photo })),
+        )
+        .await;
+    ok(&r, "receipt set");
+    let r = app
+        .send(
+            Method::DELETE,
+            &api(&format!("/cases/{b}/receipt")),
+            Some(&h.editor_token),
+            None::<&()>,
+        )
+        .await;
+    ok(&r, "receipt delete");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/drop-off"),
+        &h.editor_token,
+        2,
+        Some(json!({})),
+    )
+    .await;
+    ok(&r, "drop off");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/dispute"),
+        &h.editor_token,
+        v(&r),
+        Some(json!({})),
+    )
+    .await;
+    ok(&r, "dispute");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/refund"),
+        &h.editor_token,
+        v(&r),
+        Some(json!({ "amount_cents": 5 })),
+    )
+    .await;
+    ok(&r, "refund");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/reopen"),
+        &h.editor_token,
+        v(&r),
+        None,
+    )
+    .await;
+    ok(&r, "reopen");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/cancel"),
+        &h.admin_token,
+        v(&r),
+        Some(json!({})),
+    )
+    .await;
+    ok(&r, "cancel");
+    let version = v(&r);
+    let r = send(
+        Method::DELETE,
+        format!("/cases/{b}"),
+        &h.editor_token,
+        version,
+        None,
+    )
+    .await;
+    ok(&r, "delete");
+    let r = send(
+        Method::POST,
+        format!("/cases/{b}/restore"),
+        &h.editor_token,
+        version + 1,
+        None,
+    )
+    .await;
+    ok(&r, "restore");
+    let r = upload(
+        app,
+        &api(&format!("/cases/{id}/labels")),
+        Some(&h.editor_token),
+        &samples::pdf("next"),
+        None,
+    )
+    .await;
+    ok(&r, "label create");
+    let new_label = r.value()["id"].as_str().unwrap().to_owned();
+    let r = send(
+        Method::PUT,
+        format!("/labels/{new_label}/crop"),
+        &h.editor_token,
+        1,
+        Some(crop),
+    )
+    .await;
+    ok(&r, "crop");
+    let r = print(
+        app,
+        &h.owner_token,
+        id,
+        Some("matrix-owner"),
+        json!({ "confirm": true }),
+    )
+    .await;
+    ok(&r, "print as owner");
+    let r = app
+        .send(
+            Method::POST,
+            &api("/templates"),
+            Some(&h.editor_token),
+            Some(&json!({ "label_id": new_label, "name": "T2" })),
+        )
+        .await;
+    ok(&r, "template create");
+    // Matching labels counted as uses of the template: read its version.
+    let templates = app
+        .get_as(&api("/templates"), &h.editor_token)
+        .await
+        .value();
+    let current = templates["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["id"] == template.as_str())
+        .unwrap()["version"]
+        .as_i64()
+        .unwrap();
+    let current = i32::try_from(current).unwrap();
+    let r = send(
+        Method::PATCH,
+        format!("/templates/{template}"),
+        &h.editor_token,
+        current,
+        Some(json!({ "name": "U" })),
+    )
+    .await;
+    ok(&r, "template update");
+    let r = send(
+        Method::DELETE,
+        format!("/templates/{template}"),
+        &h.editor_token,
+        current + 1,
+        None,
+    )
+    .await;
+    ok(&r, "template delete");
+    let r = app
+        .send(
+            Method::POST,
+            &api("/shops"),
+            Some(&h.editor_token),
+            Some(&json!({ "space_id": h.home, "name": "Shop" })),
+        )
+        .await;
+    ok(&r, "shop create");
+    let r = send(
+        Method::PATCH,
+        format!("/shops/{shop}"),
+        &h.editor_token,
+        1,
+        Some(json!({ "refund_days": 20 })),
+    )
+    .await;
+    ok(&r, "shop update");
+    let r = send(
+        Method::DELETE,
+        format!("/shops/{shop}"),
+        &h.editor_token,
+        2,
+        None,
+    )
+    .await;
+    ok(&r, "shop delete");
+}
+
+type Q = Query<'static, Postgres, PgArguments>;
+
+async fn run(db: &ScopedDb, query: Q) -> Result<u64, sqlx::Error> {
+    let mut tx = db.begin().await.unwrap();
+    let n = query.execute(&mut *tx).await?.rows_affected();
+    tx.commit().await.unwrap();
+    Ok(n)
+}
+
+async fn count(db: &ScopedDb, table: &str) -> i64 {
+    let mut tx = db.begin().await.unwrap();
+    let n: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(*) FROM {table}")))
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    n
+}
+
+fn code(err: &sqlx::Error) -> String {
+    match err {
+        sqlx::Error::Database(e) => e.code().unwrap_or_default().into_owned(),
+        other => format!("{other}"),
+    }
+}
+
+const TABLES: [&str; 7] = [
+    "returns.cases",
+    "returns.labels",
+    "returns.timeline",
+    "returns.prints",
+    "returns.shops",
+    "returns.templates",
+    "returns.reminders_sent",
+];
+
+#[tokio::test]
+async fn a_member_of_another_space_sees_and_changes_nothing() {
+    let h = household().await;
+    let app = &h.app;
+    let case = imported(app, &h.editor_token, h.home, "rls").await;
+    let label = label_id(&case);
+    print(app, &h.editor_token, case_id(&case), Some("rls"), json!({})).await;
+    app.send(
+        Method::POST,
+        &api("/templates"),
+        Some(&h.editor_token),
+        Some(&json!({ "label_id": label, "name": "RLS" })),
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO returns.reminders_sent (space_id, case_id, kind, sent_on, created_by) \
+         VALUES ($1, $2, 'drop_off_due', '2027-01-01', $3)",
+    )
+    .bind(h.home)
+    .bind(case_id(&case))
+    .bind(h.editor.id)
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+
+    let outsider = app.db.scoped(h.outsider.id, false);
+    let member = app.db.scoped(h.editor.id, false);
+    for table in TABLES {
+        assert!(count(&member, table).await > 0, "{table} has rows");
+        assert_eq!(count(&outsider, table).await, 0, "{table}");
+    }
+    for statement in [
+        "UPDATE returns.cases SET title = 'mine'",
+        "UPDATE returns.labels SET crop_x = 1",
+        "UPDATE returns.prints SET status = 'failed'",
+        "UPDATE returns.shops SET refund_days = 1",
+        "UPDATE returns.templates SET name = 'mine'",
+        "DELETE FROM returns.cases",
+        "DELETE FROM returns.labels",
+        "DELETE FROM returns.shops",
+    ] {
+        let changed = run(&outsider, sqlx::query(statement)).await;
+        assert_eq!(changed.unwrap(), 0, "{statement}");
+    }
+    // Timeline and reminder rows are never changed by people.
+    for statement in [
+        "UPDATE returns.timeline SET kind = 'edited'",
+        "DELETE FROM returns.reminders_sent",
+    ] {
+        let err = run(&member, sqlx::query(statement)).await.unwrap_err();
+        assert_eq!(code(&err), "42501", "{statement}: {err}");
+    }
+    // And nobody adds rows to a space they are not in.
+    let err = run(
+        &outsider,
+        sqlx::query(
+            "INSERT INTO returns.shops (space_id, name, normalized_name) VALUES ($1, 'X', 'x')",
+        )
+        .bind(h.home),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&err), "42501", "{err}");
+}
+
+#[tokio::test]
+async fn a_viewer_cannot_write() {
+    let h = household().await;
+    let app = &h.app;
+    imported(app, &h.editor_token, h.home, "viewer").await;
+    let viewer = app.db.scoped(h.viewer.id, false);
+    assert!(count(&viewer, "returns.cases").await > 0);
+    for statement in [
+        "UPDATE returns.cases SET title = 'mine'",
+        "UPDATE returns.labels SET crop_x = 1",
+        "DELETE FROM returns.cases",
+    ] {
+        assert_eq!(
+            run(&viewer, sqlx::query(statement)).await.unwrap(),
+            0,
+            "{statement}"
+        );
+    }
+    let err = run(
+        &viewer,
+        sqlx::query(
+            "INSERT INTO returns.cases (space_id, owner_id, title, requested_on) \
+             VALUES ($1, $2, 'x', '2026-12-01')",
+        )
+        .bind(h.home)
+        .bind(h.viewer.id),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&err), "42501", "{err}");
+}
+
+#[tokio::test]
+async fn created_by_cannot_be_forged_and_references_stay_in_their_space() {
+    let h = household().await;
+    let app = &h.app;
+    let editor = app.db.scoped(h.editor.id, false);
+    let inserted = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.cases (space_id, owner_id, title, requested_on, created_by) \
+             VALUES ($1, $2, 'forged', '2026-12-01', $3)",
+        )
+        .bind(h.home)
+        .bind(h.editor.id)
+        .bind(h.owner.id),
+    )
+    .await
+    .unwrap();
+    assert_eq!(inserted, 1);
+    let author: Uuid =
+        sqlx::query_scalar("SELECT created_by FROM returns.cases WHERE title = 'forged'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(author, h.editor.id);
+    let changed = run(
+        &editor,
+        sqlx::query("UPDATE returns.cases SET created_by = $1 WHERE title = 'forged'")
+            .bind(h.owner.id),
+    )
+    .await
+    .unwrap();
+    assert_eq!(changed, 1);
+    let author: Uuid =
+        sqlx::query_scalar("SELECT created_by FROM returns.cases WHERE title = 'forged'")
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(author, h.editor.id);
+
+    // A case in Bob's personal space; a timeline row in Home may not point at it.
+    let mine = created(app, &h.editor_token, h.editor.personal_space, json!({})).await;
+    let theirs = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.timeline (space_id, case_id, kind) VALUES ($1, $2, 'edited')",
+        )
+        .bind(h.home)
+        .bind(case_id(&mine)),
+    )
+    .await
+    .unwrap_err();
+    let missing = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.timeline (space_id, case_id, kind) VALUES ($1, $2, 'edited')",
+        )
+        .bind(h.home)
+        .bind(Uuid::now_v7()),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&theirs), "23503", "{theirs}");
+    assert_eq!(code(&missing), "23503", "{missing}");
+    // A shop of another space either.
+    let inserted = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.shops (space_id, name, normalized_name) VALUES ($1, 'Mine', 'mine')",
+        )
+        .bind(h.editor.personal_space),
+    )
+    .await
+    .unwrap();
+    assert_eq!(inserted, 1);
+    let shop: Uuid = sqlx::query_scalar("SELECT id FROM returns.shops WHERE name = 'Mine'")
+        .fetch_one(app.db.superuser())
+        .await
+        .unwrap();
+    let err = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.cases (space_id, owner_id, title, requested_on, shop_id) \
+             VALUES ($1, $2, 'x', '2026-12-01', $3)",
+        )
+        .bind(h.home)
+        .bind(h.editor.id)
+        .bind(shop),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&err), "23503", "{err}");
+    // A label file of another space.
+    let file = app
+        .upload(
+            &h.editor_token,
+            h.editor.personal_space,
+            Some("x.pdf"),
+            &samples::pdf("x"),
+        )
+        .await
+        .value()["id"]
+        .as_str()
+        .unwrap()
+        .parse::<Uuid>()
+        .unwrap();
+    let home_case = created(app, &h.editor_token, h.home, json!({})).await;
+    let err = run(
+        &editor,
+        sqlx::query(
+            "INSERT INTO returns.labels (space_id, case_id, file_id, media_type, page_count, pages, \
+                                         crop_x, crop_y, crop_width, crop_height, crop_source) \
+             VALUES ($1, $2, $3, 'application/pdf', 1, '[]', 0, 0, 288, 432, 'person')",
+        )
+        .bind(h.home)
+        .bind(case_id(&home_case))
+        .bind(file),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&err), "23503", "{err}");
+}
+
+#[tokio::test]
+async fn the_api_says_what_is_missing() {
+    let h = household().await;
+    let app = &h.app;
+    let list = app.get_as(&api("/cases"), &h.plain_token).await;
+    assert_problem(&list, StatusCode::FORBIDDEN, "forbidden");
+    assert!(
+        list.value()["detail"]
+            .as_str()
+            .unwrap()
+            .contains("returns.read")
+    );
+    let create = app
+        .send(
+            Method::POST,
+            &api("/cases"),
+            Some(&h.viewer_token),
+            Some(&json!({ "space_id": h.home, "title": "x" })),
+        )
+        .await;
+    assert_problem(&create, StatusCode::FORBIDDEN, "forbidden");
+    // The admin may act in anyone's personal space.
+    let theirs = created(app, &h.editor_token, h.editor.personal_space, json!({})).await;
+    let read = app
+        .get_as(
+            &api(&format!("/cases/{}", case_id(&theirs))),
+            &h.admin_token,
+        )
+        .await;
+    assert_eq!(read.status, StatusCode::OK, "{}", read.text());
+    // Someone else's personal case is invisible.
+    let hidden = app
+        .get_as(
+            &api(&format!("/cases/{}", case_id(&theirs))),
+            &h.owner_token,
+        )
+        .await;
+    assert_problem(&hidden, StatusCode::NOT_FOUND, "not_found");
+}

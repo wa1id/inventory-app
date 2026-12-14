@@ -17,7 +17,7 @@ One TrueNAS custom app, `thuis-app`, with these containers:
 | `thuis-db` | PostgreSQL 18: the Thuis database and Pocket ID's | 1 GB |
 | `thuis-predump` | Runs once at every start: a backup of both databases before anything changes | 512 MB |
 | `thuis-migrate` | Runs once after that: updates the database structure for the new version | 256 MB |
-| `thuis-api` | The Thuis server (app, console, API) | 512 MB |
+| `thuis-api` | The Thuis server (app, console, API); it also renders return-label PDFs in short-lived child processes (`thuis render-worker`, at most 2 at once, each limited to 512 MB of address space and 20 seconds, first to go if memory runs out) | 512 MB |
 | `pocket-id` | Sign-in with passkeys (auth.wystudio.be) | 256 MB |
 | `thuis-backup` | Backups on a schedule: dumps, the off-site copy to R2, checks and the weekly restore test | 768 MB |
 
@@ -155,7 +155,8 @@ clear
 ```
 
 Two files stay empty for now: `r2.env` (step 7) and `backup_agent_token`
-(step 10).
+(step 10). So do `oidc_client_secret`, `pocket_id_api_key`, `apns_key.p8`
+(step 12) and `anthropic_api_key` (step 13) until you set those up.
 
 ### 5. Access to the images **[you, GitHub + NAS]**
 
@@ -320,6 +321,32 @@ restored once" is done.
    app's bundle id) in `thuis.env`. Without them notifications are kept in
    the app and not pushed.
 
+### 13. Photo suggestions (optional) **[you, Anthropic Console + NAS]**
+
+The app can suggest a name, category and tags from a photo of an item; the
+server asks Claude for them. Without a key this is off: the app lets people
+type, and nothing is sent anywhere.
+
+1. In the Anthropic Console (console.anthropic.com), make an API key for
+   Thuis only, in a workspace with a monthly spend limit (the server also
+   limits each person to 6 photos a minute and 60 an hour, and the
+   household to 500 a day).
+2. **[you, NAS]** Write it to `config/secrets/anthropic_api_key`:
+
+   ```sh
+   read -rsp 'Anthropic API key: ' t; echo; printf '%s' "$t" | sudo tee $S/anthropic_api_key >/dev/null; unset t
+   ```
+
+3. Optional: another model in `thuis.env` (`THUIS_RECOGNIZE_MODEL`, default
+   `claude-haiku-5-5`). Restart the app. The log line `photo recognition
+   is on` names the model; `GET /api/v1/recognize/status` answers
+   `available: true`.
+
+The key is not on the recovery sheet: if it is lost, make a new one. To turn
+suggestions off, empty the file (`: | sudo tee $S/anthropic_api_key`) and
+restart. Photos are sent to Anthropic and not kept by Thuis; neither the
+photo nor the answer is logged.
+
 ## Upgrading
 
 GitHub Actions builds both images on every push to `main` that touches
@@ -386,6 +413,16 @@ the rows you need out of it later, as at the end of recipe B.
 Postgres itself and Pocket ID are pinned by version and digest in
 `compose.yaml`. Update them by changing that file (from the repository),
 one at a time, after reading their release notes.
+
+The `thuis` image carries **pdfium `chromium/8179`** (from
+[pdfium-binaries](https://github.com/bblanchon/pdfium-binaries), linux x64)
+at `/usr/local/lib/libpdfium.so`, for return-label PDFs. Its version and
+SHA-256 are pinned in `deploy/docker/Dockerfile` and
+`scripts/fetch-pdfium.sh` (the same build the tests use); updating it is a
+code change with tests (CONVENTIONS.md, render notes), not a NAS task.
+The server renders PDFs in child processes with memory, CPU and time
+limits, and a Landlock sandbox (no file or network access) when the kernel
+and Docker allow it (Linux 5.13 or newer); nothing to set up.
 
 ## Restoring
 

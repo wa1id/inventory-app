@@ -1,0 +1,242 @@
+# Contracts for Phase 2 and 3
+
+Phase 1 (the kernel) is done. This wave adds four pieces, built in parallel
+by four builders, each in its own copy of the workspace, then merged into
+the main tree:
+
+| Builder | Builds | Contract |
+|---|---|---|
+| **render** | `crates/render` (package `thuis-render`): PDF and image inspection, page previews, the 812 x 1218 one-bit label, pdfium in a child process | [render.md](render.md) |
+| **inventory** | `modules/inventory` (package `thuis-inventory`): places, containers, items, photos, tags, QR labels, search, the read-cache sync, the three imports | [inventory.md](inventory.md) |
+| **recognize** | `modules/recognize` (package `thuis-recognize`): photo in, suggested name/category/tags out, through the Anthropic Messages API | [inventory.md](inventory.md#recognition-modulesrecognize), section "Recognition" |
+| **returns** | `modules/returns` (package `thuis-returns`): return cases, labels and their crop, printing, drop-off, refunds, reminders, templates, shop settings | [returns.md](returns.md) |
+
+The iPhone app (native SwiftUI, client generated from `/api/openapi.json`)
+is ported onto these APIs afterwards. Everything below is shared: when a
+builder needs to change it, the change goes through this file first.
+
+Read `CONVENTIONS.md` before anything else; these contracts only add to it.
+
+**Status: built and merged** (render, inventory, recognize, returns, in
+that order). Each contract file describes the code as merged; the
+builders' amendments are in their own files (inventory.md: unnamed items,
+no e-mail lookups, `InventoryImportEntity`, reading the household SQLite
+from a copy, rusqlite 0.43; inventory.md "Recognition": accepted
+`Content-Type`s, the order of checks; render.md: the worker, the
+suggestion rules, the field patterns; returns.md "As built"). The
+integration added `PdfiumRenderer::self_check` and the system check
+`render.pdfium` (render.md, "Configuration and deployment").
+
+## Module keys, crates, migration ranges
+
+| Key | Crate dir | Package | Rust type | Migrations | Tab order |
+|---|---|---|---|---|---|
+| `inventory` | `modules/inventory` | `thuis-inventory` | `InventoryModule` (unit struct) | 3000-3999 in `modules/inventory/migrations/` | 10 |
+| `returns` | `modules/returns` | `thuis-returns` | `ReturnsModule::new(Arc<dyn thuis_render::Renderer>)` | 4000-4999 in `modules/returns/migrations/` | 20 |
+| `recognize` | `modules/recognize` | `thuis-recognize` | `RecognizeModule::new(RecognizeConfig)` | none (5000-5999 reserved if it ever needs a table) | not shown in the apps |
+| (crate) | `crates/render` | `thuis-render` | `PdfiumRenderer`, `FakeRenderer` | none | |
+
+Modules depend on `thuis-kernel` and `thuis-api` only (never `thuis-db`,
+never `std::env`). `thuis-returns` also depends on `thuis-render`.
+`thuis-render` depends on no Thuis crate.
+
+## Permissions and presets
+
+The presets were seeded in migration 1200 with these keys already; nothing
+to migrate. The admin passes every check.
+
+| Key | Declared by | Description (console) | Partner | Kid | House-sitter |
+|---|---|---|---|---|---|
+| `inventory.read` | inventory | See the inventory | yes | yes | yes |
+| `inventory.write` | inventory | Change the inventory | yes | yes | no |
+| `returns.read` | returns | See returns | yes | no | no |
+| `returns.write` | returns | Add and update returns | yes | no | no |
+| `returns.print` | returns | Print return labels | yes | no | no |
+| `printing.print` | kernel (printing) | (exists) | yes | no | no |
+
+* Every space-scoped call also needs the space role: viewer or better to
+  read, editor or owner to write (`authz::require(tx, actor, Some(key),
+  space_id, Access::Read | Access::Write)`).
+* **Printing a return label needs `returns.print` and `printing.print`**
+  (the kernel's `printing::submit` checks the latter itself).
+* **Recognition declares no permission**: it requires `inventory.write`
+  (whoever may add items may ask for a suggestion). Cost is bounded by the
+  per-person and household limits in its contract.
+
+## Kernel change in this wave (the only one)
+
+`Module::manifest` must return an entry, and the registry shows a module
+without permissions to everyone, so a module with no tab would appear in
+the tab bar. The **recognize** builder adds, in
+`crates/kernel/src/module.rs`:
+
+```rust
+/// Whether the apps list this module (tab bar, home screen). Default true.
+/// A module that only offers an API (recognize) returns false.
+fn shows_in_apps(&self) -> bool { true }
+```
+
+and makes `ModuleRegistry::manifest` skip modules returning false (plus a
+unit test next to `manifest_follows_permissions`). Default method, so no
+other module changes. No other builder edits `crates/kernel` or
+`crates/api`, except the console words file below.
+
+## Event types (SSE and subscriptions)
+
+Every event is emitted with `events::emit` inside the writing transaction,
+`.in_space(space_id)`, `.about("<key>.<entity>", id)`. Payloads are small
+JSON objects (always `id` and the new `version` of the row; never names,
+notes or other content). The apps treat **any** `inventory.*` event as
+"sync the inventory" and any `returns.*` event as "refresh what's on
+screen"; the payloads only help them skip work.
+
+| Type | Payload |
+|---|---|
+| `inventory.place.created` / `.updated` / `.deleted` / `.restored` | `{id, version}` |
+| `inventory.place.moved` | target space: `{id, version, from_space_id}`; old space: `{id}` |
+| `inventory.container.created` / `.updated` / `.deleted` / `.restored` | `{id, version, place_id}` |
+| `inventory.container.moved` | as `place.moved`, plus `place_id` in the target space |
+| `inventory.item.created` / `.updated` / `.deleted` / `.restored` | `{id, version, container_id}` |
+| `inventory.item.moved` | as `place.moved`, plus `container_id` in the target space |
+| `inventory.photo.created` / `.updated` / `.deleted` | `{id, version, item_id}` |
+| `inventory.tag.created` / `.updated` / `.deleted` | `{id, version}` |
+| `inventory.qr.bound` / `inventory.qr.unbound` | `{id, container_id}` |
+| `inventory.import.completed` | `{import: "app" \| "household" \| "phone_backup", created, updated}` (row counts) |
+| `returns.case.created` / `.updated` / `.deleted` / `.restored` | `{id, version, status}` |
+| `returns.case.printed` / `.dropped_off` / `.refunded` / `.partly_refunded` / `.disputed` / `.cancelled` / `.reopened` | `{id, version, status}` |
+| `returns.label.created` / `returns.label.crop_changed` | `{id, version, case_id}` |
+| `returns.print.queued` / `returns.print.updated` | `{id, case_id, print_job_id, status}` |
+| `returns.template.created` / `.updated` / `.deleted` | `{id, version}` |
+| `returns.shop.created` / `.updated` / `.deleted` | `{id, version}` |
+
+Kernel events the modules rely on: `space.*` (gained or lost access: the
+inventory sync handles it), `printing.job_updated` (returns subscribes to
+it, see returns.md).
+
+## Notification kinds (push and in-app)
+
+`kind` is the APNs `title-loc-key` `"<kind>.title"` and `loc-key`
+`"<kind>.body"`; the app owns the nl and en strings, the server sends an
+English fallback. The app's string table must have both keys for every
+kind below.
+
+| Kind | Sent by | When | loc-args | en title / body | nl title / body |
+|---|---|---|---|---|---|
+| `printing.job_printed` | kernel (exists) | the label came out | none | Label printed / Your label is ready at the printer. | Label afgedrukt / Je label ligt bij de printer. |
+| `printing.job_expired` | kernel (exists) | printer or computer off for 2 min | none | Not printed / The printer was off. Print again when it's on. | Niet afgedrukt / De printer stond uit. Druk opnieuw af als hij aan staat. |
+| `printing.job_failed` | kernel (exists) | the agent reported failure | none | The label didn't print / Check the printer and try again. | Label niet afgedrukt / Kijk de printer na en probeer opnieuw. |
+| `returns.drop_off_due` | returns | 09:00, the day before `drop_off_by` | `[display]` | Drop off by tomorrow / `%1$@` | Morgen afgeven / `%1$@` |
+| `returns.refund_due` | returns | 09:00, the day before `refund_due_on` | `[display]` | Refund due tomorrow / `%1$@` | Terugbetaling morgen verwacht / `%1$@` |
+| `returns.refund_overdue` | returns | 09:00, the day after `refund_due_on`, then every 7 days | `[display, days_late]` | Refund overdue / `%1$@` · `%2$@` days late | Terugbetaling te laat / `%1$@` · `%2$@` dagen te laat |
+
+`display` is `"<case title> · <shop name>"`, or the title alone when the
+shop is unknown (the server builds it; no words in it). `days_late` is
+digits. `data` is `{"case_id", "space_id"}` for every returns kind; the
+printing kinds carry `{"job_id", "space_id"}` and the app finds the case
+through `GET /api/v1/returns/prints?print_job_id=<job_id>` (the print
+carries `case_id`); the case's `last_print` and `GET
+/api/v1/returns/cases/{id}/prints` show the state on the case screen. "Label printed" and "Printer offline" are the printing
+notifications above: returns sends no copy of them.
+
+## Jobs
+
+| Kind | Module | Schedule (Europe/Brussels) | What |
+|---|---|---|---|
+| `inventory.prune_departures` | inventory | `10 4 * * *` | deletes `inventory.departures` rows older than 30 days |
+| `returns.reminders` | returns | `0 9 * * *` | drop-off and refund reminders (idempotent per case, kind and day) |
+
+Both act as the system identity (`acting::system()`).
+
+## Operation ids, schema names, the Swift generator
+
+* In code write `operation_id = "<entity>_<verb>"`; the registry prefixes
+  `<key>_`, so the published id is `<key>_<entity>_<verb>`
+  (`inventory_item_create`, generated Swift `inventoryItemCreate`). Entity
+  singular, verb from: `list`, `get`, `create`, `update`, `delete`,
+  `restore`, `move`, or a plain action word (`print`, `drop_off`,
+  `refund`, `pull`, `resolve`, `bind`). Each contract lists every id;
+  `thuis openapi` fails on duplicates.
+* **Every schema a module defines starts with the module's name in
+  PascalCase** (`InventoryItem`, `ReturnsCase`, `RecognizeSuggestion`):
+  all modules share one `components.schemas` namespace and the Swift
+  generator turns each into a type of that name. Kernel schemas (`Problem`,
+  `Page_*`, `PrinterStatus`, `PrintJob`) are reused, never redefined.
+* **No anonymous inline schemas for anything stored or returned more than
+  once**: every request and response body, every nested object and every
+  enum is a named `ToSchema` type. Enums are lowercase snake strings
+  (`"dropped_off"`). Generic pages use the kernel's `Page<T>`.
+* Tagged unions (`oneOf` with a discriminator) are avoided: a "kind" enum
+  plus optional fields is easier in Swift (see `ReturnsWarning`).
+* Optional fields are always present in responses, as `null` when empty.
+  Requests omit what they do not change; to clear a nullable field, PATCH
+  bodies take `clear: [field names]` (no `null`-versus-absent tricks,
+  which Swift cannot express). An empty string for an optional text field
+  also clears it.
+* Times are RFC 3339 UTC (`created_at`); calendar days are `YYYY-MM-DD`
+  (`chrono::NaiveDate`, format `date`) and are Europe/Brussels days. Money is
+  `*_amount_cents` (integer) plus `currency` (ISO 4217, upper case).
+* Binary responses (`image/png`) are declared with
+  `content_type = "image/png"` and a `Vec<u8>` body; binary requests (raw
+  uploads) with `request_body(content = Vec<u8>, content_type =
+  "application/octet-stream")`, the real type in `Content-Type`.
+* Every list, get, create and update response carries `ETag: "<version>"`
+  where there is one row; PATCH, PUT and DELETE of a versioned row take
+  `If-Match` (each contract names its few exceptions and why).
+
+## Shared files each builder touches
+
+| File | Who | What |
+|---|---|---|
+| `Cargo.toml` (root) `members` | inventory, returns, recognize | add `"modules/*"` (identical line in all three; keep one on merge) |
+| `Cargo.toml` (root) `[workspace.dependencies]` | all | `thuis-render` is already there. Add `thuis-inventory`, `thuis-returns`, `thuis-recognize` path entries for your own crate, and any new external crate (inventory: `rusqlite` with `bundled`, `unicode-normalization`, which returns uses too; render: `landlock`, `pdfium-render`, `rxing` for tests; recognize: none). Sorted, one line each. |
+| `Cargo.lock` | all | regenerate on conflict |
+| `bins/thuis/Cargo.toml` | inventory, returns, recognize, render | your crate as a dependency |
+| `bins/thuis/src/registry.rs` | inventory, returns, recognize | one `.register(...)` line each, in the order inventory, returns, recognize; module configuration from the environment is built here, only for `serve` (`for_serving`); `modules()` reads no environment |
+| `bins/thuis/src/main.rs` | render | the hidden `render-worker` subcommand |
+| `bins/thuis/src/admin.rs` | inventory | one `Inventory(InventoryCommand)` variant (`thuis admin inventory import-household`, `import-r2-backup`) and its match arm; logic in the module crate |
+| `crates/kernel/src/module.rs` | recognize | `shows_in_apps` (above) |
+| `crates/api/src/console/strings.rs` | inventory, returns | words for every audit action (`en_action_name`) and job kind (`en_job_name`) the module writes; returns replaces the placeholders `returns.print_label` and `returns.remind_refunds` with `returns.reminders` ("Sending return reminders") |
+| `crates/db/tests/catalog.rs` | inventory, returns | add the module's migration set to the plan |
+| `CONVENTIONS.md` | all | a row in the AREA MAP and the module's notes; inventory, returns and recognize add their module row, render its crate row |
+| `README.md` (backend) | all | one paragraph each |
+| `deploy/docker/Dockerfile` | render | copy pinned `libpdfium.so` into the runtime stage (the marked place) |
+| `deploy/truenas/compose.yaml`, `.env.example`, `make-secrets.sh`, `deploy/README.md` | recognize, render | `THUIS_ANTHROPIC_API_KEY_FILE` secret (an empty file means "off"), `THUIS_RECOGNIZE_MODEL`, `THUIS_PDFIUM_LIBRARY` |
+
+`.sqlx/` is regenerated per builder (`scripts/sqlx-prepare.sh`); each query
+is its own file, so the merge is mechanical.
+
+## Environment variables (read only in `bins/thuis`)
+
+| Variable | Default | For |
+|---|---|---|
+| `THUIS_PDFIUM_LIBRARY` | `/usr/local/lib/libpdfium.so` | the render worker; a missing file does not stop `serve` (PDF labels answer 503, the system check `render.pdfium` says why) |
+| `THUIS_ANTHROPIC_API_KEY_FILE` | unset: recognition off | absolute path; empty file also means off; never logged |
+| `THUIS_RECOGNIZE_MODEL` | `claude-haiku-5-5` | the model id sent to the Messages API |
+| `THUIS_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | tests point it at a local mock; `https` required except for `127.0.0.1`/`localhost` |
+
+Set but unusable (a key file that cannot be read, a relative path, a bad
+URL) stops `thuis serve` at start with a message naming the variable.
+`thuis migrate`, `verify` and `openapi` never need them.
+
+## Coordination points
+
+1. **render and returns** meet at the `thuis-render` API: the types, the
+   trait, the geometry, `LabelBitmap`, `FakeRenderer` and the production
+   `PdfiumRenderer` (sandboxed worker process, all implemented). Returns'
+   tests use `FakeRenderer`; production gets `PdfiumRenderer` from
+   `bins/thuis/src/registry.rs`. Render only added public items (render.md
+   lists them); a change to a public item needs both sides.
+2. **returns and printing**: returns prints with
+   `printing::Source::Image(label.png().to_vec())`; the PNG decodes to the
+   exact dots (test in returns: `raster::image_to_bitmap(&png)` equals
+   `label.packed()`). No kernel change.
+3. **inventory and recognize**: none beyond the permission key
+   `inventory.write`.
+4. **inventory and returns**: inventory registers the entity kinds
+   `inventory.item` and `inventory.container` so a return case may later
+   be linked to the item that goes back (relation `returning`); returns
+   registers `returns.case`. Neither needs the other at build time.
+5. **The kernel change** (`shows_in_apps`) is recognize's; the other
+   modules use the default.
+6. **Merge order**: render, inventory, recognize, returns. Returns last
+   because it depends on render's crate and on the console strings edits.

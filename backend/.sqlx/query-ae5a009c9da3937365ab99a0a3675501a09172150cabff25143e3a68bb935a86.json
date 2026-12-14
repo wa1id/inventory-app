@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT count(*) FROM inventory.item_tags\n                    WHERE space_id = $1 AND item_id = ANY($2)) AS \"item_tags!\",\n                  (SELECT count(*) FROM inventory.item_photos\n                    WHERE space_id = $1 AND item_id = ANY($2)) AS \"photos!\",\n                  (SELECT count(*) FROM inventory.qr_bindings\n                    WHERE space_id = $1 AND container_id = ANY($3)) AS \"qr!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_tags!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "photos!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "qr!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "ae5a009c9da3937365ab99a0a3675501a09172150cabff25143e3a68bb935a86"
+}

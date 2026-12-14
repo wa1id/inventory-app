@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE returns.labels SET crop_page_index = $3, crop_x = $4, crop_y = $5, crop_width = $6, crop_height = $7, crop_rotation = $8, crop_source = 'person', suggestion_reason = NULL, template_id = NULL, rendered_file_id = $9, warnings = $10, black_dots = $11 WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.labels",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int2",
+        "Uuid",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9667be038b3076cf675d8ddf972391f3d560e898b52ff19edde75caf99d9e298"
+}

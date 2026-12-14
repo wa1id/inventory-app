@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation FROM returns.templates WHERE space_id = $1 AND deleted_at IS NULL ORDER BY last_used_at DESC NULLS LAST, created_at DESC, id DESC LIMIT 200",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shop_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "shop_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "signature",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "signature"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "crop_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "crop_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "crop_width",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_width"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "crop_height",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_height"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "crop_rotation",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "returns.templates",
+            "name": "crop_rotation"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b275e84f0fa4a11d788aac9dd5e1c4de63d752fc327064e2e573e8af57b67f11"
+}

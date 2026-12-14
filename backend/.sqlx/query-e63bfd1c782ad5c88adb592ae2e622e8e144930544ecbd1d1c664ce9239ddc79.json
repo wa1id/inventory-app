@@ -1,0 +1,484 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.id, c.space_id, c.owner_id, c.title, c.shop_id,\n               s.name AS \"shop_name?\", s.refund_days AS \"shop_refund_days?\",\n               c.order_ref, c.tracking_number, c.carrier, c.status, c.requested_on,\n               c.drop_off_by, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,\n               c.expected_amount_cents, c.refunded_amount_cents, c.currency, c.refunded_on,\n               c.disputed_on, c.cancelled_at, c.label_id, c.notes,\n               r.file_id AS \"receipt_file_id?\",\n               p.id AS \"print_id?\", p.label_id AS \"print_label_id?\",\n               p.print_job_id AS \"print_job_id?\", p.status AS \"print_status?\",\n               p.copies AS \"print_copies?\", p.created_by AS \"print_created_by?\",\n               p.created_at AS \"print_created_at?\", p.updated_at AS \"print_updated_at?\",\n               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version\n        FROM returns.cases c\n        LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id\n        LEFT JOIN LATERAL (\n            SELECT l.to_id AS file_id\n            FROM core.entity_links l\n            JOIN core.files f ON f.space_id = l.space_id AND f.id = l.to_id AND f.deleted_at IS NULL\n            WHERE l.space_id = c.space_id AND l.from_kind = 'returns.case' AND l.from_id = c.id\n              AND l.to_kind = 'core.file' AND l.relation = 'receipt' AND l.deleted_at IS NULL\n            ORDER BY l.created_at DESC, l.id DESC\n            LIMIT 1\n        ) r ON true\n        LEFT JOIN LATERAL (\n            SELECT pr.id, pr.label_id, pr.print_job_id, pr.status, pr.copies, pr.created_by,\n                   pr.created_at, pr.updated_at\n            FROM returns.prints pr\n            WHERE pr.space_id = c.space_id AND pr.case_id = c.id\n            ORDER BY pr.created_at DESC, pr.id DESC\n            LIMIT 1\n        ) p ON true\n        WHERE c.id = ANY($1) AND c.deleted_at IS NULL\n        ORDER BY array_position($1, c.id)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "shop_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "shop_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "shop_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "shop_refund_days?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.shops",
+            "name": "refund_days"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "order_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "order_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tracking_number",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "tracking_number"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "requested_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "requested_on"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "drop_off_by",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "drop_off_by"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "printed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "printed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "dropped_off_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "dropped_off_on"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "refund_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "refund_days"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "refund_due_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "refund_due_on"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "expected_amount_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "expected_amount_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "refunded_amount_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "refunded_amount_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "currency",
+        "type_info": "Bpchar",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "refunded_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "refunded_on"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "disputed_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "disputed_on"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "cancelled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "cancelled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "label_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "notes",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "notes"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "receipt_file_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.entity_links",
+            "name": "to_id"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "print_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "print_label_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "print_job_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "print_job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "print_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "print_copies?",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "copies"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "print_created_by?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "print_created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "print_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 34,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 38,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "e63bfd1c782ad5c88adb592ae2e622e8e144930544ecbd1d1c664ce9239ddc79"
+}
