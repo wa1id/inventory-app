@@ -100,6 +100,32 @@ private struct LegacyInventoryTab: View {
     }
 }
 
+#if DEBUG
+/// `-legacyShell YES` (Debug only): today's app alone, as build 18 showed it, without the Thuis
+/// shell around it. Today's UI tests (UITests/*.swift) launch with it so they keep testing the
+/// screens they were written for; inventory removes it with this file when its tab root and its
+/// own UI tests land.
+@MainActor
+enum LegacyShellLaunch {
+    static var isRequested: Bool {
+        UserDefaults.standard.bool(forKey: "legacyShell")
+    }
+
+    /// Home Screen quick actions go straight to today's router.
+    static func attachQuickActions() {
+        let router = LegacyInventoryHost.shared.app.router
+        ShellQuickActionInbox.shared.attach { _ = router.performQuickAction(type: $0) }
+    }
+
+    static var root: some View {
+        let app = LegacyInventoryHost.shared.app
+        return RootView()
+            .shellEnvironment(app)
+            .onOpenURL { url in _ = app.router.open(url) }
+    }
+}
+#endif
+
 extension AppActivity {
     /// SwiftUI's scene phase as the models see it.
     init(_ phase: ScenePhase) {

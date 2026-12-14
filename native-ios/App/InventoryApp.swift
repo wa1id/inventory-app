@@ -14,6 +14,12 @@ struct InventoryApp: App {
         let container = ThuisContainer.live()
         _container = State(initialValue: container)
         let router = container.router
+        #if DEBUG
+        if LegacyShellLaunch.isRequested {
+            LegacyShellLaunch.attachQuickActions()
+            return
+        }
+        #endif
         ShellQuickActionInbox.shared.attach { router.quickAction($0) }
     }
 
@@ -22,6 +28,8 @@ struct InventoryApp: App {
             #if DEBUG
             if let gallery = DebugGallery.requested {
                 DebugGallery.view(named: gallery)
+            } else if LegacyShellLaunch.isRequested {
+                LegacyShellLaunch.root
             } else {
                 root
             }

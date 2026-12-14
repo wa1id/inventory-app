@@ -7,7 +7,7 @@ import UIKit
 @testable import Inventory
 
 /// What the app bundle itself must carry for the App Store update to the RN app (02 §9,
-/// docs/RELEASE.md). These run in the Debug test host; scripts/release/check-release.sh checks the
+/// docs/RELEASE.md), as Thuis from build 19 (docs/thuis/release.md). These run in the Debug test host; scripts/release/check-release.sh checks the
 /// same Info.plist, privacy manifest and asset catalog on a Release build for a device.
 @Suite("Release bundle")
 struct ReleaseBundleTests {
@@ -23,14 +23,14 @@ struct ReleaseBundleTests {
     @Test("identity, version and the device constraints an App Store update must keep (02 §9.1-9.3)")
     func identityAndConstraints() throws {
         #expect(Bundle.main.bundleIdentifier == "com.wystudio.inventory")
-        #expect(info["CFBundleDisplayName"] as? String == "Voorraad")
-        #expect(info["CFBundleName"] as? String == "Voorraad")
+        #expect(info["CFBundleDisplayName"] as? String == "Thuis")
+        #expect(info["CFBundleName"] as? String == "Thuis")
         #expect(info["CFBundleLocalizations"] as? [String] == ["en", "nl"])
         let version = try #require(info["CFBundleShortVersionString"] as? String)
         #expect(version.split(separator: ".").count == 3 && version.allSatisfy { $0.isNumber || $0 == "." })
-        // The last EAS build was 0.1.0 (15): the first native build must be above both.
+        // The last EAS build was 0.1.0 (15); Thuis replaces build 18 from build 19 on.
         let build = try #require(Int(info["CFBundleVersion"] as? String ?? ""))
-        #expect(build >= 16)
+        #expect(build >= 19)
         #expect(version.compare("0.1.0", options: .numeric) == .orderedDescending)
         #expect(info["UIRequiredDeviceCapabilities"] as? [String] == ["arm64"])
         #expect(info["UIDeviceFamily"] as? [Int] == [1, 2])
@@ -51,19 +51,19 @@ struct ReleaseBundleTests {
         #expect(raw["UIRequiresFullScreen"] == nil)
     }
 
-    @Test("the inventory URL scheme printed labels open, and the bundle-id scheme Expo added (02 §9.6)")
+    @Test("the inventory URL scheme printed labels open, the bundle-id scheme Expo added, and thuis (02 §9.6, core.md)")
     func urlSchemes() {
         let types = info["CFBundleURLTypes"] as? [[String: Any]] ?? []
         let schemes = types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
-        #expect(schemes == ["inventory", "com.wystudio.inventory"])
+        #expect(schemes == ["inventory", "com.wystudio.inventory", "thuis"])
     }
 
-    @Test("usage strings exactly as RN shipped them, and nothing RN did not ask for (02 §9.4)")
+    @Test("usage strings name Thuis, and nothing RN did not ask for (02 §9.4, release.md)")
     func usageStrings() {
         #expect(info["NSCameraUsageDescription"] as? String
-            == "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
+            == "Thuis uses the camera so you can photograph items and return labels, and scan QR labels.")
         #expect(info["NSPhotoLibraryUsageDescription"] as? String
-            == "Voorraad can import a photo from your library to illustrate an item you are adding.")
+            == "Thuis can use a photo from your library: a picture of an item or a return label.")
         for absent in [
             "NSMicrophoneUsageDescription", "NSFaceIDUsageDescription", "NSPhotoLibraryAddUsageDescription",
             "UIBackgroundModes", "UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace",
@@ -137,6 +137,8 @@ struct ReleaseBundleTests {
         #expect(Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }) == [
             "NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent",
             "NSPrivacyCollectedDataTypeUserID", "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypePhysicalAddress",
         ])
         for entry in collected {
             #expect(entry["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)

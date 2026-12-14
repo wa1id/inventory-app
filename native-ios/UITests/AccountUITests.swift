@@ -19,7 +19,7 @@ final class AccountUITests: XCTestCase {
     }
 
     private func launch(_ state: String, route: String? = nil) {
-        var arguments = ["-demo", "YES", "-demoArea", "account", "-demoState", state]
+        var arguments = ["-legacyShell", "YES", "-demo", "YES", "-demoArea", "account", "-demoState", state]
         if let route { arguments += ["-demoRoute", route] }
         app.launchArguments = arguments
         app.launch()

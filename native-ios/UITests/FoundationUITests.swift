@@ -34,7 +34,7 @@ final class FoundationUITests: XCTestCase {
     }
 
     func testDemoRouteOpensSpecsInOrder() throws {
-        launch(["-demo", "YES", "-demoRoute", "container:Tool chest>containerEdit:Tool_chest"])
+        launch(["-legacyShell", "YES", "-demo", "YES", "-demoRoute", "container:Tool chest>containerEdit:Tool_chest"])
         XCTAssertTrue(screen("screen-container").waitForExistence(timeout: 15))
         XCTAssertTrue(screen("screen-container-edit").waitForExistence(timeout: 5))
         attachScreenshot("container-then-edit")
@@ -43,12 +43,12 @@ final class FoundationUITests: XCTestCase {
     }
 
     func testDemoOpenStillWorksThroughRoutes() throws {
-        launch(["-demo", "YES", "-demoOpen", "move"])
+        launch(["-legacyShell", "YES", "-demo", "YES", "-demoOpen", "move"])
         XCTAssertTrue(screen("screen-move").waitForExistence(timeout: 15))
     }
 
     func testUnknownSpecOpensNothingAndTheRestStillOpen() throws {
-        launch(["-demo", "YES", "-demoTab", "spaces", "-demoRoute", "space:Nowhere>file:Spare_keys"])
+        launch(["-legacyShell", "YES", "-demo", "YES", "-demoTab", "spaces", "-demoRoute", "space:Nowhere>file:Spare_keys"])
         XCTAssertTrue(screen("screen-move").waitForExistence(timeout: 15))
         XCTAssertFalse(screen("screen-space").exists)
     }

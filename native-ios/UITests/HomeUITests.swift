@@ -20,7 +20,7 @@ final class HomeUITests: XCTestCase {
 
     /// Launches the demo and waits for `screenIdentifier`, the tab it opens on.
     private func launch(_ arguments: [String] = [], showing screenIdentifier: String = "screen-home") {
-        app.launchArguments = ["-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
         app.launch()
         XCTAssertTrue(screen(screenIdentifier).waitForExistence(timeout: 15))
     }

@@ -22,7 +22,7 @@ final class PerformanceUITests: XCTestCase {
         app = nil
     }
 
-    private static let largeDemo = ["-demo", "YES", "-demoSeed", "large"]
+    private static let largeDemo = ["-legacyShell", "YES", "-demo", "YES", "-demoSeed", "large"]
 
     private func button(labelled prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch

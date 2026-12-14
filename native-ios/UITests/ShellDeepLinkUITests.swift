@@ -44,7 +44,7 @@ final class ShellDeepLinkUITests: XCTestCase {
     }
 
     func testAWarmLinkOpensTheLabelOnTheCurrentTab() throws {
-        app.launchArguments = ["-demo", "YES"]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"]
         app.launch()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
         app.shellTab("tab-spaces").tap()
@@ -60,7 +60,7 @@ final class ShellDeepLinkUITests: XCTestCase {
     }
 
     func testALinkDuringOnboardingWaitsUntilOnboardingIsDone() throws {
-        app.launchArguments = ["-demo", "YES", "-demoOnboarding", "YES"]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-demoOnboarding", "YES"]
         app.launch()
         XCTAssertTrue(screen("screen-onboarding").waitForExistence(timeout: 15))
 
@@ -77,7 +77,7 @@ final class ShellDeepLinkUITests: XCTestCase {
     }
 
     func testAColdLinkLandsOnTheLabelWithHomeUnderneath() throws {
-        app.launchArguments = ["-demo", "YES"]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"]
         app.launch()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
         app.terminate()

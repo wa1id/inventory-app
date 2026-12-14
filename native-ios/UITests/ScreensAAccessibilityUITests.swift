@@ -19,7 +19,7 @@ final class ScreensAAccessibilityUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String]) {
-        app.launchArguments = ["-demo", "YES"] + arguments + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"]
         app.launch()
     }
 
@@ -87,7 +87,7 @@ final class ScreensAAccessibilityUITests: XCTestCase {
     // MARK: - The sticker camera at the largest text size
 
     func testTheStickerNoticeStaysUnderTheTitleAtTheLargestSize() throws {
-        app.launchArguments = ["-demo", "YES", "-demoArea", "labels", "-demoState", "stickerLocked",
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES", "-demoArea", "labels", "-demoState", "stickerLocked",
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         let title = element("camera-pill")

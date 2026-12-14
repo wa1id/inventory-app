@@ -20,7 +20,7 @@ final class ScreensBAccessibilityUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String], size: ScreensAuditUITests.Size = .standard) {
-        app.launchArguments = ["-demo", "YES"] + arguments + ["-UIPreferredContentSizeCategoryName", size.rawValue]
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments + ["-UIPreferredContentSizeCategoryName", size.rawValue]
         app.launch()
     }
 

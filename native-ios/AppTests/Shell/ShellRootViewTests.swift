@@ -50,12 +50,13 @@ struct ShellRootViewTests {
         #expect(AppActivity(ScenePhase.background) == .background)
     }
 
-    @Test("Info.plist keeps both URL schemes and offers the Quick Snap quick action (02 §9, U5)")
+    @Test("Info.plist keeps both URL schemes, adds thuis, and offers the Quick Snap quick action (02 §9, U5)")
     func infoPlist() throws {
         let info = try #require(Bundle.main.infoDictionary)
         let types = try #require(info["CFBundleURLTypes"] as? [[String: Any]])
         let schemes = types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
-        #expect(Set(schemes) == DeepLink.schemes)
+        // Today's two schemes, and Thuis's own (sign-in, invites, returns links: core.md, Routing).
+        #expect(Set(schemes) == DeepLink.schemes.union(["thuis"]))
         let shortcuts = try #require(info["UIApplicationShortcutItems"] as? [[String: Any]])
         #expect(shortcuts.count == 1)
         #expect(shortcuts.first?["UIApplicationShortcutItemType"] as? String == AppQuickAction.quickSnap.rawValue)

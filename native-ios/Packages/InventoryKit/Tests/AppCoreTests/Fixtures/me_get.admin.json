@@ -1,0 +1,63 @@
+{
+  "user": {
+    "id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+    "display_name": "Walid",
+    "is_admin": true,
+    "locale": "en"
+  },
+  "session": {
+    "id": "01a27644-cbe0-732a-921e-bd0c02b55ba6",
+    "kind": "app"
+  },
+  "spaces": [
+    {
+      "id": "01a2763b-2313-7792-8b21-5726f05a5071",
+      "kind": "personal",
+      "name": "Walid",
+      "role": "owner",
+      "expires_at": null
+    },
+    {
+      "id": "01a2763b-239f-79cb-bde0-a2da9e6cd8c4",
+      "kind": "shared",
+      "name": "Garage",
+      "role": "owner",
+      "expires_at": null
+    },
+    {
+      "id": "01a2763b-239f-783e-9c1e-7cb948e57582",
+      "kind": "shared",
+      "name": "House",
+      "role": "owner",
+      "expires_at": null
+    }
+  ],
+  "permissions": [
+    "inventory.read",
+    "inventory.write",
+    "returns.print",
+    "returns.read",
+    "returns.write"
+  ],
+  "modules": [
+    {
+      "key": "inventory",
+      "title": "Inventory",
+      "icon": "shippingbox",
+      "order": 10,
+      "home_card": true
+    },
+    {
+      "key": "returns",
+      "title": "Returns",
+      "icon": "shippingbox.and.arrow.backward",
+      "order": 20,
+      "home_card": true
+    }
+  ],
+  "scopes": [
+    "mine",
+    "shared",
+    "all"
+  ]
+}

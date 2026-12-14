@@ -23,7 +23,7 @@ final class IPadShellUITests: XCTestCase {
     }
 
     private func launch(_ arguments: [String] = []) {
-        app.launchArguments = ["-demo", "YES"] + arguments
+        app.launchArguments = ["-legacyShell", "YES", "-demo", "YES"] + arguments
         app.launch()
     }
 
@@ -149,14 +149,14 @@ final class IPadShellUITests: XCTestCase {
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
         XCUIDevice.shared.press(.home)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let icon = springboard.icons["Voorraad"]
+        let icon = springboard.icons["Thuis"]
         guard icon.waitForExistence(timeout: 5) else {
-            throw XCTSkip("SpringBoard shows no Voorraad icon on this simulator")
+            throw XCTSkip("SpringBoard shows no Thuis icon on this simulator")
         }
         sleep(2)
         // The icon on a page that shows, or the Dock's recent app (an iPad keeps the app just
         // left there); a newly installed app may also sit on a later page, or only in Spotlight.
-        let matches = springboard.icons.matching(NSPredicate(format: "label == 'Voorraad' OR identifier == 'Voorraad'"))
+        let matches = springboard.icons.matching(NSPredicate(format: "label == 'Thuis' OR identifier == 'Thuis'"))
         func hittableIcon() -> XCUIElement? { matches.allElementsBoundByIndex.first { $0.isHittable } }
         var pages = 0
         while hittableIcon() == nil, pages < 5 {
@@ -169,7 +169,7 @@ final class IPadShellUITests: XCTestCase {
             springboard.swipeDown()
             let search = springboard.searchFields.firstMatch
             if search.waitForExistence(timeout: 3) {
-                search.typeText("Voorraad")
+                search.typeText("Thuis")
                 let hit = springboard.icons.matching(NSPredicate(format: "label == 'Inventory'")).allElementsBoundByIndex.first { $0.isHittable }
                 if let hit { target = hit }
             }

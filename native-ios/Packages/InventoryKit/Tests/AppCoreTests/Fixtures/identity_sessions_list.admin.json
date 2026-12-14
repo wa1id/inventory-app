@@ -1,0 +1,113 @@
+{
+  "items": [
+    {
+      "id": "01a2763b-236e-71a3-a043-d5bc60455aec",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "agent",
+      "device_name": "Desk computer",
+      "platform": "agent",
+      "created_at": "2026-12-14T20:25:16.908071Z",
+      "last_seen_at": null,
+      "expires_at": null,
+      "scopes": [
+        "printing.agent"
+      ],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a2763b-23a0-73d0-a238-06de1f8463f0",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "app",
+      "device_name": "iPhone 17",
+      "platform": "iOS 26.1",
+      "created_at": "2026-11-14T20:25:16.959917Z",
+      "last_seen_at": "2026-12-14T19:25:16.959917Z",
+      "expires_at": "2027-02-12T20:25:16.959917Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a2763b-25f9-7561-939b-0fb957fdc8ae",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "web",
+      "device_name": "Login link",
+      "platform": "web",
+      "created_at": "2026-12-14T20:25:17.559770Z",
+      "last_seen_at": "2026-12-14T20:25:17.565854Z",
+      "expires_at": "2026-12-15T08:25:17.565854Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a2763d-a37f-7dc7-a6a7-02ab81d06226",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "agent",
+      "device_name": "Dev print agent",
+      "platform": "agent",
+      "created_at": "2026-12-14T20:28:00.766156Z",
+      "last_seen_at": "2026-12-14T21:08:03.134790Z",
+      "expires_at": null,
+      "scopes": [
+        "printing.agent"
+      ],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a27644-987e-758f-a635-783206076d37",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "app",
+      "device_name": "Core probe",
+      "platform": null,
+      "created_at": "2026-12-14T20:35:36.701234Z",
+      "last_seen_at": "2026-12-14T20:35:36.706861Z",
+      "expires_at": "2027-03-14T20:35:36.706861Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a27644-b536-71e7-8958-269cc167c467",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "app",
+      "device_name": "Core recorder",
+      "platform": null,
+      "created_at": "2026-12-14T20:35:44.053042Z",
+      "last_seen_at": "2026-12-14T20:35:44.058508Z",
+      "expires_at": "2027-03-14T20:35:44.058508Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": false
+    },
+    {
+      "id": "01a27644-cbe0-732a-921e-bd0c02b55ba6",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "app",
+      "device_name": "Core recorder",
+      "platform": null,
+      "created_at": "2026-12-14T20:35:49.855091Z",
+      "last_seen_at": "2026-12-14T21:08:45.331053Z",
+      "expires_at": "2027-03-14T21:08:45.331053Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": true
+    },
+    {
+      "id": "01a27662-1907-754c-9d76-328988493033",
+      "user_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+      "kind": "app",
+      "device_name": "Core screenshots",
+      "platform": null,
+      "created_at": "2026-12-14T21:07:50.150249Z",
+      "last_seen_at": "2026-12-14T21:07:51.379456Z",
+      "expires_at": "2027-03-14T21:07:51.379456Z",
+      "scopes": [],
+      "push_enabled": false,
+      "current": false
+    }
+  ],
+  "next_after": null
+}
