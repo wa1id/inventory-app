@@ -111,7 +111,7 @@ export const strings = {
       body: 'This phone still has the inventory from before Thuis. Add it so everyone in your household can find it.',
       accountRow: 'Add this phone’s inventory',
       places: 'Locations',
-      containers: 'Boxes',
+      containers: 'Containers',
       items: 'Items',
       photos: 'Photos',
       space: 'Add to',

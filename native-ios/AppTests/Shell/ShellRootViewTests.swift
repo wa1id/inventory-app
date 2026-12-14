@@ -43,13 +43,6 @@ struct ShellRootViewTests {
         #expect(app.router.state == RouterState())
     }
 
-    @Test("the scene phase maps onto the models' activity")
-    func activity() {
-        #expect(AppActivity(ScenePhase.active) == .active)
-        #expect(AppActivity(ScenePhase.inactive) == .inactive)
-        #expect(AppActivity(ScenePhase.background) == .background)
-    }
-
     @Test("Info.plist keeps both URL schemes, adds thuis, and offers the Quick Snap quick action (02 §9, U5)")
     func infoPlist() throws {
         let info = try #require(Bundle.main.infoDictionary)

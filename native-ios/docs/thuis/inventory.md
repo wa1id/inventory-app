@@ -148,8 +148,8 @@ for internet", "This item may have been added already", the sign-out count), off
 412 "changed on another device", the refusals table above, sync and recognition problem texts.
 Renamed copy for Locations (Locaties) in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
 `src/i18n/strings.ts` is the React Native app's: where a build 18 string must change for Thuis,
-override it in a native file (the generator merges native over strings.ts) rather than editing
-`strings.ts`.
+add a new native key and move the call site to it (the generator refuses a native key that
+overrides one from `strings.ts`); never edit `strings.ts`.
 
 ## Tests
 
@@ -166,6 +166,56 @@ move with the code they test. App-hosted: the import offer end to end against a 
 transport. UI: add an item with a photo, find it by search, move it. Screenshots: every changed
 screen, light, dark, Dutch.
 
+## Decisions (build 19)
+
+Where this contract was silent, inventory decided as follows.
+
+- **One tab, build 18's sections in its accessory.** The Inventory tab's root is build 18's screens
+  (`InventoryTabRoot` over `AppContainer.thuis(feature:platform:)`). A TabView inside core's tab bar
+  showed two tab bars, so build 18's five tabs (Home, Locations, Add, Scan, Drop zone) are a
+  section bar in the tab's bottom accessory (`InventorySectionBar`): Add still opens on a tap and
+  Quick Snap on a long press, with the same accessibility actions; the captions hide when the
+  accessory is inline. Each section keeps its own navigation stack.
+- **Build 18's screens read the server.** `RepositoryProvider` hands the screens
+  `ServerInventoryRepositories` when the feature is present; the container's own database is an
+  in-memory one that exists only for the boot gate and preferences, and nothing opens or migrates
+  `Documents/SQLite/inventory.db` except the import offer's read-only copy.
+- **Home is titled "Inventory"** (Voorraad) and its where-line says "In Thuis, with a copy on this
+  phone", "Offline" or "Last updated …" from the sync state; the settings gear is gone (Account ›
+  Inventory settings replaces it).
+- **The drop zone is one list.** In "All spaces" and "My spaces" the drop zones of every space
+  are shown together, each row naming its space; filing moves the item into the chosen container,
+  in whichever space that is (a move between spaces).
+- **Where new things go.** The space a person last added to, when they may still write in it,
+  else their personal space (build 18 had one space; Thuis needs a default for the Add sheet and
+  Quick Snap).
+- **"Wachtrij" stays** the Dutch for the drop zone (build 18's word, in every screen).
+- **Locations.** Build 18's "rooms/spaces" are Locations (Locaties); a Thuis space stays a
+  space (ruimte). The generator refuses a native key that overrides one from `strings.ts`, so the
+  renamed copy is new keys under `locations` in `native/places.ts`, the call sites use them, and
+  build 18's old keys stay unused in `strings.ts` (which this area does not edit).
+- **How it works** keeps build 18's title and layout, lists the server, the copy on this phone,
+  Quick Snap and labels (`inventory.onboarding`), and offers only Start; it is replayed from
+  Inventory settings. The completion flag is build 18's (`onboardingCompleted`), so a phone that
+  saw build 18's onboarding does not see it again.
+- **The import is offered once per phone** (`thuis.import.offered`) on the Home card after the
+  first sign-in, then stays in Account and in Inventory settings ("Add this phone’s inventory") until an
+  import from this phone finishes.
+- **Retired configuration.** The `INV…` Info.plist keys and `INV_*` build settings went with the
+  clients that read them; `AppConfig` still parses an Info.plist (for the tests and the legacy
+  types still compiled) but the app no longer builds a container from it.
+- **Build 18's UI tests** run inside the Thuis shell with `-demo YES -legacyShell YES -thuisTab
+  inventory` (Debug only): the Inventory tab then holds build 18's seeded demo container. The
+  dev-server journey (`UITests/Inventory/InventoryThuisUITests`) signs in with `THUIS_DEV_TOKEN`,
+  uses the stand-in camera (`-inventoryStandInCamera YES`, simulator only) and deletes what it
+  added.
+
 ## Requests to core
 
-None yet. (The drafts count at sign-out is `ThuisFeature.unsentCount()`, in the skeleton.)
+- **Done in core's file, please review:** `ThuisHeadersMiddleware` (AppCore/API/ThuisClientFactory.swift)
+  decodes `If-Match`/`If-None-Match` after the generated client percent-encodes them; the server
+  refused `%221%22` with 422 "If-Match must be a quoted version".
+- Core's `ThuisContainer.activityChanged`, `InventoryApp`'s `LegacyShellLaunch` branches and the
+  overlay window's removed-phone layer were removed with `LegacyInventoryTab` (core's note).
+
+(The drafts count at sign-out is `ThuisFeature.unsentCount()`, in the skeleton.)

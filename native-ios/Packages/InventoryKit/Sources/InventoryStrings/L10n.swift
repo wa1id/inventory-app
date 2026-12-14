@@ -3123,8 +3123,8 @@ public enum L10n {
             public static var places: String { L10nRuntime.text("inventory.importOffer.places", "Locations") }
 
             /// Native only (native/inventory.ts).
-            /// "Boxes"
-            public static var containers: String { L10nRuntime.text("inventory.importOffer.containers", "Boxes") }
+            /// "Containers"
+            public static var containers: String { L10nRuntime.text("inventory.importOffer.containers", "Containers") }
 
             /// Native only (native/inventory.ts).
             /// "Items"
