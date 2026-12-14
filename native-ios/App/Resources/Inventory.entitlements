@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keychain groups (docs/thuis/release.md, "Keychain" and "Signing"). The app's own group comes
+     FIRST: it is the default group for every item written without an explicit group, so the
+     build 18 items (recovery code, household session, Expo-compatible items) stay where they are
+     and stay readable. Only the Thuis session is written to the shared group, explicitly, so the
+     share extension can read it (KeychainSessionStore). The team prefix is written out rather
+     than $(AppIdentifierPrefix): an archive signed ad hoc has no profile to take it from. -->
 <plist version="1.0">
-<dict/>
+<dict>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>4BQ3BX3UHK.com.wystudio.inventory</string>
+		<string>4BQ3BX3UHK.com.wystudio.thuis.shared</string>
+	</array>
+</dict>
 </plist>

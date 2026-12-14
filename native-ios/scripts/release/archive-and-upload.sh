@@ -3,59 +3,50 @@
 # automatically in team 4BQ3BX3UHK with the App Store Connect API key on the Mac
 # (docs/RELEASE.md, "Archive and upload").
 #
-#   scripts/release/archive-and-upload.sh              from this Linux checkout: checks the app keys,
-#                                                      takes a Mac build slot, syncs this checkout to
+#   scripts/release/archive-and-upload.sh              from this Linux checkout: takes a Mac build
+#                                                      slot, syncs this checkout to
 #                                                      its folder on the Mac (scripts/mac.sh) and runs
 #                                                      the archive and upload there
-#   scripts/release/archive-and-upload.sh --preflight  only the checks (keys, API key files, version);
+#   scripts/release/archive-and-upload.sh --preflight  only the checks (API key files, version);
 #                                                      archives nothing, uploads nothing
 #   scripts/release/archive-and-upload.sh --archive-only  archive and check it, but do not upload
 #
 # On the Mac it runs xcodegen, an unsigned `xcodebuild archive` (Release, generic/platform=iOS),
+# signs the archived bundles ad hoc with their entitlements files (codesign, no keychain identity),
 # signs a local copy with cloud signing through the API key and checks it, then
 # `xcodebuild -exportArchive` with scripts/release/ExportOptions.plist (app-store-connect, upload,
 # symbols), which signs the same way. The API key comes from ~/.appstoreconnect/beclean.env (ASC_KEY_ID, ASC_ISSUER_ID) and
 # ~/.appstoreconnect/private_keys/AuthKey_<id>.p8 on the Mac.
 #
-# Secrets: Config/Secrets.xcconfig (written by scripts/release/write-secrets.sh) must exist with
-# both keys set, or nothing runs. No key value, API key id or issuer id is ever printed, and this
-# script never turns on tracing (set -x).
+# Build 19 (Thuis) ships no app keys (docs/thuis/release.md): nothing is read from
+# Config/Secrets.xcconfig any more. No API key id or issuer id is ever printed, and this script
+# never turns on tracing (set -x).
 set -euo pipefail
 set +x
 
 NATIVE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SECRETS="$NATIVE_DIR/Config/Secrets.xcconfig"
 MODE="upload"
 ON_MAC=0
-for arg in "$@"; do
-  case "$arg" in
+# How the archived bundles are signed before the export (docs/thuis/release.md, "Signing"):
+# `adhoc` (the default) signs them ad hoc with their entitlements files, so the export keeps the
+# keychain groups; `unsigned` is the build 18 way (the export then takes the entitlements from the
+# profiles and the keychain groups are lost; kept only to repeat the signing check).
+ARCHIVE_SIGNING="adhoc"
+while [ $# -gt 0 ]; do
+  case "$1" in
     --preflight) MODE="preflight" ;;
     --archive-only) MODE="archive" ;;
     --on-mac) ON_MAC=1 ;;
-    *) echo "usage: $0 [--preflight | --archive-only]" >&2; exit 2 ;;
+    --archive-signing) ARCHIVE_SIGNING="${2:-}"; shift ;;
+    *) echo "usage: $0 [--preflight | --archive-only] [--archive-signing adhoc|unsigned]" >&2; exit 2 ;;
   esac
+  shift
 done
+case "$ARCHIVE_SIGNING" in adhoc|unsigned) ;; *) echo "--archive-signing must be adhoc or unsigned" >&2; exit 2 ;; esac
 
 fail() { echo "[release] $*" >&2; exit 1; }
 
-# Both keys present and non-empty in Secrets.xcconfig. Prints nothing about their values.
-check_secrets() {
-  [ -f "$SECRETS" ] || fail "Config/Secrets.xcconfig is missing; write it with scripts/release/write-secrets.sh"
-  local name value
-  for name in INV_RECOGNITION_KEY INV_SYNC_KEY; do
-    value="$(awk -v k="$name" '
-      { line = $0; sub(/\/\/.*/, "", line) }
-      line ~ "^[[:space:]]*" k "[[:space:]]*=" { sub("^[[:space:]]*" k "[[:space:]]*=[[:space:]]*", "", line); sub(/[[:space:]]+$/, "", line); v = line }
-      END { printf "%s", v }' "$SECRETS")"
-    [ -n "$value" ] || fail "$name is missing or empty in Config/Secrets.xcconfig; rewrite it with scripts/release/write-secrets.sh"
-  done
-  value=""
-  echo "[release] Config/Secrets.xcconfig: INV_RECOGNITION_KEY set, INV_SYNC_KEY set"
-}
-
 if [ "$ON_MAC" -eq 0 ] && [ "$(uname -s)" != "Darwin" ]; then
-  check_secrets
-  git -C "$NATIVE_DIR" check-ignore -q Config/Secrets.xcconfig || fail "Config/Secrets.xcconfig is not gitignored"
   if [ "$MODE" != "preflight" ]; then
     # The same build slots as scripts/mac.sh (held on fd 9 until this script exits).
     slots="${MAC_SLOTS:-4}" dir="$HOME/.cache/inventory-mac-slots" waited=0
@@ -73,8 +64,8 @@ if [ "$ON_MAC" -eq 0 ] && [ "$(uname -s)" != "Darwin" ]; then
   fi
   flag=""
   case "$MODE" in preflight) flag="--preflight" ;; archive) flag="--archive-only" ;; esac
-  # mac.sh shell syncs native-ios (Config/Secrets.xcconfig included) to this checkout's folder.
-  exec "$NATIVE_DIR/scripts/mac.sh" shell "bash scripts/release/archive-and-upload.sh --on-mac $flag"
+  # mac.sh shell syncs native-ios to this checkout's folder.
+  exec "$NATIVE_DIR/scripts/mac.sh" shell "bash scripts/release/archive-and-upload.sh --on-mac $flag --archive-signing $ARCHIVE_SIGNING"
 fi
 
 # ---------------------------------------------------------------------------------------------
@@ -82,7 +73,6 @@ fi
 # ---------------------------------------------------------------------------------------------
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$NATIVE_DIR"
-check_secrets
 
 ASC_DIR="$HOME/.appstoreconnect"
 [ -f "$ASC_DIR/beclean.env" ] || fail "$ASC_DIR/beclean.env is missing on the Mac"
@@ -111,8 +101,8 @@ MARKETING="$(printf '%s\n' "$settings" | awk -F' = ' '/^ *MARKETING_VERSION =/{p
 BUILD="$(printf '%s\n' "$settings" | awk -F' = ' '/^ *CURRENT_PROJECT_VERSION =/{print $2; exit}')"
 version="$MARKETING ($BUILD)"
 export MARKETING BUILD
-# App Store Connect refuses a build number it has seen; the last EAS upload was 0.1.0 (15).
-[[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 16 ] || fail "CURRENT_PROJECT_VERSION '$BUILD' must be above the last EAS build (15)"
+# App Store Connect refuses a build number it has seen; the last upload was Voorraad 0.2.0 (18).
+[[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 19 ] || fail "CURRENT_PROJECT_VERSION '$BUILD' must be above the last upload (18)"
 echo "[release] version $version, bundle com.wystudio.inventory, team 4BQ3BX3UHK"
 if [ "$MODE" = "preflight" ]; then
   echo "[release] preflight passed; nothing archived or uploaded"
@@ -126,10 +116,16 @@ EXPORT="$WORK/export-$STAMP"
 LOGS="$NATIVE_DIR/.build-logs"
 mkdir -p "$WORK" "$LOGS"
 
-# The archive is built unsigned: over SSH the Mac's login keychain is locked, so codesign can't
-# reach a local signing key (errSecInternalComponent). The export below signs the app with the
-# team's cloud-managed Apple Distribution certificate through the API key instead.
-echo "[release] archiving (unsigned) to $ARCHIVE (log: $LOGS/release-archive.log)"
+# Over SSH the Mac's login keychain is locked, so codesign can't reach a local signing key
+# (errSecInternalComponent), and xcodebuild refuses ad hoc signing for the device SDK ("Ad Hoc
+# code signing is not allowed with SDK iOS"): the archive is built unsigned. An unsigned archive
+# carries no entitlements, though, and the export then takes them from the provisioning profiles,
+# which drops the keychain groups (the build 19 signing check, docs/thuis/release.md "Signing").
+# So the archived bundles are then signed ad hoc with codesign itself (no keychain identity is
+# needed), nested code first, each with its entitlements file; the export below re-signs them with
+# the team's cloud-managed Apple Distribution certificate through the API key and keeps those
+# entitlements.
+echo "[release] archiving to $ARCHIVE (log: $LOGS/release-archive.log)"
 status=0
 xcodebuild -project Inventory.xcodeproj -scheme Inventory -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" \
@@ -139,12 +135,26 @@ if [ "$status" -ne 0 ]; then
   grep -E "error:|\*\* ARCHIVE" "$LOGS/release-archive.log" | head -40 >&2 || true
   fail "xcodebuild archive failed with exit $status"
 fi
+if [ "$ARCHIVE_SIGNING" = "adhoc" ]; then
+  PRODUCT="$ARCHIVE/Products/Applications/Inventory.app"
+  [ -d "$PRODUCT/PlugIns/ThuisShare.appex" ] || fail "the archive has no PlugIns/ThuisShare.appex"
+  adhoc() { codesign --force --sign - --timestamp=none --generate-entitlement-der "$@" >>"$LOGS/release-archive.log" 2>&1; }
+  # Nested code first (frameworks and dylibs anywhere in the bundle, without entitlements).
+  while IFS= read -r nested; do
+    adhoc "$nested" || fail "ad hoc signing $nested failed"
+  done < <(find "$PRODUCT" \( -name '*.framework' -o -name '*.dylib' \) -prune -print | sort -r)
+  adhoc --entitlements ShareExtension/ThuisShare.entitlements "$PRODUCT/PlugIns/ThuisShare.appex" \
+    || fail "ad hoc signing ThuisShare.appex failed"
+  adhoc --entitlements App/Resources/Inventory.entitlements "$PRODUCT" || fail "ad hoc signing Inventory.app failed"
+  echo "[release] archived bundles signed ad hoc with their entitlements files"
+fi
 echo "[release] ** ARCHIVE SUCCEEDED **"
 
 # Sign a local copy exactly as the upload will (same options, destination export) and check it:
-# the keys made it in (reported as set, never printed), the version, and the signing identity the
-# keychain adoption depends on (application-identifier = team + bundle id, no other keychain
-# group, no data-protection override; docs/RELEASE.md).
+# the version, the name, and the entitlements the session depends on (docs/thuis/release.md,
+# "Signing"): the app's own keychain group first (the default group of every build 18 item), then
+# the shared group the share extension reads the session from; the extension with the shared
+# group only; the application identifiers of both; nothing else.
 echo "[release] signing a local copy to check it (log: $LOGS/release-export-check.log)"
 sed 's|<string>upload</string>|<string>export</string>|' "$NATIVE_DIR/scripts/release/ExportOptions.plist" >"$WORK/ExportOptions-check.plist"
 status=0
@@ -155,7 +165,7 @@ if [ "$status" -ne 0 ]; then
   fail "signing the local copy failed with exit $status"
 fi
 rm -rf "$EXPORT-check/unzipped" && mkdir -p "$EXPORT-check/unzipped"
-# The .ipa is named after CFBundleName (Voorraad), not after the target: take the one there is.
+# The .ipa is named after CFBundleName (Thuis), not after the target: take the one there is.
 IPA="$(find "$EXPORT-check" -maxdepth 1 -name '*.ipa' | head -1)"
 [ -n "$IPA" ] || fail "the export wrote no .ipa into $EXPORT-check"
 (cd "$EXPORT-check/unzipped" && unzip -q "$IPA")
@@ -163,44 +173,69 @@ APP="$EXPORT-check/unzipped/Payload/Inventory.app"
 /usr/bin/python3 - "$APP" <<'PY' || fail "the signed app failed its checks"
 import plistlib, subprocess, sys, os
 app = sys.argv[1]
-info = plistlib.load(open(os.path.join(app, "Info.plist"), "rb"))
+APP_ID = "4BQ3BX3UHK.com.wystudio.inventory"
+SHARE_ID = "4BQ3BX3UHK.com.wystudio.inventory.share"
+SHARED_GROUP = "4BQ3BX3UHK.com.wystudio.thuis.shared"
 bad = 0
-for key in ("INVRecognitionKey", "INVSyncKey"):
-    if info.get(key):
-        print(f"ok    {key} set")
-    else:
-        print(f"FAIL  {key} empty in the signed app's Info.plist"); bad += 1
+
+def check(ok, text):
+    global bad
+    print(("ok    " if ok else "FAIL  ") + text)
+    bad += not ok
+
+def entitlements(path, name):
+    # `--entitlements - --xml`: the `:-` form is deprecated (macOS 15 warns that it will stop working).
+    out = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", path], capture_output=True)
+    try:
+        ents = plistlib.loads(out.stdout) if out.stdout.strip() else None
+    except Exception:
+        ents = None
+    if not isinstance(ents, dict):
+        check(False, f"could not read the entitlements of {name} (codesign exit {out.returncode})")
+        return {}
+    # Printed whole: entitlements are not secret, and this is the evidence of the signing check
+    # (docs/thuis/release.md, "Signing").
+    print(f"      {name} entitlements: " + ", ".join(f"{k}={v}" for k, v in sorted(ents.items())))
+    return ents
+
+def no_extras(ents, name):
+    for key in ("com.apple.developer.default-data-protection", "com.apple.security.application-groups",
+                "aps-environment", "com.apple.developer.associated-domains"):
+        check(key not in ents, f"{name}: no {key} entitlement")
+
+info = plistlib.load(open(os.path.join(app, "Info.plist"), "rb"))
 version = (info.get("CFBundleShortVersionString"), info.get("CFBundleVersion"))
 want = (os.environ["MARKETING"], os.environ["BUILD"])
-print(("ok   " if version == want else "FAIL ") + f" version {version[0]} ({version[1]})")
-bad += version != want
-# `--entitlements - --xml`: the `:-` form is deprecated (macOS 15 warns that it will stop working).
-out = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", app], capture_output=True)
-try:
-    ents = plistlib.loads(out.stdout) if out.stdout.strip() else None
-except Exception:
-    ents = None
-if not isinstance(ents, dict):
-    print(f"FAIL  could not read the signed app's entitlements (codesign exit {out.returncode})"); bad += 1
-    ents = {}
-appid = ents.get("application-identifier")
-print(("ok   " if appid == "4BQ3BX3UHK.com.wystudio.inventory" else "FAIL ") + f" application-identifier {appid}")
-bad += appid != "4BQ3BX3UHK.com.wystudio.inventory"
-# Xcode derives keychain-access-groups from the profile as [application-identifier] for an app with
-# no Keychain Sharing, exactly as it did for the EAS build; the default group must stay that one.
+check(version == want, f"version {version[0]} ({version[1]})")
+check(info.get("CFBundleDisplayName") == "Thuis", f"CFBundleDisplayName {info.get('CFBundleDisplayName')}")
+for key in ("INVRecognitionKey", "INVSyncKey", "INVRecognitionURL", "INVSyncURL", "INVHouseholdOrigin"):
+    check(key not in info, f"no {key} in the Info.plist (build 19 ships no app keys)")
+
+# The app: its own group FIRST (the default group of every build 18 item), then the shared one.
+ents = entitlements(app, "Inventory.app")
+check(ents.get("application-identifier") == APP_ID, f"application-identifier {ents.get('application-identifier')}")
 groups = ents.get("keychain-access-groups")
-if groups in (None, ["4BQ3BX3UHK.com.wystudio.inventory"]):
-    print(f"ok    keychain-access-groups {groups if groups else 'absent'} (default group = application-identifier)")
-else:
-    print(f"FAIL  keychain-access-groups {groups}: the default access group would change"); bad += 1
-for key in ("com.apple.developer.default-data-protection", "com.apple.security.application-groups", "aps-environment", "com.apple.developer.associated-domains"):
-    if key in ents:
-        print(f"FAIL  unexpected entitlement {key}"); bad += 1
-    else:
-        print(f"ok    no {key} entitlement")
+check(groups == [APP_ID, SHARED_GROUP], f"keychain-access-groups {groups} (want [{APP_ID}, {SHARED_GROUP}])")
+no_extras(ents, "Inventory.app")
+
+# Exactly one extension: ThuisShare, with the shared group only.
+plugins = os.path.join(app, "PlugIns")
+found = sorted(os.listdir(plugins)) if os.path.isdir(plugins) else []
+check(found == ["ThuisShare.appex"], f"extensions {found}")
+appex = os.path.join(plugins, "ThuisShare.appex")
+if os.path.isdir(appex):
+    xinfo = plistlib.load(open(os.path.join(appex, "Info.plist"), "rb"))
+    xversion = (xinfo.get("CFBundleShortVersionString"), xinfo.get("CFBundleVersion"))
+    check(xversion == want, f"ThuisShare version {xversion[0]} ({xversion[1]})")
+    check(xinfo.get("CFBundleIdentifier") == "com.wystudio.inventory.share", f"ThuisShare bundle id {xinfo.get('CFBundleIdentifier')}")
+    xents = entitlements(appex, "ThuisShare.appex")
+    check(xents.get("application-identifier") == SHARE_ID, f"ThuisShare application-identifier {xents.get('application-identifier')}")
+    xgroups = xents.get("keychain-access-groups")
+    check(xgroups == [SHARED_GROUP], f"ThuisShare keychain-access-groups {xgroups} (want [{SHARED_GROUP}])")
+    no_extras(xents, "ThuisShare.appex")
+    check(os.path.isfile(os.path.join(appex, "PrivacyInfo.xcprivacy")), "ThuisShare carries PrivacyInfo.xcprivacy")
 sys.exit(1 if bad else 0)
 PY
-
 if [ "$MODE" = "archive" ]; then
   echo "[release] --archive-only: not uploading. Archive: $ARCHIVE, signed copy: $IPA"
   exit 0

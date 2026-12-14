@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
-<!-- Empty in the skeleton. Core adds the shared keychain group here and in
-     App/Resources/Inventory.entitlements together (docs/thuis/core.md, "Session sharing"). -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The shared group only: the extension reads the session the app stored there and writes
+     nothing (docs/thuis/sign-in.md, "Session sharing with the share extension"). Owner: core.
+     The team prefix is written out, as in App/Resources/Inventory.entitlements. -->
 <plist version="1.0">
-<dict/>
+<dict>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>4BQ3BX3UHK.com.wystudio.thuis.shared</string>
+	</array>
+</dict>
 </plist>
