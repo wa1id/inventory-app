@@ -203,8 +203,10 @@ impl Drop for TestDb {
 /// in this very `Drop` (or another test's), which started connecting just
 /// before. Every DROP and new test database in the cluster then waits a
 /// minute. So, while the DROP waits, end sign-ins that have been stuck for
-/// two seconds (a real one takes milliseconds); their clients are gone or
-/// about to be. Never returns.
+/// ten seconds; their clients are gone or about to be. A real sign-in takes
+/// milliseconds, but a test process run at low priority on a busy machine
+/// can take a few seconds, and ending that one fails its test (57P01 at
+/// start-up). Never returns.
 async fn end_stuck_sign_ins(admin: &PgConnectOptions) {
     loop {
         tokio::time::sleep(Duration::from_secs(2)).await;
@@ -212,7 +214,7 @@ async fn end_stuck_sign_ins(admin: &PgConnectOptions) {
             sqlx::query(
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity \
                  WHERE backend_type = 'client backend' AND state = 'starting' \
-                   AND backend_start < now() - interval '2 seconds'",
+                   AND backend_start < now() - interval '10 seconds'",
             )
             .execute(&mut conn)
             .await
