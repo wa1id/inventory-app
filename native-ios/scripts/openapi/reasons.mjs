@@ -36,7 +36,7 @@ export const NOT_REASONS = new Set([
   // notification kinds (core's texts, README "Notification kinds")
   'returns.drop_off_due', 'returns.refund_due', 'returns.refund_due_yesterday', 'returns.refund_overdue',
   // jobs and audit actions
-  'returns.reminders', 'inventory.prune_departures', 'inventory.imported',
+  'returns.reminders', 'inventory.prune_departures', 'inventory.prune_request_keys', 'inventory.imported',
 ]);
 
 /** The area that writes the text for a reason. */

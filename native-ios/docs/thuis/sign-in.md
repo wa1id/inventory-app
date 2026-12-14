@@ -41,9 +41,10 @@ Owner: core. Server side: `backend/CONVENTIONS.md` §10-11 (identity notes) and 
 The device name is `UIDevice.current.name` (on iOS 26 this is the model name unless the person has
 granted the user-assigned-name entitlement, which build 19 does not request).
 
-**Passkeys later.** `/me` says nothing about passkeys (backend request 5), so Account always shows
+**Passkeys later.** `/me` says nothing about passkeys (backend request 5), so Account shows
 "Passkeys" (opening the kept URL in an ASWebAuthenticationSession, "Add or manage the passkeys you
-sign in with"), never a nagging "Add a passkey".
+sign in with"), never a nagging "Add a passkey". It shows whenever a URL is kept for the person:
+the app has no other way to learn the identity provider's account page yet.
 
 ## Invites
 

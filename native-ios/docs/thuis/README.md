@@ -281,7 +281,10 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
 4. **Agent and console operations out of the app's document**, or a tag the app can filter on
    (today `prepare.mjs` drops a fixed list of operation ids).
 5. **A passkey flag on `/me`** (whether the person has a passkey), so Account can stop offering
-   "Add a passkey". Until then Account always shows "Passkeys" (sign-in.md).
+   "Add a passkey", **and the identity provider's account page** (where passkeys are managed) on
+   `/me` or a public config endpoint. The app only learns that page from `passkey_setup_url`,
+   which only newcomers get, so until then Account shows "Passkeys" only to people who signed in
+   with that offer on this phone (core.md, "Decisions"). Not blocking.
 6. Later: an "Open in the Thuis app" link on the invite page (`thuis://invite/<code>`), and for
    push nothing new beyond the existing `PUT /sessions/current/push`.
 

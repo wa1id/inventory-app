@@ -204,6 +204,93 @@ notifications list, and the notification kinds `thuis.notifications.<kind>.title
 later the APNs keys must be literally `printing.job_printed.title`; the strings generator gets a
 small addition then (a `MAP_SEGMENTS` style alias that writes those exact keys).
 
+## Decisions core took where this contract was silent (build 19)
+
+What core built, so the areas can rely on it. Each follows the rest of this folder.
+
+**Plugging in.** `App/Thuis/ThuisFeatureViews.swift` holds `ThuisFeatureEntry` (`key`, the
+area's cache `schemas`, `make(ThuisDependencies) -> ThuisFeatureParts`, and under `#if DEBUG`
+its `demoResponder`) and `ThuisFeatureCatalog.entries`, the one list. An area adds its entry as
+`<Area>FeatureEntry.entry` in its own folder and deletes core's stand-in for it:
+`App/Thuis/LegacyInventoryTab.swift` (inventory) and `App/Thuis/ReturnsFeaturePending.swift`
+(returns, `entry = nil` until then). `ThuisFeatureViews` gained
+`importLabel(_ file: URL, finished: @escaping () -> Void) -> AnyView?` (default nil): the router
+presents it for "Open in Thuis"; returns implements it with label editor's `LabelImportFlow` and
+its printer, and calls `finished` when the flow ends (core then deletes the `Documents/Inbox`
+copy). A `/me` module whose entry is missing gets no tab, as an unknown key.
+
+**Toolbar.** The switcher and the account button are `ThuisShellToolbar` (a `ToolbarContent`):
+each area adds `.toolbar { ThuisShellToolbar() }` to its tab root's screen. Home has it; the
+legacy Inventory tab has its own toolbar until inventory's tab root lands.
+
+**The legacy Inventory tab.** Today's `RootView` with its own `AppContainer`, made once per
+process (`LegacyInventoryHost`), inside the Inventory tab, padded 16 pt above the outer tab
+bar so the two bars never overlap. `inventory://` links and the Quick Snap shortcut reach its
+router through `LegacyInventoryFeature`. Signing out of Thuis never touches its data. Debug's
+`-legacyShell YES` shows it alone, as build 18 did, for today's UI tests (all of
+`UITests/*.swift` pass it); inventory deletes it, and the two `#if DEBUG` lines that use it in
+`InventoryApp.swift`, together with `LegacyInventoryTab.swift`.
+
+**Session.** `SessionModel` is the client's token provider. A 401 counts only for the token in
+use (two failing requests sign out once) and keeps the cache; Sign out tells the server within
+2 s at most (offline still signs out here) and erases the cache; `account_disabled` erases it
+too. A stored session of another origin counts as none and stays in the Keychain. A 401 while a
+scope is starting (an expired session's first `/me`) ends with sign-in, never a half-built shell.
+`passkey_setup_url` from the token answer is offered once after sign-in and kept per person for
+Account's Passkeys row.
+
+**Cache file.** `Library/Application Support/Thuis/cache.sqlite`, excluded from backup, opened
+once per process with core's tables first and each area's schema once (a schema listed twice is
+dropped, not migrated twice). A file that cannot be opened or migrated is deleted and made
+again. Core's owner row holds the person and their last `/me`: another person's sign-in erases
+every area's tables first (`eraseAll`), and `Thuis/local/<user id>/` (drafts) is never erased.
+In demo mode the cache is in memory.
+
+**Signed-in scope.** One `SignedInScope` per person: `/me`, the switcher, notifications, a fresh
+`ProblemTexts` registry (areas register in `make`), the features and one `EventStream`. It is
+built before the shell shows (the cached `/me` at once; the network one first only on a sign-in
+without a cached `/me`), started after, stopped on background, sign-out, a 401 and another
+person. Events: `session_revoked` and `space.*`/`person.*` refresh `/me` (a 401 there signs out;
+a space that left falls back to My spaces with a notice), then go to every feature;
+`access_lost` refreshes `/me` and restarts the stream unless that was a 401; `reset` makes every
+feature reload; `notification.*` moves the unread count.
+
+**Offline.** `Connectivity`: no network path, or the last request failed in transport (a
+cancelled request says nothing); any response is online again. `ScreenFrame` shows the offline
+line ("You're offline. Showing what's on this phone.") when it is in the environment, else
+today's `ConnectionBanner` in the legacy tab.
+
+**Account.** Sessions lists only the person's own app and browser sessions (`user_id` filter:
+the admin's list holds everyone's; print computers stay in the console), this phone first; this
+phone is signed out with Account's Sign out, not from the list. A session already gone counts as
+signed out. The Passkeys row shows only when a passkey page is known (`passkey_setup_url` at
+sign-in), since `/me` carries no passkey information (backend request below). "Join with an
+invite" while signed in asks to sign out first, counting unsent things. The version line reads
+`Thuis 0.3.0 (19)`.
+
+**Texts.** The Home tab is "Home"/"Thuis" and Home's title "Thuis". An unknown notification kind
+shows the server's own English title and body in English and "Er is iets dat je aandacht
+vraagt" without a body in Dutch. `internal`, `precondition_required`, `method_not_allowed` and
+any unknown code share the internal text. The share extension's privacy manifest also declares
+PhotosorVideos (a label shared from Photos is a photo).
+
+**Debug launch arguments** (all `#if DEBUG`, absent from Release per check-release):
+`-thuisOrigin`, `-thuisDevSession`, `-demo YES` (core's demo person Sam Peeters, admin, spaces
+Sam, Home, Garage and the viewer space Holiday cabin; notifications of several kinds; three
+sessions), `-thuisTab inventory|returns`, `-thuisShow account|sessions|privacy|scanner`,
+`-legacyShell YES`.
+
+**Release gate.** `check-release.sh` asserts build 19 in full now, so until inventory removes
+the `INV*` keys (with its household, backup and recognition clients) and label editor adds the
+document types it fails on exactly those. Five compiler warnings in files this work does not
+touch (`ComponentAnnouncer`, `ShellReadableColumn`, `PhotoViewerScreen`, `AppEnvironment`,
+`ShellEnvironment`) also fail its "no warnings in our sources" line with the Mac's current
+toolchain.
+
+**Backend requests from core** (README, "Requests to the backend"): `/me` (or the identity
+provider's discovery) could name the account page where passkeys are managed, so Account's
+Passkeys row can always show; not blocking.
+
 ## Tests
 
 Unit (the skeleton has many of these): PKCE, URLs and callback parsing, middlewares and the 401
