@@ -700,7 +700,6 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "labelEditor.sources.pasteNothing": return L10n.LabelEditor.Sources.pasteNothing
     case "labelEditor.sources.photoFileName": return L10n.LabelEditor.Sources.photoFileName
     case "labelEditor.sources.pastedFileName": return L10n.LabelEditor.Sources.pastedFileName
-    case "labelEditor.sources.cameraTitle": return L10n.LabelEditor.Sources.cameraTitle
     case "labelEditor.space.title": return L10n.LabelEditor.Space.title
     case "labelEditor.space.hint": return L10n.LabelEditor.Space.hint
     case "labelEditor.space.personal": return L10n.LabelEditor.Space.personal
@@ -717,6 +716,9 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "labelEditor.editor.rotate": return L10n.LabelEditor.Editor.rotate
     case "labelEditor.editor.next": return L10n.LabelEditor.Editor.next
     case "labelEditor.editor.printSize": return L10n.LabelEditor.Editor.printSize(percent: try args.string(0))
+    case "labelEditor.editor.printSmaller": return L10n.LabelEditor.Editor.printSmaller
+    case "labelEditor.editor.printLarger": return L10n.LabelEditor.Editor.printLarger
+    case "labelEditor.editor.wholePage": return L10n.LabelEditor.Editor.wholePage
     case "labelEditor.editor.loadingPage": return L10n.LabelEditor.Editor.loadingPage
     case "labelEditor.editor.pageFailed": return L10n.LabelEditor.Editor.pageFailed
     case "labelEditor.editor.page": return L10n.LabelEditor.Editor.page(page: try args.string(0), pages: try args.string(1))

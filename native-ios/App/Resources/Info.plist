@@ -65,6 +65,29 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Thuis can use a photo from your library: a picture of an item or a return label.</string>
 	<!-- label editor: document types -->
+	<!-- "Open in Thuis" for a return label (docs/thuis/label-editor.md, "Document types"): Thuis
+	     offers itself (Alternate) and never becomes the default viewer; it gets a copy in
+	     Documents/Inbox, which the import flow deletes once uploaded or cancelled. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Return label</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.pdf</string>
+				<string>public.png</string>
+				<string>public.jpeg</string>
+				<string>public.heic</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<!-- end label editor: document types -->
 	<key>UIApplicationSceneManifest</key>
 	<dict>

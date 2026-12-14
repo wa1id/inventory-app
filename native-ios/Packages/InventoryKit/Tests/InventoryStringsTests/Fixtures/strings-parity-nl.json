@@ -48009,16 +48009,6 @@
    ]
   },
   {
-   "path": "labelEditor.sources.cameraTitle",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Foto van het label"
-    }
-   ]
-  },
-  {
    "path": "labelEditor.space.title",
    "kind": "text",
    "cases": [
@@ -48310,6 +48300,36 @@
       }
      ],
      "expected": "Afdrukgrootte %n%s%x%p % %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printSmaller",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Kleiner afdrukken"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printLarger",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Groter afdrukken"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.wholePage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toon de hele pagina"
     }
    ]
   },

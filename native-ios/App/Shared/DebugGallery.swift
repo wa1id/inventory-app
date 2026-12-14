@@ -16,6 +16,7 @@ enum DebugGallery {
         case "components": ComponentsGallery(page: page)
         case "media": MediaGallery(page: page)
         case "foundation": FoundationGallery(page: page)
+        case "labelImport": LabelImportGallery(page: page)
         default: ContentUnavailableView("No gallery named \(name)", systemImage: "questionmark.square.dashed")
         }
     }

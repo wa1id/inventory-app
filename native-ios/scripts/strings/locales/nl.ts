@@ -1280,7 +1280,6 @@ export const strings = {
       pasteNothing: 'Er is geen pdf of afbeelding om te plakken.',
       photoFileName: 'Foto van label',
       pastedFileName: 'Geplakt label',
-      cameraTitle: 'Foto van het label',
     },
 
     space: {
@@ -1306,6 +1305,9 @@ export const strings = {
       rotate: 'Draaien',
       next: 'Volgende',
       printSize: (percent: string) => `Afdrukgrootte ${percent} %`,
+      printSmaller: 'Kleiner afdrukken',
+      printLarger: 'Groter afdrukken',
+      wholePage: 'Toon de hele pagina',
       loadingPage: 'Pagina laden…',
       pageFailed: 'De pagina kan nu niet worden getoond.',
       page: (page: string, pages: string) => `Pagina ${page} van ${pages}`,

@@ -1,0 +1,1 @@
+{"type":"/problems/recently-printed","title":"Printed recently","status":409,"detail":"This label was sent to the printer less than a minute ago and hasn't come out yet. Send it again?","code":"conflict","reason":"returns.recently_printed","params":{"minutes":"0","status":"sent"}}

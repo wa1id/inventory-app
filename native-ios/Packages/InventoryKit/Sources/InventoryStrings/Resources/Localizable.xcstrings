@@ -8849,6 +8849,24 @@
         }
       }
     },
+    "labelEditor.editor.printLarger" : {
+      "comment" : "VoiceOver label of the \"+\" beside the print size (the frame shrinks). Native only (native/labelEditor.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print larger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groter afdrukken"
+          }
+        }
+      }
+    },
     "labelEditor.editor.printSize" : {
       "comment" : "The scale, as the console shows it (\"Print size 96 %\"). Native only (native/labelEditor.ts). Arguments: percent (text).",
       "extractionState" : "manual",
@@ -8863,6 +8881,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afdrukgrootte %@ %%"
+          }
+        }
+      }
+    },
+    "labelEditor.editor.printSmaller" : {
+      "comment" : "VoiceOver label of the \"−\" beside the print size (the frame grows). Native only (native/labelEditor.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print smaller"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleiner afdrukken"
           }
         }
       }
@@ -8917,6 +8953,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaats het label"
+          }
+        }
+      }
+    },
+    "labelEditor.editor.wholePage" : {
+      "comment" : "The button over the page after zooming it: back to the whole page. Native only (native/labelEditor.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the whole page"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de hele pagina"
           }
         }
       }
@@ -9511,24 +9565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak een foto"
-          }
-        }
-      }
-    },
-    "labelEditor.sources.cameraTitle" : {
-      "comment" : "VoiceOver label of the camera's preview while taking the photo. Native only (native/labelEditor.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo of the label"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto van het label"
           }
         }
       }

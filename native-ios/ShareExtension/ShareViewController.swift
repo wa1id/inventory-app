@@ -1,15 +1,29 @@
 import SwiftUI
 import UIKit
-import LabelEditorUI
 
-/// The share extension's entry point ("Thuis" in the share sheet for a PDF or an image):
-/// docs/thuis/label-editor.md, "Share extension". Owner: label editor.
-///
-/// Skeleton: it closes at once. The label editor area replaces this with the import flow from
-/// LabelEditorUI (upload, crop, save) hosted in a UIHostingController.
+/// The share extension's entry point ("Thuis" in the share sheet for a PDF or a picture):
+/// docs/thuis/label-editor.md, "Share extension". Owner: label editor. Hosts ``ShareRootView``:
+/// the stored session, `/me`, then the same import flow as the app (position and print without
+/// leaving Mail); Done or Cancel closes the extension.
 final class ShareViewController: UIViewController {
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
+        let model = ShareModel(attachments: items.flatMap { $0.attachments ?? [] })
+        let host = UIHostingController(rootView: ShareRootView(model: model) { [weak self] in self?.close() })
+        addChild(host)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        host.didMove(toParent: self)
+    }
+
+    private func close() {
         extensionContext?.completeRequest(returningItems: nil)
     }
 }

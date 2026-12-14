@@ -51,8 +51,11 @@ public actor LabelPagePreviews {
     public func page(_ api: LabelEditorAPI, labelID: String, pageIndex: Int, pixels: Int) async throws(LabelEditorFailure) -> Data {
         let key = PageKey(labelID: labelID, pageIndex: pageIndex, pixels: Self.clampedSize(pixels))
         if let data = pictures[key] { return data }
-        // A larger picture of the same page already here serves too.
-        if let larger = pictures.first(where: { $0.key.labelID == labelID && $0.key.pageIndex == pageIndex && $0.key.pixels >= key.pixels }) {
+        // A somewhat larger picture of the same page already here serves too (not a full-screen
+        // one for a thumbnail: decoding it would cost the extension's memory).
+        if let larger = pictures.first(where: {
+            $0.key.labelID == labelID && $0.key.pageIndex == pageIndex && $0.key.pixels >= key.pixels && $0.key.pixels <= key.pixels * 2
+        }) {
             return larger.value
         }
         let data = try await api.pagePreview(labelID: labelID, pageIndex: pageIndex, maxPixels: key.pixels)

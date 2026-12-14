@@ -77,6 +77,8 @@ public final class LabelImportFlowModel {
     @ObservationIgnored let context: LabelEditorContext
     @ObservationIgnored let inbox: LabelInbox
     @ObservationIgnored private var upload: LabelUpload?
+    /// ``begin()`` runs once (a view's task and a host may both call it).
+    @ObservationIgnored private var started = false
     @ObservationIgnored private var spaceID: String?
     /// The return once the server has one (created, found again, or the label's).
     @ObservationIgnored public private(set) var caseID: String?
@@ -100,7 +102,8 @@ public final class LabelImportFlowModel {
 
     /// Reads the file, then uploads it to the space `NewThingSpace` gives (or asks).
     public func begin() async {
-        guard step == .preparing else { return }
+        guard step == .preparing, !started else { return }
+        started = true
         switch start {
         case .label(let id):
             let editor = LabelEditorModel(labelID: id, api: context.api, texts: context.texts, previews: context.previews)
@@ -177,6 +180,7 @@ public final class LabelImportFlowModel {
         guard case .failed(_, false) = step else { return }
         if upload == nil {
             step = .preparing
+            started = false
             await begin()
         } else if case .newCase = target, spaceID == nil {
             await chooseSpace()

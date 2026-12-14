@@ -29,8 +29,6 @@ export const strings = {
       photoFileName: 'Label photo',
       /** The file name of a pasted picture or PDF (no extension). */
       pastedFileName: 'Pasted label',
-      /** VoiceOver label of the camera's preview while taking the photo. */
-      cameraTitle: 'Photo of the label',
     },
 
     /** Choosing where the new return goes (core.md, "Where new things go"). */
@@ -75,6 +73,12 @@ export const strings = {
       next: 'Next',
       /** The scale, as the console shows it ("Print size 96 %"). */
       printSize: (percent: string) => `Print size ${percent} %`,
+      /** VoiceOver label of the "−" beside the print size (the frame grows). */
+      printSmaller: 'Print smaller',
+      /** VoiceOver label of the "+" beside the print size (the frame shrinks). */
+      printLarger: 'Print larger',
+      /** The button over the page after zooming it: back to the whole page. */
+      wholePage: 'Show the whole page',
       /** While the page picture loads. */
       loadingPage: 'Loading the page…',
       /** The page picture could not be loaded. */

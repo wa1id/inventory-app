@@ -2926,10 +2926,6 @@ public enum L10n {
             /// The file name of a pasted picture or PDF (no extension). Native only (native/labelEditor.ts).
             /// "Pasted label"
             public static var pastedFileName: String { L10nRuntime.text("labelEditor.sources.pastedFileName", "Pasted label") }
-
-            /// VoiceOver label of the camera's preview while taking the photo. Native only (native/labelEditor.ts).
-            /// "Photo of the label"
-            public static var cameraTitle: String { L10nRuntime.text("labelEditor.sources.cameraTitle", "Photo of the label") }
         }
 
         /// Choosing where the new return goes (core.md, "Where new things go").
@@ -3005,6 +3001,18 @@ public enum L10n {
             public static func printSize(percent: String) -> String {
                 L10nRuntime.format("labelEditor.editor.printSize", "Print size %@ %%", [percent])
             }
+
+            /// VoiceOver label of the "−" beside the print size (the frame grows). Native only (native/labelEditor.ts).
+            /// "Print smaller"
+            public static var printSmaller: String { L10nRuntime.text("labelEditor.editor.printSmaller", "Print smaller") }
+
+            /// VoiceOver label of the "+" beside the print size (the frame shrinks). Native only (native/labelEditor.ts).
+            /// "Print larger"
+            public static var printLarger: String { L10nRuntime.text("labelEditor.editor.printLarger", "Print larger") }
+
+            /// The button over the page after zooming it: back to the whole page. Native only (native/labelEditor.ts).
+            /// "Show the whole page"
+            public static var wholePage: String { L10nRuntime.text("labelEditor.editor.wholePage", "Show the whole page") }
 
             /// While the page picture loads. Native only (native/labelEditor.ts).
             /// "Loading the page…"

@@ -465,10 +465,13 @@
   "labelEditor.editor.page",
   "labelEditor.editor.pageFailed",
   "labelEditor.editor.pages",
+  "labelEditor.editor.printLarger",
   "labelEditor.editor.printSize",
+  "labelEditor.editor.printSmaller",
   "labelEditor.editor.rotate",
   "labelEditor.editor.saving",
   "labelEditor.editor.title",
+  "labelEditor.editor.wholePage",
   "labelEditor.preview.change",
   "labelEditor.preview.failed",
   "labelEditor.preview.image",
@@ -502,7 +505,6 @@
   "labelEditor.share.signIn",
   "labelEditor.share.signInAgain",
   "labelEditor.sources.camera",
-  "labelEditor.sources.cameraTitle",
   "labelEditor.sources.files",
   "labelEditor.sources.lead",
   "labelEditor.sources.pasteHint",
@@ -49002,16 +49004,6 @@
    ]
   },
   {
-   "path": "labelEditor.sources.cameraTitle",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Photo of the label"
-    }
-   ]
-  },
-  {
    "path": "labelEditor.space.title",
    "kind": "text",
    "cases": [
@@ -49303,6 +49295,36 @@
       }
      ],
      "expected": "Print size %n%s%x%p % %"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printSmaller",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print smaller"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.printLarger",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print larger"
+    }
+   ]
+  },
+  {
+   "path": "labelEditor.editor.wholePage",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show the whole page"
     }
    ]
   },
