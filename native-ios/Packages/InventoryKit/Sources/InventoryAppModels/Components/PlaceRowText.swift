@@ -138,9 +138,45 @@ public enum PlaceRowText {
         L10n.Rows.spaceA11y(name: name, counts: spaceCounts(containers: containers, items: items))
     }
 
-    /// A search hit shown as given: "<title>. <subtitle>" (RN `PlaceRow`'s fallback).
+    /// A search hit: "<title>. <subtitle>" (RN `PlaceRow`'s fallback), the subtitle as shown.
     public static func hitAccessibilityLabel(_ hit: LocationSearchResult) -> String {
-        "\(hit.title). \(hit.subtitle)"
+        "\(hit.title). \(hitSubtitle(hit))"
+    }
+
+    /// A search hit's second line in the phone's language.
+    ///
+    /// The repository and the home server both write it in English (DECISIONS U9):
+    /// "2 containers · 5 items" for a space, "Garage · BOX-7K2M · 3 items" for a
+    /// container. The counts are read back out of that line and said through the
+    /// catalog (`search.spaceSubtitle`, `search.containerSubtitle`), which in English
+    /// gives the same line again. A line in any other shape is shown as it came.
+    public static func hitSubtitle(_ hit: LocationSearchResult) -> String {
+        let parts = hit.subtitle.components(separatedBy: " · ")
+        switch hit.kind {
+        case .space:
+            guard parts.count == 2,
+                  let containers = englishCount(parts[0], of: "container"),
+                  let items = englishCount(parts[1], of: "item")
+            else { return hit.subtitle }
+            return L10n.Search.spaceSubtitle(containers: containers, items: items)
+        case .container:
+            guard parts.count >= 3, let items = englishCount(parts[parts.count - 1], of: "item") else { return hit.subtitle }
+            return L10n.Search.containerSubtitle(
+                space: parts.dropLast(2).joined(separator: " · "),
+                code: parts[parts.count - 2],
+                items: items
+            )
+        }
+    }
+
+    /// The count in "1 item" or "12 items", exactly as the repository writes it; nil for anything else.
+    private static func englishCount(_ text: String, of noun: String) -> Int? {
+        let words = text.split(separator: " ", omittingEmptySubsequences: false)
+        guard words.count == 2,
+              words[0].utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }),
+              let count = Int(words[0])
+        else { return nil }
+        return words[1] == (count == 1 ? noun : noun + "s") ? count : nil
     }
 
     /// The location line's container text: its name; else, where no tape is drawn (the where

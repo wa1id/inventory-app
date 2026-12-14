@@ -165,8 +165,8 @@ unsubstituted = [p for p, v in walk(info) if isinstance(v, str) and "$(" in v]
 (bad if unsubstituted else ok)(f"no unsubstituted $(…) values {unsubstituted if unsubstituted else ''}".strip())
 
 expect("CFBundleIdentifier", info.get("CFBundleIdentifier"), "com.wystudio.inventory")
-expect("CFBundleDisplayName", info.get("CFBundleDisplayName"), "Inventory")
-expect("CFBundleName", info.get("CFBundleName"), "Inventory")
+expect("CFBundleDisplayName", info.get("CFBundleDisplayName"), "Voorraad")
+expect("CFBundleName", info.get("CFBundleName"), "Voorraad")
 expect("CFBundleShortVersionString", info.get("CFBundleShortVersionString"), os.environ["MARKETING"])
 expect("CFBundleVersion", info.get("CFBundleVersion"), os.environ["BUILD"])
 expect("CFBundleDevelopmentRegion", info.get("CFBundleDevelopmentRegion"), "en")
@@ -186,9 +186,9 @@ expect("NSAppTransportSecurity", info.get("NSAppTransportSecurity"), {"NSAllowsA
 expect("UILaunchScreen", info.get("UILaunchScreen"), {})
 expect("UIApplicationSceneManifest", info.get("UIApplicationSceneManifest"), {"UIApplicationSupportsMultipleScenes": False})
 expect("NSCameraUsageDescription", info.get("NSCameraUsageDescription"),
-       "Inventory uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
+       "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
 expect("NSPhotoLibraryUsageDescription", info.get("NSPhotoLibraryUsageDescription"),
-       "Inventory can import a photo from your library to illustrate an item you are adding.")
+       "Voorraad can import a photo from your library to illustrate an item you are adding.")
 expect("UIApplicationShortcutItems", info.get("UIApplicationShortcutItems"), [{
     "UIApplicationShortcutItemType": "com.wystudio.inventory.quickSnap",
     "UIApplicationShortcutItemTitle": "Quick Snap",

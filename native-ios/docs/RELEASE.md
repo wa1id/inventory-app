@@ -26,7 +26,7 @@ The last `check-release.sh` run (wave 6 review) ended with `[release] all checks
 |---|---|---|---|
 | Bundle id | `com.wystudio.inventory`, the same as RN | done | `project.yml` `PRODUCT_BUNDLE_IDENTIFIER`; the built Info.plist shows `"CFBundleIdentifier" => "com.wystudio.inventory"` |
 | Team | `4BQ3BX3UHK`, the team that signed the EAS builds | done | `project.yml` `DEVELOPMENT_TEAM: 4BQ3BX3UHK`, `CODE_SIGN_STYLE: Automatic`; check-release: `ok DEVELOPMENT_TEAM = 4BQ3BX3UHK`, `ok CODE_SIGN_STYLE = Automatic`. `ExportOptions.plist` `teamID` is the same |
-| Product and display name | `Inventory` | done | Built Info.plist: `"CFBundleDisplayName" => "Inventory"`, `"CFBundleName" => "Inventory"` (`app.json` `name`) |
+| Product and display name | `Voorraad` (renamed from `Inventory` in build 18; the target, executable and bundle id keep their names) | done | check-release: `ok CFBundleDisplayName = 'Voorraad'`, `ok CFBundleName = 'Voorraad'` (`app.json` `name`) |
 | App Store Connect record | app `6795274058` | done | The upload goes to the record that owns the bundle id in this team; nothing in the project names another app |
 | Keychain access group | `<team>.com.wystudio.inventory`, derived exactly as in the RN build, so the recovery code and household session are adopted in place | done (device: §17) | Neither project asks for a keychain group: RN's `Inventory.entitlements` was `<dict/>` and ours is too. `ExpoCompatibleKeychain` never sets `kSecAttrAccessGroup` (no match in `Packages/` or `App/`). Xcode signs both the same way: `application-identifier` = App ID prefix + bundle id, and at most a derived `keychain-access-groups` of exactly that one group. So the default access group, where expo-secure-store wrote and where we read and write, is `4BQ3BX3UHK.com.wystudio.inventory` in both builds. The App ID record (created by EAS) is the same one, so the prefix is too. The simulator build's derived entitlements (`Inventory.app-Simulated.xcent`) show exactly `"application-identifier" => "4BQ3BX3UHK.com.wystudio.inventory"`. `archive-and-upload.sh` checks the archived app: `application-identifier` must be `4BQ3BX3UHK.com.wystudio.inventory`, `keychain-access-groups` must be absent or exactly that, and there must be no data-protection, app-groups, push or associated-domains entitlement. `AppTests/Adoption/ExpoKeychainInteropTests` runs expo-secure-store 57.0.1's own code against ours in both directions |
 
@@ -57,7 +57,7 @@ Source: `App/Resources/Info.plist`. It goes through the C preprocessor (`INFOPLI
 
 | Key | RN | Native | Status |
 |---|---|---|---|
-| `CFBundleDisplayName` | `Inventory` | `Inventory` | done |
+| `CFBundleDisplayName` | `Inventory` | `Voorraad` (the rename, build 18) | done |
 | `CFBundleDevelopmentRegion` | `$(DEVELOPMENT_LANGUAGE)` | `en` (`developmentLanguage: en`) | done |
 | `CFBundleShortVersionString` / `CFBundleVersion` | `0.1.0` / `1` (EAS overrode it to 15) | `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)` → `0.2.0` / `16` | done |
 | `CFBundleURLTypes` | `inventory`, `com.wystudio.inventory` | the same, in that order | done (§6) |
@@ -99,7 +99,7 @@ There are no `UIBackgroundModes` and no `BGTaskScheduler`. Backup and photo sync
 
 | Item | Required | Status | Evidence |
 |---|---|---|---|
-| App icon | single-size 1024 universal PNG, no alpha. It is still RN's Expo placeholder art (U3: flag it) | done; **owner** for real artwork | `AppIcon.appiconset/icon.png` is byte-identical to `assets/icon.png` (1024×1024, 8-bit RGB, no alpha channel). `assetutil` on the built `Assets.car` shows `AppIcon` 1024×1024 renditions for phone and pad with `Opaque: True`; `"CFBundleIconName" => "AppIcon"` |
+| App icon | 1024 universal PNGs, no alpha: the icon, a dark and a tinted appearance (`scripts/icon/make-icon.py`, build 18) | done | `AppIcon.appiconset` holds `icon.png`, `icon-dark.png`, `icon-tinted.png` (1024×1024, 8-bit RGB); check-release: `AppIcon renditions marked opaque` |
 | Launch screen | the same background as RN's splash | done | RN's `SplashScreen.storyboard` was a plain `systemBackgroundColor` view (its image was missing). Ours is an empty `UILaunchScreen` dict, which is also system background (U3). `BootView`, the first view, draws `Color(.systemBackground)`, so nothing flashes |
 | AccentColor | ink `#1C211E` light / `#E8ECE8` dark (U2) | done | `assetutil`: AccentColor components 0.110/0.129/0.118 (any) and 0.910/0.925/0.910 (dark); `"NSAccentColorName" => "AccentColor"`; `ReleaseBundleTests` "AccentColor is ink and Tape is the label yellow…" |
 | Tape | `#FFD23F` / `#F4CA3C`, only where yellow means something | done | same test |
@@ -190,7 +190,7 @@ If signing fails:
 
 None are read only by DEBUG code.
 
-The Info.plist copy (the usage strings, "Quick Snap") stays in Info.plist. The app is English-only, so no `InfoPlist.xcstrings` is needed yet. `ReleaseBundleTests` ties the shortcut title to `L10n.Tabs.quickSnapAction`.
+The app ships in English and Dutch (build 18). The catalog's `nl` values come from `scripts/strings/locales/nl.ts`, which the generator holds to the English tree key by key; `StringsParityTests` runs every accessor against the compiled `nl.lproj`. The Info.plist copy (the name, the usage strings, "Quick Snap") is in Info.plist in English and in `App/Resources/InfoPlist.xcstrings` in both languages; `CFBundleLocalizations` lists `en` and `nl`. `ReleaseBundleTests` ties the shortcut title to `L10n.Tabs.quickSnapAction`.
 
 ## 15. First-launch purge (U11)
 
@@ -232,7 +232,7 @@ Consistency with RN (**owner**): RN only reached TestFlight, which needs no priv
 8. **The Quick Snap Home Screen quick action** opens the camera, cold and warm.
 9. **Recognition and backup with the production keys** (from `Secrets.xcconfig`): a suggestion arrives, and a backup and restore round-trips.
 10. **iPad:** all four orientations, multitasking and Stage Manager windows, and the capture preview rotating correctly (U4).
-11. **App icon and launch:** the icon renders on the Home Screen and in Settings (it is still the placeholder art), and the launch shows no white or black flash in either appearance.
+11. **App icon and launch:** the icon renders on the Home Screen and in Settings, in the light, dark and tinted appearances, and the launch shows no white or black flash in either appearance.
 12. **TestFlight processing:** the build passes App Store Connect validation (no ITMS-91053 missing-reason warning, no missing-icon or capability error) and shows as 0.2.0 (16).
 
 ## 18. What remains for the App Store after TestFlight (owner)
@@ -245,7 +245,7 @@ Consistency with RN (**owner**): RN only reached TestFlight, which needs no priv
 - **Export compliance:** `ITSAppUsesNonExemptEncryption` is false (HTTPS and Apple crypto only), so App Store Connect asks nothing.
 - **Age rating:** answer the questionnaire. There is no objectionable content, no public user-generated content (a household shares only with its own phones), no messaging and no web browsing, so 4+ is expected.
 - **Version for the store:** 0.2.0 is above everything shipped. Whether the App Store debut should be 1.0.0 is the owner's call: bump `MARKETING_VERSION`, and the build number keeps rising.
-- **App icon:** real artwork, possibly an Icon Composer `.icon` for Liquid Glass (U3, 02 Q8).
+- **App icon:** possibly an Icon Composer `.icon` for Liquid Glass (02 Q8); the artwork itself is done.
 - **Pricing, availability, content rights,** and the iPad requirement (it cannot be dropped later).
 
 ## 19. Exceptions and open items

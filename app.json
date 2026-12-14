@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Inventory",
+    "name": "Voorraad",
     "slug": "inventory-app",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -13,8 +13,8 @@
       "bundleIdentifier": "com.wystudio.inventory",
       "buildNumber": "1",
       "infoPlist": {
-        "NSCameraUsageDescription": "Inventory uses the camera so you can photograph items you are adding and scan QR labels on your containers.",
-        "NSPhotoLibraryUsageDescription": "Inventory can import a photo from your library to illustrate an item you are adding.",
+        "NSCameraUsageDescription": "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.",
+        "NSPhotoLibraryUsageDescription": "Voorraad can import a photo from your library to illustrate an item you are adding.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -52,7 +52,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Inventory uses the camera so you can photograph items you are adding and scan QR labels on your containers.",
+          "cameraPermission": "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -60,7 +60,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Inventory can import a photo from your library to illustrate an item you are adding."
+          "photosPermission": "Voorraad can import a photo from your library to illustrate an item you are adding."
         }
       ]
     ],

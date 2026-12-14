@@ -38,7 +38,7 @@ export const strings = {
   },
   boot: {
     opening: 'Opening your inventory…',
-    failedTitle: 'Inventory could not be opened',
+    failedTitle: 'Voorraad could not be opened',
     failedBody:
       'Your data is still on this phone. Try again, and if this keeps happening, restart the app.',
   },
@@ -1058,7 +1058,7 @@ export const strings = {
   },
   onboarding: {
     start: 'Start',
-    brand: 'Inventory',
+    brand: 'Voorraad',
     title: 'Find where anything is kept',
     facts: [
       'Type what you remember. The answer is the place it is kept.',

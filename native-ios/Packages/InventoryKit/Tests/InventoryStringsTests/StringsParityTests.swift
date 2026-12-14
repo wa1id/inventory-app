@@ -21,14 +21,22 @@ struct StringsParityTests {
     /// Runs every accessor (and `Format.ago`) against `bundle` with the English
     /// fallback switched off, and returns the catalog keys they read.
     static func expectStrictParity(_ bundle: Bundle) throws -> Set<String> {
+        try expectStrictParity(bundle, entries: fixture.entries, ago: fixture.format.ago, dateLocale: fixture.format.dateLocale)
+    }
+
+    /// The same run against any language's expected wording.
+    static func expectStrictParity(
+        _ bundle: Bundle, entries: [StringsFixture.Entry], ago: [StringsFixture.Ago], dateLocale: String
+    ) throws -> Set<String> {
         let log = L10nRuntime.KeyLog()
         try L10nRuntime.$override.withValue(.init(bundle: bundle, strict: true, log: log)) {
-            for entry in fixture.entries {
+            for entry in entries {
                 try expectParity(entry)
             }
-            for vector in fixture.format.ago {
+            for vector in ago {
                 #expect(sameText(Format.ago(vector.ms, now: vector.now), vector.expected), "ago(\(vector.ms), now: \(vector.now))")
             }
+            #expect(Format.LocaleKeys.dateLocale == dateLocale)
         }
         return log.keys
     }
@@ -92,6 +100,36 @@ struct StringsParityTests {
         #expect(keys == Set(Self.fixture.catalogKeys))
     }
 
+    /// The Dutch half of the same files: every accessor, with its English arguments,
+    /// against what locales/nl.ts says for them. An `.lproj` folder is a bundle of its own.
+    @Test("the compiled catalog reproduces the Dutch copy through every accessor")
+    func compiledCatalogMatchesDutch() throws {
+        let compiled = try CompiledCatalog.result.get()
+        let bundle = try #require(Bundle(url: compiled.directory.appendingPathComponent("nl.lproj")))
+        let dutch = LocaleFixture.dutch
+        #expect(dutch.entries.map(\.path) == Self.fixture.entries.map(\.path))
+        Self.expectKeyCoverage(
+            try Self.expectStrictParity(bundle, entries: dutch.entries, ago: dutch.ago, dateLocale: dutch.dateLocale)
+        )
+    }
+
+    @Test("the compiled Dutch catalog holds every key, and dates follow it")
+    func compiledDutchKeysAndDates() throws {
+        let compiled = try CompiledCatalog.result.get()
+        let folder = compiled.directory.appendingPathComponent("nl.lproj")
+        let strings = NSDictionary(contentsOf: folder.appendingPathComponent("Localizable.strings")) as? [String: Any] ?? [:]
+        let plurals = NSDictionary(contentsOf: folder.appendingPathComponent("Localizable.stringsdict")) as? [String: Any] ?? [:]
+        #expect(Set(strings.keys).union(plurals.keys) == Set(Self.fixture.catalogKeys))
+        let bundle = try #require(Bundle(url: folder))
+        L10nRuntime.$override.withValue(.init(bundle: bundle, strict: true, log: nil)) {
+            #expect(Format.longDate(1_788_350_400_000, timeZone: .gmt) == "2 september 2026")
+            #expect(L10n.Item.stampAdded(date: Format.longDate(1_788_350_400_000, timeZone: .gmt)) == "Toegevoegd op 2 september 2026.")
+            #expect(L10n.Home.summary(spaces: 1, containers: 1234, items: 0) == "1 ruimte, 1234 opbergplekken en 0 items.")
+            #expect(L10n.Entities.unnamedContainer(typeName: L10n.Entities.TypeNames.crate) == "Een krat zonder naam")
+            #expect(L10n.Rows.addedShort(ago: Format.ago(0, now: 0)) == "Zojuist")
+        }
+    }
+
     /// Spec 08 §11 (a).
     @Test("every compiled key resolves to a non-empty value that is not its key")
     func compiledValuesAreReal() throws {
@@ -108,11 +146,15 @@ struct StringsParityTests {
         let data = try Data(contentsOf: CatalogSource.url)
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(json["sourceLanguage"] as? String == "en")
+        #expect(Self.fixture.languages == ["en", "nl"])
         let strings = try #require(json["strings"] as? [String: [String: Any]])
         #expect(Set(strings.keys) == Set(Self.fixture.catalogKeys))
         for (key, entry) in strings {
             let localizations = entry["localizations"] as? [String: Any]
-            #expect(localizations?["en"] != nil, "\(key) has an English value")
+            for language in Self.fixture.languages {
+                #expect(localizations?[language] != nil, "\(key) has a value in \(language)")
+            }
+            #expect(localizations?.count == Self.fixture.languages.count, "\(key) has no other language")
             #expect(entry["extractionState"] as? String == "manual", "\(key) is managed by the generator")
         }
     }

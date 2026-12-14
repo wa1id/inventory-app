@@ -131,7 +131,7 @@ struct PlaceRow: View {
                 TypeTile(type: .other, size: 48)
             } content: {
                 PlaceName(name: hit.title, terms: terms)
-                Text(verbatim: hit.subtitle)
+                Text(verbatim: PlaceRowText.hitSubtitle(hit))
                     .textRole(.meta)
                     .foregroundStyle(.secondary)
             }

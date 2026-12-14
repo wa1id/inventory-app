@@ -1,9 +1,14 @@
 import Foundation
 
-/// English formatting rules for copy: a port of src/i18n/format.ts.
+/// Formatting rules for copy: a port of src/i18n/format.ts.
 ///
-/// Dates and lists are pinned to en-GB as in the RN app (DECISIONS U9). Counts
-/// are never grouped (`"1234 items"`), like JS template literals.
+/// Relative times and dates follow the language the copy is shown in: their
+/// wording and the date locale are catalog entries (`format.ago.*`,
+/// `format.dateLocale`), en-GB for English as in the RN app (DECISIONS U9) and
+/// nl-NL for Dutch. Counts are never grouped (`"1234 items"`), like JS template
+/// literals. `plural` and `sentenceList` are format.ts's English helpers; copy
+/// never calls them at runtime, because each catalog entry carries its own
+/// plural forms and joiners.
 public enum Format {
     static let minute: Int64 = 60_000
     static let hour: Int64 = 60 * minute
@@ -47,7 +52,8 @@ public enum Format {
         ago(milliseconds(date), now: milliseconds(now))
     }
 
-    /// "2 September 2026": en-GB, Gregorian, in the device time zone.
+    /// "2 September 2026" (Dutch: "2 september 2026"): in the language of the copy,
+    /// Gregorian, in the device time zone.
     public static func longDate(_ ms: Int64) -> String {
         longDate(ms, timeZone: .current)
     }
@@ -58,12 +64,14 @@ public enum Format {
 
     /// Pins the calendar as well as the locale: `Date.FormatStyle` otherwise follows
     /// the device calendar (a Buddhist or Japanese year), while RN's
-    /// `Intl.DateTimeFormat('en-GB')` is always Gregorian.
+    /// `Intl.DateTimeFormat('en-GB')` is always Gregorian. The locale is the
+    /// catalog's (`format.dateLocale`), so a date reads in the same language as the
+    /// sentence around it whatever the device region.
     static func longDateStyle(timeZone: TimeZone) -> Date.FormatStyle {
         Date.FormatStyle(
             date: .omitted,
             time: .omitted,
-            locale: Locale(identifier: "en_GB"),
+            locale: Locale(identifier: LocaleKeys.dateLocale),
             calendar: Calendar(identifier: .gregorian),
             timeZone: timeZone
         )

@@ -310,6 +310,7 @@
   "format.ago.months",
   "format.ago.years",
   "format.ago.yesterday",
+  "format.dateLocale",
   "forms.categoryLabel",
   "forms.categoryPlaceholder",
   "forms.codeCounter",
@@ -642,6 +643,7 @@
   "scan.scanAgain",
   "scan.title",
   "scan.typeCode",
+  "search.containerSubtitle",
   "search.corrected.showing",
   "search.failed",
   "search.items",
@@ -650,6 +652,7 @@
   "search.none.body",
   "search.none.title",
   "search.places",
+  "search.spaceSubtitle",
   "search.summary.both",
   "search.summary.items",
   "search.summary.none",
@@ -710,6 +713,10 @@
   "spaceForm.notSaved.other",
   "spaceForm.presetA11y",
   "spaceForm.presetAddedA11y",
+  "spaceForm.presetNames.cellar",
+  "spaceForm.presetNames.garage",
+  "spaceForm.presetNames.loft",
+  "spaceForm.presetNames.wardrobe",
   "spaceForm.previewLabel",
   "spaceForm.previewName",
   "spaceForm.previewNew",
@@ -762,6 +769,10 @@
   "where.keptIn",
   "where.notFiledNote",
   "where.notFiledYet"
+ ],
+ "languages": [
+  "en",
+  "nl"
  ],
  "entries": [
   {
@@ -1137,7 +1148,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Inventory could not be opened"
+     "expected": "Voorraad could not be opened"
     }
    ]
   },
@@ -25263,6 +25274,1422 @@
    ]
   },
   {
+   "path": "search.spaceSubtitle",
+   "kind": "function",
+   "params": [
+    "containers: number",
+    "items: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 containers · 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "0 containers · 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "0 containers · 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "0 containers · 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "0 containers · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1 container · 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 container · 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1 container · 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1 container · 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1 container · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "2 containers · 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "2 containers · 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 containers · 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "2 containers · 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "2 containers · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "21 containers · 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "21 containers · 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "21 containers · 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 containers · 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "21 containers · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "1234 containers · 0 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1234 containers · 1 item"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "1234 containers · 2 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "1234 containers · 21 items"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 containers · 1234 items"
+    }
+   ]
+  },
+  {
+   "path": "search.containerSubtitle",
+   "kind": "function",
+   "params": [
+    "space: string",
+    "code: string",
+    "items: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage · Garage · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage · Garage · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage · Garage · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage · Garage · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage · Garage · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage ·  · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage ·  · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage ·  · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage ·  · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage ·  · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage · 100% %@ *x* · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage · שלום · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage · שלום · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage · שלום · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage · שלום · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage · שלום · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " · Garage · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " · Garage · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " · Garage · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " · Garage · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " · Garage · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " ·  · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " ·  · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " ·  · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " ·  · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " ·  · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " · 100% %@ *x* · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " · 100% %@ *x* · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " · 100% %@ *x* · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " · 100% %@ *x* · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " · 100% %@ *x* · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " · שלום · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " · שלום · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " · שלום · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " · שלום · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " · שלום · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* · Garage · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* · Garage · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* · Garage · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* · Garage · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* · Garage · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* ·  · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* ·  · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* ·  · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* ·  · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* ·  · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* · 100% %@ *x* · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* · שלום · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* · שלום · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* · שלום · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* · שלום · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* · שלום · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום · Garage · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום · Garage · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום · Garage · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום · Garage · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום · Garage · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום ·  · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום ·  · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום ·  · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום ·  · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום ·  · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום · 100% %@ *x* · 1234 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום · שלום · 0 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום · שלום · 1 item"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום · שלום · 2 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום · שלום · 21 items"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום · שלום · 1234 items"
+    }
+   ]
+  },
+  {
    "path": "search.corrected.showing",
    "kind": "function",
    "params": [
@@ -29077,6 +30504,100 @@
       }
      ],
      "expected": "Changes to שלום were not saved. Try again."
+    }
+   ]
+  },
+  {
+   "path": "spaceForm.presetNames",
+   "kind": "map",
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "garage"
+      }
+     ],
+     "expected": "Garage"
+    },
+    {
+     "args": [
+      {
+       "string": "wardrobe"
+      }
+     ],
+     "expected": "Wardrobe"
+    },
+    {
+     "args": [
+      {
+       "string": "loft"
+      }
+     ],
+     "expected": "Loft"
+    },
+    {
+     "args": [
+      {
+       "string": "cellar"
+      }
+     ],
+     "expected": "Cellar"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": "unknown"
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": "Box"
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": "#5b8def"
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": "🛋"
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": " 🚗"
+      }
+     ],
+     "expected": null
+    },
+    {
+     "args": [
+      {
+       "string": "RATE_LIMITED"
+      }
+     ],
+     "expected": null
     }
    ]
   },
@@ -46912,7 +48433,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Inventory"
+     "expected": "Voorraad"
     }
    ]
   },
@@ -47161,6 +48682,7 @@
   }
  ],
  "format": {
+  "dateLocale": "en_GB",
   "plural": [
    {
     "count": 0,

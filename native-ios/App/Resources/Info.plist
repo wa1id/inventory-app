@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Inventory</string>
+	<string>Voorraad</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,15 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Voorraad</string>
+	<!-- English and Dutch. The copy is in Localizable.xcstrings (InventoryStrings); the strings of
+	     this file (the name, the usage strings, the Quick Snap title) are in InfoPlist.xcstrings.
+	     No apostrophes in these comments: the file goes through the C preprocessor. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>nl</string>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
@@ -48,12 +56,12 @@
 	</dict>
 #if INV_DEBUG_LOCAL_NETWORK
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This development build of Inventory can connect to a test server on your local network.</string>
+	<string>This development build of Voorraad can connect to a test server on your local network.</string>
 #endif
 	<key>NSCameraUsageDescription</key>
-	<string>Inventory uses the camera so you can photograph items you are adding and scan QR labels on your containers.</string>
+	<string>Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Inventory can import a photo from your library to illustrate an item you are adding.</string>
+	<string>Voorraad can import a photo from your library to illustrate an item you are adding.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -61,7 +69,8 @@
 	</dict>
 	<key>UIApplicationShortcutItems</key>
 	<array>
-		<!-- Quick Snap (DECISIONS U5): the title is strings.tabs.quickSnapAction; the type is AppQuickAction.quickSnap. -->
+		<!-- Quick Snap (DECISIONS U5): the title is strings.tabs.quickSnapAction, and the key of its
+		     translation in InfoPlist.xcstrings; the type is AppQuickAction.quickSnap. -->
 		<dict>
 			<key>UIApplicationShortcutItemType</key>
 			<string>com.wystudio.inventory.quickSnap</string>

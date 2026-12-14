@@ -6,6 +6,7 @@ These override any "RECOMMEND" or open question in the specs. Where a spec and t
 
 | # | Decision |
 |---|---|
+| — | **The app is called Voorraad, and ships in English and Dutch** (December 2026). The name under the icon is Voorraad in both languages (`CFBundleDisplayName`, `CFBundleName`, the onboarding brand). What an update must keep stays as it was: bundle id `com.wystudio.inventory`, the `inventory://` scheme printed on QR labels, the Xcode target and module names. Dutch is the `nl` half of the String Catalog, written in `scripts/strings/locales/nl.ts` (see `scripts/strings/README.md`); this overrides the "English only" parts of U9 below: dates follow the language of the copy, the preset space names and the search results' second line are catalog entries. |
 | — | **Replace in place.** Same bundle id `com.wystudio.inventory`, same team, ships as an update. On first launch, adopt everything the Expo build left on the device (02). |
 | — | **Fully native look.** System fonts, stock SwiftUI controls, Liquid Glass. Keep only the brand colours listed under U2. |
 | — | **iOS 26 minimum**, Swift 6 language mode with complete strict concurrency. |
@@ -21,7 +22,7 @@ These override any "RECOMMEND" or open question in the specs. Where a spec and t
 
 | # | Decision |
 |---|---|
-| U3 | No new artwork exists. Ship the current `assets/icon.png` as a single-size AppIcon for now (flag it in the final report). Launch screen: plain system background (`UILaunchScreen` empty dict). |
+| U3 | The icon is the brand mark as a storage box on tape yellow, with a dark and a tinted appearance, drawn by `scripts/icon/make-icon.py` (December 2026; before that, the Expo placeholder). Launch screen: plain system background (`UILaunchScreen` empty dict). |
 | U4 | iPad stays supported (required). `TabView` with `.tabViewStyle(.sidebarAdaptable)`; content in a readable column of max 640 pt; capture screen portrait-only on iPhone, any orientation on iPad, with the preview rotating correctly. |
 | U7 | Camera: keep the RN crop to the preview aspect (WYSIWYG). AVCam-style focus: tap = one-shot autofocus and exposure at the point, then return to continuous autofocus with subject-area-change monitoring. Zero shutter lag off. No pinch zoom or Camera Control in v1. Raise `maxPhotoQualityPrioritization` before starting the session (05 C5). |
 | U8 | Preferences live in `UserDefaults` and may be included in device backups. |

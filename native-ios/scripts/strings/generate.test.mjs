@@ -104,3 +104,75 @@ test('a boolean branch in native copy fails with advice', () => {
     },
   );
 });
+
+// Translations (locales/<code>.ts): each case runs the real English copy against an edited
+// copy of the committed Dutch file.
+const DUTCH = fs.readFileSync(path.join(HERE, 'locales/nl.ts'), 'utf8');
+
+function withDutch(edit, body) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'strings-locales-'));
+  try {
+    const source = edit(DUTCH);
+    assert.notEqual(source, DUTCH, 'the edit must change the Dutch file');
+    fs.writeFileSync(path.join(dir, 'nl.ts'), source);
+    return body(run(['--validate', '--locales-dir', dir]));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('the committed Dutch file covers every key', () => {
+  const { status, out } = run(['--validate']);
+  assert.equal(status, 0, out);
+  assert.match(out, /languages: en, nl\./);
+});
+
+test('a translation may reorder, repeat or leave out the English arguments', () => {
+  withDutch(
+    (nl) =>
+      nl
+        .replace('`Nu opent hij ${from}. Hierna opent hij ${to}.`', '`Hierna opent hij ${to}, nu nog ${from} (${to}).`')
+        .replace('`${count} opgeslagen in ${container}`', '`In ${container} opgeslagen`'),
+    ({ status, out }) => assert.equal(status, 0, out),
+  );
+});
+
+test('a translation that lacks a key fails', () => {
+  withDutch(
+    (nl) => nl.replace("    cancel: 'Annuleren',\n", ''),
+    ({ status, out }) => {
+      assert.equal(status, 1);
+      assert.match(out, /locales\/nl\.ts: common\.cancel is missing/);
+    },
+  );
+});
+
+test('a translation with a key English does not have fails', () => {
+  withDutch(
+    (nl) => nl.replace("    cancel: 'Annuleren',\n", "    cancel: 'Annuleren',\n    extra: 'Te veel',\n"),
+    ({ status, out }) => {
+      assert.equal(status, 1);
+      assert.match(out, /common\.extra is not in the English copy/);
+    },
+  );
+});
+
+test('a translation whose function takes other parameters fails', () => {
+  withDutch(
+    (nl) => nl.replace('labelCode: (spelled: string) => `label ${spelled}`', 'labelCode: (code: string) => `label ${code}`'),
+    ({ status, out }) => {
+      assert.equal(status, 1);
+      assert.match(out, /a11y\.labelCode takes \(code: string\), but the English entry takes \(spelled: string\)/);
+    },
+  );
+});
+
+test('a translation that changes an argument fails', () => {
+  withDutch(
+    (nl) => nl.replace('`Aangesloten als “${name}”`', '`Aangesloten als “${name.toUpperCase()}”`'),
+    ({ status, out }) => {
+      assert.equal(status, 1);
+      assert.match(out, /settings\.joinedAs/);
+    },
+  );
+});

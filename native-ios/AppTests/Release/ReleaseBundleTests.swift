@@ -23,7 +23,9 @@ struct ReleaseBundleTests {
     @Test("identity, version and the device constraints an App Store update must keep (02 §9.1-9.3)")
     func identityAndConstraints() throws {
         #expect(Bundle.main.bundleIdentifier == "com.wystudio.inventory")
-        #expect(info["CFBundleDisplayName"] as? String == "Inventory")
+        #expect(info["CFBundleDisplayName"] as? String == "Voorraad")
+        #expect(info["CFBundleName"] as? String == "Voorraad")
+        #expect(info["CFBundleLocalizations"] as? [String] == ["en", "nl"])
         let version = try #require(info["CFBundleShortVersionString"] as? String)
         #expect(version.split(separator: ".").count == 3 && version.allSatisfy { $0.isNumber || $0 == "." })
         // The last EAS build was 0.1.0 (15): the first native build must be above both.
@@ -59,9 +61,9 @@ struct ReleaseBundleTests {
     @Test("usage strings exactly as RN shipped them, and nothing RN did not ask for (02 §9.4)")
     func usageStrings() {
         #expect(info["NSCameraUsageDescription"] as? String
-            == "Inventory uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
+            == "Voorraad uses the camera so you can photograph items you are adding and scan QR labels on your containers.")
         #expect(info["NSPhotoLibraryUsageDescription"] as? String
-            == "Inventory can import a photo from your library to illustrate an item you are adding.")
+            == "Voorraad can import a photo from your library to illustrate an item you are adding.")
         for absent in [
             "NSMicrophoneUsageDescription", "NSFaceIDUsageDescription", "NSPhotoLibraryAddUsageDescription",
             "UIBackgroundModes", "UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace",

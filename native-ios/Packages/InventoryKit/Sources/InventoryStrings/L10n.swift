@@ -89,8 +89,8 @@ public enum L10n {
         /// "Opening your inventory…"
         public static var opening: String { L10nRuntime.text("boot.opening", "Opening your inventory…") }
 
-        /// "Inventory could not be opened"
-        public static var failedTitle: String { L10nRuntime.text("boot.failedTitle", "Inventory could not be opened") }
+        /// "Voorraad could not be opened"
+        public static var failedTitle: String { L10nRuntime.text("boot.failedTitle", "Voorraad could not be opened") }
 
         /// "Your data is still on this phone. Try again, and if this keeps happening, restart the app."
         public static var failedBody: String { L10nRuntime.text("boot.failedBody", "Your data is still on this phone. Try again, and if this keeps happening, restart the app.") }
@@ -993,6 +993,18 @@ public enum L10n {
         /// "The search did not finish"
         public static var failed: String { L10nRuntime.text("search.failed", "The search did not finish") }
 
+        /// The second line of a space among the search results. The repository and the home server write that line in English; the app reads the counts back out of it and says them in the phone's language (PlaceRowText.hitSubtitle). Native only (native/home.ts).
+        /// "{containers} containers · {items} items"
+        public static func spaceSubtitle(containers: Int, items: Int) -> String {
+            L10nRuntime.substitutions("search.spaceSubtitle", "%1$#@containers@ · %2$#@items@", [.init("containers", 1, one: "%arg container", other: "%arg containers"), .init("items", 2, one: "%arg item", other: "%arg items")], [containers, items])
+        }
+
+        /// The second line of a container among the search results: its space, its label code, what it holds. Native only (native/home.ts).
+        /// "{space} · {code} · {items} items"
+        public static func containerSubtitle(space: String, code: String, items: Int) -> String {
+            L10nRuntime.substitutions("search.containerSubtitle", "%1$@ · %2$@ · %3$#@items@", [.init("items", 3, one: "%arg item", other: "%arg items")], [space, code, items])
+        }
+
         /// A search found nothing, so its misspelt or unknown words were corrected against the words the inventory itself uses, and the corrected search is shown instead. Above the results, and spoken before the results summary.
         public enum Corrected {
             /// Native only (native/home.ts).
@@ -1192,6 +1204,29 @@ public enum L10n {
             /// "Changes to {name} were not saved. Try again."
             static func other(name: String) -> String {
                 L10nRuntime.format("spaceForm.notSaved.other", "Changes to %@ were not saved. Try again.", [name])
+            }
+        }
+
+        /// The one-tap spaces under "Quick add" (SpacePalette.presets). The name becomes the stored name of the space, in the language the phone was in when it was made. RN kept these as English literals in src/ui/theme.ts. Native only (native/places.ts).
+        /// Lookup map (`strings.spaceForm.presetNames[key]`).
+        public enum PresetNames {
+            /// "Garage"
+            public static var garage: String { L10nRuntime.text("spaceForm.presetNames.garage", "Garage") }
+            /// "Wardrobe"
+            public static var wardrobe: String { L10nRuntime.text("spaceForm.presetNames.wardrobe", "Wardrobe") }
+            /// "Loft"
+            public static var loft: String { L10nRuntime.text("spaceForm.presetNames.loft", "Loft") }
+            /// "Cellar"
+            public static var cellar: String { L10nRuntime.text("spaceForm.presetNames.cellar", "Cellar") }
+            /// The keys, in strings.ts order.
+            public static let allKeys: [String] = ["garage", "wardrobe", "loft", "cellar"]
+            /// The value for `key`, or nil when strings.ts has no such key. The match is exact, as in JS.
+            public static subscript(key: String) -> String? {
+                if L10nRuntime.same(key, "garage") { return garage }
+                if L10nRuntime.same(key, "wardrobe") { return wardrobe }
+                if L10nRuntime.same(key, "loft") { return loft }
+                if L10nRuntime.same(key, "cellar") { return cellar }
+                return nil
             }
         }
     }
@@ -2811,8 +2846,8 @@ public enum L10n {
         /// "Start"
         public static var start: String { L10nRuntime.text("onboarding.start", "Start") }
 
-        /// "Inventory"
-        public static var brand: String { L10nRuntime.text("onboarding.brand", "Inventory") }
+        /// "Voorraad"
+        public static var brand: String { L10nRuntime.text("onboarding.brand", "Voorraad") }
 
         /// "Find where anything is kept"
         public static var title: String { L10nRuntime.text("onboarding.title", "Find where anything is kept") }
@@ -2881,5 +2916,10 @@ extension Format {
         static func years(count: Int) -> String {
             L10nRuntime.plural("format.ago.years", one: "%lld year ago", other: "%lld years ago", count)
         }
+    }
+
+    /// Catalog entry behind `longDate(_:)`: the locale identifier of the language the copy is in.
+    enum LocaleKeys {
+        static var dateLocale: String { L10nRuntime.text("format.dateLocale", "en_GB") }
     }
 }

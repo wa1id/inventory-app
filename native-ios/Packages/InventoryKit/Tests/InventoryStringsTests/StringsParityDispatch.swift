@@ -224,6 +224,8 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "search.none.body": return L10n.Search.None.body
     case "search.none.add": return L10n.Search.None.add(query: try args.string(0))
     case "search.failed": return L10n.Search.failed
+    case "search.spaceSubtitle": return L10n.Search.spaceSubtitle(containers: try args.int(0), items: try args.int(1))
+    case "search.containerSubtitle": return L10n.Search.containerSubtitle(space: try args.string(0), code: try args.string(1), items: try args.int(2))
     case "search.corrected.showing": return L10n.Search.Corrected.showing(typed: try args.string(0), shown: try args.string(1))
     case "spaces.title": return L10n.Spaces.title
     case "spaces.count": return L10n.Spaces.count(spaces: try args.int(0))
@@ -266,6 +268,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "spaceForm.created": return L10n.SpaceForm.created(name: try args.string(0))
     case "spaceForm.notCreated": return L10n.SpaceForm.notCreated(name: try args.string(0), offline: try args.bool(1))
     case "spaceForm.notSaved": return L10n.SpaceForm.notSaved(name: try args.string(0), offline: try args.bool(1))
+    case "spaceForm.presetNames": return try L10n.SpaceForm.PresetNames[args.string(0)]
     case "containerForm.newTitle": return L10n.ContainerForm.newTitle
     case "containerForm.editTitle": return L10n.ContainerForm.editTitle
     case "containerForm.inSpace": return L10n.ContainerForm.inSpace(space: try args.string(0))

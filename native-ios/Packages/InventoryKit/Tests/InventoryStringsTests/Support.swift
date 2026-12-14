@@ -98,6 +98,8 @@ struct StringsFixture: Decodable, Sendable {
     }
 
     struct FormatVectors: Decodable, Sendable {
+        /// The English value of `format.dateLocale`.
+        let dateLocale: String
         let plural: [Plural]
         let sentenceList: [SentenceList]
         let ago: [Ago]
@@ -105,6 +107,8 @@ struct StringsFixture: Decodable, Sendable {
     }
 
     let catalogKeys: [String]
+    /// The catalog's languages, English first.
+    let languages: [String]
     let entries: [Entry]
     let format: FormatVectors
 
@@ -112,6 +116,22 @@ struct StringsFixture: Decodable, Sendable {
         let url = Bundle.module.url(forResource: "strings-parity", withExtension: "json", subdirectory: "Fixtures")!
         return try! JSONDecoder().decode(StringsFixture.self, from: Data(contentsOf: url))
     }()
+}
+
+/// Fixtures/strings-parity-<code>.json: what every accessor says in one translation, from
+/// running native-ios/scripts/strings/locales/<code>.ts over the same arguments as the English.
+struct LocaleFixture: Decodable, Sendable {
+    let language: String
+    let dateLocale: String
+    let entries: [StringsFixture.Entry]
+    let ago: [StringsFixture.Ago]
+
+    static let dutch = load("nl")
+
+    static func load(_ code: String) -> LocaleFixture {
+        let url = Bundle.module.url(forResource: "strings-parity-\(code)", withExtension: "json", subdirectory: "Fixtures")!
+        return try! JSONDecoder().decode(LocaleFixture.self, from: Data(contentsOf: url))
+    }
 }
 
 /// JS `===` on strings: the same code points in the same order. Swift `==` also

@@ -1,0 +1,1071 @@
+/**
+ * The Dutch copy: every entry of src/i18n/strings.ts and of native/<area>.ts,
+ * at the same path, with the same parameters. generate.mjs reads this file,
+ * checks it against the English tree (a missing, extra or differently shaped
+ * entry stops the script) and writes the `nl` localisation of each catalog key.
+ *
+ * Wording: informal (je/jij), short and plain, like the English. The words the
+ * app keeps to: ruimte (space), opbergplek (container), item, wachtrij (drop
+ * zone), opbergen (to file), huishouden, thuisserver, QR-label, sticker,
+ * labelcode, back-up, herstelcode, Snelfoto (Quick Snap). Typographic quotes
+ * and apostrophes (“…”, ’), as in the English.
+ *
+ * Functions must stay templates the generator can turn into format strings:
+ * arguments are placed as they are (only the two type-name functions lower-case
+ * theirs, as in English), and a count may change the wording only between 1
+ * and every other number.
+ */
+
+/** `n(3, 'item', 'items')` → "3 items". */
+function n(count: number, one: string, other: string): string {
+  return `${count} ${count === 1 ? one : other}`;
+}
+
+/** "a", "a en b", "a, b en c". */
+function list(parts: readonly string[]): string {
+  if (parts.length <= 1) return parts[0] ?? '';
+  return `${parts.slice(0, -1).join(', ')} en ${parts[parts.length - 1]}`;
+}
+
+const items = (count: number) => n(count, 'item', 'items');
+const places = (count: number) => n(count, 'opbergplek', 'opbergplekken');
+const rooms = (count: number) => n(count, 'ruimte', 'ruimtes');
+const photos = (count: number) => n(count, 'foto', 'foto’s');
+
+/** What src/i18n/format.ts holds for English: relative times and the date locale. */
+export const format = {
+  /** The locale of `Format.longDate`: "2 september 2026". */
+  dateLocale: 'nl_NL',
+  ago: {
+    justNow: 'zojuist',
+    yesterday: 'gisteren',
+    minutes: (count: number) => `${n(count, 'minuut', 'minuten')} geleden`,
+    hours: (count: number) => `${count} uur geleden`,
+    days: (count: number) => `${n(count, 'dag', 'dagen')} geleden`,
+    months: (count: number) => `${n(count, 'maand', 'maanden')} geleden`,
+    years: (count: number) => `${count} jaar geleden`,
+  },
+};
+
+export const strings = {
+  common: {
+    cancel: 'Annuleren',
+    delete: 'Verwijderen',
+    close: 'Sluiten',
+    tryAgain: 'Opnieuw proberen',
+    dismiss: 'Sluiten',
+    notNow: 'Niet nu',
+    showMore: 'Meer tonen',
+    undo: 'Ongedaan maken',
+    view: 'Bekijken',
+    goToHome: 'Naar Start',
+    goToSpaces: 'Naar Ruimtes',
+    goBack: 'Terug',
+    findAnything: 'Zoek wat je wilt',
+    clearSearch: 'Zoekveld wissen',
+  },
+  tabs: {
+    home: 'Start',
+    spaces: 'Ruimtes',
+    add: 'Toevoegen',
+    addA11y: 'Een item toevoegen',
+    addHint: 'Houd ingedrukt voor Snelfoto',
+    quickSnapAction: 'Snelfoto',
+    scan: 'Scannen',
+    dropZone: 'Wachtrij',
+    waitingA11y: (count: number) => `${count} in de wachtrij`,
+  },
+  boot: {
+    opening: 'Je voorraad wordt geopend…',
+    failedTitle: 'Voorraad kon niet worden geopend',
+    failedBody:
+      'Je gegevens staan nog op deze telefoon. Probeer het opnieuw. Blijft dit gebeuren, start de app dan opnieuw.',
+  },
+  a11y: {
+    labelCode: (spelled: string) => `label ${spelled}`,
+    labelCodeTitle: (spelled: string) => `Labelcode ${spelled}`,
+    inPlace: (space: string, container: string, spelled: string) =>
+      `In ${space}, ${container}, label ${spelled}`,
+    inSpace: (space: string, spelled: string) => `In ${space}, label ${spelled}`,
+    inDropZone: 'In de wachtrij, nog niet opgeborgen',
+    searchHousehold: 'Zoek in het huishouden',
+    searchHint: 'Opent Start met het toetsenbord klaar',
+    opensItem: 'Opent het item.',
+    opensSpace: 'Opent de ruimte',
+    opensContainer: 'Opent de opbergplek',
+    whereItIs: 'Waar het ligt',
+    loading: 'Laden…',
+    dismissToast: 'Sluiten',
+    availableAction: (label: string) => `${label} beschikbaar`,
+  },
+  entities: {
+    unnamedItem: 'Heeft nog geen naam',
+    typeNames: {
+      box: 'Doos',
+      drawer: 'Lade',
+      shelf: 'Plank',
+      cabinet: 'Kast',
+      bin: 'Bak',
+      bag: 'Tas',
+      crate: 'Krat',
+      other: 'Opbergplek',
+    } as Record<string, string>,
+    unnamedContainer: (typeName: string) => `Een ${typeName.toLowerCase()} zonder naam`,
+    colourNames: {
+      '#5B8DEF': 'Blauw',
+      '#2E9E4F': 'Groen',
+      '#E4572E': 'Oranje',
+      '#B15BEF': 'Paars',
+      '#E0A800': 'Amber',
+      '#0F9BB0': 'Blauwgroen',
+    } as Record<string, string>,
+    currentColour: 'Huidige kleur',
+    iconNames: {
+      '🛋️': 'Bank',
+      '🍳': 'Pan',
+      '🛏️': 'Bed',
+      '🚗': 'Auto',
+      '🧰': 'Gereedschapskist',
+      '📚': 'Boeken',
+      '🧺': 'Mand',
+      '🏠': 'Huis',
+      '🪴': 'Plant',
+      '🎒': 'Rugzak',
+      '👕': 'Shirt',
+      '🚪': 'Deur',
+    } as Record<string, string>,
+    currentIcon: 'Huidig pictogram',
+    items: (count: number) => items(count),
+    contents: (count: number) => (count === 0 ? 'Leeg' : items(count)),
+    spaceCounts: (containers: number, items: number) =>
+      containers === 0
+        ? 'Nog geen opbergplekken'
+        : items === 0
+          ? `${places(containers)}, ${containers === 1 ? 'leeg' : 'allemaal leeg'}`
+          : list([places(containers), n(items, 'item', 'items')]),
+  },
+  rows: {
+    itemA11y: (name: string, where: string, quantity: string) => `${name}. ${where}. ${quantity}.`,
+    quantity: (count: number) => `Aantal ${count}`,
+    noneLeft: 'Niets meer',
+    times: (count: number) => `×${count}`,
+    added: (ago: string) => `Toegevoegd ${ago}`,
+    addedShort: (ago: string) => ago.charAt(0).toUpperCase() + ago.slice(1),
+    separator: ' · ',
+    spaceA11y: (name: string, counts: string) => `${name}. ${counts}.`,
+    containerA11y: (
+      label: string,
+      type: string,
+      spelled: string,
+      items: string,
+      hasLabel: boolean,
+    ) => `${label}, ${type}, label ${spelled}. ${items}${hasLabel ? '. Heeft een QR-label' : ''}.`,
+    qrLabel: 'QR-label',
+    file: 'Opbergen…',
+    fileA11y: (name: string) => `“${name}” opbergen…`,
+    deleteA11y: (name: string) => `“${name}” verwijderen`,
+    deletePhotoA11y: 'Deze foto verwijderen',
+  },
+  where: {
+    keptIn: 'Bewaard in',
+    dropZone: 'Wachtrij',
+    notFiledYet: ' · nog niet opgeborgen',
+    notFiledNote: 'Nog niet opgeborgen',
+  },
+  quantity: {
+    label: 'Aantal',
+    noneRightNow: 'Nu niets meer',
+    decrease: (name: string) => `Aantal van ${name} verlagen`,
+    increase: (name: string) => `Aantal van ${name} verhogen`,
+    decreasePlain: 'Aantal verlagen',
+    increasePlain: 'Aantal verhogen',
+    field: (name: string) => `Aantal van ${name}`,
+    fieldPlain: 'Aantal',
+    typeNumber: 'Typ een getal',
+    done: 'Klaar',
+    chipA11y: (name: string, value: string) => `Aantal van ${name}, ${value}`,
+    chipHint: 'Toont de plus- en minknop',
+    noneLeftValue: 'niets meer',
+    notSaved: 'Het aantal is niet opgeslagen. Probeer het opnieuw.',
+    notSavedOffline: 'Het aantal is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.',
+    notSavedNamed: (name: string, offline: boolean) =>
+      offline
+        ? `Het aantal van “${name}” is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.`
+        : `Het aantal van “${name}” is niet opgeslagen. Probeer het opnieuw.`,
+    gone: 'Dit item is weg, dus het aantal is niet opgeslagen.',
+  },
+  picker: {
+    filter: 'Opbergplek, ruimte of code',
+    filterA11y: 'Zoek een opbergplek',
+    recent: 'Recent',
+    dropZone: 'Wachtrij',
+    sortLater: 'Later opbergen',
+    hereNow: 'Ligt nu hier',
+    hereNowA11y: (label: string) => `${label}, ligt nu hier`,
+    optionA11y: (label: string, space: string, spelled: string) =>
+      `${label}, in ${space}, label ${spelled}`,
+    newContainerIn: (space: string) => `Nieuwe opbergplek in ${space}…`,
+    newContainerTitle: 'Maak een nieuwe opbergplek',
+    noMatch: (query: string) => `Geen opbergplek komt overeen met “${query}”.`,
+    none: {
+      title: 'Er zijn nog geen opbergplekken',
+      body: 'Maak er eerst een in een ruimte.',
+      action: 'Nieuwe ruimte…',
+    },
+  },
+  forms: {
+    optional: '(optioneel)',
+    discardTitle: 'Wijzigingen weggooien?',
+    discardBody: 'Wat je hebt getypt gaat verloren.',
+    keepEditing: 'Verder bewerken',
+    discard: 'Weggooien',
+    required: 'verplicht',
+    errorA11y: (error: string) => `fout: ${error}`,
+    moreDetails: 'Meer details',
+    moreDetailsA11y: (expanded: boolean) => `Meer details, ${expanded ? 'uitgeklapt' : 'ingeklapt'}`,
+    categoryLabel: 'Categorie',
+    categoryPlaceholder: 'Gereedschap',
+    tagsLabel: 'Tags',
+    tagsPlaceholder: 'winter, breekbaar',
+    tagsHint: 'Scheid tags met komma’s.',
+    notesLabel: 'Notities',
+    itemNameRequired: 'Geef het item een naam.',
+    quantityInvalid: 'Het aantal moet een geheel getal van 0 of meer zijn.',
+    codeCounter: (count: number, total: number) => `${count} van ${total} tekens`,
+  },
+  errors: {
+    offline: {
+      title: 'De thuisserver antwoordde niet',
+      read: 'Controleer de internetverbinding en probeer het opnieuw. Op deze telefoon is niets verloren gegaan.',
+      save: 'Het is niet opgeslagen. Controleer de internetverbinding en probeer het opnieuw. Wat je hebt getypt staat er nog.',
+    },
+    revoked: {
+      title: 'Deze telefoon hoort niet meer bij het huishouden',
+      body: 'Misschien is hij op een andere telefoon verwijderd. Sluit je opnieuw aan om verder te gaan.',
+    },
+    gone: {
+      item: 'Dit item is weg',
+      space: 'Deze ruimte zit niet meer in het huishouden',
+      container: 'Deze opbergplek zit niet meer in het huishouden',
+      body: 'Het is verwijderd, waarschijnlijk op een andere telefoon. Verder is er niets veranderd.',
+    },
+    conflict: {
+      title: 'Dit is op een andere telefoon gewijzigd',
+      body: 'Iemand heeft het zojuist op een andere telefoon gewijzigd, dus er is niets overschreven. Probeer het opnieuw om de nieuwste versie te zien.',
+    },
+    photo: {
+      title: 'De foto ontbreekt',
+      body: 'Met het item is niets mis. Alleen de foto is niet gevonden op de thuisserver.',
+    },
+    server: {
+      title: 'Er ging iets mis op de thuisserver',
+      body: 'Probeer het zo meteen opnieuw. Blijft het gebeuren, dan moet de thuisserver misschien opnieuw worden gestart.',
+    },
+    local: {
+      title: 'Je voorraad kon niet worden gelezen',
+      read: 'Probeer het opnieuw. Blijft dit gebeuren, start de app dan opnieuw. Je gegevens staan nog op deze telefoon.',
+      save: 'Het is niet opgeslagen. Probeer het opnieuw.',
+    },
+    refreshFailed: 'Dit kon niet worden vernieuwd. Je ziet wat eerder is geladen.',
+    dropZoneLocked: {
+      title: 'De wachtrij kan niet worden gewijzigd',
+      body: 'Daar wachten nieuwe items tot ze worden opgeborgen.',
+      action: 'Naar de wachtrij',
+    },
+  },
+  connection: {
+    reconnecting: 'Opnieuw verbinden met de thuisserver… Wat je ziet kan een paar minuten oud zijn.',
+    retry: 'Opnieuw proberen',
+    shared: 'Gedeeld met het huishouden',
+    local: 'Bewaard op deze telefoon',
+    sharedReconnecting: 'Gedeeld met het huishouden · opnieuw verbinden',
+    connected: 'Verbonden',
+    reconnectingShort: 'Opnieuw verbinden…',
+  },
+  revoked: {
+    title: 'Deze telefoon hoort niet meer bij het huishouden',
+    body: 'Misschien is hij op een andere telefoon verwijderd. Sluit je opnieuw aan om de voorraad van het huishouden te zien.',
+    join: 'Opnieuw aansluiten',
+    local: 'Deze telefoon los gebruiken',
+  },
+  permissions: {
+    cameraRationaleTitle: 'Gebruik de camera',
+    captureBodyPaired:
+      'Foto’s van items worden gedeeld met je huishouden en niet bewaard in je fotobibliotheek.',
+    captureBodyLocal: 'Foto’s van items blijven in deze app en komen niet in je fotobibliotheek.',
+    scanBody: 'Richt de camera op het label van een doos en de doos gaat meteen open.',
+    cameraDeniedTitle: 'Cameratoegang staat uit',
+    offBodyCapture: 'Zet die aan in Instellingen, of typ het zelf.',
+    offBodyScan: 'Zet die aan in Instellingen, of typ de code zelf.',
+    openSettings: 'Open Instellingen',
+    grant: 'Camera toestaan',
+    choosePhotoInstead: 'Kies een foto',
+    typeItInstead: 'Zelf typen',
+    typeCodeInstead: 'Typ een code',
+    libraryDeniedBody:
+      'Fototoegang staat uit. Je kunt die aanzetten in Instellingen, of het item zonder foto toevoegen.',
+  },
+  suggestions: {
+    running: 'Je foto wordt bekeken… je kunt al beginnen te typen.',
+    refreshing: 'De details bij je titel worden uitgezocht…',
+    applied: 'Voorgesteld op basis van je foto',
+    check: 'Controleer de details en pas aan wat niet klopt.',
+    refreshed: (name: string) => `Details bijgewerkt voor “${name}”`,
+    stale: (name: string) => `Titel gewijzigd in “${name}”`,
+    staleBody: 'De categorie en de tags horen nog bij onze eerdere gok.',
+    update: 'Werk de andere details bij',
+    updateHint: 'Vervangt de categorie en de tags op basis van je titel',
+    failed: 'Vul de details zelf in',
+    failedBody: {
+      not_configured: 'Fotosuggesties zijn op deze telefoon niet ingesteld.',
+      offline: 'Er is geen verbinding, dus er zijn geen suggesties.',
+      timeout: 'De suggestie duurde te lang.',
+      rate_limited: 'Er zijn zojuist te veel foto’s voor suggesties verstuurd. Probeer het zo meteen opnieuw.',
+      server_error: 'Suggesties zijn nu niet beschikbaar.',
+      malformed_response: 'De suggestie kon niet worden gelezen.',
+      unsupported_version: 'Deze versie van de app kan geen suggesties lezen. Werk de app bij.',
+      low_confidence: 'De foto was niet duidelijk genoeg voor een gok.',
+      unrecognized: 'Het item op de foto werd niet herkend.',
+    },
+    retry: 'Suggesties opnieuw proberen',
+  },
+  camera: {
+    close: 'Camera sluiten',
+    torchState: (on: boolean) => `Zaklamp, ${on ? 'aan' : 'uit'}`,
+    notOurs: { title: 'Dit is geen label van ons', body: 'Die code is niet door deze app gemaakt.' },
+    scanAgain: 'Opnieuw scannen',
+    didNotStartScan: 'De camera is niet gestart. Sluit en probeer het opnieuw, of typ de code zelf.',
+  },
+
+  home: {
+    title: 'Start',
+    settings: 'Instellingen',
+    summary: (spaces: number, containers: number, items: number) =>
+      `${list([rooms(spaces), places(containers), n(items, 'item', 'items')])}.`,
+    searchPlaceholder: 'Zoek wat je wilt',
+    unpaired: {
+      title: 'Deze telefoon houdt zijn eigen voorraad bij.',
+      body: 'Sluit je aan bij je huishouden om één voorraad te delen met iedereen thuis.',
+      join: 'Aansluiten bij je huishouden',
+      notNowHint: 'Verbergt deze melding op deze telefoon',
+    },
+    dropZone: {
+      title: (count: number) =>
+        count === 1 ? '1 item wacht in de wachtrij' : `${count} items wachten in de wachtrij`,
+      body: 'Geef ze een plek als je even tijd hebt.',
+      sort: 'Wachtrij opbergen',
+      quickSnap: 'Snelfoto',
+    },
+    recent: 'Onlangs toegevoegd',
+    waitingForServer: 'De spullen van je huishouden verschijnen hier zodra de thuisserver antwoordt.',
+    recentMoreA11y: 'Meer onlangs toegevoegde items tonen',
+    empty: {
+      unpaired: {
+        title: 'Hier is nog niets opgeslagen',
+        body: 'Sluit je aan bij je huishouden om te zien wat er al is, of begin de eigen voorraad van deze telefoon met een ruimte.',
+        join: 'Aansluiten bij je huishouden',
+        start: 'Begin met een ruimte',
+      },
+      paired: {
+        titleIn: (household: string) => `In ${household} is nog niets opgeslagen`,
+        body: 'Items die op een telefoon in het huishouden worden toegevoegd, verschijnen hier.',
+        add: 'Een item toevoegen',
+      },
+      local: {
+        title: 'Hier is nog niets opgeslagen',
+        body: 'Voeg het eerste item toe. Het kan in de wachtrij wachten tot je een plek kiest.',
+        add: 'Een item toevoegen',
+      },
+    },
+  },
+  search: {
+    summary: (items: number, places: number) =>
+      items + places === 0
+        ? 'Niets gevonden'
+        : `${list(
+            [
+              items ? n(items, 'item', 'items') : '',
+              places ? n(places, 'plek', 'plekken') : '',
+            ].filter(Boolean),
+          )} gevonden`,
+    items: 'Items',
+    places: 'Ruimtes en opbergplekken',
+    keptInThose: 'Bewaard op die plekken',
+    total: (name: string, count: number, places: number) =>
+      `“${name}”: ×${count} op ${places} plekken`,
+    totalNone: (name: string, places: number) => `“${name}”: niets meer op alle ${places} plekken`,
+    totalName: (name: string) => `“${name}”:`,
+    totalIn: (places: number) => `op ${places} plekken`,
+    totalNoneIn: (places: number) => `op alle ${places} plekken`,
+    none: {
+      title: (query: string) => `Niets met de naam “${query}”`,
+      body: 'Probeer minder letters, de naam van een ruimte of opbergplek, of de code op het label van een doos, zoals BOX-7K2M.',
+      add: (query: string) => `“${query}” toevoegen…`,
+    },
+    failed: 'Het zoeken is niet afgerond',
+    spaceSubtitle: (containers: number, items: number) =>
+      `${places(containers)} · ${n(items, 'item', 'items')}`,
+    containerSubtitle: (space: string, code: string, items: number) =>
+      `${space} · ${code} · ${n(items, 'item', 'items')}`,
+    corrected: {
+      showing: (typed: string, shown: string) =>
+        `Geen resultaten voor “${typed}”. Je ziet de resultaten voor “${shown}”.`,
+    },
+  },
+
+  spaces: {
+    title: 'Ruimtes',
+    count: (spaces: number) => rooms(spaces),
+    newSpace: 'Nieuwe ruimte',
+    start: {
+      title: 'Begin met een ruimte',
+      body: 'Een ruimte is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken.',
+      action: 'Maak je eerste ruimte',
+      join: 'Toch aansluiten bij je huishouden',
+    },
+    edit: (name: string) => `${name} bewerken`,
+    newContainer: 'Nieuwe opbergplek',
+    noContainers: {
+      title: (name: string) => `Nog geen opbergplekken in ${name}`,
+      body: 'Opbergplekken zijn de dozen, lades en planken in deze ruimte. Voeg de eerste toe en leg er dan items in.',
+      action: 'Een opbergplek toevoegen',
+    },
+  },
+  spaceForm: {
+    newTitle: 'Nieuwe ruimte',
+    editTitle: 'Ruimte bewerken',
+    quickAdd: 'Snel toevoegen',
+    yourOwn: 'Zelf bedenken',
+    alreadyAdded: 'Al toegevoegd',
+    presetA11y: (name: string) => `${name}. Maakt de ruimte meteen aan.`,
+    presetAddedA11y: (name: string) => `${name}. Al toegevoegd.`,
+    nameLabel: 'Naam',
+    namePlaceholder: 'Bijvoorbeeld Keuken',
+    nameRequired: 'Geef de ruimte een naam.',
+    previewName: 'Keuken',
+    previewLabel: 'Zo ziet het eruit op het tabblad Ruimtes',
+    previewNew: 'Nieuwe ruimte',
+    iconLabel: 'Pictogram',
+    colourLabel: 'Kleur',
+    create: 'Ruimte maken',
+    save: 'Wijzigingen opslaan',
+    delete: 'Ruimte verwijderen…',
+    deleteHint: 'Vraagt het eerst, en zegt wat er nog meer wordt verwijderd.',
+    deleteTitle: (name: string) => `${name} verwijderen?`,
+    deleteBody: (containers: number, items: number, labels: number) =>
+      `Hiermee verwijder je ook ${list([places(containers), n(items, 'item', 'items')])}${labels ? `, en ontkoppel je ${n(labels, 'QR-label', 'QR-labels')}` : ''}. Dit kan niet ongedaan worden gemaakt.`,
+    deleteEmpty: 'Deze ruimte is leeg.',
+    deleted: (name: string) => `${name} is verwijderd.`,
+    alreadyDeleted: (name: string) => `${name} was al verwijderd, waarschijnlijk op een andere telefoon.`,
+    deleteFailed: (name: string, offline: boolean) =>
+      offline
+        ? `${name} is niet verwijderd. Controleer de verbinding en probeer het opnieuw.`
+        : `${name} is niet verwijderd. Probeer het opnieuw.`,
+    saved: 'Wijzigingen opgeslagen.',
+    created: (name: string) => `${name} is toegevoegd.`,
+    notCreated: (name: string, offline: boolean) =>
+      offline
+        ? `${name} is niet toegevoegd. Controleer de verbinding en probeer het opnieuw.`
+        : `${name} is niet toegevoegd. Probeer het opnieuw.`,
+    notSaved: (name: string, offline: boolean) =>
+      offline
+        ? `De wijzigingen aan ${name} zijn niet opgeslagen. Controleer de verbinding en probeer het opnieuw.`
+        : `De wijzigingen aan ${name} zijn niet opgeslagen. Probeer het opnieuw.`,
+    presetNames: {
+      garage: 'Garage',
+      wardrobe: 'Kledingkast',
+      loft: 'Zolder',
+      cellar: 'Kelder',
+    } as Record<string, string>,
+  },
+  containerForm: {
+    newTitle: 'Nieuwe opbergplek',
+    editTitle: 'Opbergplek bewerken',
+    inSpace: (space: string) => `In ${space}`,
+    typeLabel: 'Soort',
+    nameLabel: 'Naam',
+    namePlaceholder: 'Winterkleren',
+    nameHint: 'Laat het leeg en de opbergplek heet zoals zijn labelcode.',
+    spaceLabel: 'Ruimte',
+    codeStays: (code: string) =>
+      `De labelcode blijft ${code}, omdat die op het label is gedrukt.`,
+    codeNote: 'Staat op het label, dus verandert nooit.',
+    create: 'Opbergplek maken',
+    save: 'Wijzigingen opslaan',
+    delete: 'Opbergplek verwijderen…',
+    deleteHint: 'Vraagt het eerst, en zegt wat er nog meer wordt verwijderd.',
+    deleteTitle: (label: string) => `${label} verwijderen?`,
+    deleteBody: (items: number, hasLabel: boolean) =>
+      `Hiermee verwijder je ook ${n(items, 'item', 'items')}${hasLabel ? ' en ontkoppel je het QR-label' : ''}. Dit kan niet ongedaan worden gemaakt.`,
+    deleteEmpty: (hasLabel: boolean) =>
+      `Deze opbergplek is leeg.${hasLabel ? ' Het QR-label wordt ontkoppeld.' : ''}`,
+    deleted: (label: string) => `${label} is verwijderd.`,
+    alreadyDeleted: (label: string) => `${label} was al verwijderd, waarschijnlijk op een andere telefoon.`,
+    deleteFailed: (label: string, offline: boolean) =>
+      offline
+        ? `${label} is niet verwijderd. Controleer de verbinding en probeer het opnieuw.`
+        : `${label} is niet verwijderd. Probeer het opnieuw.`,
+    saved: 'Wijzigingen opgeslagen.',
+    created: (label: string) => `${label} is toegevoegd.`,
+    notCreated: (offline: boolean) =>
+      offline
+        ? 'De opbergplek is niet toegevoegd. Controleer de verbinding en probeer het opnieuw.'
+        : 'De opbergplek is niet toegevoegd. Probeer het opnieuw.',
+    notSaved: (label: string, offline: boolean) =>
+      offline
+        ? `De wijzigingen aan ${label} zijn niet opgeslagen. Controleer de verbinding en probeer het opnieuw.`
+        : `De wijzigingen aan ${label} zijn niet opgeslagen. Probeer het opnieuw.`,
+  },
+
+  container: {
+    edit: (label: string) => `${label} bewerken`,
+    crumbA11y: (space: string) => `In ${space}. Opent de ruimte.`,
+    sub: (type: string, items: number) => `${type} · ${n(items, 'item', 'items')}`,
+    qrLinked: 'QR-label',
+    qrLinkedA11y: 'QR-label, gekoppeld. Opent het label.',
+    qrNone: 'Een QR-label toevoegen',
+    inHere: 'Hierin',
+    addHere: 'Hier toevoegen',
+    takePhotoA11y: 'Maak een foto van een nieuw item',
+    takePhoto: 'Maak een foto',
+    empty: {
+      title: (type: string) => `Deze ${type.toLowerCase()} is leeg`,
+      body: 'Voeg het eerste item toe met een foto, of typ de naam.',
+    },
+  },
+  qr: {
+    title: 'QR-label',
+    cardA11y: (label: string, spelled: string) => `QR-label voor ${label}, label ${spelled}`,
+    hint: 'Print dit en plak het op de opbergplek. Scan je het met deze app of met de camera van de telefoon, dan gaat de opbergplek meteen open.',
+    share: 'Label delen…',
+    shareMessage: (label: string, code: string) => `${label} (${code})`,
+    shareFailed: 'Het label kon niet worden gedeeld. Probeer het opnieuw.',
+    problems: 'Als de sticker kwijt of beschadigd is',
+    replace: 'Label vervangen…',
+    replaceTitle: 'Dit label vervangen?',
+    replaceBody:
+      'De huidige sticker opent deze opbergplek dan niet meer. Doe dit alleen als het label kwijt of beschadigd is.',
+    replaceConfirm: 'Vervangen',
+    remove: 'Label verwijderen…',
+    removeTitle: 'Dit label verwijderen?',
+    removeBody:
+      'De opbergplek en alles wat erin zit blijven precies zoals ze zijn. Alleen opent de sticker haar niet meer.',
+    removeConfirm: 'Verwijderen',
+    made: 'Nieuw label gemaakt. Print het en vervang de oude sticker.',
+    removed: 'Label verwijderd.',
+    none: {
+      title: (label: string) => `Nog geen QR-label op ${label}`,
+      body: 'Maak een label om te printen, of koppel een sticker die je al hebt geprint.',
+    },
+    make: 'Een QR-label maken',
+    link: 'Een geprinte sticker koppelen',
+    makeFailed: (offline: boolean) =>
+      offline
+        ? 'Het label is niet gemaakt. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het label is niet gemaakt. Probeer het opnieuw.',
+    replaceFailed: (offline: boolean) =>
+      offline
+        ? 'Het label is niet vervangen, dus de oude sticker werkt nog. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het label is niet vervangen, dus de oude sticker werkt nog. Probeer het opnieuw.',
+    removeFailed: (offline: boolean) =>
+      offline
+        ? 'Het label is niet verwijderd, dus de sticker opent deze opbergplek nog. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het label is niet verwijderd, dus de sticker opent deze opbergplek nog. Probeer het opnieuw.',
+    containerGone: 'Deze opbergplek zit niet meer in het huishouden. Verder is er niets veranderd.',
+    alreadyLabelled: 'Deze opbergplek heeft al een label, dus er is geen nieuw gemaakt.',
+  },
+  link: {
+    title: (label: string) => `Scan de sticker voor ${label}`,
+    titlePlain: 'Scan de sticker',
+    replaceTitle: (label: string) => `Het label op ${label} vervangen?`,
+    replaceBody: (label: string) =>
+      `${label} heeft al een label. De oude sticker opent de opbergplek dan niet meer.`,
+    replace: 'Vervangen',
+    moveTitle: (label: string) => `Deze sticker verplaatsen naar ${label}?`,
+    moveBody: (from: string, to: string) =>
+      `Nu opent hij ${from}. Hierna opent hij ${to}.`,
+    move: 'Sticker verplaatsen',
+    linked: (label: string) => `Sticker gekoppeld aan ${label}.`,
+    already: (label: string) => `Deze sticker opent ${label} al.`,
+    checking: 'De sticker wordt gelezen…',
+    linking: 'De sticker wordt gekoppeld…',
+    notLinked: (label: string) => `De sticker is niet gekoppeld aan ${label}. Probeer het opnieuw.`,
+  },
+
+  item: {
+    photoA11y: (name: string) => `Foto van ${name}. Opent schermvullend.`,
+    photoA11yUnnamed: 'Foto van dit item. Opent schermvullend.',
+    nameIt: {
+      label: 'Wat is het?',
+      a11y: 'Naam',
+      placeholder: 'Geef het een naam',
+      save: 'Naam opslaan',
+      failed: 'De naam is niet opgeslagen. Probeer het opnieuw.',
+      failedOffline: 'De naam is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.',
+      justNamed: (name: string) => `Het heeft zojuist de naam “${name}” gekregen.`,
+      namedMeanwhile: (name: string) =>
+        `Het heeft zojuist de naam “${name}” gekregen. Sla de naam opnieuw op om de jouwe te houden.`,
+      useName: (name: string) => `Gebruik “${name}”`,
+    },
+    move: 'Verplaatsen…',
+    moveA11y: (name: string) => `“${name}” verplaatsen…`,
+    moveA11yUnnamed: 'Dit item verplaatsen…',
+    fileIt: 'Opbergen…',
+    fileItA11y: (name: string) => `“${name}” opbergen…`,
+    fileItA11yUnnamed: 'Dit item opbergen…',
+    editDetails: 'Details bewerken',
+    editDetailsA11y: (name: string) => `Details van “${name}” bewerken`,
+    stampAdded: (date: string) => `Toegevoegd op ${date}.`,
+    stampChanged: (ago: string) => `Laatst gewijzigd ${ago}.`,
+    delete: 'Item verwijderen…',
+    deleteA11y: (name: string) => `“${name}” verwijderen…`,
+    deleteTitle: (name: string) => `“${name}” verwijderen?`,
+    deleteTitleUnnamed: 'Dit item verwijderen?',
+    deleteBodyPaired:
+      'Hiermee verdwijnen het item en de foto uit het huishouden, op elke telefoon. Dit kan niet ongedaan worden gemaakt.',
+    deleteBodyLocal: 'Hiermee verdwijnen het item en de foto van deze telefoon. Dit kan niet ongedaan worden gemaakt.',
+    deleted: (name: string) => `“${name}” is verwijderd.`,
+    deletedUnnamed: 'Het item is verwijderd.',
+    alreadyDeleted: (name: string) => `“${name}” was al verwijderd, waarschijnlijk op een andere telefoon.`,
+    alreadyDeletedUnnamed: 'Het item was al verwijderd, waarschijnlijk op een andere telefoon.',
+    deleteFailed: (offline: boolean) =>
+      offline
+        ? 'Het item is niet verwijderd. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het item is niet verwijderd. Probeer het opnieuw.',
+    progress: (waiting: number) => (waiting === 1 ? 'De laatste in de wachtrij' : `Nog ${waiting} in de wachtrij`),
+    photoChange: {
+      replace: 'Foto vervangen',
+      add: 'Foto toevoegen',
+      replaced: 'Foto vervangen.',
+      added: 'Foto toegevoegd.',
+      failedOffline: 'De foto is niet opgeslagen. Controleer de verbinding en probeer het opnieuw.',
+      failed: 'De foto is niet opgeslagen. Probeer het opnieuw.',
+    },
+  },
+  editItem: {
+    title: 'Details bewerken',
+    nameLabel: 'Naam',
+    save: 'Wijzigingen opslaan',
+    saved: 'Wijzigingen opgeslagen.',
+    conflict:
+      'Iemand heeft dit item op een ander apparaat gewijzigd terwijl je aan het bewerken was. Die wijzigingen zijn hieronder ingevuld. Sla opnieuw op om ook de jouwe te houden, of annuleer om alleen die van de ander te houden.',
+    notSaved: 'De wijzigingen zijn niet opgeslagen. Ze staan er nog, dus probeer het opnieuw.',
+  },
+  move: {
+    titleMove: (name: string) => `“${name}” verplaatsen`,
+    titleFile: (name: string) => `“${name}” opbergen`,
+    titleMoveUnnamed: 'Dit item verplaatsen',
+    titleFileUnnamed: 'Dit item opbergen',
+    movedTo: (container: string, space: string) => `Verplaatst naar ${container} (${space}).`,
+    filedIn: (container: string, space: string) => `Opgeborgen in ${container} (${space}).`,
+    filedLast: (container: string, space: string) =>
+      `Opgeborgen in ${container} (${space}). Alles is opgeborgen.`,
+    undoA11y: (name: string) => `Verplaatsen van ${name} ongedaan maken`,
+    undoA11yUnnamed: 'Verplaatsen van dit item ongedaan maken',
+    undone: 'Verplaatsing ongedaan gemaakt.',
+    alreadyMoved: (container: string) =>
+      `Iemand heeft het op een ander apparaat al naar ${container} verplaatst.`,
+    alreadyMovedToDropZone: 'Iemand heeft het op een ander apparaat al naar de wachtrij verplaatst.',
+    failed: 'Het is niet verplaatst. Controleer de verbinding en probeer het opnieuw.',
+    failedOther: 'Het is niet verplaatst. Probeer het opnieuw.',
+    gone: 'Dit item is weg. Het is verwijderd, waarschijnlijk op een andere telefoon.',
+    undoGone: 'Het kon niet ongedaan worden gemaakt, omdat het item is verwijderd.',
+    undoConflict: 'Het kon niet ongedaan worden gemaakt, omdat het item daarna opnieuw is gewijzigd.',
+    undoFailed: 'Het kon niet ongedaan worden gemaakt. Controleer de verbinding en probeer het opnieuw.',
+    undoFailedOther: 'Het kon niet ongedaan worden gemaakt. Probeer het opnieuw.',
+  },
+  photo: {
+    close: 'Foto sluiten',
+    a11y: (name: string) => `Foto van ${name}`,
+    a11yUnnamed: 'Foto van dit item',
+  },
+
+  add: {
+    title: 'Een item toevoegen',
+    titleTo: (container: string) => `Toevoegen aan ${container}`,
+    placeTitle: 'Waar komt het te liggen?',
+    back: 'Terug',
+    nameLabel: 'Wat is het?',
+    nameA11y: 'Naam, verplicht',
+    namePlaceholder: 'Bijvoorbeeld AA-batterijen',
+    nameRequired: 'Geef het item een naam.',
+    addPhoto: 'Een foto toevoegen',
+    photoOptions: 'Foto-opties',
+    retake: 'Opnieuw maken',
+    removePhoto: 'Foto verwijderen',
+    where: 'Waar het komt te liggen',
+    dropZone: 'Wachtrij',
+    sortLater: 'Later opbergen',
+    elsewhere: 'Ergens anders…',
+    elsewhereHint: 'Toont elke ruimte en opbergplek',
+    placesFailed: 'Je opbergplekken konden niet worden geladen. De wachtrij werkt nog wel.',
+    howMany: 'Hoeveel',
+    snapSeveral: 'Meerdere tegelijk fotograferen…',
+    save: 'Opslaan',
+    saveA11yDropZone: 'Opslaan in de wachtrij',
+    saveA11y: (container: string, space: string) => `Opslaan in ${container}, ${space}`,
+    saveAndAnother: 'Opslaan en nog een toevoegen',
+    savedIn: (container: string, space: string) => `Opgeslagen in ${container} (${space}).`,
+    savedInDropZone: 'Opgeslagen in de wachtrij.',
+    saved: 'Opgeslagen.',
+    savedNext: 'Opgeslagen. Voeg het volgende toe.',
+    undoA11y: (name: string) => `Toevoegen van ${name} ongedaan maken`,
+    removedAgain: 'Weer verwijderd.',
+    undoFailed: (offline: boolean) =>
+      offline
+        ? 'Het is niet verwijderd. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het is niet verwijderd. Probeer het opnieuw.',
+    draft: 'Dit zijn je niet-opgeslagen details van eerder.',
+    clearDraft: 'Wissen',
+    discardTitle: 'Dit item weggooien?',
+    discardBody: 'Wat je hebt getypt gaat verloren.',
+  },
+
+  dropZone: {
+    title: 'Wachtrij',
+    quickSnap: 'Snelfoto',
+    intro2: (count: number) =>
+      `${n(count, 'item wacht', 'items wachten')} op een plek. Open er een om het een naam te geven en berg het dan op.`,
+    emptyAll: {
+      title: 'Alles is opgeborgen',
+      body: 'Items die zonder plek zijn toegevoegd en Snelfoto’s wachten hier tot ze een plek krijgen.',
+      action: 'Snelfoto',
+    },
+  },
+  capture: {
+    modeLabel: 'Opnamemodus',
+    modeSingle: 'Eén item',
+    modeFast: 'Meerdere',
+    singleHint: 'Tik om scherp te stellen en vul dan het kader.',
+    tapToFocus: 'Camera scherpstellen',
+    fastHint: 'Blijf foto’s maken. Van elke foto wordt een item gemaakt.',
+    saving: 'Je foto wordt opgeslagen…',
+    done: 'Klaar',
+    identified: (count: number) => `${count} herkend`,
+    identifying: (count: number) => `${count} herkennen…`,
+    identifiedPartly: (identified: number, unnamed: number) =>
+      `${identified} herkend · ${unnamed} zonder naam`,
+    savedUnnamed: (count: number) => `${count} opgeslagen · geef ${count === 1 ? 'het' : 'ze'} later een naam`,
+    failedSome: (count: number) =>
+      count === 1
+        ? '1 foto kon niet worden opgeslagen. Verder is er niets verloren gegaan.'
+        : `${count} foto’s konden niet worden opgeslagen. Verder is er niets verloren gegaan.`,
+    into: 'Naar de wachtrij',
+    intoContainerA11y: (container: string, space: string, spelled: string) =>
+      `Foto’s gaan naar ${container}, in ${space}, label ${spelled}`,
+    intoSpaceA11y: (space: string, spelled: string) =>
+      `Foto’s gaan naar de opbergplek in ${space}, label ${spelled}`,
+    intoDropZoneA11y: 'Foto’s gaan naar de wachtrij',
+    close: 'Camera sluiten',
+    flash: (on: boolean) => `Flits, ${on ? 'aan' : 'uit'}`,
+    finishSetFirst: 'Rond eerst deze reeks af',
+    library: 'Kies een foto',
+    manual: 'Zelf typen',
+    takePhoto: 'Foto maken',
+    doneA11y: (count: number) =>
+      count === 0 ? 'Klaar' : `Klaar, ${n(count, 'foto', 'foto’s')} gemaakt`,
+    didNotStart: 'De camera is niet gestart. Sluit en probeer het opnieuw, of typ het zelf.',
+    libraryFailed: 'Die foto kon niet worden geopend.',
+    noPhoto: 'De camera heeft de foto niet gemaakt. Probeer het opnieuw, of typ het zelf.',
+    notProcessed: 'Die foto kon niet worden opgeslagen. Probeer het opnieuw, of typ het zelf.',
+    noRoom:
+      'Er is niet genoeg vrije ruimte op deze telefoon voor een foto. Maak ruimte vrij, of typ het zelf.',
+  },
+  review: {
+    title: 'Nakijken',
+    savedTo: (count: number, container: string) => `${count} opgeslagen in ${container}`,
+    savedToDropZone: (count: number) => `${count} opgeslagen in de wachtrij`,
+    savingTitle: (count: number) => `${n(count, 'foto', 'foto’s')} opslaan…`,
+    savingFirst: 'Ze verschijnen hier zodra ze zijn opgeslagen.',
+    pending: (count: number) => `Nog ${count} opslaan…`,
+    toName: (count: number) =>
+      count === 1 ? '1 heeft nog een naam nodig' : `${count} hebben nog een naam nodig`,
+    allNamed: 'Alles heeft een naam',
+    maybeLost: 'Sommige foto’s zijn misschien niet opgeslagen.',
+    done: 'Klaar',
+    keepShooting: 'Verder fotograferen',
+    doneDropZone: (count: number) =>
+      count === 1 ? '1 item staat in de wachtrij.' : `${count} items staan in de wachtrij.`,
+    doneContainer: (count: number, container: string) =>
+      `${n(count, 'item', 'items')} toegevoegd aan ${container}.`,
+    viewDropZoneA11y: 'De wachtrij bekijken',
+    deleteTitle: 'Dit item verwijderen?',
+    deleteBodyPaired:
+      'Hiermee verdwijnen het item en de foto uit het huishouden, op elke telefoon. Dit kan niet ongedaan worden gemaakt.',
+    deleteBodyLocal: 'Hiermee verdwijnen het item en de foto van deze telefoon. Dit kan niet ongedaan worden gemaakt.',
+    deleteFailed: (offline: boolean) =>
+      offline
+        ? 'Het item is niet verwijderd. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het item is niet verwijderd. Probeer het opnieuw.',
+    nothing: {
+      title: 'Er is niets opgeslagen',
+      body: 'Geen van de foto’s uit deze reeks kon worden opgeslagen. Ga terug en probeer het opnieuw.',
+      action: 'Opnieuw proberen',
+    },
+    emptied: {
+      title: 'Er zit niets meer in deze reeks',
+      body: 'De items zijn verwijderd of ergens anders opgeborgen. Fotografeer verder, of tik op Klaar.',
+    },
+  },
+
+  scan: {
+    title: 'Scan een label',
+    hint: 'Richt de camera op het label van een doos.',
+    invalidTitle: 'Dit is geen label van ons',
+    invalidBody: 'Die code is niet door deze app gemaakt.',
+    scanAgain: 'Opnieuw scannen',
+    typeCode: 'Typ een code',
+    codeTitle: 'Typ een labelcode',
+    codePlaceholder: 'Bijvoorbeeld BOX-7K2M',
+    backToCamera: 'Terug naar de camera',
+    opening: 'Dat label wordt geopend…',
+  },
+  deepLink: {
+    title: 'QR-label',
+    opening: 'Dat label wordt geopend…',
+    newTitle: 'Nieuw label',
+    newBody: 'Dit label is nog niet aan een opbergplek gekoppeld. Kies de opbergplek waar het op zit.',
+    replaceTitle: (label: string) => `Het label op ${label} vervangen?`,
+    replaceBody: (label: string) =>
+      `${label} heeft al een label. De oude sticker opent de opbergplek dan niet meer.`,
+    replace: 'Vervangen',
+    linked: (label: string) => `Label gekoppeld aan ${label}.`,
+    linkFailed: (offline: boolean) =>
+      offline
+        ? 'Het label is niet gekoppeld. Controleer de verbinding en probeer het opnieuw.'
+        : 'Het label is niet gekoppeld. Probeer het opnieuw.',
+    containerGone: 'Die opbergplek zit niet meer in het huishouden. Kies een andere.',
+  },
+
+  settings: {
+    title: 'Instellingen',
+    household: 'Huishouden',
+    joinedAs: (name: string) => `Aangesloten als “${name}”`,
+    thisPhoneOnly: 'Alleen deze telefoon',
+    onThisPhone: 'Op deze telefoon',
+    backup: 'Back-up buiten dit toestel',
+    help: 'Hulp',
+    howItWorks: 'Hoe het werkt',
+    privacy: 'Privacy en je gegevens',
+    about: 'Over',
+    version: 'Versie',
+    technical: 'Technische details',
+    environment: 'Omgeving',
+    schema: 'Databaseschema',
+    schemaValue: (version: number) => `v${version}`,
+    suggestions: 'Fotosuggesties',
+    suggestionsOn: 'Aan',
+    suggestionsOff: 'Niet ingesteld',
+    serverAddress: 'Adres van de thuisserver',
+    backupSummary: {
+      off: 'Uit',
+      on: 'Aan',
+      notYetRun: 'Aan, nog niet uitgevoerd',
+      working: 'Back-up maken…',
+      attention: 'Vraagt aandacht',
+      notConfigured: 'Niet ingesteld',
+    },
+  },
+  household: {
+    screenTitle: 'Huishouden',
+    joinHeading: 'Aansluiten bij je huishouden',
+    joinBody: 'Daarna ziet en wijzigt deze telefoon dezelfde voorraad als iedereen thuis.',
+    thisPhoneIs: (name: string) => `Deze telefoon is “${name}”`,
+    partOf: (household: string) => `Hoort bij ${household}.`,
+    phones: 'Telefoons in dit huishouden',
+    thisPhone: 'Deze telefoon',
+    lastUsed: (ago: string) => `Laatst gebruikt ${ago}`,
+    neverUsed: 'Nooit gebruikt',
+    phoneA11y: (name: string, meta: string) => `${name}, ${meta}`,
+    remove: 'Verwijderen…',
+    removeA11y: (name: string) => `${name} verwijderen`,
+    removeTitle: (name: string) => `“${name}” verwijderen?`,
+    removeBody:
+      'De telefoon ziet en wijzigt het huishouden meteen niet meer. Er wordt niets uit de voorraad verwijderd. Met de huishoudcode kan hij zich opnieuw aansluiten.',
+    removeConfirm: 'Verwijderen',
+    removed: (name: string) => `${name} is verwijderd.`,
+    removeOffline: (name: string) =>
+      `“${name}” is niet verwijderd. Controleer de internetverbinding en probeer het opnieuw.`,
+    phonesOffline: 'De telefoons verschijnen hier zodra de thuisserver antwoordt.',
+    importNotice: (spaces: number, items: number) =>
+      `Voordat deze telefoon zich aansloot, had hij een eigen voorraad: ${list([rooms(spaces), n(items, 'item', 'items')])}.`,
+    importAction: 'Kopieer die naar het huishouden…',
+    notNeeded: 'Niet nodig',
+    importConfirmTitle: 'De voorraad van deze telefoon naar het huishouden kopiëren?',
+    importConfirmBody:
+      'De ruimtes, opbergplekken, items en foto’s worden aan de voorraad van het huishouden toegevoegd. Doe dit voordat je op deze telefoon iets toevoegt of wijzigt, zodat er niets nieuwers wordt overschreven.',
+    importConfirm: 'Kopiëren',
+    copied: (items: number, photos: number) =>
+      `${n(items, 'item', 'items')} en ${n(photos, 'foto', 'foto’s')} naar het huishouden gekopieerd.`,
+    leave: 'Huishouden verlaten…',
+    leaveTitle: 'Het huishouden verlaten?',
+    leaveBody:
+      'Deze telefoon toont de voorraad van het huishouden dan niet meer. Wat hij zag terwijl hij aangesloten was, blijft op deze telefoon staan als een kopie die onvolledig kan zijn. Het huishouden en de andere telefoons veranderen niet.',
+    leaveConfirm: 'Verlaten',
+    left: 'Deze telefoon heeft het huishouden verlaten.',
+    joined: (household: string) => `Deze telefoon hoort nu bij ${household}.`,
+    server: (host: string) => `Thuisserver: ${host}`,
+  },
+  join: {
+    codeLabel: 'Huishoudcode',
+    codeHint:
+      'Vraag ernaar bij wie de thuisserver heeft ingesteld. De code is één keer getoond, toen het huishouden werd aangemaakt. Kleine letters en ontbrekende streepjes zijn geen probleem.',
+    nameLabel: 'Naam voor deze telefoon',
+    namePlaceholder: 'Geef deze telefoon een naam',
+    nameHint: 'De andere telefoons zien deze naam. Je kunt hem later alleen wijzigen door je opnieuw aan te sluiten.',
+    submit: 'Aansluiten bij huishouden',
+    busy: 'Aansluiten…',
+    badChars: (chars: string) =>
+      `In die code staat een teken dat er nooit in voorkomt (${chars}). Controleer de code bij wie de thuisserver heeft ingesteld.`,
+    codeRequired: 'Typ de huishoudcode. Wie de thuisserver heeft ingesteld, heeft die.',
+    wrongLength: (count: number) => `De code heeft 26 letters en cijfers. Deze heeft er ${count}.`,
+    nameRequired: 'Geef deze telefoon een naam.',
+    refused: 'Die code is niet geaccepteerd. Controleer de code bij wie de thuisserver heeft ingesteld.',
+    offline:
+      'De thuisserver antwoordde niet. Controleer of deze telefoon online is en probeer het opnieuw. Aansluiten heeft internet nodig, ook thuis.',
+    other: 'Aansluiten is niet gelukt. Probeer het zo meteen opnieuw.',
+  },
+  backup: {
+    title: 'Back-up',
+    unavailable:
+      'Back-up is in deze versie niet ingesteld. Alles blijft op deze telefoon, en als je de app verwijdert, is het weg.',
+    pairedNote:
+      'Deze telefoon hoort bij een huishouden. De thuisserver bewaart de voorraad van het huishouden; deze back-up dekt alleen de kopie op deze telefoon.',
+    keepTitle: 'Bewaar een kopie buiten deze telefoon',
+    keepBody:
+      'Als deze telefoon kwijtraakt of wordt gewist, of als de app wordt verwijderd, verdwijnt de voorraad mee. Back-up bewaart een kopie van de database en de foto’s ergens anders, zodat je ze kunt terughalen.',
+    keepCode:
+      'Er is geen account en geen e-mailadres: een herstelcode is de enige weg terug naar de back-up, en niemand kan die voor je terugvinden.',
+    turnOn: 'Back-up aanzetten',
+    turnOnHint: 'Maakt een herstelcode en uploadt een eerste back-up',
+    restoreTitle: 'Herstellen met een herstelcode',
+    restoreBody:
+      'Voer de code in om een opgeslagen voorraad op deze telefoon te zetten. Dat vervangt wat nu op deze telefoon staat.',
+    codeLabel: 'Herstelcode',
+    codeHint: 'Kleine letters en ontbrekende streepjes zijn geen probleem.',
+    badChars: (chars: string) =>
+      `In die code staat een teken dat er nooit in voorkomt (${chars}). Vergelijk de code met wat je hebt opgeschreven.`,
+    restore: 'Herstellen…',
+    restoreConfirmTitle: 'Vervangen wat op deze telefoon staat?',
+    restoreConfirmBody:
+      'Alles op deze telefoon wordt vervangen door de back-up. Dit kan niet ongedaan worden gemaakt.',
+    restoreConfirm: 'Vervangen',
+    restored: 'Je voorraad is terug. De foto’s zijn zo meteen klaar met downloaden.',
+    writeDownTitle: 'Schrijf dit nu op',
+    writeDownBody:
+      'Dit is de enige weg terug naar je back-up. De code wordt nergens anders bewaard en kan niet opnieuw worden uitgegeven.',
+    share: 'Herstelcode delen…',
+    saved: 'Ik heb de code bewaard',
+    onTitle: 'Back-up staat aan',
+    lastBackup: (ago: string) => `Laatste back-up ${ago}`,
+    noBackupYet: 'Er is nog geen back-up afgerond.',
+    working: 'Back-up maken…',
+    automatic: 'Back-ups worden automatisch gemaakt als je de app opent, hooguit één keer per 15 minuten.',
+    backUpNow: 'Nu een back-up maken',
+    errorTitle: 'De laatste back-up is niet afgerond',
+    codeTitle: 'Je herstelcode',
+    codeBody:
+      'Nodig om op een nieuwe telefoon te herstellen. Behandel de code als een wachtwoord: wie hem heeft, kan deze voorraad lezen.',
+    showCode: 'Herstelcode tonen',
+    reasons: {
+      malformed:
+        'Die code is niet volledig. Hij heeft 26 tekens, meestal geschreven in groepjes van vijf.',
+      offline:
+        'Geen verbinding. Je voorraad staat veilig op deze telefoon. Probeer het opnieuw als je weer online bent.',
+      timeout: 'De verbinding viel weg voordat de back-up klaar was. Probeer het opnieuw.',
+      unauthorized: 'Die code is niet geaccepteerd.',
+      notFound: 'Onder die code is nog geen back-up opgeslagen.',
+      quotaExceeded: 'Dit account heeft zijn opslaglimiet bereikt.',
+      tooLarge: 'Deze voorraad is te groot voor één back-up.',
+      corrupted: 'Die back-up kon niet worden gelezen. Op deze telefoon is niets gewijzigd.',
+      notConfigured: 'Back-up is in deze versie niet beschikbaar.',
+      other: 'De back-updienst was niet bereikbaar. Je voorraad staat veilig op deze telefoon.',
+    },
+    unreadable: {
+      title: 'De back-up kan nu niet worden gecontroleerd',
+      body: 'Deze telefoon kon zijn herstelcode zojuist niet lezen. Dat kan gebeuren terwijl de telefoon vergrendeld is. Er is niets gewijzigd of verloren gegaan.',
+      retryHint: 'Leest de herstelcode opnieuw',
+    },
+    restoreOffer: {
+      title: 'Nog niets om te back-uppen',
+      body: 'De voorraad op deze telefoon is leeg, dus de back-up houdt de kopie die er al is in plaats van die te vervangen, en gaat verder zodra er iets is toegevoegd. Staan er in die kopie dingen die je op deze telefoon wilt, herstel haar dan.',
+      action: 'De bewaarde kopie herstellen…',
+      actionHint: 'Vervangt wat op deze telefoon staat door de nieuwste back-up',
+      working: 'Herstellen…',
+      failedTitle: 'Het herstellen is niet afgerond',
+    },
+    keptExistingCode: 'Deze telefoon had al een herstelcode, dus de back-up gaat daarmee verder in plaats van een nieuwe te maken.',
+    accountAlreadyOnThisPhone:
+      'Deze telefoon maakt al back-ups onder een andere herstelcode, dus er is niets hersteld of gewijzigd. Toon de herstelcode om te zien welke.',
+    restoredCodeNotKept:
+      'Je voorraad is terug. Deze telefoon kon zijn herstelcode niet bewaren, dus de back-up staat uit tot je hem weer aanzet.',
+  },
+  privacy: {
+    title: 'Privacy en je gegevens',
+    householdTitle: 'Als deze telefoon bij een huishouden hoort',
+    householdBody:
+      'De voorraad staat op de thuisserver van je huishouden, en deze telefoon bewaart een kopie van wat hij leest en schrijft. Foto’s staan in de privéopslag van het huishouden, zodat elke telefoon in het huishouden ze kan zien. Voor wijzigingen is een internetverbinding nodig, ook thuis. Andere telefoons in het huishouden zien alles wat je toevoegt.',
+    whereTitle: 'Waar je voorraad staat',
+    whereBody:
+      'Ruimtes, opbergplekken, items, notities en foto’s staan in een database op deze telefoon. Uit die kopie leest de app, en alles blijft werken zonder enig netwerk.',
+    whereBodyPaired:
+      'Ruimtes, opbergplekken, items, notities en foto’s die deze telefoon heeft gelezen of geschreven, staan in een database op deze telefoon.',
+    backupOff:
+      'Back-up staat uit tot je hem aanzet. Doe je dat, dan wordt een kopie van die database en je foto’s geüpload, zodat je ze kunt terughalen als je deze telefoon kwijtraakt of vervangt. Laat je hem uit, dan wordt er niets geüpload en verdwijnt alles als je de app verwijdert.',
+    backupOffPaired:
+      'Back-up staat uit tot je hem aanzet. Doe je dat, dan wordt een kopie van de database en de foto’s van deze telefoon geüpload, zodat je ze kunt terughalen als je deze telefoon kwijtraakt of vervangt. Laat je hem uit, dan verdwijnt de kopie van deze telefoon als je de app verwijdert; de voorraad van het huishouden blijft op de thuisserver staan.',
+    noBackupService:
+      'Back-up is in deze versie niet ingesteld, dus er wordt nergens iets geüpload. Als je de app verwijdert, is alles weg.',
+    noBackupServicePaired:
+      'Back-up is in deze versie niet ingesteld, dus de kopie van deze telefoon wordt nergens anders geüpload. Als je de app verwijdert, is die kopie weg.',
+    backupTitle: 'Als je back-up aanzet',
+    backupAccount:
+      'Er is geen account, geen e-mailadres en geen wachtwoord. De app maakt op deze telefoon een herstelcode en bewaart je back-up onder een naam die daarvan is afgeleid. Die code is de enige manier om bij de back-up te komen, ook voor ons. Hij is niet terug te halen, en als je hem kwijtraakt kan niemand de back-up openen, ook jij niet.',
+    backupPassword:
+      'Wie de code heeft, kan die voorraad lezen, dus behandel hem als een wachtwoord. Uploads gaan over een versleutelde verbinding. Je vijf nieuwste momentopnamen van de database worden bewaard, zodat een fout die je later opmerkt nog kan worden hersteld.',
+    backupLocal:
+      'Back-up aanzetten verandert niets aan wat op deze telefoon staat. Verwijder je een item, dan wordt ook de opgeslagen kopie van de foto verwijderd.',
+    cameraTitle: 'Camera en foto’s',
+    cameraUse:
+      'De camera wordt voor twee dingen gebruikt: een item fotograferen dat je toevoegt, en een QR-label scannen.',
+    photosLocal:
+      'Foto’s die je in de app maakt, komen in de eigen privéopslag van de app, niet in je filmrol.',
+    photosPaired:
+      'Foto’s die je in de app maakt, komen in de eigen privéopslag van de app en, zolang deze telefoon bij een huishouden hoort, in de privéopslag van het huishouden. Ze komen niet in je filmrol.',
+    photosResized: (maxDimension: number) =>
+      `Een foto importeren maakt er een kopie van; het origineel blijft onaangeroerd. Elke foto wordt verkleind tot hooguit ${maxDimension} pixels aan de lange zijde en opnieuw opgeslagen als WebP-afbeelding, samen met een kleine miniatuur voor in lijsten.`,
+    photosDeleted:
+      'Verwijder je een item, de opbergplek of de ruimte, dan wordt ook het fotobestand van deze telefoon verwijderd.',
+    suggestionsTitle: 'Fotosuggesties',
+    suggestionsSent:
+      'Als je een item met een foto toevoegt, wordt die ene afbeelding naar onze dienst gestuurd om een naam, categorie en tags voor te stellen. De suggestie is niet meer dan een suggestie: je kunt haar aanpassen of negeren, en een item opslaan kan altijd zonder.',
+    suggestionsPrivate:
+      'Afbeeldingen worden alleen voor dat ene verzoek verstuurd en worden niet gebruikt om een profiel van je op te bouwen. Je notities en de andere details van items worden nooit verstuurd.',
+    suggestionsOff:
+      'Fotosuggesties zijn in deze versie niet ingesteld, dus er wordt nooit een afbeelding voor suggesties verstuurd. Items voeg je altijd toe door de details te typen.',
+    diagnosticsTitle: 'Diagnose',
+    diagnosticsBody:
+      'Diagnosegebeurtenissen leggen alleen tijden en soorten uitkomsten vast: hoe lang iets duurde en of het lukte. Namen van items, notities, foto’s, zoektekst en QR-codes worden eruit gefilterd voordat er iets wordt vastgelegd, en in deze versie staat geen crash- of analysedienst aan.',
+    offlineTitle: 'Offline werken',
+    offlineBody:
+      'Alles behalve fotosuggesties en back-up werkt zonder enige netwerkverbinding, ook items toevoegen, labels scannen en zoeken. Back-ups wachten op een verbinding en halen de achterstand zelf in; niets wat je doet wordt tegengehouden terwijl ze wachten.',
+    offlinePaired:
+      'Zoeken en bladeren in wat deze telefoon het laatst heeft geladen kan zonder internet. Voor toevoegen en wijzigen is internet nodig.',
+  },
+  onboarding: {
+    start: 'Beginnen',
+    brand: 'Voorraad',
+    title: 'Vind waar alles ligt',
+    facts: [
+      'Typ wat je je herinnert. Het antwoord is de plek waar het ligt.',
+      'Voeg items toe in een paar seconden. Een plek kiezen kan later.',
+      'Scan het label op een doos om te zien wat erin zit.',
+    ],
+    join: 'Aansluiten bij je huishouden',
+    local: 'Deze telefoon los gebruiken',
+    continue: 'Ga verder',
+    back: 'Terug',
+    joinedTitle: 'Je bent erbij',
+    joinedBody: (household: string) => `Alles wat in ${household} is opgeslagen, staat nu op deze telefoon.`,
+  },
+};

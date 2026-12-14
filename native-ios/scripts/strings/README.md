@@ -18,6 +18,37 @@ node native-ios/scripts/strings/check.mjs                 # the strictness check
 node --test 'native-ios/scripts/strings/*.test.mjs'       # the generator's and the check's own tests
 ```
 
+## Translations (`locales/<code>.ts`)
+
+The app ships in English and Dutch. A translation is one file, `locales/nl.ts`, that holds
+the whole merged tree again (every `strings.ts` entry and every `native/<area>.ts` entry) at
+the same paths, with the same parameter names and types. It imports nothing: its plural and
+list helpers are its own, because they follow its grammar. Beside `strings` it exports
+`format`: the relative-time wording (`format.ago.*`) and `dateLocale`, the locale
+`Format.longDate` writes dates in (`nl_NL`).
+
+- **Adding or changing English copy means changing `locales/nl.ts` in the same commit.** The
+  script stops on a path that is missing, extra or shaped differently (text, list, lookup
+  map, function signature), and names it.
+- Each translated function is derived the way the English one is (same `PLANS`, same fixed
+  arguments) and checked against itself over the test arguments. It is derived against the
+  arguments the English accessor passes, so every specifier is positional where it has to be
+  (`%2$@`), and a translation may reorder, repeat or leave out arguments. It may not show an
+  argument English does not, or change one (only the two type-name functions lower-case
+  theirs, as in English). A count may change the wording only between 1 and everything else,
+  which is all Dutch needs; a language with more plural forms needs more than this.
+- Nothing changes in Swift for a language: the same accessor reads the same key and
+  Foundation picks the `nl` value. The English fallback is still what `swift test` sees.
+- Wording rules are at the top of `locales/nl.ts` (informal, and the fixed words for space,
+  container, drop zone and so on).
+- The strings of Info.plist (the app name, the two usage strings, the Quick Snap title) are
+  translated by hand in `App/Resources/InfoPlist.xcstrings`.
+- Another language: add `locales/<code>.ts`, its `<code>` to `CFBundleLocalizations` in
+  Info.plist and to `InfoPlist.xcstrings`, and a test like the Dutch ones.
+
+What stays English in a Dutch app: names a person typed, the `'Home'` and `'This phone'`
+fallbacks (DECISIONS U9), and the home server's desk page.
+
 ## Strictness check (`check.mjs`)
 
 Run it before committing anything that touches copy or `App/`. It fails when:
@@ -88,10 +119,11 @@ types and doc comments from the syntax tree.
 
 | File | What |
 |---|---|
-| `Packages/InventoryKit/Sources/InventoryStrings/Resources/Localizable.xcstrings` | The catalog, English only (the script prints the key count) |
+| `Packages/InventoryKit/Sources/InventoryStrings/Resources/Localizable.xcstrings` | The catalog, English and each translation (the script prints the key count and the languages) |
 | `Packages/InventoryKit/Sources/InventoryStrings/L10n.swift` | `public enum L10n`, one member per strings.ts and native entry, plus the internal `…Keys` entries the hand-written code composes |
 | `Packages/InventoryKit/Tests/InventoryStringsTests/Fixtures/strings-parity.json` | Every strings.ts and native entry evaluated by the real TS over a spread of arguments, plus format.ts vectors |
 | `Packages/InventoryKit/Tests/InventoryStringsTests/StringsParityDispatch.swift` | Maps each path to its Swift accessor for the parity test |
+| `Packages/InventoryKit/Tests/InventoryStringsTests/Fixtures/strings-parity-nl.json` | Every accessor's Dutch wording over the same arguments, from running `locales/nl.ts` |
 
 Hand-written, next to the generated code: `L10n+Logic.swift` (the 28 functions
 that branch), `L10nRuntime.swift` (lookup), `Format.swift` (format.ts),
@@ -108,7 +140,8 @@ that branch), `L10nRuntime.swift` (lookup), `Format.swift` (format.ts),
   `L10n.Tabs.waitingA11y(count:)`, `L10n.Rows.itemA11y(name:where:quantity:)`.
   Lookup maps also have a subscript that matches keys exactly, as JS does:
   `L10n.Entities.TypeNames["box"]`, `L10n.Entities.IconNames["🛋️"]`.
-- `format.ago.*` keys back `Format.ago` (spec 08 §3.3); they are not in strings.ts.
+- `format.ago.*` keys back `Format.ago` (spec 08 §3.3) and `format.dateLocale` backs
+  `Format.longDate`; they are not in strings.ts.
 
 ## How function-valued strings become catalog entries
 
@@ -172,6 +205,9 @@ The tests in `StringsParityTests` cover every path:
   checks that every catalog key is read by some accessor, and that every key an
   accessor reads exists. The app's `InventoryKit_InventoryStrings.bundle` holds
   the same `.strings` and `.stringsdict` content as this output.
+- `the compiled catalog reproduces the Dutch copy through every accessor` (macOS only)
+  runs the same accessors against the compiled `nl.lproj`, with the fallback off, and expects
+  `strings-parity-nl.json`.
 - `the module's compiled catalog reproduces strings.ts through every accessor`
   makes the same strict run against `Bundle.module` itself, when Xcode built it.
   `swift test` skips it. To run it on this checkout's iOS simulator, optionally
@@ -183,7 +219,8 @@ The tests in `StringsParityTests` cover every path:
     -only-testing:InventoryStringsTests -testLanguage ru -testRegion RU'
   ```
 
-  It passes under the simulator's default locale, `ru_RU` and `fr_FR`.
+  It passes under the simulator's default locale, `ru_RU` and `fr_FR`. It expects English, so
+  it fails under `-testLanguage nl`, where the module answers in Dutch.
 
 Xcode 26 also generates internal `LocalizedStringResource` symbols for the
 catalog in the InventoryStrings target. They are unused and harmless.

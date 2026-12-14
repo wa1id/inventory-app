@@ -15,7 +15,7 @@ public enum SpacePalette {
 
     /// A one-tap starting point for a space (RN `SPACE_PRESETS` entry).
     public struct Preset: Sendable, Hashable, Identifiable {
-        /// An English literal that becomes the stored name (DECISIONS U9).
+        /// Becomes the stored name, in the language the phone shows when the space is made.
         public let name: String
         public let icon: String
         public let color: String
@@ -23,13 +23,16 @@ public enum SpacePalette {
         public var id: String { name }
     }
 
-    /// Garage, Wardrobe, Loft, Cellar (RN `SPACE_PRESETS`).
-    public static let presets = [
-        Preset(name: "Garage", icon: "🚗", color: colors[0]),
-        Preset(name: "Wardrobe", icon: "👕", color: colors[3]),
-        Preset(name: "Loft", icon: "🏠", color: colors[2]),
-        Preset(name: "Cellar", icon: "🚪", color: colors[4]),
-    ]
+    /// Garage, Wardrobe, Loft, Cellar (RN `SPACE_PRESETS`), named in the phone's language
+    /// (`spaceForm.presetNames`; RN had English literals).
+    public static var presets: [Preset] {
+        [
+            Preset(name: L10n.SpaceForm.PresetNames.garage, icon: "🚗", color: colors[0]),
+            Preset(name: L10n.SpaceForm.PresetNames.wardrobe, icon: "👕", color: colors[3]),
+            Preset(name: L10n.SpaceForm.PresetNames.loft, icon: "🏠", color: colors[2]),
+            Preset(name: L10n.SpaceForm.PresetNames.cellar, icon: "🚪", color: colors[4]),
+        ]
+    }
 
     /// The dark foreground `onColor` picks; not the ink token.
     public static let onLight = "#12161C"

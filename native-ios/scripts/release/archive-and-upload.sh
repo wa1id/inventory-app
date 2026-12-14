@@ -155,7 +155,10 @@ if [ "$status" -ne 0 ]; then
   fail "signing the local copy failed with exit $status"
 fi
 rm -rf "$EXPORT-check/unzipped" && mkdir -p "$EXPORT-check/unzipped"
-(cd "$EXPORT-check/unzipped" && unzip -q ../Inventory.ipa)
+# The .ipa is named after CFBundleName (Voorraad), not after the target: take the one there is.
+IPA="$(find "$EXPORT-check" -maxdepth 1 -name '*.ipa' | head -1)"
+[ -n "$IPA" ] || fail "the export wrote no .ipa into $EXPORT-check"
+(cd "$EXPORT-check/unzipped" && unzip -q "$IPA")
 APP="$EXPORT-check/unzipped/Payload/Inventory.app"
 /usr/bin/python3 - "$APP" <<'PY' || fail "the signed app failed its checks"
 import plistlib, subprocess, sys, os
@@ -199,7 +202,7 @@ sys.exit(1 if bad else 0)
 PY
 
 if [ "$MODE" = "archive" ]; then
-  echo "[release] --archive-only: not uploading. Archive: $ARCHIVE, signed copy: $EXPORT-check/Inventory.ipa"
+  echo "[release] --archive-only: not uploading. Archive: $ARCHIVE, signed copy: $IPA"
   exit 0
 fi
 
