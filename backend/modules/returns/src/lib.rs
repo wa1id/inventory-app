@@ -131,6 +131,7 @@ impl Module<AppState> for ReturnsModule {
             .routes(routes!(labels::label_get))
             .routes(routes!(labels::label_crop_set))
             .routes(routes!(labels::label_page_preview))
+            .routes(routes!(labels::label_page_suggestion))
             .routes(routes!(labels::label_preview_get))
             .routes(routes!(
                 templates::template_list,

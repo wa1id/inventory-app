@@ -14,10 +14,11 @@
 // * The wheel zooms about the pointer; + and - zoom about the centre.
 // * Arrow keys move the page (Shift: further); + and - zoom; R turns.
 // * Rotate: +90 degrees clockwise about the frame's centre, scale kept.
-// * Fit: the label found on the page when the file came in (the page's
-//   `fit`: frame and turn), else the largest frame of the current
-//   rotation inside the page, centred. Actual size: 100 % (a short side
-//   of 288 points).
+// * Fit: the label found on the page (the page's `fit`: frame and turn,
+//   found when the file came in; for a page the import did not look at,
+//   asked once of the page's `fit_src`), else the largest frame of the
+//   current rotation inside the page, centred. Actual size: 100 % (a
+//   short side of 288 points).
 // * The percentage turns orange below the threshold the page gives
 //   (90 % for PDFs, none for pictures).
 (function () {
@@ -141,9 +142,49 @@
       changed();
     }
 
+    function usable(f) {
+      return !!f && Number(f.width) > 0 && Number(f.height) > 0;
+    }
+
+    // Asks the server where the label is on page `index` (once); then Fit
+    // again if the person is still on that page.
+    function askFit(index) {
+      var p = pages[index];
+      p.asking = true;
+      var request = { credentials: "same-origin", headers: { Accept: "application/json" } };
+      var answer =
+        typeof window.fetch === "function"
+          ? window.fetch(p.fit_src, request).then(function (response) {
+              return response.ok ? response.json() : null;
+            })
+          : Promise.resolve(null);
+      answer
+        .catch(function () {
+          return null;
+        })
+        .then(function (found) {
+          p.asking = false;
+          p.asked = true;
+          if (usable(found)) {
+            p.fit = found;
+          }
+          if (state.page === index) {
+            fit();
+          }
+        });
+    }
+
+    function wholePage() {
+      var p = page();
+      state.short = sideways() ? Math.min(p.w / 1.5, p.h) : Math.min(p.w, p.h / 1.5);
+      state.cx = p.w / 2;
+      state.cy = p.h / 2;
+      changed();
+    }
+
     function fit() {
       var p = page();
-      if (p.fit && Number(p.fit.width) > 0 && Number(p.fit.height) > 0) {
+      if (usable(p.fit)) {
         var found = fromRect({
           page_index: state.page,
           x: p.fit.x,
@@ -159,10 +200,14 @@
         changed();
         return;
       }
-      state.short = sideways() ? Math.min(p.w / 1.5, p.h) : Math.min(p.w, p.h / 1.5);
-      state.cx = p.w / 2;
-      state.cy = p.h / 2;
-      changed();
+      if (p.fit_src && !p.asked) {
+        // Its answer fits the frame (a few milliseconds of rendering).
+        if (!p.asking) {
+          askFit(state.page);
+        }
+        return;
+      }
+      wholePage();
     }
 
     function actualSize() {
@@ -427,6 +472,10 @@
           state.page = index;
           if (hint) {
             hint.hidden = image(index).complete;
+          }
+          // The whole page at once; the label's place when it is known.
+          if (!usable(pages[index].fit)) {
+            wholePage();
           }
           fit();
         }

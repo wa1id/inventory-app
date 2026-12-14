@@ -6,9 +6,10 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use thuis_api::console::CSP;
-use thuis_render::{FakePage, FakeRenderer, Size};
+use thuis_render::{FakePage, FakeRenderer, Rect, Size};
 use thuis_testkit::TestResponse;
 use thuis_testkit::areas::console::{Csrf, ORIGIN};
+use thuis_testkit::areas::platform::samples;
 use uuid::Uuid;
 
 use crate::common::*;
@@ -437,7 +438,7 @@ async fn every_post_needs_the_csrf_token() {
 }
 
 fn samples_pdf(marker: &str) -> Vec<u8> {
-    thuis_testkit::areas::platform::samples::pdf(marker)
+    samples::pdf(marker)
 }
 
 #[tokio::test]
@@ -1219,4 +1220,165 @@ async fn hostile_names_are_shown_as_text() {
         "{page}"
     );
     assert!(page.contains("&quot;&gt;&lt;b&gt;order&lt;/b&gt;"));
+}
+
+/// Fit on a page the import did not look at (here the sixth) asks the
+/// console where the label is: every page in the editor's list says where
+/// (`fit_src`), and the answer is the frame as numbers.
+#[tokio::test]
+async fn fit_asks_where_the_label_is_on_later_pages() {
+    let a4 = Size::new(595.0, 842.0);
+    let mut pages: Vec<FakePage> = (1..=5)
+        .map(|n| FakePage::new(a4, format!("Page {n}")))
+        .collect();
+    pages.push(FakePage::new(a4, "Page 6").with_outline(Rect::new(297.0, 421.0, 288.0, 432.0)));
+    let c = Console::with(household_with(FakeRenderer::new().with_pdf_pages(pages)).await).await;
+    let id = c.upload_label(TWO_PAGES_PDF, "six-pages.pdf").await;
+    let label = c.case(id).await["label"].clone();
+    assert!(label["pages"][5]["suggested"].is_null(), "{label}");
+    let label_id = label["id"].as_str().unwrap();
+    let editor = c.get(&format!("{BASE}/{id}/label")).await;
+    assert_page(&editor, "six pages");
+    let fit = format!("{BASE}/labels/{label_id}/pages/5/fit");
+    assert!(editor.text().contains(&fit), "{}", editor.text());
+    let r = c.get(&fit).await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+    assert_eq!(r.header("content-type"), Some("application/json"));
+    assert_eq!(
+        r.value(),
+        json!({ "x": 297.0, "y": 421.0, "width": 288.0, "height": 432.0, "rotation": 0 })
+    );
+    let r = c
+        .get(&format!("{BASE}/labels/{label_id}/pages/9/fit"))
+        .await;
+    assert!(r.status.is_client_error(), "{}", r.text());
+}
+
+/// "Remember for Zalando" goes by whose position placed the label: one of
+/// another shop (bol) leaves Zalando without a position, so the switch is
+/// on and Next saves it even when the frame did not move; once Zalando has
+/// one, bol's frame leaves it alone unless asked; Zalando's own frame is
+/// already saved.
+#[tokio::test]
+async fn remember_goes_by_whose_position_placed_the_label() {
+    let c = Console::new().await;
+    let app = &c.h.app;
+    let token = c.h.admin_token.as_str();
+    let id = c.upload_label(LABEL_PDF, "label.pdf").await;
+    let first = c.case(id).await["label"].clone();
+    let bol = app
+        .send(
+            Method::POST,
+            &api("/templates"),
+            Some(token),
+            Some(&json!({ "label_id": first["id"], "shop_name": "bol" })),
+        )
+        .await;
+    assert_eq!(bol.status, StatusCode::CREATED, "{}", bol.text());
+    let bol = bol.value()["id"].as_str().unwrap().parse::<Uuid>().unwrap();
+    let add_label = |marker: &'static str| async move {
+        let r = upload(
+            app,
+            &api(&format!("/cases/{id}/labels")),
+            Some(token),
+            &samples::pdf(marker),
+            Some("label.pdf"),
+        )
+        .await;
+        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
+        r.value()
+    };
+    let zalando_positions = || async {
+        app.get_as(&api("/templates?scope=all"), token)
+            .await
+            .value()["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|t| t["shop"]["name"] == "Zalando")
+            .map(|t| t["id"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let path = format!("{BASE}/{id}/label");
+    let next = |label: &Value, remember: bool| {
+        let crop = &label["crop"];
+        let mut fields = vec![
+            ("version", label["version"].to_string()),
+            ("page_index", crop["page_index"].to_string()),
+            ("x", crop["rect"]["x"].to_string()),
+            ("y", crop["rect"]["y"].to_string()),
+            ("width", crop["rect"]["width"].to_string()),
+            ("height", crop["rect"]["height"].to_string()),
+            ("rotation", crop["rotation"].to_string()),
+        ];
+        if remember {
+            fields.push(("remember", "1".to_owned()));
+        }
+        fields
+    };
+    let post = |fields: Vec<(&'static str, String)>| {
+        let path = path.clone();
+        let c = &c;
+        async move {
+            let fields: Vec<(&str, &str)> = fields.iter().map(|(n, v)| (*n, v.as_str())).collect();
+            c.post(&path, &fields).await
+        }
+    };
+
+    // bol's position placed the new label of this Zalando return.
+    let label = add_label("second").await;
+    assert_eq!(label["crop"]["source"], "template");
+    assert_eq!(label["template_id"], bol.to_string());
+    assert_eq!(label["shop_has_position"], false);
+    assert_eq!(label["at_shop_position"], false);
+    let editor = c.get(&path).await.text();
+    assert!(
+        editor.contains("Remember this position for Zalando"),
+        "{editor}"
+    );
+    assert!(editor.contains("checked"), "{editor}");
+    // Next without moving the frame: Zalando gets its position.
+    let r = post(next(&label, true)).await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
+    let saved = zalando_positions().await;
+    assert_eq!(saved.len(), 1);
+    let now = c.case(id).await["label"].clone();
+    assert_eq!(now["version"], label["version"]);
+    assert_eq!(now["shop_has_position"], true);
+
+    // Zalando has a position; bol's frame (used last) places the next
+    // label: the switch offers to replace Zalando's, off.
+    sqlx::query(
+        "UPDATE returns.templates SET last_used_at = now() + interval '1 day' WHERE id = $1",
+    )
+    .bind(bol)
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+    let label = add_label("third").await;
+    assert_eq!(label["template_id"], bol.to_string());
+    assert_eq!(label["shop_has_position"], true);
+    assert_eq!(label["at_shop_position"], false);
+    let editor = c.get(&path).await.text();
+    assert!(
+        editor.contains("Replace the saved position for Zalando"),
+        "{editor}"
+    );
+    assert!(!editor.contains("checked"), "{editor}");
+
+    // Zalando's own position places the next one: on, and Next without
+    // moving the frame keeps the position as it is.
+    sqlx::query("UPDATE returns.templates SET deleted_at = now() WHERE id = $1")
+        .bind(bol)
+        .execute(app.db.superuser())
+        .await
+        .unwrap();
+    let label = add_label("fourth").await;
+    assert_eq!(label["template_id"].as_str(), Some(saved[0].as_str()));
+    assert_eq!(label["at_shop_position"], true);
+    let editor = c.get(&path).await.text();
+    assert!(editor.contains("checked"), "{editor}");
+    let r = post(next(&label, true)).await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-saved"));
+    assert_eq!(zalando_positions().await, saved);
 }

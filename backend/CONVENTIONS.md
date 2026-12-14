@@ -691,7 +691,7 @@ area's code.
 | **recognize** (module): a photo of an item in, a suggested name, category and tags out, through the Anthropic Messages API (the port of the Vercel function in `server/`); no tables, no jobs, no tab (`shows_in_apps` false) | none: `modules/recognize/` | `modules/recognize/src/routes.rs`: `/recognize` (POST), `/recognize/status` | none | `modules/recognize/tests/common/` (a local Messages API on an ephemeral port) | `recognize` |
 | **ops**: Dockerfiles, thuis-backup image (pg_dump 18, off-site to R2, weekly restore test running `thuis verify`), TrueNAS compose, CI | `deploy/` (`docker/`, `backup/`, `truenas/`, `postgres/`, `ci/`, `local/`, `README.md`), `scripts/ci.sh`, `scripts/db-bootstrap.sh`, `bins/thuis/src/healthcheck.rs` | none | none | none | none |
 | **render** (a crate, not a kernel area): return labels (PDF, PNG, JPEG) to the printer's 812 x 1218 one-bit dots; inspection (pages, sizes, text), page previews, crop suggestions, shop/order/tracking guesses, template signatures; pdfium in a sandboxed child process per operation | `crates/render/` (package `thuis-render`, depends on no Thuis crate; contract `docs/contracts/render.md`), the hidden `thuis render-worker` subcommand in `bins/thuis/src/main.rs`, `scripts/fetch-pdfium.sh`, the `pdfium` stage of `deploy/docker/Dockerfile` | none (returns serves it) | none | `FakeRenderer` (feature `testing`); PDF fixtures in `crates/render/tests/support/` | none |
-| **returns** (module `thuis-returns`): return parcels from label to refund: cases and their state machine, label import (PDF/PNG/JPEG into core files, crop, templates), printing through the kernel, drop-off receipts, refunds, shops, the money-waiting summary, 09:00 reminders | none (module crate `modules/returns/`, contract `docs/contracts/returns.md`) | `modules/returns/src/*.rs`: `/returns` (32 operations) | 4000-4999 (`modules/returns/migrations/`) | `modules/returns/tests/api/common.rs` (the `Household`) | `returns` |
+| **returns** (module `thuis-returns`): return parcels from label to refund: cases and their state machine, label import (PDF/PNG/JPEG into core files, crop, templates), printing through the kernel, drop-off receipts, refunds, shops, the money-waiting summary, 09:00 reminders | none (module crate `modules/returns/`, contract `docs/contracts/returns.md`) | `modules/returns/src/*.rs`: `/returns` (33 operations) | 4000-4999 (`modules/returns/migrations/`) | `modules/returns/tests/api/common.rs` (the `Household`) | `returns` |
 
 Shared files and how to touch them:
 
@@ -1230,6 +1230,11 @@ How to use the platform from another area or a module:
     the request. The same key and request from the same person returns
     the same job (`Idempotent-Replayed: true`); the same key with another
     request is a 422; another person's key is unrelated.
+  * Refusals the apps word themselves carry a reason (§ errors):
+    `printing.no_printer` (409, no printer set up yet; a return's print
+    passes it on), `printing.key_reused` (422 another request under the
+    key, 409 a job the person can no longer see),
+    `printing.not_cancellable` (409, `params.status` the job's).
   * Raw ZPL (`source.type = "zpl"`) is admin-only: it can change printer
     settings for good. People send `test` or `image` (PNG/JPEG ≤ 10 MB,
     fitted to 812×1218 keeping its aspect, exact when already that size,
@@ -1504,7 +1509,10 @@ How to use the platform from another area or a module:
     declared type that does not match). `Content-Type` may be one of the
     four, `application/octet-stream` or absent; anything else (HEIC) is
     415 before reading. 413 over 5 MiB (by `Content-Length`, and while
-    reading), 422 empty or a `name_hint` over 80 characters.
+    reading), 422 empty, cut off, or a `name_hint` over 80 characters.
+    Each has a reason (`recognize.photo_type`, `photo_too_large` with
+    `max_bytes`, `photo_empty`, `photo_cut_off`, `hint_too_long` with
+    `field` and `max`), as busy, too many and not set up do.
   * The prompts (`src/prompt.rs`) are today's word for word; change them
     in one place and keep the unit tests' spot checks. The request uses
     `anthropic-version: 2026-10-21`, `output_config.effort: low` and a
@@ -1573,10 +1581,16 @@ How to use the platform from another area or a module:
     (`all_pages` wants `Page<T>`).
   * Labels: the upload is sniffed (PDF, PNG, JPEG; 20 MB; checked from
     `Content-Length` and again while reading) and stored as a core file;
-    the frame comes from a matching template, else the renderer's
-    suggestion on the page that looks most like a label (kept per page
-    for Fit), else `Crop::fit`; the 812×1218 render is stored as a
-    second file. Previews of a page go through the renderer, the label
+    the frame comes from a matching template (then nothing else is
+    asked of the renderer), else the renderer's suggestion on the page
+    that looks most like a label among the first four (label-sized page,
+    drawn outline, tracking number, content found, less text, earlier
+    page: `labels::label_likeness`), else `Crop::fit`. A page the
+    renderer cannot answer for is skipped (a timeout stops the asking;
+    busy fails the import). What was found is kept per page for Fit;
+    `GET /labels/{id}/pages/{i}/suggestion` works out any other page on
+    demand without storing it (storing would bump the version the frame's
+    `If-Match` carries). The 812×1218 render is stored as a second file. Previews of a page go through the renderer, the label
     preview is the stored render: the bytes that print. The renderer is
     only ever `Arc<dyn Renderer>` (`ReturnsModule::new`); tests use
     `FakeRenderer` (feature `testing`), production `PdfiumRenderer` from

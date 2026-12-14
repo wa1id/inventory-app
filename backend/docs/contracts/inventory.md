@@ -1058,6 +1058,15 @@ word.
 | API 5xx, 401/403 (bad key), other 4xx, network error | 503 `unavailable` "Photo recognition isn't working right now." (status and request id logged), reason `recognize.not_working` |
 | timeout | 503 `unavailable` "Photo recognition took too long. Try again.", reason `recognize.timeout` |
 | person over the limit | 429 `too_many_requests`, reason `recognize.too_many` |
+| photo over 5 MiB (declared or while reading) | 413 `payload_too_large` "The photo is larger than 5 MB.", reason `recognize.photo_too_large`, params `max_bytes` |
+| not JPEG, PNG, WebP or GIF (declared or sniffed; HEIC) | 415 `unsupported_media_type` "Send the photo as JPEG, PNG, WebP or GIF.", reason `recognize.photo_type` |
+| empty body | 422 `invalid` "The photo is empty.", reason `recognize.photo_empty` |
+| body cut off on the way | 422 `invalid` "The photo did not arrive completely. Try again.", reason `recognize.photo_cut_off` |
+| `name_hint` over 80 characters | 422 `invalid` "The name can be at most 80 characters.", reason `recognize.hint_too_long`, params `field` (`name_hint`), `max` (`80`) |
+
+Every refusal of this endpoint carries a `reason` (contracts README,
+"Reasons on problems"), except the kernel's 401 and 403, which the app
+tells apart by `code`.
 
 At most one retry, only for 529/5xx, after 1 s, only if time remains.
 The API's error message is never passed on or logged (it could echo the

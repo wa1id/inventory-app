@@ -116,10 +116,13 @@ inside `rect`; turn it clockwise by `rotation`; scale it to 812 x 1218 dots.
 `scale_percent = 288 / short_side * 100`. **100 % = actual size**: a frame
 of 288 x 432 pt (or 432 x 288 when sideways), i.e. 4 x 6 in of the source.
 Below 100 % the label is printed smaller than the source. Buttons in the
-app: "Fit" (`Crop::fit`: the largest frame of the current rotation inside
-the page, centred), "Actual size" (`Crop::actual_size`: 100 %, centred on a
-point), "Rotate" (`Crop::rotated_clockwise`: +90 degrees about the frame's
-centre, scale kept).
+app: "Fit" (the label found on the page: `suggest_crop` of that page, which
+returns stores per page and answers at `GET
+/labels/{id}/pages/{i}/suggestion`; on a blank page `Crop::fit`, the largest
+upright-for-the-page frame inside it, centred), "Actual size"
+(`Crop::actual_size`: 100 %, centred on a point), "Rotate"
+(`Crop::rotated_clockwise`: +90 degrees about the frame's centre, scale
+kept).
 
 ### Label point to page point
 
@@ -210,7 +213,8 @@ prints one page's frame. Up to `MAX_PAGES` (20) pages.
    at most 1600 px a side, so thin cut lines survive), in this order, the
    first that succeeds:
    * `WholePage` when the page itself is label-sized (short side at most
-     320 pt: 4 x 6 in, 100 x 150 mm, A6 label PDFs).
+     320 pt, `LABEL_PAGE_MAX_SHORT_PT`, `Size::is_label_sized`: 4 x 6 in,
+     100 x 150 mm, A6 label PDFs).
    * `LabelOutline`: a drawn rectangle (solid or dashed cut line, lines at
      most 4 pt thick with white on both sides, so text and barcodes never
      count) whose aspect is within 10 % of 2:3 or 3:2 and whose short side
@@ -472,6 +476,7 @@ same coordinates).
 | `IMAGE_POINTS_PER_PIXEL` | 72 / 203 |
 | `SMALL_SCALE_WARNING_PERCENT` | 90 |
 | `MIN_FRAME_SHORT_SIDE_PT` / `MAX_FRAME_SHORT_SIDE_PT` | 36 / 2880 |
+| `LABEL_PAGE_MAX_SHORT_PT` | 320 (a page this small is a label itself: `Size::is_label_sized`) |
 | `ASPECT_TOLERANCE` | 1 % (or 0.5 pt) |
 | `THRESHOLD` | 128 |
 | `BLANK_MAX_BLACK_DOTS` | 100 |
@@ -506,9 +511,13 @@ sniffed. Images have one page of their real pixel size. Every page shows
 a checkerboard of 36 pt squares (black where `floor(x/36) + floor(y/36)`
 is odd, white outside the page; `FakeRenderer::ink(page, x, y)`), sampled
 through the shared geometry, so tests can check rotations and scales to
-the dot. `suggest_crop` is always `WholePage`. `FakeRenderer::failing(err)`
-fails every call with `err`; `label_renders()` counts successful renders
-(to test caching). Use it from other crates with
+the dot. `suggest_crop` is `WholePage` unless the page was configured
+otherwise: `FakePage::with_outline(rect)` (`LabelOutline`),
+`.with_content(rect)` (`ContentBounds`), `.with_suggest_error(err)` (that
+page's suggestion fails, everything else about it works).
+`FakeRenderer::failing(err)` fails every call with `err`;
+`label_renders()` counts successful renders (to test caching),
+`suggest_calls()` the suggestions asked for. Use it from other crates with
 `thuis-render = { workspace = true, features = ["testing"] }` in
 `[dev-dependencies]`.
 

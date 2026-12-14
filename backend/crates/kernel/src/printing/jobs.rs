@@ -393,7 +393,8 @@ pub async fn submit(
             Some(earlier) => replay(earlier, &fingerprint),
             None => Err(Error::conflict(
                 "this Idempotency-Key was already used for a print you can no longer see",
-            )),
+            )
+            .reason("printing.key_reused")),
         };
     };
     let job = row.into_job()?;
@@ -458,7 +459,9 @@ pub async fn cancel(db: &ScopedDb, actor: &Actor, id: Uuid) -> Result<PrintJob> 
             JobStatus::Expired => "this label was not printed in time and will not print",
             JobStatus::Cancelled => "this label was already cancelled",
             _ => "this label already went to the printer",
-        }));
+        })
+        .reason("printing.not_cancellable")
+        .param("status", job.status.as_str()));
     };
     let job = row.into_job()?;
     record::audit(
@@ -707,7 +710,9 @@ async fn choose_printer(tx: &mut ScopedTx, wanted: Option<Uuid>) -> Result<Uuid>
     match (found, wanted) {
         (Some(id), _) => Ok(id),
         (None, Some(_)) => Err(Error::not_found("printer")),
-        (None, None) => Err(Error::conflict("no printer has been set up yet")),
+        (None, None) => {
+            Err(Error::conflict("no printer has been set up yet").reason("printing.no_printer"))
+        }
     }
 }
 
@@ -750,7 +755,8 @@ fn replay(earlier: JobRow, fingerprint: &[u8; 32]) -> Result<Submitted> {
     if earlier.request_sha256 != fingerprint {
         return Err(Error::invalid(
             "this Idempotency-Key was already used for a different print; send a new key",
-        ));
+        )
+        .reason("printing.key_reused"));
     }
     Ok(Submitted {
         job: earlier.into_job()?,

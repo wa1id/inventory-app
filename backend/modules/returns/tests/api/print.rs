@@ -487,6 +487,8 @@ async fn without_a_printer_the_print_fails_and_can_be_retried() {
     let response = print(app, &h.editor_token, id, Some("p-1"), json!({})).await;
     assert_eq!(response.status, StatusCode::CONFLICT, "{}", response.text());
     assert_ne!(response.value()["type"], "/problems/recently-printed");
+    // The printing area's reason comes through, for the app's own words.
+    assert_eq!(response.value()["reason"], "printing.no_printer");
     // A failed print never asks "print again?".
     let second = print(app, &h.editor_token, id, Some("p-2"), json!({})).await;
     assert_ne!(second.value()["type"], "/problems/recently-printed");

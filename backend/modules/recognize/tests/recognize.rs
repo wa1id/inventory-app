@@ -201,8 +201,13 @@ async fn a_name_hint_steers_the_question_and_wins() {
         &response,
         422,
         "invalid",
-        "name_hint: at most 80 characters.",
+        "The name can be at most 80 characters.",
     );
+    // The reason the app shows in its own words, with the field and limit.
+    let refused = response.value();
+    assert_eq!(refused["reason"], "recognize.hint_too_long");
+    assert_eq!(refused["params"]["field"], "name_hint");
+    assert_eq!(refused["params"]["max"], "80");
     assert_eq!(api.calls(), 3);
 }
 
@@ -413,6 +418,9 @@ async fn bad_photos_are_refused_before_any_call() {
         "payload_too_large",
         "The photo is larger than 5 MB.",
     );
+    // Every refusal carries the reason the app translates.
+    assert_eq!(response.value()["reason"], "recognize.photo_too_large");
+    assert_eq!(response.value()["params"]["max_bytes"], "5242880");
 
     // Larger than 5 MiB, streamed without a length.
     let chunks: Vec<Result<Vec<u8>, std::io::Error>> =
@@ -433,6 +441,7 @@ async fn bad_photos_are_refused_before_any_call() {
         "payload_too_large",
         "The photo is larger than 5 MB.",
     );
+    assert_eq!(response.value()["reason"], "recognize.photo_too_large");
 
     // Exactly 5 MiB is fine.
     big.truncate(5 * 1024 * 1024);
@@ -447,6 +456,33 @@ async fn bad_photos_are_refused_before_any_call() {
     // Empty.
     let response = recognize(&app, kid, "", Some("image/jpeg"), Vec::new()).await;
     assert_problem(&response, 422, "invalid", "The photo is empty.");
+    assert_eq!(response.value()["reason"], "recognize.photo_empty");
+
+    // Cut off on the way.
+    let broken: Vec<Result<Vec<u8>, std::io::Error>> = vec![
+        Ok(jpeg()),
+        Err(std::io::Error::new(
+            std::io::ErrorKind::ConnectionReset,
+            "gone",
+        )),
+    ];
+    let request = http::Request::builder()
+        .method("POST")
+        .uri("/api/v1/recognize")
+        .header("authorization", format!("Bearer {}", people.kid))
+        .header("content-type", "image/jpeg")
+        .body(axum::body::Body::from_stream(futures_util::stream::iter(
+            broken,
+        )))
+        .unwrap();
+    let response = app.request(request).await;
+    assert_problem(
+        &response,
+        422,
+        "invalid",
+        "The photo did not arrive completely. Try again.",
+    );
+    assert_eq!(response.value()["reason"], "recognize.photo_cut_off");
 
     // HEIC (the iPhone's own format), PDF, text: declared or sniffed.
     let wrong = "Send the photo as JPEG, PNG, WebP or GIF.";
@@ -461,6 +497,7 @@ async fn bad_photos_are_refused_before_any_call() {
     ] {
         let response = recognize(&app, kid, "", content_type, bytes).await;
         assert_problem(&response, 415, "unsupported_media_type", wrong);
+        assert_eq!(response.value()["reason"], "recognize.photo_type");
     }
     assert_eq!(api.calls(), 1);
 }

@@ -245,6 +245,7 @@ async fn the_same_key_from_the_same_person_is_the_same_job() {
     )
     .await;
     assert_code(&different, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert_eq!(different.value()["reason"], "printing.key_reused");
 
     // The same key from someone else is their own, new job (and reveals
     // nothing about Alice's).
@@ -790,6 +791,9 @@ async fn cancelled_jobs_never_print() {
     )
     .await;
     assert_code(&twice, StatusCode::CONFLICT, "conflict");
+    // The apps say why in their own words.
+    assert_eq!(twice.value()["reason"], "printing.not_cancellable");
+    assert_eq!(twice.value()["params"]["status"], "cancelled");
 
     // Once the agent has it, it cannot be called back.
     let sent = job_id(&create(app, &h.alice_token, Some("c2"), &test_label(h.home)).await);
@@ -805,6 +809,8 @@ async fn cancelled_jobs_never_print() {
     )
     .await;
     assert_code(&late, StatusCode::CONFLICT, "conflict");
+    assert_eq!(late.value()["reason"], "printing.not_cancellable");
+    assert_eq!(late.value()["params"]["status"], "sent");
 
     // A failed print keeps the agent's reason, for the console.
     let failed = post(
@@ -835,6 +841,7 @@ async fn the_status_says_why_a_label_would_not_print() {
     assert!(none["printer"].is_null());
     let no_printer = create(&app, &token, Some("x"), &test_label(admin.personal_space)).await;
     assert_code(&no_printer, StatusCode::CONFLICT, "conflict");
+    assert_eq!(no_printer.value()["reason"], "printing.no_printer");
 
     let agent = app.db.agent_session(admin.id, &[printing::AGENT]).await;
     let printer = app

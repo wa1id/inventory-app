@@ -98,7 +98,13 @@ other module changes. No other builder edits `crates/kernel` or
   digits). The apps show their own nl/en sentence for a reason they
   know and fall back to `detail` for one they don't. `code` and the
   status are unchanged, so older apps keep working. The returns, recognize
-  and inventory reasons are listed in their contracts.
+  and inventory reasons are listed in their contracts. The printing
+  area's (kernel) reasons, which a return's print passes through too:
+  `printing.no_printer` (409, no printer was ever set up),
+  `printing.key_reused` (422: the same `Idempotency-Key` for a different
+  print; 409: for a print the person can no longer see) and
+  `printing.not_cancellable` (409 on cancel, `params.status` the job's:
+  `sent`, `printed`, `failed`, `expired` or `cancelled`).
 * **Who may see a file.** `core.files.owner_kind` (migration 1401) names
   the entity kind a file belongs to (`"returns.case"`, `"inventory.item"`,
   or NULL for a plain upload); it is set once and never changes. The

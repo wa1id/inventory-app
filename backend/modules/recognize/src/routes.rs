@@ -17,7 +17,7 @@ use utoipa::ToSchema;
 
 use crate::anthropic::{Answer, CallError, Reply, Unrecognized};
 use crate::image::{self, Declared, MAX_IMAGE_BYTES, MediaType};
-use crate::prompt::{self, HintError, Language};
+use crate::prompt::{self, HintError, Language, MAX_HINT_CHARS};
 use crate::{Provider, REQUIRED_PERMISSION, Service};
 
 /// The reasons the app translates (the problem's `reason`).
@@ -27,6 +27,11 @@ mod reasons {
     pub const NOT_WORKING: &str = "recognize.not_working";
     pub const TOO_SLOW: &str = "recognize.timeout";
     pub const TOO_MANY: &str = "recognize.too_many";
+    pub const PHOTO_TOO_LARGE: &str = "recognize.photo_too_large";
+    pub const PHOTO_TYPE: &str = "recognize.photo_type";
+    pub const PHOTO_EMPTY: &str = "recognize.photo_empty";
+    pub const PHOTO_CUT_OFF: &str = "recognize.photo_cut_off";
+    pub const HINT_TOO_LONG: &str = "recognize.hint_too_long";
 }
 
 /// Words people see (the app shows `detail` for a reason it doesn't know).
@@ -42,7 +47,7 @@ mod words {
     pub const WRONG_TYPE: &str = "Send the photo as JPEG, PNG, WebP or GIF.";
     pub const EMPTY: &str = "The photo is empty.";
     pub const CUT_OFF: &str = "The photo did not arrive completely. Try again.";
-    pub const HINT_TOO_LONG: &str = "name_hint: at most 80 characters.";
+    pub const HINT_TOO_LONG: &str = "The name can be at most 80 characters.";
 }
 
 /// Seconds to wait when the server itself is too busy to send the call.
@@ -185,21 +190,24 @@ pub(crate) async fn create_suggestion(
     };
     let content_type = headers.get(CONTENT_TYPE).and_then(|v| v.to_str().ok());
     if image::declared(content_type) == Declared::Refused {
-        return Err(Error::UnsupportedMediaType(words::WRONG_TYPE.into()).into());
+        return Err(wrong_type().into());
     }
     let declared_length = headers
         .get(CONTENT_LENGTH)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.trim().parse::<u64>().ok());
     if declared_length.is_some_and(|n| n > MAX_IMAGE_BYTES as u64) {
-        return Err(Error::PayloadTooLarge(words::TOO_LARGE.into()).into());
+        return Err(too_large().into());
     }
-    let hint = prompt::clean_hint(query.name_hint.as_deref())
-        .map_err(|HintError::TooLong| Error::invalid(words::HINT_TOO_LONG))?;
+    let hint = prompt::clean_hint(query.name_hint.as_deref()).map_err(|HintError::TooLong| {
+        Error::invalid(words::HINT_TOO_LONG)
+            .reason(reasons::HINT_TOO_LONG)
+            .param("field", "name_hint")
+            .param("max", MAX_HINT_CHARS)
+    })?;
 
     let photo = read_photo(body, declared_length).await?;
-    let media_type = MediaType::sniff(&photo)
-        .ok_or_else(|| Error::UnsupportedMediaType(words::WRONG_TYPE.into()))?;
+    let media_type = MediaType::sniff(&photo).ok_or_else(wrong_type)?;
 
     // Only a photo that will be sent counts against the allowance.
     let person = actor.user_id();
@@ -328,6 +336,18 @@ fn log_failure(err: &CallError, latency_ms: u64, model: &str, image_bytes: usize
     );
 }
 
+/// 415: not one of the four photo types.
+fn wrong_type() -> Error {
+    Error::UnsupportedMediaType(words::WRONG_TYPE.into()).reason(reasons::PHOTO_TYPE)
+}
+
+/// 413: over [`MAX_IMAGE_BYTES`].
+fn too_large() -> Error {
+    Error::PayloadTooLarge(words::TOO_LARGE.into())
+        .reason(reasons::PHOTO_TOO_LARGE)
+        .param("max_bytes", MAX_IMAGE_BYTES)
+}
+
 /// Reads the photo, at most [`MAX_IMAGE_BYTES`].
 async fn read_photo(body: Body, declared_length: Option<u64>) -> Result<Vec<u8>, Error> {
     let capacity = declared_length
@@ -337,14 +357,15 @@ async fn read_photo(body: Body, declared_length: Option<u64>) -> Result<Vec<u8>,
     let mut photo = Vec::with_capacity(capacity);
     let mut stream = body.into_data_stream();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|_| Error::invalid(words::CUT_OFF))?;
+        let chunk =
+            chunk.map_err(|_| Error::invalid(words::CUT_OFF).reason(reasons::PHOTO_CUT_OFF))?;
         if photo.len() + chunk.len() > MAX_IMAGE_BYTES {
-            return Err(Error::PayloadTooLarge(words::TOO_LARGE.into()));
+            return Err(too_large());
         }
         photo.extend_from_slice(&chunk);
     }
     if photo.is_empty() {
-        return Err(Error::invalid(words::EMPTY));
+        return Err(Error::invalid(words::EMPTY).reason(reasons::PHOTO_EMPTY));
     }
     Ok(photo)
 }

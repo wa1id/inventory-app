@@ -332,6 +332,7 @@ async fn the_openapi_document_names_every_operation() {
         "returns_label_get",
         "returns_label_crop_set",
         "returns_label_page_preview",
+        "returns_label_page_suggestion",
         "returns_label_preview",
         "returns_template_list",
         "returns_template_create",

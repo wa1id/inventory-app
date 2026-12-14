@@ -408,12 +408,20 @@ async fn a_saved_template_frames_the_next_label_of_that_layout() {
     assert_eq!(template["rect"]["width"], 200.0);
     assert_eq!(template["use_count"], 0);
 
+    assert_eq!(h.renderer.suggest_calls(), 1);
     let next = imported(app, &h.owner_token, h.home, "second").await;
     let crop = &next["label"]["crop"];
     assert_eq!(crop["source"], "template");
     assert_eq!(crop["rect"]["width"], 200.0);
     assert_eq!(next["label"]["template_id"], template["id"]);
     assert_eq!(next["case"]["shop"]["name"], "Zalando");
+    // The shop's own position placed it.
+    assert_eq!(next["label"]["at_shop_position"], true);
+    assert_eq!(first["label"]["at_shop_position"], false);
+    // A saved position decides the frame: nothing was asked of the
+    // renderer about where the label is (Fit asks when it is pressed).
+    assert_eq!(h.renderer.suggest_calls(), 1);
+    assert!(next["label"]["pages"][0]["suggested"].is_null());
     let list = app
         .get_as(&api("/templates"), &h.viewer_token)
         .await
@@ -637,4 +645,184 @@ async fn saving_a_shop_position_replaces_the_older_one() {
     assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
     assert_eq!(refused.value()["reason"], "returns.template_needs_shop");
     assert_eq!(refused.value()["params"]["field"], "shop_name");
+}
+
+/// GET `/labels/{id}/pages/{i}/suggestion` as `token`.
+async fn suggestion(
+    h: &Household,
+    token: &str,
+    label: Uuid,
+    page: u32,
+) -> thuis_testkit::TestResponse {
+    h.app
+        .get_as(
+            &api(&format!("/labels/{label}/pages/{page}/suggestion")),
+            token,
+        )
+        .await
+}
+
+/// Fit has an answer on every page: the import looks at the first four
+/// pages only, and a label stored before suggestions were kept has none;
+/// the server then works it out when asked, without changing the label.
+#[tokio::test]
+async fn fit_finds_the_label_on_any_page() {
+    let outline = thuis_render::Rect::new(297.0, 421.0, 288.0, 432.0);
+    let mut pages: Vec<FakePage> = (0..5)
+        .map(|i| FakePage::new(FakeRenderer::A4, format!("Page {i}")))
+        .collect();
+    pages.push(FakePage::new(FakeRenderer::A4, "Page 5").with_outline(outline));
+    let h = household_with(FakeRenderer::new().with_pdf_pages(pages)).await;
+    let detail = imported(&h.app, &h.editor_token, h.home, "six-pages").await;
+    let label = &detail["label"];
+    let id = label_id(&detail);
+    assert!(label["pages"][3]["suggested"].is_object(), "{label}");
+    assert!(label["pages"][5]["suggested"].is_null(), "{label}");
+    assert_eq!(h.renderer.suggest_calls(), 4);
+
+    // Page 6: worked out now, for anyone who may see the label.
+    let found = suggestion(&h, &h.viewer_token, id, 5).await;
+    assert_eq!(found.status, StatusCode::OK, "{}", found.text());
+    assert_eq!(
+        found.header("cache-control"),
+        Some("private, max-age=86400")
+    );
+    let found = found.value();
+    assert_eq!(found["reason"], "label_outline");
+    assert_eq!(found["rect"]["x"], 297.0);
+    assert_eq!(found["rect"]["width"], 288.0);
+    assert_eq!(found["rotation"], 0);
+    assert_eq!(h.renderer.suggest_calls(), 5);
+
+    // A page the import looked at answers from what it kept.
+    let first = suggestion(&h, &h.viewer_token, id, 0).await.value();
+    assert_eq!(first, label["pages"][0]["suggested"]);
+    assert_eq!(h.renderer.suggest_calls(), 5);
+
+    // A label from before suggestions were kept.
+    sqlx::query(
+        "UPDATE returns.labels SET pages = ( \
+             SELECT jsonb_agg(p - 'suggested' ORDER BY i) \
+             FROM jsonb_array_elements(pages) WITH ORDINALITY AS e(p, i)) \
+         WHERE id = $1",
+    )
+    .bind(id)
+    .execute(h.app.db.superuser())
+    .await
+    .unwrap();
+    let old = h
+        .app
+        .get_as(&api(&format!("/labels/{id}")), &h.viewer_token)
+        .await
+        .value();
+    assert!(old["pages"][0]["suggested"].is_null(), "{old}");
+    let worked_out = suggestion(&h, &h.viewer_token, id, 0).await.value();
+    assert_eq!(worked_out, first);
+    assert_eq!(h.renderer.suggest_calls(), 6);
+    // Asking changes nothing about the label (its version is the If-Match
+    // of the frame the person is placing).
+    let after = h
+        .app
+        .get_as(&api(&format!("/labels/{id}")), &h.viewer_token)
+        .await
+        .value();
+    assert_eq!(after["version"], old["version"]);
+    assert!(after["pages"][0]["suggested"].is_null());
+
+    let missing = suggestion(&h, &h.viewer_token, id, 6).await;
+    assert_problem(&missing, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert_eq!(missing.value()["reason"], "returns.no_such_page");
+    let plain = suggestion(&h, &h.plain_token, id, 0).await;
+    assert_problem(&plain, StatusCode::FORBIDDEN, "forbidden");
+}
+
+/// The page that holds the label wins over an instructions page in front
+/// of it when nothing is drawn around the label: a label that is only a
+/// picture (no text) after an A4 page of instructions, and a label-sized
+/// page (A6) after A4 instructions, whether or not the instructions quote
+/// the tracking number.
+#[tokio::test]
+async fn the_label_page_wins_without_a_drawn_outline() {
+    let instructions = "How to return your order\n1. Print the label on the next page.\n\
+                        2. Stick it on the parcel.\n3. Take it to a drop-off point.";
+    let wordy = thuis_render::Rect::new(30.0, 30.0, 500.0, 750.0);
+    let picture = thuis_render::Rect::new(40.0, 40.0, 288.0, 432.0);
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+        FakePage::new(FakeRenderer::A4, instructions).with_content(wordy),
+        FakePage::new(FakeRenderer::A4, "").with_content(picture),
+    ]))
+    .await;
+    let label = imported(&h.app, &h.editor_token, h.home, "picture").await["label"].clone();
+    assert_eq!(label["crop"]["page_index"], 1, "{label}");
+    assert_eq!(label["crop"]["suggestion_reason"], "content_bounds");
+    assert_eq!(label["crop"]["rect"]["x"], 40.0);
+
+    let quoted = format!("{instructions}\nYour tracking number: 3S ABCD 1234567 (PostNL)");
+    for first_page in [instructions.to_owned(), quoted] {
+        let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+            FakePage::new(FakeRenderer::A4, first_page.as_str()).with_content(wordy),
+            FakePage::new(Size::new(298.0, 420.0), LABEL_TEXT),
+        ]))
+        .await;
+        let label = imported(&h.app, &h.editor_token, h.home, "a6").await["label"].clone();
+        assert_eq!(label["crop"]["page_index"], 1, "{first_page}: {label}");
+        assert_eq!(label["crop"]["suggestion_reason"], "whole_page");
+    }
+}
+
+/// A page the renderer cannot say anything about (too heavy, damaged)
+/// does not stop the import: the label is on another page. Fit on such a
+/// page says why it can't.
+#[tokio::test]
+async fn a_page_that_cannot_be_looked_at_does_not_stop_the_import() {
+    let outline = thuis_render::Rect::new(20.0, 20.0, 288.0, 432.0);
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+        FakePage::new(FakeRenderer::A4, LABEL_TEXT).with_outline(outline),
+        FakePage::new(FakeRenderer::A4, "Our new collection")
+            .with_suggest_error(RenderError::Internal("the worker ran out of memory".into())),
+        FakePage::new(FakeRenderer::A4, "Terms")
+            .with_suggest_error(RenderError::PageTooLarge("a huge photo".into())),
+    ]))
+    .await;
+    let detail = imported(&h.app, &h.editor_token, h.home, "heavy").await;
+    let label = &detail["label"];
+    assert_eq!(label["crop"]["page_index"], 0, "{label}");
+    assert_eq!(label["crop"]["suggestion_reason"], "label_outline");
+    assert_eq!(label["pages"][1]["suggested"], serde_json::Value::Null);
+    assert_eq!(label["pages"][2]["suggested"], serde_json::Value::Null);
+    assert_eq!(h.renderer.suggest_calls(), 3);
+    let fit = suggestion(&h, &h.editor_token, label_id(&detail), 2).await;
+    assert_problem(&fit, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    assert_eq!(fit.value()["reason"], "returns.page_too_large");
+}
+
+/// A page that takes too long stops the asking (the person is waiting
+/// for the upload), and a busy renderer stops the import as the label
+/// render would.
+#[tokio::test]
+async fn a_slow_page_stops_the_asking_and_a_busy_renderer_the_import() {
+    let slow = RenderError::Timeout { seconds: 20 };
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+        FakePage::new(FakeRenderer::A4, LABEL_TEXT),
+        FakePage::new(FakeRenderer::A4, "Slow").with_suggest_error(slow),
+        FakePage::new(FakeRenderer::A4, "Not asked"),
+    ]))
+    .await;
+    let detail = imported(&h.app, &h.editor_token, h.home, "slow").await;
+    assert_eq!(detail["label"]["crop"]["page_index"], 0);
+    assert_eq!(h.renderer.suggest_calls(), 2);
+
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![
+        FakePage::new(FakeRenderer::A4, LABEL_TEXT),
+        FakePage::new(FakeRenderer::A4, "Busy").with_suggest_error(RenderError::Busy),
+    ]))
+    .await;
+    let refused = import(&h.app, &h.editor_token, h.home, &samples::pdf("busy"), None).await;
+    assert_problem(&refused, StatusCode::SERVICE_UNAVAILABLE, "unavailable");
+    assert_eq!(refused.value()["reason"], "returns.render_busy");
+    let list = h
+        .app
+        .get_as(&api("/cases?status=all"), &h.editor_token)
+        .await;
+    assert!(list.value()["items"].as_array().unwrap().is_empty());
 }

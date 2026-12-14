@@ -9,8 +9,12 @@
 //!   black where `floor(x / 36) + floor(y / 36)` is odd, white outside the
 //!   page. Previews and labels are sampled from it through the shared
 //!   geometry, so rotations and scales are testable to the dot.
-//! * `suggest_crop` is always the whole page ([`Crop::fit`]), sideways on a
-//!   landscape page.
+//! * `suggest_crop` is the whole page ([`Crop::fit`]), sideways on a
+//!   landscape page, unless the page was given an outline
+//!   ([`FakePage::with_outline`], `label_outline`), printed content
+//!   ([`FakePage::with_content`], `content_bounds`) or a failure
+//!   ([`FakePage::with_suggest_error`]); [`FakeRenderer::suggest_calls`]
+//!   counts the calls.
 
 use std::io::Cursor;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -43,6 +47,12 @@ pub struct FakePage {
     /// A drawn label outline on the page: [`Renderer::suggest_crop`]
     /// returns it (`label_outline`) instead of the whole page.
     pub outline: Option<crate::geometry::Rect>,
+    /// Where the page's printed content is (a 2:3 frame around it):
+    /// [`Renderer::suggest_crop`] returns it (`content_bounds`) when the
+    /// page has no outline.
+    pub content: Option<crate::geometry::Rect>,
+    /// [`Renderer::suggest_crop`] of this page fails with this error.
+    pub suggest_error: Option<RenderError>,
 }
 
 impl FakePage {
@@ -52,6 +62,8 @@ impl FakePage {
             size,
             text: text.into(),
             outline: None,
+            content: None,
+            suggest_error: None,
         }
     }
 
@@ -59,6 +71,21 @@ impl FakePage {
     #[must_use]
     pub fn with_outline(mut self, rect: crate::geometry::Rect) -> Self {
         self.outline = Some(rect);
+        self
+    }
+
+    /// The page with its printed content framed by `rect` (upright, 2:3).
+    #[must_use]
+    pub fn with_content(mut self, rect: crate::geometry::Rect) -> Self {
+        self.content = Some(rect);
+        self
+    }
+
+    /// Asking where the label is on this page fails with `error` (a page
+    /// too heavy to render, say); everything else about it works.
+    #[must_use]
+    pub fn with_suggest_error(mut self, error: RenderError) -> Self {
+        self.suggest_error = Some(error);
         self
     }
 }
@@ -69,6 +96,7 @@ pub struct FakeRenderer {
     pages: Vec<FakePage>,
     failure: Option<RenderError>,
     label_renders: AtomicUsize,
+    suggest_calls: AtomicUsize,
 }
 
 impl Default for FakeRenderer {
@@ -87,6 +115,7 @@ impl FakeRenderer {
             pages: vec![FakePage::new(Self::A4, "")],
             failure: None,
             label_renders: AtomicUsize::new(0),
+            suggest_calls: AtomicUsize::new(0),
         }
     }
 
@@ -108,6 +137,11 @@ impl FakeRenderer {
     /// How many times `render_label` succeeded.
     pub fn label_renders(&self) -> usize {
         self.label_renders.load(Ordering::Relaxed)
+    }
+
+    /// How many times `suggest_crop` was asked (failures included).
+    pub fn suggest_calls(&self) -> usize {
+        self.suggest_calls.load(Ordering::Relaxed)
     }
 
     /// Whether the fake page content is black at crop-space point `(x, y)`.
@@ -219,15 +253,27 @@ impl FakeRenderer {
         document: &Document,
         page_index: u32,
     ) -> Result<Option<Suggestion>, RenderError> {
+        self.suggest_calls.fetch_add(1, Ordering::Relaxed);
         let inspection = self.inspect_now(document)?;
         let page = inspection.page(page_index)?;
-        let outline = (document.media_type() == MediaType::Pdf)
-            .then(|| self.pages.get(page_index as usize).and_then(|p| p.outline))
+        let configured = (document.media_type() == MediaType::Pdf)
+            .then(|| self.pages.get(page_index as usize))
             .flatten();
-        if let Some(rect) = outline {
+        if let Some(error) = configured.and_then(|p| p.suggest_error.clone()) {
+            return Err(error);
+        }
+        let found = configured.and_then(|p| {
+            p.outline
+                .map(|rect| (rect, SuggestionReason::LabelOutline))
+                .or_else(|| {
+                    p.content
+                        .map(|rect| (rect, SuggestionReason::ContentBounds))
+                })
+        });
+        if let Some((rect, reason)) = found {
             return Ok(Some(Suggestion {
                 crop: Crop::new(page_index, rect, Rotation::Upright)?,
-                reason: SuggestionReason::LabelOutline,
+                reason,
             }));
         }
         let rotation = if page.size.is_landscape() {
@@ -335,6 +381,33 @@ mod tests {
         ));
         let suggestion = now(fake.suggest_crop(&pdf(), 1)).unwrap().unwrap();
         assert_eq!(suggestion.crop.rotation(), Rotation::Clockwise90);
+    }
+
+    #[test]
+    fn pages_say_where_their_label_is_or_fail() {
+        let content = Rect::new(40.0, 40.0, 288.0, 432.0);
+        let outline = Rect::new(10.0, 10.0, 200.0, 300.0);
+        let fake = FakeRenderer::new().with_pdf_pages(vec![
+            FakePage::new(FakeRenderer::A4, "").with_content(content),
+            FakePage::new(FakeRenderer::A4, "")
+                .with_content(content)
+                .with_outline(outline),
+            FakePage::new(FakeRenderer::A4, "")
+                .with_suggest_error(RenderError::Timeout { seconds: 20 }),
+        ]);
+        let first = now(fake.suggest_crop(&pdf(), 0)).unwrap().unwrap();
+        assert_eq!(first.reason, SuggestionReason::ContentBounds);
+        assert_eq!(first.crop.rect(), content);
+        let second = now(fake.suggest_crop(&pdf(), 1)).unwrap().unwrap();
+        assert_eq!(second.reason, SuggestionReason::LabelOutline);
+        assert_eq!(
+            now(fake.suggest_crop(&pdf(), 2)),
+            Err(RenderError::Timeout { seconds: 20 })
+        );
+        // The failing page still inspects and renders.
+        let crop = Crop::fit(2, FakeRenderer::A4, Rotation::Upright);
+        assert!(now(fake.render_label(&pdf(), &crop)).is_ok());
+        assert_eq!(fake.suggest_calls(), 3);
     }
 
     #[test]

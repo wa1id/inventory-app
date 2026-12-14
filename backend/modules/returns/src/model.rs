@@ -414,7 +414,8 @@ pub struct ReturnsCrop {
     pub suggestion_reason: Option<ReturnsSuggestionReason>,
 }
 
-/// Where the label was found on a page at import: what Fit snaps to.
+/// Where the label is on a page: what Fit snaps to (`pages[i].suggested`,
+/// and `GET /labels/{id}/pages/{i}/suggestion` for any page).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
 pub struct ReturnsPageSuggestion {
     /// The frame in crop space.
@@ -441,9 +442,11 @@ pub struct ReturnsPage {
     pub source_width_px: Option<u32>,
     /// Images: pixels down.
     pub source_height_px: Option<u32>,
-    /// The label found on this page (its outline or what is printed);
-    /// `null` when nothing was found (Fit then takes the whole page) or for
-    /// labels imported before this was kept.
+    /// The label found on this page at import (its outline or what is
+    /// printed). `null` when the import did not look at this page (after
+    /// the first 4, a label a saved position placed, labels imported before
+    /// this was kept) or found nothing: Fit then asks `GET
+    /// /labels/{id}/pages/{i}/suggestion`, which always has an answer.
     pub suggested: Option<ReturnsPageSuggestion>,
 }
 
@@ -583,6 +586,12 @@ pub struct ReturnsLabel {
     /// size: "Remember for <shop>" replaces it (default off), else saves
     /// the first one (default on).
     pub shop_has_position: bool,
+    /// The frame is the case's shop's saved position: one of the shop's
+    /// live templates placed it and it has not moved since. "Remember for
+    /// <shop>" is then on by default, and Next without moving the frame
+    /// saves nothing (the position is already saved). False for a frame a
+    /// template of another shop, or of no shop, placed.
+    pub at_shop_position: bool,
     /// The printable picture is ready (the preview needs no rendering).
     pub rendered: bool,
     /// When.

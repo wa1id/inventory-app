@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::RenderError;
 use crate::limits::{
     ASPECT_TOLERANCE, FRAME_HEIGHT_PT, FRAME_WIDTH_PT, IMAGE_POINTS_PER_PIXEL, LABEL_HEIGHT_DOTS,
-    LABEL_WIDTH_DOTS, MAX_FRAME_SHORT_SIDE_PT, MIN_FRAME_SHORT_SIDE_PT,
+    LABEL_PAGE_MAX_SHORT_PT, LABEL_WIDTH_DOTS, MAX_FRAME_SHORT_SIDE_PT, MIN_FRAME_SHORT_SIDE_PT,
     SMALL_SCALE_WARNING_PERCENT,
 };
 use crate::{MediaType, Warning};
@@ -50,6 +50,12 @@ impl Size {
     /// Wider than high.
     pub fn is_landscape(self) -> bool {
         self.width > self.height
+    }
+
+    /// The page is a label itself: its short side is at most
+    /// [`LABEL_PAGE_MAX_SHORT_PT`] (4 x 6 in, 100 x 150 mm, A6).
+    pub fn is_label_sized(self) -> bool {
+        self.width.min(self.height) <= LABEL_PAGE_MAX_SHORT_PT
     }
 }
 

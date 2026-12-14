@@ -19,9 +19,7 @@ use thuis_kernel::files::FileStore;
 use super::{BASE, id, plain, required, show, words};
 use crate::cases::get_case;
 use crate::labels::{self, SharedRenderer, get_label, set_crop};
-use crate::model::{
-    ReturnsCropInput, ReturnsCropSource, ReturnsLabel, ReturnsRect, ReturnsTemplateCreate,
-};
+use crate::model::{ReturnsCropInput, ReturnsLabel, ReturnsRect, ReturnsTemplateCreate};
 use crate::rules;
 use crate::templates::create_template;
 
@@ -36,7 +34,8 @@ const WARN_BELOW_PERCENT: f64 = 90.0;
 const BLUR_ABOVE_PERCENT: f64 = 100.0;
 
 /// The pages for the editor (`w`, `h` in points), with where the label was
-/// found on each (`fit`: what Fit snaps to; `null`: the whole page).
+/// found on each at import (`fit`: what Fit snaps to) and where to ask
+/// for it when the import did not look (`fit_src`, a JSON frame).
 fn pages_json(label: &ReturnsLabel) -> String {
     let pages: Vec<_> = label
         .pages
@@ -56,6 +55,7 @@ fn pages_json(label: &ReturnsLabel) -> String {
                 "h": p.height,
                 "src": format!("{BASE}/labels/{}/pages/{}?v={}", label.id, p.index, label.version),
                 "fit": fit,
+                "fit_src": format!("{BASE}/labels/{}/pages/{}/fit", label.id, p.index),
             })
         })
         .collect();
@@ -116,10 +116,11 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
     };
     let crop = &label.crop;
     // On for a shop's first position, and for a label that opened at the
-    // shop's position (it only saves when the frame moves); a one-off
-    // label of a shop that has a position leaves it alone unless asked.
+    // shop's own position (it only saves when the frame moves); a one-off
+    // label of a shop that has a position (placed by hand, found on the
+    // page, or by another shop's position) leaves it alone unless asked.
     let has_position = label.shop_has_position;
-    let remember_on = !has_position || crop.source == ReturnsCropSource::Template;
+    let remember_on = !has_position || label.at_shop_position;
     Ok(show(
         &cx,
         t.editor_title,
@@ -261,13 +262,14 @@ pub async fn save(
         other => plain(other),
     })?;
     // The same frame again changes nothing (`set_crop` keeps the label as
-    // it is); then a position that came from the shop's template is
-    // already the saved one.
+    // it is); a frame the case's own shop's position placed is then
+    // already the saved one. Any other frame is saved as the switch says,
+    // even unmoved (a position of another shop, or of none, placed it).
     let moved = saved.version != label.version;
     let mut done = "frame-saved";
     if form.has("remember")
         && let Some(shop) = &detail.case.shop
-        && (moved || label.crop.source != ReturnsCropSource::Template)
+        && (moved || !label.at_shop_position)
     {
         remember(&cx, &saved, &shop.name).await?;
         done = "frame-remembered";
@@ -344,5 +346,44 @@ pub async fn page_picture(
     if let Ok(tag) = HeaderValue::from_str(&picture.etag) {
         h.insert(ETAG, tag);
     }
+    Ok(response)
+}
+
+/// `GET /admin/returns/labels/{id}/pages/{page}/fit`: where Fit puts the
+/// frame on a page the import did not look at (`fit` in the editor's page
+/// list, as JSON). `label-editor.js` asks for it on the first Fit there.
+pub async fn page_fit(
+    State(state): State<AppState>,
+    Extension(renderer): Extension<SharedRenderer>,
+    cx: Console,
+    Path((raw, page)): Path<(String, String)>,
+) -> ConsoleResult<Response> {
+    let label_id = id(&raw)?;
+    let page: u32 = page
+        .parse()
+        .map_err(|_| ConsoleError::from(Error::not_found("page")))?;
+    let store = state.services().require::<FileStore>()?;
+    let found = labels::page_suggestion(
+        cx.db(),
+        cx.actor(),
+        &store,
+        renderer.as_ref(),
+        label_id,
+        page,
+    )
+    .await
+    .map_err(plain)?;
+    let mut response = axum::Json(json!({
+        "x": found.rect.x,
+        "y": found.rect.y,
+        "width": found.rect.width,
+        "height": found.rect.height,
+        "rotation": found.rotation,
+    }))
+    .into_response();
+    response.headers_mut().insert(
+        CACHE_CONTROL,
+        HeaderValue::from_static("private, max-age=86400"),
+    );
     Ok(response)
 }

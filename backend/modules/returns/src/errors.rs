@@ -67,6 +67,20 @@ pub fn unsupported_type() -> Error {
         .reason("returns.file_type")
 }
 
+/// 503 when another request with the same `Idempotency-Key` is recording
+/// its print right now (two taps sent the same key at once): try again,
+/// and the same key answers with that print.
+pub fn print_in_progress() -> Error {
+    Error::Unavailable("This print is already on its way. Try again.".to_owned())
+        .reason("returns.print_in_progress")
+}
+
+/// 409 when a shop of this name appeared and went again while it was
+/// being made (another request): try again.
+pub fn shop_changed() -> Error {
+    Error::conflict("The shop changed meanwhile. Try again.").reason("returns.shop_changed")
+}
+
 /// 422 for a page past the last one.
 pub fn no_such_page() -> Error {
     Error::invalid("That page doesn't exist.").reason("returns.no_such_page")
@@ -246,6 +260,21 @@ mod tests {
         }
         let internal = ApiError(render_error(RenderError::Internal("boom".into()))).problem();
         assert_eq!(internal.status, 500);
+    }
+
+    #[test]
+    fn module_refusals_have_reasons() {
+        for (err, status, reason) in [
+            (print_in_progress(), 503, "returns.print_in_progress"),
+            (shop_changed(), 409, "returns.shop_changed"),
+            (too_large(), 413, "returns.file_too_large"),
+            (unsupported_type(), 415, "returns.file_type"),
+            (no_such_page(), 422, "returns.no_such_page"),
+        ] {
+            let problem = ApiError(err).problem();
+            assert_eq!(problem.status, status, "{reason}");
+            assert_eq!(problem.reason.as_deref(), Some(reason));
+        }
     }
 
     #[test]

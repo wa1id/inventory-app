@@ -381,9 +381,7 @@ async fn check_and_insert(
     let Some(row) = inserted else {
         // The same key in a concurrent request: the serializable check
         // fails one of the two, so this is rare.
-        return Err(Error::Unavailable(
-            "This print is already on its way. Try again.".to_owned(),
-        ));
+        return Err(errors::print_in_progress());
     };
     tx.commit().await?;
     Ok(Ok(row))

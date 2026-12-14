@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT l.id, l.case_id, l.space_id, l.file_id,\n               f.original_name AS \"file_name?\", l.media_type, l.pages, l.crop_page_index, l.crop_x, l.crop_y,\n               l.crop_width, l.crop_height, l.crop_rotation, l.crop_source, l.suggestion_reason,\n               l.template_id, l.fields, rf.id AS \"rendered_file_id?\", l.warnings,\n               EXISTS (\n                   SELECT 1 FROM returns.templates t\n                   WHERE t.space_id = l.space_id AND t.shop_id = c.shop_id\n                     AND t.deleted_at IS NULL\n                     AND abs((t.signature->>'width_pt')::float8\n                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'width_pt')::float8) <= 0.5\n                     AND abs((t.signature->>'height_pt')::float8\n                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'height_pt')::float8) <= 0.5\n               ) AS \"shop_has_position!\",\n               l.created_at, l.updated_at, l.version\n        FROM returns.labels l\n        JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id\n                            AND c.deleted_at IS NULL\n        LEFT JOIN core.files f ON f.space_id = l.space_id AND f.id = l.file_id\n        LEFT JOIN core.files rf ON rf.space_id = l.space_id AND rf.id = l.rendered_file_id\n                               AND rf.deleted_at IS NULL\n        WHERE l.id = $1 AND l.deleted_at IS NULL\n        ",
+  "query": "\n        SELECT l.id, l.case_id, l.space_id, l.file_id,\n               f.original_name AS \"file_name?\", l.media_type, l.pages, l.crop_page_index, l.crop_x, l.crop_y,\n               l.crop_width, l.crop_height, l.crop_rotation, l.crop_source, l.suggestion_reason,\n               l.template_id, l.fields, rf.id AS \"rendered_file_id?\", l.warnings,\n               EXISTS (\n                   SELECT 1 FROM returns.templates t\n                   WHERE t.space_id = l.space_id AND t.shop_id = c.shop_id\n                     AND t.deleted_at IS NULL\n                     AND abs((t.signature->>'width_pt')::float8\n                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'width_pt')::float8) <= 0.5\n                     AND abs((t.signature->>'height_pt')::float8\n                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'height_pt')::float8) <= 0.5\n               ) AS \"shop_has_position!\",\n               (l.crop_source = 'template' AND EXISTS (\n                   SELECT 1 FROM returns.templates t\n                   WHERE t.space_id = l.space_id AND t.id = l.template_id\n                     AND t.shop_id = c.shop_id AND t.deleted_at IS NULL\n               )) AS \"at_shop_position!\",\n               l.created_at, l.updated_at, l.version\n        FROM returns.labels l\n        JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id\n                            AND c.deleted_at IS NULL\n        LEFT JOIN core.files f ON f.space_id = l.space_id AND f.id = l.file_id\n        LEFT JOIN core.files rf ON rf.space_id = l.space_id AND rf.id = l.rendered_file_id\n                               AND rf.deleted_at IS NULL\n        WHERE l.id = $1 AND l.deleted_at IS NULL\n        ",
   "describe": {
     "columns": [
       {
@@ -220,6 +220,12 @@
       },
       {
         "ordinal": 20,
+        "name": "at_shop_position!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -230,7 +236,7 @@
         }
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -241,7 +247,7 @@
         }
       },
       {
-        "ordinal": 22,
+        "ordinal": 23,
         "name": "version",
         "type_info": "Int4",
         "origin": {
@@ -278,10 +284,11 @@
       true,
       false,
       null,
+      null,
       false,
       false,
       false
     ]
   },
-  "hash": "a2f940c6eee07934d7e64bc4fbd65ac44442a4769d365d58bddcbd3110974bf8"
+  "hash": "6cef817b4a0e0613e82a178e89a0cbaf2c992353459274664b69516bdfcf4472"
 }

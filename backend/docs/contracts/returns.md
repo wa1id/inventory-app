@@ -377,7 +377,8 @@ ReturnsCrop       { page_index, rect: ReturnsRect, rotation: int, scale_percent,
                     source: "suggested"|"template"|"person",
                     suggestion_reason: "whole_page"|"label_outline"|"content_bounds"|null }
 ReturnsPage       { index, width, height, has_text, source_width_px|null, source_height_px|null,
-                    suggested: ReturnsPageSuggestion|null }   // what Fit snaps to on this page
+                    suggested: ReturnsPageSuggestion|null }   // what Fit snaps to on this page;
+                    // null: not looked at on import, ask GET /labels/{id}/pages/{i}/suggestion
 ReturnsPageSuggestion { rect: ReturnsRect, rotation: int,
                         reason: "whole_page"|"label_outline"|"content_bounds" }
 ReturnsWarning    { kind: ReturnsWarningKind, scale_percent|null, source_pixels|null }
@@ -391,6 +392,8 @@ ReturnsLabel {
   crop: ReturnsCrop, warnings: [ReturnsWarning], fields: ReturnsFields,
   template_id|null, rendered: bool,
   shop_has_position: bool,             // the case's shop has a saved position for this page size
+  at_shop_position: bool,              // one of the case's shop's live positions placed the frame
+                                       // and it has not moved since
   created_at, updated_at, version
 }
 ReturnsPrintStatus "submitting" | "queued" | "sent" | "printed" | "failed" | "expired" | "cancelled"
@@ -443,6 +446,7 @@ inventory.md "API rules".
 | GET | `/labels/{label_id}` | `returns_label_get` | read | | 200 `ReturnsLabel` |
 | PUT | `/labels/{label_id}/crop` | `returns_label_crop_set` | write, If-Match (label version) | `ReturnsCropInput` | 200 `ReturnsLabel` |
 | GET | `/labels/{label_id}/pages/{page_index}/preview` | `returns_label_page_preview` | read | `?max_px=64..2048` (1200) | 200 `image/png` |
+| GET | `/labels/{label_id}/pages/{page_index}/suggestion` | `returns_label_page_suggestion` | read | | 200 `ReturnsPageSuggestion`: where **Fit** puts the frame on that page |
 | GET | `/labels/{label_id}/preview` | `returns_label_preview` | read | | 200 `image/png`, 812 x 1218, exactly what prints |
 | GET | `/templates` | `returns_template_list` | read | `?scope&space_id&limit&after` | 200 `Page<ReturnsTemplate>` |
 | POST | `/templates` | `returns_template_create` | write | `ReturnsTemplateCreate {label_id, name?, shop_name?, replace_shop_positions?: bool (false)}` | 201 `ReturnsTemplate` |
@@ -489,7 +493,12 @@ first page again.
 shop's name; `replace_shop_positions: true` deletes the shop's other
 templates for the same page size in the same transaction (422
 `returns.template_needs_shop` when the case has no shop), so a fresh
-position always wins over an older one with more uses.
+position always wins over an older one with more uses. The switch as the
+console has it: on by default when `!shop_has_position ||
+at_shop_position`; on Next with it on, `POST /templates` unless the frame
+did not move and `at_shop_position`. A label another shop's position (or
+one without a shop) placed has `at_shop_position: false`, so the case's
+own shop still gets its position when the frame was right as it came.
 
 PATCH rules: `currency` only while nothing was refunded; `dropped_off_on`
 only when the case has one (a correction); `refunded_on` only when it has
@@ -512,16 +521,29 @@ otherwise). `shop_name` finds or creates the shop by normalised name.
 5. **The crop**: the page signatures (`template::signature`) are matched
    against the space's live templates (newest use first); the first page
    with a match takes the template's `rect`/`rotation` (`crop_source:
-   "template"`, the template's `use_count` + 1 and `last_used_at`).
-   Otherwise `renderer.suggest_crop` of each of the first 4 pages
-   (`SUGGESTED_PAGES`); the page that looks most like the label wins (a
-   tracking number in its text, then a drawn outline over content
-   bounds over the whole page, then the earlier page), so the
-   instructions page shops put first is skipped (`"suggested"` with its
-   reason), or `Crop::fit` of page 0 when nothing is found. Every page
-   keeps what was found on it (`pages[].suggested`): **Fit** in the apps
-   snaps to it on whichever page the person picks, and to the whole page
-   when it is null.
+   "template"`, the template's `use_count` + 1 and `last_used_at`), and
+   nothing else is asked of the renderer. Otherwise
+   `renderer.suggest_crop` of each of the first 4 pages
+   (`SUGGESTED_PAGES`), one at a time. A page the renderer cannot answer
+   for (too heavy, damaged, a crashed worker) is skipped and the import
+   goes on; after a page that took too long (20 s) the rest are not
+   asked, so the upload never waits more than one timeout for them; a
+   busy or missing renderer fails the import (503, as the label render
+   would). The page that looks most like the label wins, in this order:
+   a page that is label-sized itself (short side at most 320 pt, A6 or
+   4 × 6 in: `Size::is_label_sized`), a drawn label outline, a tracking
+   number in its text, printed content found (content bounds) over
+   nothing found (whole page), less text (instructions are sentences, a
+   label is an address and codes, or only a picture), then the earlier
+   page. So the instructions page shops put first is skipped
+   (`"suggested"` with the reason found on the chosen page), or
+   `Crop::fit` of page 0 when nothing is found. Every page looked at
+   keeps what was found on it (`pages[].suggested`).
+   **Fit** (apps and console) snaps to the label found on the page the
+   person is on: `pages[i].suggested`, or, when that is null (a page
+   after the first 4, a label a saved position placed, a label stored
+   before suggestions were kept, a page that could not be looked at),
+   `GET /labels/{id}/pages/{i}/suggestion`, which works it out then.
 6. **Fields**: `extract_fields` on the chosen page's text (all pages
    joined if nothing is found). At confidence 0.6 or more they fill
    `shop` (found or created), `order_ref`, `tracking_number`, `carrier`
@@ -558,6 +580,15 @@ otherwise). `shop_name` finds or creates the shop by normalised name.
 * `GET /labels/{id}/preview`: the stored rendered PNG (rendered again and
   stored when missing); `ETag: "<label version>"`, `Cache-Control:
   private, no-cache`. This 1-bit picture is exactly what prints.
+* `GET /labels/{id}/pages/{i}/suggestion`: where Fit puts the frame on
+  page `i`: `pages[i].suggested` when the import kept one (no render),
+  else `renderer.suggest_crop` of that page now, else (a blank page)
+  `Crop::fit` of the page, upright for its shape, reason `whole_page`.
+  Always a `ReturnsPageSuggestion` (`rect`, `rotation`, `reason`);
+  errors as the page preview's (422 `returns.no_such_page`, the render
+  errors). Nothing is stored, so the label's version (the frame's
+  `If-Match`) stays; `Cache-Control: private, max-age=86400` (a label
+  file never changes). The app snaps to it as it is: frame and turn.
 * App words (en / nl): "Print" / "Afdrukken", "Fit" / "Passend",
   "Rotate" / "Draaien", "Actual size" / "Ware grootte", "Print again?" /
   "Opnieuw afdrukken?", warnings as in render.md.
@@ -612,7 +643,9 @@ as the printing area does). Body `{copies, confirm}`.
 4. Record `print_job_id` and the job's status on the row, timeline
    `print_requested`, event `returns.print.queued`, audit
    `returns.case.print_requested`. If submit failed, mark the row `failed`
-   (so it never blocks a reprint) and return the kernel's error.
+   (so it never blocks a reprint) and return the kernel's error, with
+   its reason (409 `printing.no_printer` when no printer was ever set
+   up).
 5. Response 202 `{print, printer: printing::status(..), replayed}`: the
    app shows "Printer is off" at once when `printer.ready` is false (the
    job still waits two minutes for it).
@@ -688,10 +721,14 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.receipt_missing`, `returns.receipt_other_space`, `returns.receipt_type` | 422 | `field` | the receipt file |
 | `returns.receipt_in_use` | 422 | `field` | the receipt is not a new upload of the person's own (another member's file, a label file, a file linked to something, another case's receipt) |
 | `returns.shop_exists` | 409 | | a shop of that name in the space |
+| `returns.shop_changed` | 409 | | a shop of that name appeared and went again while it was being made: try again |
 | `returns.template_needs_shop` | 422 | `field` | `replace_shop_positions` without a shop |
 | `returns.already_refunded`, `returns.already_dropped_off`, `returns.already_disputed`, `returns.drop_off_first`, `returns.cancelled`, `returns.still_open`, `returns.not_allowed` | 409 | | the state machine |
 | `returns.not_deleted` | 409 | | restoring a live case |
 | `returns.closed`, `returns.no_label`, `returns.label_changed` | 409 | | printing |
+| `returns.print_in_progress` | 503 | | another request with the same `Idempotency-Key` is recording its print: try again (the key then answers with that print) |
+| `printing.no_printer` | 409 | | printing, from the kernel: no printer has been set up yet |
+| `printing.key_reused` | 409, 422 | | printing, from the kernel (rare: the returns key is per case) |
 | `returns.recently_printed` | 409 | `minutes`, `status` | printed (or sent) within 10 minutes |
 | `returns.copies` | 422 | `field`, `min`, `max` | copies not 1-5 |
 | `returns.print_key`, `returns.print_key_reused` | 422 | | `Idempotency-Key` missing or bad; used for another case |
@@ -701,8 +738,10 @@ Every 4xx and 503 of this module carries a `reason` (contracts README,
 | `returns.file_encrypted`, `returns.file_unreadable`, `returns.too_many_pages` (`pages`, `max`), `returns.page_too_large`, `returns.no_such_page`, `returns.frame_invalid`, `returns.preview_size` (`min`, `max`) | 422 | | the file or the frame (`page_too_large` also: a picture whose decoding needs more than 256 MiB, refused at import; a page that needs more memory than a render may use) |
 | `returns.render_timeout`, `returns.render_busy`, `returns.render_unavailable` | 503 | | the renderer (render.md, Errors) |
 
-Kernel refusals (403 permission, 404, 412, 428) carry no reason yet: the
-apps use `code`.
+Kernel refusals (403 permission, 404, 412, 428, and a 503 for a busy
+database) carry no reason yet: the apps use `code`. The printing area's
+refusals a print can pass through do (`printing.*`, contracts README,
+"Reasons on problems").
 
 ## Files
 
@@ -759,16 +798,25 @@ household admin, calling the same functions as the API above:
   timeline with who did what (names, not ids).
 * **Position the label** (`/{id}/label`): the fixed 4 × 6 frame over the
   page picture (`max_px` 1600), everything outside it darkened; drag,
-  wheel, pinch, arrow keys and + / − move and zoom the page; Rotate, Fit,
-  Actual size and the page picker follow `Crop::rotated_clockwise`,
-  `Crop::fit` and `Crop::actual_size`; the print size turns orange below
+  wheel, pinch, arrow keys and + / − move and zoom the page; Rotate,
+  Actual size and the page picker follow `Crop::rotated_clockwise` and
+  `Crop::actual_size`; Fit snaps to the label found on the page
+  (`pages[].suggested`, else asked once of
+  `/admin/returns/labels/{id}/pages/{i}/fit`, the suggestion endpoint's
+  frame as `{x, y, width, height, rotation}`), and to `Crop::fit` of the
+  page when that fails; the print size turns orange below
   90 % (PDF) or above 100 % (pictures). The frame is posted as
   `page_index`, `x`, `y`, `width`, `height`, `rotation` in this
   contract's crop space and checked by `set_crop`. The switch "Remember
   this position for <shop>" ("Replace the saved position for <shop>" when
-  the shop has one, then off by default) saves a template with
-  `replace_shop_positions`; saving a frame that did not move changes
-  nothing. Fit snaps to `pages[].suggested`.
+  the shop has one) saves a template with `replace_shop_positions`. It
+  is on by default when the shop has no position yet, or when the
+  shop's own position placed the frame (`at_shop_position`); off when
+  the shop has one and the frame came from elsewhere (placed by hand,
+  found on the page, or a position of another shop or of none). Next
+  with the switch on saves, unless the frame did not move and
+  `at_shop_position` (it is the saved position already); saving a frame
+  that did not move changes nothing about the label.
 * **Shops and positions** (`/shops`): refund and drop-off days per shop
   (empty: the usual), and the saved positions with delete.
 

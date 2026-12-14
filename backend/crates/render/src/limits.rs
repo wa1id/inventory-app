@@ -74,6 +74,11 @@ pub const IMAGE_POINTS_PER_PIXEL: f64 = 72.0 / 203.0;
 /// Below this scale a PDF label gets the "smaller than actual size" warning.
 pub const SMALL_SCALE_WARNING_PERCENT: f64 = 90.0;
 
+/// A page whose short side is at most this is a label itself (4 x 6 in,
+/// 100 x 150 mm, A6), in points: `suggest_crop` frames it whole, and
+/// returns takes it for the label page of a file.
+pub const LABEL_PAGE_MAX_SHORT_PT: f64 = 320.0;
+
 /// Smallest frame short side, in points (800 %).
 pub const MIN_FRAME_SHORT_SIDE_PT: f64 = 36.0;
 /// Largest frame short side, in points (10 %).

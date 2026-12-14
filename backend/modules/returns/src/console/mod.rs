@@ -57,6 +57,7 @@ pub fn pages(renderer: SharedRenderer) -> ConsolePages<AppState> {
             .route("/shops/{id}", post(shops::update))
             .route("/templates/{id}/delete", post(shops::delete_template_post))
             .route("/labels/{id}/pages/{page}", get(editor::page_picture))
+            .route("/labels/{id}/pages/{page}/fit", get(editor::page_fit))
             .route("/labels/{id}/preview", get(case::label_picture))
             .route("/{id}", get(case::page).post(case::save))
             .route("/{id}/label", get(editor::page).post(editor::save))
@@ -160,6 +161,7 @@ fn reason_words(t: &Strings, reason: &Reason) -> Option<String> {
         ("returns.frame_invalid" | "returns.no_such_page", _) => t.err_frame,
         ("returns.file_too_large", _) => t.err_too_large,
         ("returns.upload_interrupted", _) => t.err_upload_broken,
+        ("printing.no_printer", _) => t.printer_set_up_first,
         _ => return None,
     };
     Some(words.to_owned())

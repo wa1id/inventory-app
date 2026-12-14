@@ -418,6 +418,7 @@ pub(crate) struct LabelRow {
     pub rendered_file_id: Option<Uuid>,
     pub warnings: serde_json::Value,
     pub shop_has_position: bool,
+    pub at_shop_position: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub version: i32,
@@ -498,6 +499,7 @@ impl LabelRow {
             fields: ReturnsFields::from(fields),
             template_id: self.template_id,
             shop_has_position: self.shop_has_position,
+            at_shop_position: self.at_shop_position,
             rendered: self.rendered_file_id.is_some(),
             created_at: self.created_at,
             updated_at: self.updated_at,
@@ -524,6 +526,11 @@ pub(crate) async fn label_row(tx: &mut ScopedTx, id: Uuid) -> Result<LabelRow> {
                      AND abs((t.signature->>'height_pt')::float8
                              - (l.pages -> l.crop_page_index -> 'signature' ->> 'height_pt')::float8) <= 0.5
                ) AS "shop_has_position!",
+               (l.crop_source = 'template' AND EXISTS (
+                   SELECT 1 FROM returns.templates t
+                   WHERE t.space_id = l.space_id AND t.id = l.template_id
+                     AND t.shop_id = c.shop_id AND t.deleted_at IS NULL
+               )) AS "at_shop_position!",
                l.created_at, l.updated_at, l.version
         FROM returns.labels l
         JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id
@@ -677,7 +684,7 @@ pub(crate) async fn find_or_create_shop(
     let Some(shop) = inserted else {
         return shop_by_name(tx, space_id, &normalized)
             .await?
-            .ok_or_else(|| Error::conflict("the shop changed meanwhile; try again"));
+            .ok_or_else(crate::errors::shop_changed);
     };
     audit(
         tx,

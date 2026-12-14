@@ -945,6 +945,10 @@ mod tests {
         "printing.job_failed",
         "printing.job_printed",
         "printing.job_updated",
+        // Reasons on problems, not audit actions.
+        "printing.key_reused",
+        "printing.no_printer",
+        "printing.not_cancellable",
         "printing.print",
         "printing.printer",
         "system.backup_failed",

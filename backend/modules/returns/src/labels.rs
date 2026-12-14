@@ -5,6 +5,7 @@
 //! connection is held: the file is read in a short transaction, rendered,
 //! then written in another one that checks the row version again.
 
+use std::cmp::Reverse;
 use std::sync::Arc;
 
 use axum::Extension;
@@ -28,7 +29,8 @@ use thuis_render::limits::{
 };
 use thuis_render::template::{self, Signature};
 use thuis_render::{
-    Crop, Document, Fields, LabelBitmap, MediaType, Rect, Renderer, Rotation, extract_fields,
+    Crop, Document, Fields, LabelBitmap, MediaType, PageInfo, Rect, RenderError, Renderer,
+    Rotation, Suggestion, SuggestionReason, extract_fields,
 };
 use uuid::Uuid;
 
@@ -36,8 +38,8 @@ use crate::cases::{self, detail_response};
 use crate::errors::{self, render_error};
 use crate::model::{
     ImportQuery, PreviewQuery, ReturnsCaseDetail, ReturnsCropInput, ReturnsCropSource,
-    ReturnsLabel, ReturnsStatus, ReturnsSuggestionReason, ReturnsTimelineKind, TimelineDetails,
-    rotation,
+    ReturnsLabel, ReturnsPageSuggestion, ReturnsStatus, ReturnsSuggestionReason,
+    ReturnsTimelineKind, TimelineDetails, rotation,
 };
 use crate::rules;
 use crate::store::{self, CASE, LABEL, LabelRow, StoredPage, StoredSuggestion};
@@ -204,19 +206,104 @@ fn upright_for(size: thuis_render::Size) -> Rotation {
 
 /// Pages asked where their label is, from the first: a label file of more
 /// pages is instructions after the label, and each ask costs a worker.
+/// Other pages are asked when Fit needs them ([`page_suggestion`]).
 pub const SUGGESTED_PAGES: u32 = 4;
 
-/// How sure a suggestion is that the page holds the label: a page with a
-/// tracking number in its text beats one without, a drawn outline beats
-/// the printed area, which beats the whole page; then the earlier page.
-fn page_score(text: &str, reason: Option<ReturnsSuggestionReason>) -> (bool, u8) {
-    let tracking = extract_fields(text).tracking.is_some();
-    let found = match reason {
-        Some(ReturnsSuggestionReason::LabelOutline) => 2,
-        Some(ReturnsSuggestionReason::ContentBounds) => 1,
-        Some(ReturnsSuggestionReason::WholePage) | None => 0,
-    };
-    (tracking, found)
+/// See [`label_likeness`].
+type Likeness = (bool, bool, bool, bool, Reverse<usize>, Reverse<u32>);
+
+/// How much a page with this suggestion looks like the label page of a
+/// file (the greatest wins). In order: a page that is label-sized itself
+/// (A6, 4 x 6 in: the shop's label page next to an A4 instructions page);
+/// a drawn label outline; a tracking number in its text; printed content
+/// found over nothing found; less text (instructions are sentences, a
+/// label is codes and an address, or only a picture); then the earlier
+/// page.
+fn label_likeness(page: &PageInfo, reason: SuggestionReason) -> Likeness {
+    let text = page.text.chars().filter(|c| !c.is_whitespace()).count();
+    (
+        page.size.is_label_sized(),
+        reason == SuggestionReason::LabelOutline,
+        extract_fields(&page.text).tracking.is_some(),
+        reason == SuggestionReason::ContentBounds,
+        Reverse(text),
+        Reverse(page.index),
+    )
+}
+
+/// The page that looks most like the label, with what was found on it.
+fn label_page<'a>(
+    pages: &'a [PageInfo],
+    suggestions: &'a [Option<Suggestion>],
+) -> Option<&'a Suggestion> {
+    pages
+        .iter()
+        .zip(suggestions)
+        .filter_map(|(page, s)| s.as_ref().map(|s| (page, s)))
+        .max_by_key(|(page, s)| label_likeness(page, s.reason))
+        .map(|(_, s)| s)
+}
+
+/// Where the label is on each of the first [`SUGGESTED_PAGES`] pages. A
+/// page the renderer cannot answer for (too heavy, too slow, damaged) is
+/// left out rather than failing the file: the label may well be on
+/// another page, and the chosen page is rendered anyway. After a page
+/// that took too long the rest are not asked (the person is waiting). A
+/// busy or missing renderer fails the import, as the label render would.
+async fn suggest_pages(
+    renderer: &dyn Renderer,
+    doc: &Document,
+    pages: &[PageInfo],
+) -> Result<Vec<Option<Suggestion>>> {
+    let mut found = Vec::new();
+    for page in pages.iter().take(SUGGESTED_PAGES as usize) {
+        match renderer.suggest_crop(doc, page.index).await {
+            Ok(suggestion) => found.push(suggestion),
+            Err(e @ (RenderError::Busy | RenderError::RendererUnavailable(_))) => {
+                return Err(render_error(e));
+            }
+            Err(e) => {
+                tracing::warn!(page = page.index, error = %e, "no frame suggestion for this page");
+                found.push(None);
+                if matches!(e, RenderError::Timeout { .. }) {
+                    break;
+                }
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// The frame of a live template of this layout, on the first page that
+/// has one.
+fn template_frame(pages: &[PageInfo], templates: &[Candidate]) -> Option<(Crop, Origin)> {
+    for page in pages {
+        let signature = template::signature(page);
+        let found = template::best_match(&signature, templates.iter().map(|t| (t, &t.signature)));
+        let Some((t, _)) = found else { continue };
+        let Some(rot) = u16::try_from(t.rotation)
+            .ok()
+            .and_then(Rotation::from_degrees)
+        else {
+            continue;
+        };
+        let Ok(crop) = Crop::new(page.index, t.rect, rot) else {
+            continue;
+        };
+        if crop.check_page(page.size).is_err() {
+            continue;
+        }
+        return Some((
+            crop,
+            Origin {
+                source: ReturnsCropSource::Template,
+                reason: None,
+                template_id: Some(t.id),
+                template_shop_id: t.shop_id,
+            },
+        ));
+    }
+    None
 }
 
 async fn prepare(
@@ -230,19 +317,18 @@ async fn prepare(
     let first = inspection
         .pages
         .first()
-        .ok_or_else(|| render_error(thuis_render::RenderError::Unreadable))?;
+        .ok_or_else(|| render_error(RenderError::Unreadable))?;
 
-    // Where the label is on each of the first pages: kept per page, so Fit
-    // snaps to it on whichever page the person picks.
-    let mut suggestions: Vec<Option<thuis_render::Suggestion>> = Vec::new();
-    for page in inspection.pages.iter().take(SUGGESTED_PAGES as usize) {
-        suggestions.push(
-            renderer
-                .suggest_crop(&doc, page.index)
-                .await
-                .map_err(render_error)?,
-        );
-    }
+    // A saved position of this layout decides the frame. Else where the
+    // label is on each of the first pages: the page that looks most like
+    // the label (not the instructions page that often comes first) is
+    // framed where its label was found, and every page keeps what was
+    // found on it for Fit.
+    let chosen = template_frame(&inspection.pages, templates);
+    let suggestions = match chosen {
+        Some(_) => Vec::new(),
+        None => suggest_pages(renderer, &doc, &inspection.pages).await?,
+    };
     let pages: Vec<StoredPage> = inspection
         .pages
         .iter()
@@ -261,73 +347,28 @@ async fn prepare(
                 .map(StoredSuggestion::of),
         })
         .collect();
-
-    // A template of this layout, on the first page that has one.
-    let mut chosen: Option<(Crop, Origin)> = None;
-    for page in &inspection.pages {
-        let signature = template::signature(page);
-        let found = template::best_match(&signature, templates.iter().map(|t| (t, &t.signature)));
-        let Some((t, _)) = found else { continue };
-        let Some(rot) = u16::try_from(t.rotation)
-            .ok()
-            .and_then(Rotation::from_degrees)
-        else {
-            continue;
-        };
-        let Ok(crop) = Crop::new(page.index, t.rect, rot) else {
-            continue;
-        };
-        if crop.check_page(page.size).is_err() {
-            continue;
-        }
-        chosen = Some((
-            crop,
-            Origin {
-                source: ReturnsCropSource::Template,
-                reason: None,
-                template_id: Some(t.id),
-                template_shop_id: t.shop_id,
-            },
-        ));
-        break;
-    }
-    // Else the page that most looks like the label (not the instructions
-    // page that often comes first), framed where its label was found.
     let (crop, origin) = match chosen {
         Some(found) => found,
-        None => {
-            let best = inspection
-                .pages
-                .iter()
-                .zip(&suggestions)
-                .filter_map(|(page, s)| s.as_ref().map(|s| (page, s)))
-                .max_by_key(|(page, s)| {
-                    (
-                        page_score(&page.text, Some(s.reason.into())),
-                        std::cmp::Reverse(page.index),
-                    )
-                });
-            match best {
-                Some((_, s)) => (
-                    s.crop,
-                    Origin {
-                        source: ReturnsCropSource::Suggested,
-                        reason: Some(s.reason.into()),
-                        template_id: None,
-                        template_shop_id: None,
-                    },
-                ),
-                None => (
-                    Crop::fit(first.index, first.size, upright_for(first.size)),
-                    Origin {
-                        source: ReturnsCropSource::Suggested,
-                        reason: Some(ReturnsSuggestionReason::WholePage),
-                        template_id: None,
-                        template_shop_id: None,
-                    },
-                ),
-            }
-        }
+        None => match label_page(&inspection.pages, &suggestions) {
+            Some(s) => (
+                s.crop,
+                Origin {
+                    source: ReturnsCropSource::Suggested,
+                    reason: Some(s.reason.into()),
+                    template_id: None,
+                    template_shop_id: None,
+                },
+            ),
+            None => (
+                Crop::fit(first.index, first.size, upright_for(first.size)),
+                Origin {
+                    source: ReturnsCropSource::Suggested,
+                    reason: Some(ReturnsSuggestionReason::WholePage),
+                    template_id: None,
+                    template_shop_id: None,
+                },
+            ),
+        },
     };
 
     let page_text = inspection
@@ -978,6 +1019,40 @@ pub async fn page_preview(
     }))
 }
 
+/// Where Fit puts the frame on a page (`returns.read`, viewer): the label
+/// found there at import (`pages[i].suggested`), else asked of the
+/// renderer now (pages after the first few, a label a template placed, a
+/// label stored before suggestions were kept), else, on a blank page, the
+/// whole page. Nothing is stored: the label's version stays as it is.
+pub async fn page_suggestion(
+    db: &ScopedDb,
+    actor: &Actor,
+    store: &FileStore,
+    renderer: &dyn Renderer,
+    label_id: Uuid,
+    page_index: u32,
+) -> Result<ReturnsPageSuggestion> {
+    let mut tx = db.begin().await?;
+    let (row, _) = authorized(&mut tx, actor, label_id, READ, Access::Read).await?;
+    let page = row.page(page_index)?;
+    if let Some(found) = page.suggested {
+        tx.commit().await?;
+        return Ok(found.api());
+    }
+    let (_, bytes) = store::read_file(&mut tx, store, row.file_id, MAX_DOCUMENT_BYTES).await?;
+    tx.commit().await?;
+    let doc = Document::new(bytes, media_of(&row)?).map_err(render_error)?;
+    let found = renderer
+        .suggest_crop(&doc, page_index)
+        .await
+        .map_err(render_error)?;
+    let suggestion = found.unwrap_or_else(|| Suggestion {
+        crop: Crop::fit(page_index, page.size(), upright_for(page.size())),
+        reason: SuggestionReason::WholePage,
+    });
+    Ok(StoredSuggestion::of(&suggestion).api())
+}
+
 /// The printable picture of the label's current frame: the stored one, or
 /// rendered again (and stored when `store_missing` and the person may
 /// write) when it is missing.
@@ -1261,6 +1336,42 @@ pub async fn label_crop_set(
     )
     .await?;
     Ok(label_response(StatusCode::OK, label))
+}
+
+/// Where Fit puts the frame on a page: the label found there (worked out
+/// now when the import did not look at this page), or the whole page.
+#[utoipa::path(get, path = "/labels/{label_id}/pages/{page_index}/suggestion", tag = "returns",
+    operation_id = "returns_label_page_suggestion",
+    security(("bearer" = []), ("session_cookie" = [])),
+    params(("label_id" = Uuid, Path, description = "Label id"),
+        ("page_index" = u32, Path, description = "0-based page")),
+    responses(
+        (status = 200, description = "The frame Fit snaps to on this page", body = ReturnsPageSuggestion,
+         headers(("Cache-Control" = String, description = "private, max-age=86400"))),
+        (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
+        (status = 403, description = "No returns.read", body = Problem, content_type = "application/problem+json"),
+        (status = 404, description = "No such label", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "No such page", body = Problem, content_type = "application/problem+json"),
+        (status = 503, description = "Label printing is not set up, or rendering took too long", body = Problem, content_type = "application/problem+json"),
+    ))]
+pub async fn label_page_suggestion(
+    State(state): State<AppState>,
+    Extension(renderer): Extension<SharedRenderer>,
+    Auth(actor): Auth,
+    Db(db): Db,
+    Path((label_id, page_index)): Path<(Uuid, u32)>,
+) -> ApiResult<Response> {
+    let store = state.services().require::<FileStore>()?;
+    let suggestion =
+        page_suggestion(&db, &actor, &store, renderer.as_ref(), label_id, page_index).await?;
+    Ok((
+        [(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("private, max-age=86400"),
+        )],
+        Json(suggestion),
+    )
+        .into_response())
 }
 
 /// A whole page of the label file, for placing the frame.

@@ -5,8 +5,8 @@
 //! In order, the first that finds something:
 //!
 //! 0. **The page is the label**: a page with a short side of at most
-//!    320 pt (4 x 6 in, 100 x 150 mm, A6) is printed whole ([`Crop::fit`],
-//!    reason `whole_page`).
+//!    320 pt (4 x 6 in, 100 x 150 mm, A6; [`Size::is_label_sized`]) is
+//!    printed whole ([`Crop::fit`], reason `whole_page`).
 //! 1. **Label outline**: a drawn rectangle (solid or dashed "cut here"
 //!    line) of roughly 2:3 or 3:2 proportions (within 10 %) with a short
 //!    side of 200-420 pt. Lines must be thin (white on both sides), so text
@@ -47,8 +47,6 @@ const LINE_MAX_THICKNESS_PT: f64 = 4.0;
 const LINE_SIDE_MAX_COVERAGE: f64 = 0.25;
 /// The two ends of matching edges may differ this much, in points.
 const EDGE_TOLERANCE_PT: f64 = 8.0;
-/// Pages with a short side up to this are labels themselves, in points.
-const LABEL_PAGE_MAX_SHORT_PT: f64 = 320.0;
 /// Content bounds are grown by this much on each side, in points.
 const CONTENT_MARGIN_PT: f64 = 4.0;
 /// A part of the page must hold this share of the ink to stand for the label.
@@ -85,7 +83,7 @@ pub(crate) fn suggest(raster: &PageRaster<'_>, page: Size, page_index: u32) -> O
     if !raster.gray.iter().any(|v| *v < LINE_LEVEL) {
         return None;
     }
-    if page.width.min(page.height) <= LABEL_PAGE_MAX_SHORT_PT {
+    if page.is_label_sized() {
         return Some(whole_page(page, page_index));
     }
     if let Some(rect) = find_outline(raster) {
