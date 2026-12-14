@@ -84,19 +84,8 @@ public final class AppContainer {
             self.inventory = inventory
         }
 
-        /// The app's: `Info.plist` config, the Expo-compatible keychain, `UserDefaults.standard`,
-        /// `Documents/SQLite/inventory.db`, the shared URL session and the real container.
-        public static func live() -> Dependencies {
-            Dependencies(
-                config: AppConfig.load(),
-                keychain: ExpoCompatibleKeychain(),
-                preferences: UserDefaults.standard,
-                openDatabase: { try await DatabaseStore.openLive() },
-                transport: URLSessionTransport.shared,
-                photoPathResolver: PhotoPathResolver(),
-                protectedData: .live
-            )
-        }
+        // Build 19 has no live build 18 container: the app makes ``AppContainer/thuis(feature:platform:preferences:)``,
+        // which never opens (or migrates) `Documents/SQLite/inventory.db` and reads no `INV…` keys.
     }
 
     /// Boot steps that stand in for the system ones (tests, previews).
@@ -183,11 +172,6 @@ public final class AppContainer {
     @ObservationIgnored private let transport: any HTTPTransport
 
     // MARK: Factories
-
-    /// The app's container. No I/O happens until ``boot`` runs.
-    public static func live(platform: AppPlatform) -> AppContainer {
-        AppContainer(dependencies: .live(), platform: platform)
-    }
 
     /// The Inventory tab's container in Thuis (docs/thuis/inventory.md, "Composition"): the
     /// screens read the cache and write to the server through `feature`; no household client,

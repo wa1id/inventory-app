@@ -104,20 +104,18 @@ struct ReleaseBundleTests {
         #expect(item["UIApplicationShortcutItemIconSymbolName"] as? String == Glyph.camera.rawValue)
     }
 
-    @Test("every configuration key is substituted, and an empty app key means no key (09 §8)")
+    @Test("build 18's INV configuration is gone: no key in the bundle, so no endpoint or app key (migration.md)")
     func configurationKeys() throws {
         for key in AppConfig.InfoKey.allCases {
-            let value = try #require(info[key.rawValue] as? String, "\(key.rawValue)")
-            #expect(!value.contains("$("), "\(key.rawValue)")
+            #expect(info[key.rawValue] == nil, "\(key.rawValue)")
         }
+        #expect(info.keys.filter { $0.hasPrefix("INV") }.isEmpty)
         let config = AppConfig.load(from: .main)
-        // Without Config/Secrets.xcconfig both keys are empty: the clients then send no
-        // x-inventory-key and the servers answer 401, which reads as a failed suggestion or a
-        // failed backup (RecognitionClientTests, SyncClientTests), never a crash.
-        let recognitionKey = (info[AppConfig.InfoKey.recognitionKey.rawValue] as? String ?? "").trimmingCharacters(in: .whitespaces)
-        let syncKey = (info[AppConfig.InfoKey.syncKey.rawValue] as? String ?? "").trimmingCharacters(in: .whitespaces)
-        #expect((config.recognitionKey == nil) == recognitionKey.isEmpty)
-        #expect((config.syncKey == nil) == syncKey.isEmpty)
+        // Nothing left for the retired clients: no recognition, backup or household endpoint, no key.
+        #expect(config.recognitionEndpoint == nil)
+        #expect(config.syncEndpoint == nil)
+        #expect(config.recognitionKey == nil)
+        #expect(config.syncKey == nil)
         #expect(config.appVersion == info["CFBundleShortVersionString"] as? String)
     }
 

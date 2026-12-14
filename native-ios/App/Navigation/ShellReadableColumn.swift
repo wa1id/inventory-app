@@ -21,8 +21,13 @@ final class ShellReadableColumn {
     /// The padding on each side that leaves `DesignMetrics.contentMaxWidth` in the middle of a
     /// stack `width` wide (inside its own safe area), in whole points; 0 when it is no wider.
     static func inset(forWidth width: CGFloat) -> CGFloat {
-        guard width > DesignMetrics.contentMaxWidth else { return 0 }
-        return ((width - DesignMetrics.contentMaxWidth) / 2).rounded(.down)
+        inset(forWidth: width, maxWidth: DesignMetrics.contentMaxWidth)
+    }
+
+    /// The same, off the main actor (geometry readers measure there).
+    nonisolated static func inset(forWidth width: CGFloat, maxWidth: CGFloat) -> CGFloat {
+        guard width > maxWidth else { return 0 }
+        return ((width - maxWidth) / 2).rounded(.down)
     }
 }
 
@@ -30,10 +35,11 @@ extension View {
     /// Measures this navigation stack for `column` and hands its screens the inset (off for
     /// covers, which are full bleed).
     func measuresReadableColumn(_ column: ShellReadableColumn, enabled: Bool = true) -> some View {
-        environment(\.shellReadableColumn, enabled)
+        let maxWidth = DesignMetrics.contentMaxWidth
+        return environment(\.shellReadableColumn, enabled)
             .environment(\.shellColumnInset, enabled ? column.inset : 0)
             .onGeometryChange(for: CGFloat.self) { proxy in
-                ShellReadableColumn.inset(forWidth: proxy.size.width)
+                ShellReadableColumn.inset(forWidth: proxy.size.width, maxWidth: maxWidth)
             } action: { inset in
                 column.inset = enabled ? inset : 0
             }

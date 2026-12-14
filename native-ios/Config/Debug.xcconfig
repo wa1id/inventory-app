@@ -1,6 +1,5 @@
 #include "Shared.xcconfig"
 
-INV_APP_ENV = development
 
 // Debug-only Info.plist keys (App/Resources/Info.plist is preprocessed): NSAllowsLocalNetworking
 // and NSLocalNetworkUsageDescription, for a Local.xcconfig that points at a dev server on the LAN.

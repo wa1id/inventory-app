@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import InventoryAppModels
 import InventoryCore
+import InventoryStorage
 import InventoryStrings
 
 /// The item's photo, full screen, opened from the thumbnail on the item screen (RN

@@ -129,24 +129,5 @@
 	     to ThuisConfig.productionOrigin; Debug accepts a development origin only (dev-loop.md). -->
 	<key>THUISOrigin</key>
 	<string>$(THUIS_ORIGIN)</string>
-	<!-- The INV keys below belong to the build 18 clients (recognition, the Worker backup, the
-	     household) that the inventory tab of today still runs; they go in the commit that retires
-	     those clients (docs/thuis/core.md, Rename and config). check-release fails until then. -->
-	<key>INVAppEnvironment</key>
-	<string>$(INV_APP_ENV)</string>
-	<key>INVRecognitionURL</key>
-	<string>$(INV_RECOGNITION_URL)</string>
-	<key>INVRecognitionKey</key>
-	<string>$(INV_RECOGNITION_KEY)</string>
-	<key>INVRecognitionTimeoutMs</key>
-	<string>$(INV_RECOGNITION_TIMEOUT_MS)</string>
-	<key>INVSyncURL</key>
-	<string>$(INV_SYNC_URL)</string>
-	<key>INVSyncKey</key>
-	<string>$(INV_SYNC_KEY)</string>
-	<key>INVSyncTimeoutMs</key>
-	<string>$(INV_SYNC_TIMEOUT_MS)</string>
-	<key>INVHouseholdOrigin</key>
-	<string>$(INV_HOUSEHOLD_ORIGIN)</string>
 </dict>
 </plist>

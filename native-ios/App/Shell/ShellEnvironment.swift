@@ -15,7 +15,10 @@ extension EnvironmentValues {
 
     /// Posts a VoiceOver announcement that interrupts (error states, the removed-phone layer).
     /// The shell sets it from the platform; previews stay silent.
-    @Entry var shellAnnounce: @MainActor @Sendable (String) -> Void = { _ in }
+    var shellAnnounce: @MainActor @Sendable (String) -> Void {
+        get { self[ShellAnnounceKey.self] }
+        set { self[ShellAnnounceKey.self] = newValue }
+    }
 
     /// The tab bar's toast chrome, shared by the main shell's tab bar and the overlay's toast.
     /// The root view sets it; nil elsewhere (previews put the toast above the safe area).
@@ -30,4 +33,9 @@ extension EnvironmentValues {
     /// The padding on each side that keeps a stack's screens to the readable column (0 on an
     /// iPhone or in a narrow window).
     @Entry var shellColumnInset: CGFloat = 0
+}
+
+/// A plain key rather than `@Entry`: the macro warns that a stored closure is never equal.
+private struct ShellAnnounceKey: EnvironmentKey {
+    static let defaultValue: @MainActor @Sendable (String) -> Void = { _ in }
 }

@@ -37,7 +37,15 @@ enum ComponentAnnouncer {
 extension EnvironmentValues {
     /// Where `announcesOnChange` posts: VoiceOver (``ComponentAnnouncer``). Hosted tests put a
     /// recorder here to count what a component announced. The second argument is `queued`.
-    @Entry var componentAnnounce: @MainActor @Sendable (String, Bool) -> Void = { text, queued in
+    var componentAnnounce: @MainActor @Sendable (String, Bool) -> Void {
+        get { self[ComponentAnnounceKey.self] }
+        set { self[ComponentAnnounceKey.self] = newValue }
+    }
+}
+
+/// A plain key rather than `@Entry`: the macro warns that a stored closure is never equal.
+private struct ComponentAnnounceKey: EnvironmentKey {
+    static let defaultValue: @MainActor @Sendable (String, Bool) -> Void = { text, queued in
         ComponentAnnouncer.post(text, queued: queued)
     }
 }

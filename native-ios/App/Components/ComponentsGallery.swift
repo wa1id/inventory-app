@@ -2,6 +2,7 @@
 import SwiftUI
 import InventoryAppModels
 import InventoryCore
+import InventoryStorage
 import InventoryStrings
 
 /// Debug-only gallery of the shared components (see DebugGallery): every component in its main
