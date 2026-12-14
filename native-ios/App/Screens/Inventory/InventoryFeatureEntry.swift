@@ -96,8 +96,13 @@ struct InventoryFeatureViews: ThuisFeatureViews {
 
     /// The section bar (build 18's tabs, with Add and its Quick Snap long press): a tab bar
     /// inside the tab would show two bars (docs/thuis/inventory.md, "The tab").
+    /// The sections, once build 18's gate shows the main shell: not under the boot screen or
+    /// How it works. Core reads this in its body, so the gate's change brings the bar back. Before
+    /// iOS 26.1 core attaches the accessory by whether any tab has one, so there it stays, disabled.
     func bottomAccessory() -> AnyView? {
-        AnyView(InventorySectionBar(app: host.app, mayWrite: host.mayWrite))
+        let ready = host.app.boot.phase == .main
+        if #available(iOS 26.1, *), !ready { return nil }
+        return AnyView(InventorySectionBar(app: host.app, mayWrite: host.mayWrite).disabled(!ready))
     }
 
     func accountRows() -> AnyView? {

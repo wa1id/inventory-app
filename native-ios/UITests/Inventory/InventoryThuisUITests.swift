@@ -64,16 +64,22 @@ final class InventoryThuisUITests: XCTestCase {
         try launchSignedIn()
         let name = "UI torch \(Int(Date().timeIntervalSince1970) % 100_000)"
 
-        // Add, with a photo from the camera.
+        // Add, with a photo from the camera. First "How it works" on a phone that has not seen it
+        // yet: Thuis's welcome, then Start (the sections show once it is done).
         let add = app.buttons["tab-add"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 30), "the Inventory tab did not show its sections")
-        // "How it works" on a phone that has not seen it yet: Thuis's welcome, then Start.
         let start = app.buttons["onboarding-start"]
-        if start.waitForExistence(timeout: 5) {
+        let deadline = Date().addingTimeInterval(30)
+        while !start.exists, !add.exists, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        }
+        XCTAssertTrue(start.exists || add.exists, "the Inventory tab showed neither onboarding nor its sections")
+        if start.exists {
             XCTAssertFalse(app.buttons["onboarding-join"].exists, "Thuis has no household to join")
+            XCTAssertFalse(add.exists, "the sections wait for onboarding")
             attachScreenshot("how it works")
             start.tap()
         }
+        XCTAssertTrue(add.waitForExistence(timeout: 30), "the Inventory tab did not show its sections")
         XCTAssertTrue(element("screen-home").waitForExistence(timeout: 30))
         add.tap()
         XCTAssertTrue(element("screen-add").waitForExistence(timeout: 10))
