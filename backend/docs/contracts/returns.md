@@ -551,6 +551,38 @@ in `en_action_name` ("Imported a return label", "Marked a return as
 refunded", ..); the job `returns.reminders` as "Sending return reminders"
 in `en_job_name` (replacing the two placeholder rows).
 
+## Admin console pages
+
+`/admin/returns` (the module's `console()`, CONVENTIONS.md §13), for the
+household admin, calling the same functions as the API above:
+
+* **Returns**: money waiting (per currency, the late part, parcels to
+  drop off, returns without an amount), an upload (drop a file anywhere
+  on the page or pick one; into the admin's own space or a shared one;
+  the new return opens in the frame editor), and the returns, late first,
+  then by the next day something is due; filters open, late, done, all,
+  and a space.
+* **A return**: the label exactly as it prints, Print (htmx; "Print
+  again?" within ten minutes; a printer or print computer that is off
+  says so on the button and the label stays on the return), the money,
+  what happened next (dropped off with an optional receipt photo, money
+  received, dispute, cancel, reopen, each offered only when `rules::check`
+  allows it), the details (shop, order number, amount, tracking with a
+  link to the carrier's page, dates, refund days, notes) and the
+  timeline with who did what.
+* **Position the label** (`/{id}/label`): the fixed 4 × 6 frame over the
+  page picture (`max_px` 1600), everything outside it darkened; drag,
+  wheel, pinch, arrow keys and + / − move and zoom the page; Rotate, Fit,
+  Actual size and the page picker follow `Crop::rotated_clockwise`,
+  `Crop::fit` and `Crop::actual_size`; the print size turns orange below
+  90 % (PDF) or above 100 % (pictures). The frame is posted as
+  `page_index`, `x`, `y`, `width`, `height`, `rotation` in this
+  contract's crop space and checked by `set_crop`; "Remember this
+  position for <shop>" saves a template and replaces the shop's earlier
+  one for the same page size.
+* **Shops and positions** (`/shops`): refund and drop-off days per shop
+  (empty: the usual), and the saved positions with delete.
+
 ## As built
 
 Readings of this contract the code follows (the returns builder's, kept

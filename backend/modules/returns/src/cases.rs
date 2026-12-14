@@ -1213,6 +1213,44 @@ pub async fn remove_receipt(db: &ScopedDb, actor: &Actor, case_id: Uuid) -> Resu
     Ok(removed)
 }
 
+/// The case's drop-off receipt (`returns.read`, viewer): its file record,
+/// and its bytes when `store` is given (at most 20 MB). `None` when the
+/// case has no receipt.
+pub async fn receipt(
+    db: &ScopedDb,
+    actor: &Actor,
+    store: Option<&files::FileStore>,
+    case_id: Uuid,
+) -> Result<Option<(files::FileRecord, Option<bytes::Bytes>)>> {
+    let mut tx = db.begin().await?;
+    authorized(&mut tx, actor, case_id, READ, Access::Read).await?;
+    let case = EntityRef::new(CASE, case_id);
+    let file_id = links::links_of(&mut tx, &case)
+        .await?
+        .into_iter()
+        .find(|l| l.relation == RECEIPT && l.from == case && l.to.kind == files::ENTITY)
+        .map(|l| l.to.id);
+    let Some(file_id) = file_id else {
+        tx.commit().await?;
+        return Ok(None);
+    };
+    let found = match store {
+        Some(store) => {
+            let (record, bytes) = store::read_file(
+                &mut tx,
+                store,
+                file_id,
+                thuis_render::limits::MAX_DOCUMENT_BYTES,
+            )
+            .await?;
+            (record, Some(bytes))
+        }
+        None => (files::get(&mut tx, file_id).await?, None),
+    };
+    tx.commit().await?;
+    Ok(Some(found))
+}
+
 // ---------------------------------------------------------------------------
 // HTTP
 // ---------------------------------------------------------------------------

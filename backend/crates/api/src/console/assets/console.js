@@ -14,6 +14,11 @@
 //   open, or focus is in a form field in them; an open <details id=...>
 //   stays open across a refresh; focus is kept by htmx (controls in them
 //   have ids).
+// * A form[data-drop] takes a file dropped anywhere on the page, or picked
+//   with its file input: the file goes in that input and the form is sent
+//   (htmx posts it, with the CSRF header).
+// * A form in a <dialog> that htmx sent and the server refused closes its
+//   dialog, so the message in #flash is seen.
 (function () {
   "use strict";
 
@@ -77,6 +82,76 @@
     }
   });
 
+  // Files dropped on the page go to the page's upload form.
+  function dropForm() {
+    return document.querySelector("form[data-drop]");
+  }
+  function hasFiles(event) {
+    var types = event.dataTransfer && event.dataTransfer.types;
+    return !!types && Array.prototype.indexOf.call(types, "Files") >= 0;
+  }
+  function send(form) {
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else {
+      var button = form.querySelector("[type=submit]");
+      if (button) {
+        button.click();
+      }
+    }
+  }
+  var dragDepth = 0;
+  document.addEventListener("dragenter", function (event) {
+    var form = dropForm();
+    if (form && hasFiles(event)) {
+      dragDepth += 1;
+      form.classList.add("dropping");
+      event.preventDefault();
+    }
+  });
+  document.addEventListener("dragover", function (event) {
+    if (dropForm() && hasFiles(event)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    }
+  });
+  document.addEventListener("dragleave", function () {
+    var form = dropForm();
+    if (form) {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) {
+        form.classList.remove("dropping");
+      }
+    }
+  });
+  document.addEventListener("drop", function (event) {
+    var form = dropForm();
+    if (!form || !hasFiles(event)) {
+      return;
+    }
+    event.preventDefault();
+    dragDepth = 0;
+    form.classList.remove("dropping");
+    var input = form.querySelector("input[type=file]");
+    if (input && event.dataTransfer.files.length) {
+      input.files = event.dataTransfer.files;
+      send(form);
+    }
+  });
+  document.addEventListener("change", function (event) {
+    var input = event.target;
+    if (
+      input instanceof HTMLInputElement &&
+      input.type === "file" &&
+      input.files &&
+      input.files.length &&
+      input.form &&
+      input.form.hasAttribute("data-drop")
+    ) {
+      send(input.form);
+    }
+  });
+
   // A "done" message from the server (?done=...) is read out first: a
   // live region that is already filled when the page loads is not.
   function focusDone() {
@@ -101,6 +176,19 @@
       active.matches("input, select, textarea");
     if (document.hidden || typing || elt.querySelector("dialog[open]")) {
       event.preventDefault();
+    }
+  });
+
+  // A form in a dialog that the server refused: the dialog closes so the
+  // message (in #flash) can be read; the fields keep what was typed.
+  document.addEventListener("htmx:afterRequest", function (event) {
+    var detail = event.detail || {};
+    var elt = detail.elt;
+    if (detail.failed && elt instanceof Element) {
+      var dialog = elt.closest("dialog[open]");
+      if (dialog) {
+        dialog.close();
+      }
     }
   });
 

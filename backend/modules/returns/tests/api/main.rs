@@ -5,6 +5,7 @@
 mod access;
 mod cases;
 mod common;
+mod console;
 mod labels;
 mod print;
 mod reminders;

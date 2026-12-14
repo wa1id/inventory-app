@@ -1604,8 +1604,8 @@ elsewhere). Code: `crates/api/src/console/`, one file per section
 | `mod.rs` | the router, the gate, the `Console` extractor, `Fields` (form bodies), `ConsoleError`, the security headers |
 | `layout.rs` | the page frame (`document`), `Section`, and the parts every page uses: `page_head`, `alert`, `notice`, `flash`, `named`, `empty`, `pill` + `Tone`, `ago`, `moment`, `confirm` + `Confirm`, `action_button`, `section_root` |
 | `strings.rs` | every word on every page (`Strings`, `EN`); Dutch is a second `static NL: Strings` and a line in `for_locale` |
-| `time.rs` | Europe/Brussels times: `ago` ("just now" up to 20 seconds, "40 seconds ago", "5 minutes ago", "yesterday 19:37"), `until`, `date`, `clock`, date inputs |
-| `assets.rs`, `assets/` | `console.css`, `console.js`, vendored htmx; served from `/admin/assets/<stem>.<hash>.<ext>` |
+| `time.rs` | Europe/Brussels times: `ago` ("just now" up to 20 seconds, "40 seconds ago", "5 minutes ago", "yesterday 19:37"), `until`, `date`, `clock`, `day` ("today", "tomorrow", "28 Dec", "2 Jan 2027"), `full_day`, `today`, date inputs |
+| `assets.rs`, `assets/` | `console.css`, `console.js`, `label-editor.js` (the returns frame editor), vendored htmx; served from `/admin/assets/<stem>.<hash>.<ext>` |
 
 It lives in `thuis-api` (not a crate of its own) because it calls the
 kernel exactly as the JSON handlers do, with the admin's `ScopedDb` and,
@@ -1645,8 +1645,19 @@ already checks: a refusal comes back as a kernel `Error`, and
   copies invite links, moves focus to the `?done=` notice when a page
   loads and to the message in a part htmx swapped in (found again by its
   id after an `outerHTML` swap), and looks after the regions that refresh
-  themselves (below). Add behaviour there, never inline: the CSP forbids
+  themselves (below). It also sends a file dropped anywhere on a page to
+  that page's `form[data-drop]` (or picked with its file input), and
+  closes a `<dialog>` whose htmx form the server refused, so the alert in
+  `#flash` is seen. Add behaviour there, never inline: the CSP forbids
   inline scripts, inline styles and `style=` attributes.
+* A script only one page needs is a file of its own in `assets/`
+  (`label-editor.js`), served with a hashed name like the others
+  (`assets::label_editor_url()`), loaded by that page with
+  `script src=(...) defer {}`. It reads its data from `data-*`
+  attributes (JSON is fine: maud escapes it) and writes its result into
+  ordinary form fields, so the server checks the post like any form. It
+  may draw on a `<canvas>` and set styles through the CSSOM; the CSP
+  only forbids inline code and `style=` in the HTML.
 * **Regions that refresh themselves** (`#overview-live`,
   `#printing-live`): `hx-get` + `hx-trigger="every 10s"` +
   `hx-swap="outerHTML"` on a `div` whose id ends in `-live`
@@ -1681,7 +1692,10 @@ already checks: a refusal comes back as a kernel `Error`, and
      `application/x-www-form-urlencoded` body is read (at most 256 KB,
      else `413`) for its `_csrf` field. Anything else is refused: an
      upload (`multipart/form-data`) must send the header, never a `_csrf`
-     part, and its handler sets its own size limit. A refusal is a `403`
+     part, and its handler sets its own size limit (`DefaultBodyLimit` on
+     its route; the returns uploads take 20 MB and a little more). htmx
+     sends it: a file form is `hx-post` with
+     `hx-encoding="multipart/form-data"`. A refusal is a `403`
      "This page is out of date. Reload it and try again."
   4. A method a console address does not take answers behind the gate
      too: `405` with the console's page ("This page is gone", "Go back"
@@ -1703,7 +1717,9 @@ already checks: a refusal comes back as a kernel `Error`, and
 * **Words, not codes**: no ids, UUIDs, JSON, HTTP codes, ZPL, SSE, CUPS
   or OIDC on a page. Errors are sentences (`ConsoleError`); a failed htmx
   request swaps an alert into `#flash`; a failed plain post gets a page
-  with a "Go back" link to the page the form was on; a page that does
+  with a "Go back" link to the page the form was on (its `Referer` when
+  that is a console page of our origin, else a guess from the action's
+  path); a page that does
   not exist gets "This page is gone" with a link to its section.
   Messages written by another program (the print agent, the job runner)
   are mapped to our sentences where we know them
@@ -1779,7 +1795,27 @@ module crate depends on `maud` (workspace) and uses
 `thuis_api::console::{Console, Fields, ConsoleResult, Section, layout,
 time}`; its words live in its own strings module built the same way as
 `console::strings`. It reaches the database only through `cx.db()` (the
-admin's `ScopedDb`), like its JSON handlers.
+admin's `ScopedDb`), like its JSON handlers. It also uses `ConsoleError`,
+`all_pages` and `assets`.
+
+* `?done=<key>` words are the module's: `cx.done_key()` reads the key and
+  `cx.page_with_flash(section, title, flash, html)` shows the module's
+  sentence for it (`cx.page` only knows the console's own keys).
+* Module refusals often name API fields ("tracking_number must be ...").
+  Map them to the form's words before they reach a page (the returns
+  module's `console::plain` does, and falls back to a general sentence
+  for anything that still looks technical).
+* Ids in addresses come in as `Path<String>` and are parsed by the
+  handler, so a bad one is the console's "This page is gone", not
+  axum's plain `400`.
+* Pictures a page shows (`<img src>`) are routes of the module's router
+  too: same gate, `image/png`, their own `Cache-Control`.
+* The returns module (`modules/returns/src/console/`) is the worked
+  example: a list with an upload that takes dropped files, a case page
+  with htmx printing and dialog forms, the frame editor
+  (`label-editor.js`), and settings tables. Its tests are in
+  `modules/returns/tests/api/console.rs`; the testkit's
+  `console_upload` sends a multipart form as htmx does.
 
 ### Looking at it
 
@@ -1788,7 +1824,12 @@ a small household: an admin and two people, an open invite and one that
 ran out, two shared spaces with members and a deleted one, devices (the
 print computer among them), backup checks with one failing, a failed
 background task with the job runner's own message, a printer with labels
-(two failed with the print agent's own words), and activity.
+(two failed with the print agent's own words), activity, and returns:
+two label files (`scripts/fixtures/`) uploaded through the console by a
+short-lived `thuis serve` (it needs pdfium; `THUIS_SEED_PORT`, default
+18150), one placed and remembered for its shop, a late refund, one partly
+paid, one paid, one cancelled and one to drop off tomorrow. Its files go
+to `target/dev-files-<database>`.
 Its header shows how to serve it and sign in with
 `thuis admin login-link`. Check pages at 1280 and 390 pixels wide, light
 and dark (`prefers-color-scheme`).

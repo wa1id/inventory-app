@@ -243,6 +243,25 @@ impl Console {
         layout::document(self, section, title, content).into_response()
     }
 
+    /// A full page whose message area shows `flash` (a module's own words
+    /// for its `?done=` keys, see [`Console::done_key`]); `None` falls back
+    /// to the console's words for the key.
+    pub fn page_with_flash(
+        &self,
+        section: Section,
+        title: &str,
+        flash: Option<&str>,
+        content: Html,
+    ) -> Response {
+        layout::document_with(self, section, title, flash, content).into_response()
+    }
+
+    /// The `?done=` key of this request, if any (a module maps it to its
+    /// own words and passes them to [`Console::page_with_flash`]).
+    pub fn done_key(&self) -> Option<String> {
+        layout::done_key(&self.path)
+    }
+
     /// After a form that changed something: to `to` (a `/admin` path).
     /// htmx follows `HX-Redirect`; a plain form gets a 303. Add
     /// `?done=<key>` (a key of [`Strings::done`]) for a confirmation.
@@ -533,12 +552,20 @@ async fn gate(State(gate): State<GateState>, request: Request, next: Next) -> Re
         return layout::not_admin(&actor, &csrf_token);
     }
 
+    let from_page = if unsafe_method {
+        form_page(
+            request.headers(),
+            state.config().http.public_origin.as_str(),
+        )
+    } else {
+        None
+    };
     let request = if unsafe_method {
         match check_csrf(state, &token, request).await {
             Ok(request) => request,
             Err(err) => {
                 tracing::info!("console form refused: stale page, wrong origin or token");
-                return render_failure(None, htmx, &path, true, &err);
+                return render_failure(None, htmx, &path, true, None, &err);
             }
         }
     } else {
@@ -560,7 +587,14 @@ async fn gate(State(gate): State<GateState>, request: Request, next: Next) -> Re
     match response.extensions().get::<Failure>() {
         Some(Failure(message)) => {
             let err = ConsoleError::new(response.status(), message.clone());
-            render_failure(Some(&cx), htmx, &path, unsafe_method, &err)
+            render_failure(
+                Some(&cx),
+                htmx,
+                &path,
+                unsafe_method,
+                from_page.as_deref(),
+                &err,
+            )
         }
         None => response,
     }
@@ -641,12 +675,14 @@ fn bare_failure(err: &ConsoleError) -> Response {
 
 /// A failure as a page in the layout, or (htmx) as an alert swapped into
 /// the page's message area. `form` says whether a form was sent (POST and
-/// friends) rather than a page asked for.
+/// friends) rather than a page asked for; `from_page` is the console page
+/// it was sent from, when the browser said so.
 fn render_failure(
     cx: Option<&Console>,
     htmx: bool,
     path: &str,
     form: bool,
+    from_page: Option<&str>,
     err: &ConsoleError,
 ) -> Response {
     let mut response = if htmx {
@@ -666,7 +702,7 @@ fn render_failure(
         let back = if gone {
             layout::section_root(cx, path)
         } else {
-            back_from(path)
+            from_page.map_or_else(|| back_from(path), str::to_owned)
         };
         layout::failure_page(cx, err, back, gone).into_response()
     } else {
@@ -674,6 +710,17 @@ fn render_failure(
     };
     *response.status_mut() = err.status();
     response
+}
+
+/// The console page a form was sent from: its `Referer`, when that is one
+/// of our console pages (without its query, so no `?done=` comes along).
+/// Where "Go back" leads after the form failed; [`back_from`] guesses when
+/// the browser sent no `Referer`.
+fn form_page(headers: &HeaderMap, origin: &str) -> Option<String> {
+    let referer = header_str(headers, REFERER.as_str())?;
+    let path = referer.strip_prefix(origin.trim_end_matches('/'))?;
+    let page = path.split(['?', '#']).next().unwrap_or("");
+    (sign_in::next_path(Some(page)) == page).then(|| page.to_owned())
 }
 
 /// Where "Go back" leads from a failed form: the page the form was on.
@@ -756,8 +803,9 @@ pub fn changes_state(method: &Method) -> bool {
     csrf::is_unsafe_method(method.as_str())
 }
 
-/// Every page of a paged kernel list (households are small; capped).
-pub(crate) async fn all_pages<T, F, Fut>(mut fetch: F) -> Result<Vec<T>, Error>
+/// Every page of a paged kernel list (households are small; capped at
+/// 2,000 rows). Module pages use it for their own paged lists too.
+pub async fn all_pages<T, F, Fut>(mut fetch: F) -> Result<Vec<T>, Error>
 where
     F: FnMut(thuis_kernel::PageQuery) -> Fut,
     Fut: Future<Output = Result<thuis_kernel::Page<T>, Error>>,
@@ -815,6 +863,29 @@ mod tests {
         );
         assert_eq!(back_from("/admin/printing/test"), "/admin/printing");
         assert_eq!(back_from("/admin"), "/admin");
+    }
+
+    #[test]
+    fn failures_go_back_to_the_page_the_form_was_on() {
+        let origin = "https://thuis.example";
+        let with = |referer: &str| {
+            let mut headers = HeaderMap::new();
+            headers.insert(REFERER, HeaderValue::from_str(referer).unwrap());
+            form_page(&headers, origin)
+        };
+        assert_eq!(
+            with("https://thuis.example/admin/returns/1?done=saved#label").as_deref(),
+            Some("/admin/returns/1")
+        );
+        assert_eq!(
+            with("https://thuis.example/admin").as_deref(),
+            Some("/admin")
+        );
+        assert_eq!(with("https://evil.example/admin/returns/1"), None);
+        assert_eq!(with("https://thuis.example/api/v1/me"), None);
+        assert_eq!(with("https://thuis.example/admin/../api"), None);
+        assert_eq!(with("https://thuis.example.evil/admin"), None);
+        assert_eq!(form_page(&HeaderMap::new(), origin), None);
     }
 
     #[test]

@@ -14,9 +14,11 @@
 //!   waiting** ([`summary`]) and the 09:00 **reminders** ([`reminders`]).
 //!
 //! Every operation is a public function over a `ScopedDb` and an `Actor`,
-//! so a console page can call the same code the HTTP handlers do.
+//! so the console pages ([`console`], under `/admin/returns`) call the same
+//! code the HTTP handlers do.
 
 pub mod cases;
+pub mod console;
 pub mod errors;
 pub mod labels;
 pub mod model;
@@ -35,7 +37,9 @@ use thuis_api::AppState;
 use thuis_kernel::events::Subscription;
 use thuis_kernel::jobs::JobSpec;
 use thuis_kernel::printing;
-use thuis_kernel::{ClientEntry, ManifestContext, Module, ModuleMigrations, Permission};
+use thuis_kernel::{
+    ClientEntry, ConsolePages, ManifestContext, Module, ModuleMigrations, Permission,
+};
 use thuis_render::Renderer;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -140,6 +144,10 @@ impl Module<AppState> for ReturnsModule {
             .routes(routes!(shops::shop_update, shops::shop_delete))
             .routes(routes!(summary::summary_get))
             .layer(Extension(self.renderer.clone()))
+    }
+
+    fn console(&self) -> Option<ConsolePages<AppState>> {
+        Some(console::pages(self.renderer.clone()))
     }
 
     fn jobs(&self) -> Vec<JobSpec> {

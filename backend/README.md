@@ -257,10 +257,11 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | GET | `/readyz` | readiness: the database answers, no migration is pending or failed, and no newer version has migrated the database (503 otherwise; `newer_migrations` lists what this binary does not know) |
 | GET | `/api/openapi.json` | OpenAPI 3.1 document |
 | GET | `/` | redirects to `/admin` |
-| GET, POST | `/admin`, `/admin/...` | the admin web console (HTML for the household admin's web session; CONVENTIONS.md §13): overview, people and invites, spaces, presets, system, printing, my account |
+| GET, POST | `/admin`, `/admin/...` | the admin web console (HTML for the household admin's web session; CONVENTIONS.md §13): overview, people and invites, spaces, presets, system, printing, returns (module pages), my account |
+| GET, POST | `/admin/returns`, `/admin/returns/...` | the returns module's console pages: money waiting and the returns (`?show=open\|late\|done\|all`, `space=`), upload a label (drop or pick a file), a return with its exact label, Print, what happened next and its timeline, "Position the label" (`/{id}/label`, the 4 × 6 frame editor), shops and saved positions (`/shops`) |
 | GET | `/admin/sign-in` | the console's sign-in page: one button to `/auth/login` that comes back to the page asked for (without Pocket ID: how to get a login link instead) |
 | POST | `/admin/sign-out` | ends this browser's console session (`_csrf` form field) and goes to the sign-in page; a session that already ended just clears the cookie |
-| GET | `/admin/assets/{file}` | the console's CSS, script and vendored htmx (hashed names, cached for a year) |
+| GET | `/admin/assets/{file}` | the console's CSS, scripts (`console.js`, the returns frame editor `label-editor.js`) and vendored htmx (hashed names, cached for a year) |
 | GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values |
 | GET | `/auth/login` | start signing in with Pocket ID (web console; `client=app` + PKCE for the iPhone app) |
 | GET | `/auth/callback` | finish signing in: cookie session (web) or a one-time code for the app |

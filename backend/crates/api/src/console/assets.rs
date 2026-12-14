@@ -27,6 +27,7 @@ pub const HTMX_SHA256: &str = "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45
 const HTMX: &[u8] = include_bytes!("assets/htmx-2.0.11.min.js");
 const CSS: &[u8] = include_bytes!("assets/console.css");
 const JS: &[u8] = include_bytes!("assets/console.js");
+const LABEL_EDITOR: &[u8] = include_bytes!("assets/label-editor.js");
 
 /// One served file.
 struct Asset {
@@ -40,12 +41,19 @@ struct Asset {
 struct Assets {
     css: Asset,
     js: Asset,
+    label_editor: Asset,
     htmx: Asset,
 }
 
 static ASSETS: LazyLock<Assets> = LazyLock::new(|| Assets {
     css: asset("console", "css", "text/css; charset=utf-8", CSS),
     js: asset("console", "js", "text/javascript; charset=utf-8", JS),
+    label_editor: asset(
+        "label-editor",
+        "js",
+        "text/javascript; charset=utf-8",
+        LABEL_EDITOR,
+    ),
     htmx: asset(
         &format!("htmx-{HTMX_VERSION}"),
         "js",
@@ -81,6 +89,12 @@ pub fn js_url() -> String {
     format!("{}/assets/{}", super::BASE, ASSETS.js.name)
 }
 
+/// URL of the label frame editor: the 4 x 6 frame over a page of a label
+/// file (the returns module's "Position the label" page loads it).
+pub fn label_editor_url() -> String {
+    format!("{}/assets/{}", super::BASE, ASSETS.label_editor.name)
+}
+
 /// URL of htmx.
 pub fn htmx_url() -> String {
     format!("{}/assets/{}", super::BASE, ASSETS.htmx.name)
@@ -89,7 +103,7 @@ pub fn htmx_url() -> String {
 /// `GET /admin/assets/{file}`: only the current hashed names exist.
 pub async fn serve(Path(file): Path<String>) -> Response {
     let assets = &*ASSETS;
-    let Some(asset) = [&assets.css, &assets.js, &assets.htmx]
+    let Some(asset) = [&assets.css, &assets.js, &assets.label_editor, &assets.htmx]
         .into_iter()
         .find(|a| a.name == file)
     else {
@@ -129,5 +143,7 @@ mod tests {
         );
         assert!(htmx_url().starts_with("/admin/assets/htmx-2.0.11."));
         assert_ne!(js_url(), css_url());
+        assert!(label_editor_url().starts_with("/admin/assets/label-editor."));
+        assert!(label_editor_url().ends_with(".js"));
     }
 }

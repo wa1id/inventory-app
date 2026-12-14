@@ -6,6 +6,8 @@
 #   scripts/dev-seed.sh                        # (re)creates thuis_dev_console and fills it
 #   eval "$(THUIS_DEV_DB_NAME=thuis_dev_console scripts/dev-db.sh env)"
 #   export THUIS_BIND=127.0.0.1:18100 THUIS_PUBLIC_ORIGIN=http://127.0.0.1:18100
+#   export THUIS_FILES_DIR=$PWD/target/dev-files-thuis_dev_console
+#   export THUIS_PDFIUM_LIBRARY="$(scripts/fetch-pdfium.sh)"
 #   cargo run -p thuis -- serve &
 #   cargo run -p thuis -- admin login-link     # open the link in a browser
 #
@@ -15,6 +17,13 @@
 # checks (the backup check is failing), a failed background task, a label
 # printer with its print computer, print jobs (two failed, with the print
 # agent's own words), and activity.
+#
+# Returns: two label files (scripts/fixtures) uploaded through the console
+# like a person would, one placed and remembered for its shop; a late
+# refund, one partly paid, one paid, one cancelled, one to drop off
+# tomorrow. The server renders the labels, so this part starts `thuis
+# serve` for a moment on THUIS_SEED_PORT (default 18150, 127.0.0.1 only)
+# with pdfium (scripts/fetch-pdfium.sh); without pdfium it is skipped.
 #
 # THUIS_SEED_DB picks another database name (thuis_dev_<something>). It
 # never touches thuis_dev, your everyday development database.
@@ -31,9 +40,12 @@ export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 
 log() { echo "[dev-seed] $*" >&2; }
 
+# Files of this database live apart from thuis_dev's (dev-db.sh env would
+# point at target/dev-files).
+files_dir="${THUIS_SEED_FILES_DIR:-$PWD/target/dev-files-$DB}"
 scripts/dev-db.sh recreate
 eval "$(scripts/dev-db.sh env)"
-export THUIS_FILES_DIR="${THUIS_FILES_DIR:-$PWD/target/dev-files-$DB}"
+export THUIS_FILES_DIR="$files_dir"
 mkdir -p "$THUIS_FILES_DIR"
 export THUIS_LOG="${THUIS_LOG:-warn}"
 
@@ -170,4 +182,124 @@ SET app.system = 'on';
 UPDATE core.invites SET expires_at = now() - interval '1 day'
 WHERE user_id = (SELECT id FROM core.users WHERE display_name = 'Noor');
 SQL
+# Returns, through the server itself (it renders the labels).
+seed_returns() {
+  local lib port origin dir pid jar csrf house mine
+  if ! lib="${THUIS_PDFIUM_LIBRARY:-$(scripts/fetch-pdfium.sh 2>/dev/null)}"; then
+    log "no pdfium (scripts/fetch-pdfium.sh): returns skipped"
+    return 0
+  fi
+  port="${THUIS_SEED_PORT:-18150}"
+  if ss -Htln "sport = :$port" | grep -q .; then
+    log "port $port is taken (THUIS_SEED_PORT picks another): returns skipped"
+    return 0
+  fi
+  origin="http://127.0.0.1:$port"
+  dir=$(mktemp -d)
+  jar="$dir/cookies"
+  THUIS_BIND="127.0.0.1:$port" THUIS_PUBLIC_ORIGIN="$origin" THUIS_PDFIUM_LIBRARY="$lib" \
+    "$thuis" serve >"$dir/server.log" 2>&1 &
+  pid=$!
+  # shellcheck disable=SC2064
+  trap "kill $pid 2>/dev/null || true; rm -rf '$dir'" EXIT
+  for _ in $(seq 1 100); do
+    curl -sf "$origin/readyz" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+  if ! curl -sf "$origin/readyz" >/dev/null; then
+    log "the server did not start (see below): returns skipped"
+    tail -n 20 "$dir/server.log" >&2
+    return 0
+  fi
+
+  # Signed in as Walid with a one-time link (never printed).
+  local link
+  link=$("$thuis" admin login-link | grep -o 'http://[^ ]*auth/link/[^ ]*' | sed "s#^http://[^/]*#$origin#")
+  curl -sf -o /dev/null -c "$jar" -b "$jar" "$link"
+  curl -sf -o /dev/null -c "$jar" -b "$jar" -X POST -H "Origin: $origin" "$link"
+  csrf=$(curl -sf -c "$jar" -b "$jar" "$origin/api/v1/auth/csrf" | jq -r .csrf_token)
+
+  house=$(psql -At -c "SELECT id FROM core.spaces WHERE name = 'House' AND deleted_at IS NULL")
+  mine=$(psql -At -c "SELECT id FROM core.spaces WHERE kind = 'personal' AND owner_id = '$walid'")
+
+  # The browser's way in: cookie, our Origin, the CSRF token.
+  web() { curl -sSf -b "$jar" -H "Origin: $origin" -H "X-CSRF-Token: $csrf" "$@"; }
+  api() {
+    local method=$1 path=$2 body=${3:-} version=${4:-}
+    local args=(-X "$method" -H "Content-Type: application/json")
+    [[ -n "$version" ]] && args+=(-H "If-Match: \"$version\"")
+    [[ -n "$body" ]] && args+=(--data "$body")
+    web "${args[@]}" "$origin/api/v1/returns$path"
+  }
+  upload() { # space file -> case id
+    web -o /dev/null -D - -H "HX-Request: true" \
+      -F "space_id=$1" -F "file=@$2;type=application/pdf" "$origin/admin/returns/upload" \
+      | tr -d '\r' | sed -n 's#^hx-redirect: /admin/returns/\([^/?]*\).*#\1#Ip'
+  }
+  day() { date -d "$1" +%F; }
+  create() { # title shop amount_cents requested [extra json] -> case json
+    local body extra=${5:-}
+    [[ -n "$extra" ]] || extra='{}'
+    body=$(jq -nc --arg s "$house" --arg t "$1" --arg shop "$2" --argjson amount "$3" \
+      --arg on "$4" --argjson extra "$extra" \
+      '{space_id: $s, title: $t, shop_name: $shop, requested_on: $on}
+       + (if $amount > 0 then {expected_amount_cents: $amount} else {} end) + $extra')
+    api POST /cases "$body"
+  }
+  act() { # case-json action body -> case json
+    local id version
+    id=$(jq -r .case.id <<<"$1")
+    version=$(jq -r .case.version <<<"$1")
+    api POST "/cases/$id/$2" "$3" "$version"
+  }
+
+  # Zalando: an A4 page with the label in a corner, placed and remembered.
+  local zalando label version
+  zalando=$(upload "$house" scripts/fixtures/return-label-a4.pdf)
+  label=$(api GET "/cases/$zalando" | jq -r .label.id)
+  version=$(api GET "/labels/$label" | jq -r .version)
+  web -o /dev/null --data-urlencode "_csrf=$csrf" --data "version=$version" \
+    --data "page_index=0&x=24.3&y=14&width=288&height=432&rotation=0&remember=1" \
+    "$origin/admin/returns/$zalando/label"
+  # Bol.com: two pages (instructions, then a sideways label), not placed yet.
+  upload "$mine" scripts/fixtures/return-label-2-pages.pdf >/dev/null
+
+  # A late refund: dropped off five weeks ago.
+  local c
+  c=$(create "Winter coat" "Bol.com" 8995 "$(day '-40 days')" \
+    '{"tracking_number":"JJD000390007735","carrier":"dhl","order_ref":"4012345678"}')
+  act "$c" drop-off "{\"dropped_off_on\":\"$(day '-35 days')\"}" >/dev/null
+  # Partly paid back.
+  c=$(create "Headphones" "Coolblue" 12900 "$(day '-10 days')" '{"carrier":"postnl","tracking_number":"3SCBLU7654321"}')
+  c=$(act "$c" drop-off "{\"dropped_off_on\":\"$(day '-8 days')\"}")
+  act "$c" refund "{\"amount_cents\":5000,\"refunded_on\":\"$(day '-2 days')\"}" >/dev/null
+  # Paid back in full.
+  c=$(create "Running shoes" "Zalando" 5995 "$(day '-30 days')")
+  c=$(act "$c" drop-off "{\"dropped_off_on\":\"$(day '-27 days')\"}")
+  act "$c" refund "{\"amount_cents\":5995,\"refunded_on\":\"$(day '-12 days')\"}" >/dev/null
+  # Kept after all.
+  c=$(create "Desk lamp" "IKEA" 3499 "$(day '-3 days')")
+  act "$c" cancel '{"note":"Kept it after all."}' >/dev/null
+  # To drop off by tomorrow, amount not known yet.
+  create "Phone case" "Amazon" 0 "$(day '-1 days')" "{\"drop_off_by\":\"$(day '+1 day')\"}" >/dev/null
+
+  # Coolblue pays back within 30 days.
+  local shop
+  shop=$(api GET "/shops?scope=all" | jq -c '.items[] | select(.name == "Coolblue")')
+  api PATCH "/shops/$(jq -r .id <<<"$shop")" '{"refund_days":30}' "$(jq -r .version <<<"$shop")" >/dev/null
+
+  # The household's own words: Alice dropped the coat off, not Walid.
+  psql -v alice="$alice" <<'SQL'
+SET app.system = 'on';
+UPDATE returns.timeline SET created_by = :'alice'
+WHERE kind = 'dropped_off' AND case_id = (SELECT id FROM returns.cases WHERE title = 'Winter coat');
+SQL
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  rm -rf "$dir"
+  trap - EXIT
+  log "returns: 7 (one late, one placed and remembered for Zalando)"
+}
+seed_returns
+
 log "ready: $DB (Walid, Alice, Bob; an open invite for Sam, Noor's ran out)"

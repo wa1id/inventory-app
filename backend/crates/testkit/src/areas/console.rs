@@ -85,6 +85,63 @@ impl TestApp {
             .await
     }
 
+    /// A file form sent by htmx (`multipart/form-data`): cookie, our Origin,
+    /// `HX-Request` and the CSRF token in the header unless `csrf` is
+    /// [`Csrf::Missing`] or [`Csrf::Wrong`] (then that token in the header).
+    /// `files` are `(field, file name, content type, bytes)`.
+    pub async fn console_upload(
+        &self,
+        path: &str,
+        token: &str,
+        fields: &[(&str, &str)],
+        files: &[(&str, &str, &str, &[u8])],
+        csrf: Csrf<'_>,
+    ) -> TestResponse {
+        const BOUNDARY: &str = "thuis-console-test-boundary";
+        let mut body: Vec<u8> = Vec::new();
+        for (name, value) in fields {
+            body.extend_from_slice(
+                format!(
+                    "--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
+                )
+                .as_bytes(),
+            );
+        }
+        for (name, file_name, content_type, bytes) in files {
+            body.extend_from_slice(
+                format!(
+                    "--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"{name}\"; \
+                     filename=\"{file_name}\"\r\nContent-Type: {content_type}\r\n\r\n"
+                )
+                .as_bytes(),
+            );
+            body.extend_from_slice(bytes);
+            body.extend_from_slice(b"\r\n");
+        }
+        body.extend_from_slice(format!("--{BOUNDARY}--\r\n").as_bytes());
+        let mut builder = Request::builder()
+            .method(Method::POST)
+            .uri(path)
+            .header(header::COOKIE, cookie(token))
+            .header(header::ORIGIN, ORIGIN)
+            .header("hx-request", "true")
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={BOUNDARY}"),
+            );
+        match csrf {
+            Csrf::Header | Csrf::Field => {
+                builder = builder.header(csrf::HEADER, csrf_token(token));
+            }
+            Csrf::Wrong(wrong) => {
+                builder = builder.header(csrf::HEADER, wrong);
+            }
+            Csrf::Missing => {}
+        }
+        self.request(builder.body(Body::from(body)).expect("request"))
+            .await
+    }
+
     /// A console form post with every part chosen (for the refusals).
     pub async fn console_post_with(
         &self,

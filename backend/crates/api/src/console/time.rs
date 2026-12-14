@@ -90,6 +90,34 @@ pub fn date(t: &Strings, at: DateTime<Utc>, now: DateTime<Utc>) -> String {
     }
 }
 
+/// A calendar day (a `date` column, already a Brussels day): "today",
+/// "tomorrow", "yesterday", "12 Dec", "12 Dec 2027".
+pub fn day(t: &Strings, day: NaiveDate, today: NaiveDate) -> String {
+    match (day - today).num_days() {
+        0 => t.today.to_owned(),
+        1 => t.tomorrow.to_owned(),
+        -1 => t.yesterday.to_owned(),
+        _ if day.year() == today.year() => day_month(t, day),
+        _ => format!("{} {}", day_month(t, day), day.year()),
+    }
+}
+
+/// A calendar day in full, for a tooltip: "Monday 28 December 2026".
+pub fn full_day(t: &Strings, day: NaiveDate) -> String {
+    format!(
+        "{} {} {} {}",
+        weekday(t, day),
+        day.day(),
+        t.months_long[month_index(day)],
+        day.year()
+    )
+}
+
+/// Today on the household's clock.
+pub fn today(now: DateTime<Utc>) -> NaiveDate {
+    local(now).date_naive()
+}
+
 /// The full moment, for a tooltip: "Tuesday 13 December 2026, 14:32".
 pub fn full(t: &Strings, at: DateTime<Utc>) -> String {
     let at = local(at);
@@ -169,6 +197,19 @@ mod tests {
             full(&EN, at("2026-12-13T13:32:00Z")),
             "Sunday 13 December 2026, 14:32"
         );
+    }
+
+    #[test]
+    fn days_read_as_words() {
+        let today = NaiveDate::from_ymd_opt(2026, 12, 14).unwrap();
+        let d = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        assert_eq!(day(&EN, today, today), "today");
+        assert_eq!(day(&EN, d(2026, 12, 15), today), "tomorrow");
+        assert_eq!(day(&EN, d(2026, 12, 13), today), "yesterday");
+        assert_eq!(day(&EN, d(2026, 12, 28), today), "28 Dec");
+        assert_eq!(day(&EN, d(2027, 1, 2), today), "2 Jan 2027");
+        assert_eq!(full_day(&EN, d(2026, 12, 28)), "Monday 28 December 2026");
+        assert_eq!(super::today(at("2026-12-13T23:30:00Z")), today);
     }
 
     #[test]

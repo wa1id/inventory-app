@@ -87,8 +87,20 @@ fn head(t: &Strings, title: &str) -> Html {
 /// A full console page: header, navigation, the message area (`#flash`)
 /// and `content`.
 pub fn document(cx: &Console, section: Section, title: &str, content: Html) -> Html {
+    document_with(cx, section, title, None, content)
+}
+
+/// [`document`] with a message of the page's own in `#flash` (a module's
+/// words for its `?done=` key); `None`: the console's words for the key.
+pub fn document_with(
+    cx: &Console,
+    section: Section,
+    title: &str,
+    flash: Option<&str>,
+    content: Html,
+) -> Html {
     let t = cx.t();
-    let flash = done_message(t, cx.path());
+    let flash = flash.or_else(|| done_message(t, cx.path()));
     let mut items: Vec<(Section, String, &str)> = vec![
         (Section::Overview, BASE.to_owned(), t.nav_overview),
         (Section::People, format!("{BASE}/people"), t.nav_people),
@@ -150,10 +162,15 @@ pub fn document(cx: &Console, section: Section, title: &str, content: Html) -> H
 
 /// The confirmation named by `?done=` (a key of [`Strings::done`]).
 fn done_message(t: &Strings, path: &str) -> Option<&'static str> {
+    (t.done)(&done_key(path)?)
+}
+
+/// The value of `?done=` in `path`.
+pub(crate) fn done_key(path: &str) -> Option<String> {
     let query = path.split_once('?')?.1;
+    let query = query.split('#').next().unwrap_or("");
     let pairs: Vec<(String, String)> = serde_urlencoded::from_str(query).ok()?;
-    let key = pairs.into_iter().find(|(k, _)| k == "done")?.1;
-    (t.done)(&key)
+    pairs.into_iter().find(|(k, _)| k == "done").map(|(_, v)| v)
 }
 
 /// A page outside the console's layout (sign-in, not the admin, errors
