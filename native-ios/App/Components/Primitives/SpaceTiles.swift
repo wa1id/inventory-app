@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import InventoryAppModels
 import InventoryCore
 
@@ -38,10 +39,16 @@ struct SpaceTile: View {
             shape.fill(surface.color)
             shape.fill(Color(spaceHex: color).opacity(0.24))
             shape.strokeBorder(Color(spaceHex: color).opacity(0.45), lineWidth: 1)
-            if let glyph = SpacePalette.tileGlyph(icon) {
+            if let glyph = SpacePalette.tileGlyph(icon), let symbol = Self.symbolName(glyph) {
+                // Thuis stores "SF Symbol name or emoji" (`cube` by default, the web's names):
+                // a symbol name draws the symbol, the size of the emoji it stands beside.
+                Image(systemName: symbol)
+                    .font(.system(size: metrics.emoji * 0.85))
+                    .foregroundStyle(.primary)
+            } else if let glyph = SpacePalette.tileGlyph(icon) {
                 // A fixed picture: the name beside it scales, the emoji does not. Centred when it
-                // fits; several characters ("cube") start at the edge and are cut off at the end,
-                // as RN's one clipped line.
+                // fits; several characters that are no symbol start at the edge and are cut off at
+                // the end, as RN's one clipped line.
                 let text = Text(verbatim: glyph)
                     .font(.system(size: metrics.emoji))
                     .foregroundStyle(.primary)
@@ -62,6 +69,12 @@ struct SpaceTile: View {
         .frame(width: size, height: size)
         .clipShape(shape)
         .accessibilityHidden(true)
+    }
+
+    /// `icon` when it names an SF Symbol (plain ASCII, and the system has it), else nil (an emoji).
+    static func symbolName(_ icon: String) -> String? {
+        guard icon.unicodeScalars.allSatisfy({ $0.isASCII }), UIImage(systemName: icon) != nil else { return nil }
+        return icon
     }
 }
 

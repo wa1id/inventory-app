@@ -43,6 +43,23 @@ final class InventoryThuisUITests: XCTestCase {
         app.launch()
     }
 
+    /// Home's card against the demo transport: a recent item opens in the Inventory tab, and the
+    /// sections are in the tab's accessory.
+    func testHomeCardOpensAnItemInTheInventoryTab() throws {
+        app.launchArguments = ["-demo", "YES", "-AppleLanguages", "(en)"]
+        app.launch()
+
+        let row = element("inventory-home-card-item")
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "Home has no inventory card")
+        XCTAssertFalse(app.staticTexts["Waiting for internet"].exists, "an unnamed item is not a draft")
+        row.tap()
+        XCTAssertTrue(element("screen-item").waitForExistence(timeout: 15), "the item did not open")
+        XCTAssertTrue(app.buttons["tab-spaces"].exists, "the sections are missing")
+        attachScreenshot("item from Home")
+        app.buttons["tab-spaces"].tap()
+        XCTAssertTrue(app.staticTexts["Locations"].firstMatch.waitForExistence(timeout: 10))
+    }
+
     func testAddAnItemWithAPhotoFindItAndMoveIt() throws {
         try launchSignedIn()
         let name = "UI torch \(Int(Date().timeIntervalSince1970) % 100_000)"

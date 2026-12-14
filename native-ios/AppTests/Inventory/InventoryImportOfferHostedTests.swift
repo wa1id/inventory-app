@@ -116,6 +116,14 @@ struct InventoryImportOfferHostedTests {
         #expect(transport.sent("inventory_import_create").count == 1)
     }
 
+    @Test("a location's icon from Thuis draws a symbol name as the symbol and an emoji as text")
+    func locationIcons() {
+        #expect(SpaceTile.symbolName("fork.knife") == "fork.knife")
+        #expect(SpaceTile.symbolName("cube") == "cube", "the server's default")
+        #expect(SpaceTile.symbolName("🧰") == nil)
+        #expect(SpaceTile.symbolName("no.such.symbol.here") == nil)
+    }
+
     // MARK: Helpers
 
     /// What the server answers to the bundle (the shape of `InventoryImportReport`).

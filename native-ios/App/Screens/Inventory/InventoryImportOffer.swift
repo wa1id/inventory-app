@@ -58,6 +58,16 @@ final class InventoryImportOfferModel {
         isOpen = !importer.isDone() && LegacyInventoryProbe.hasInventory(at: file)
     }
 
+    #if DEBUG
+    /// `-inventoryShow importOffer`: the sample inventory written to the scratch database, offered.
+    func showDemo() async {
+        await InventoryImportDemo.write()
+        isOpen = LegacyInventoryProbe.hasInventory(at: file)
+        prepare()
+        isPresented = true
+    }
+    #endif
+
     /// After the first sign-in on this phone: the offer, once.
     func offerOnce() async {
         guard isOpen, !defaults.bool(forKey: Self.offeredKey) else { return }

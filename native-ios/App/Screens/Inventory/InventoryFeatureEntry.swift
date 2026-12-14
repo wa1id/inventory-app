@@ -38,7 +38,12 @@ final class InventoryTabHost {
     init(feature: InventoryFeature, app: AppContainer, dependencies: ThuisDependencies) {
         self.feature = feature
         self.app = app
-        importOffer = InventoryImportOfferModel(feature: feature, dependencies: dependencies)
+        #if DEBUG
+        let legacyFile = InventoryImportDemo.show == "importOffer" ? InventoryImportDemo.file : LegacyInventoryProbe.liveFile
+        #else
+        let legacyFile = LegacyInventoryProbe.liveFile
+        #endif
+        importOffer = InventoryImportOfferModel(feature: feature, dependencies: dependencies, file: legacyFile)
         // Links and the Quick Snap quick action reach the screens' router.
         feature.openLabel = { [weak app] token in
             guard let app, let url = URL(string: formatQrPayload(token)) else { return }
@@ -150,18 +155,33 @@ struct InventoryHomeCard: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(recent, id: \.id) { row in
-                HStack(spacing: 12) {
-                    Thumb(uri: row.photoThumbUri ?? row.photoUri, size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.item.name.isEmpty ? L10n.Inventory.Drafts.waiting : row.item.name)
-                            .lineLimit(2)
-                        Text(row.containerName ?? row.spaceName)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                Button {
+                    open(row)
+                } label: {
+                    HStack(spacing: 12) {
+                        Thumb(uri: row.photoThumbUri ?? row.photoUri, size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            // A Quick Snap shot not named yet: build 18's "Needs a name".
+                            if ItemRowText.isUnnamed(row.item.name) {
+                                Text(verbatim: L10n.Entities.unnamedItem)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text(verbatim: row.item.name)
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(2)
+                            }
+                            Text(verbatim: row.containerName ?? row.spaceName)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
                     }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("inventory-home-card-item")
             }
             Button(L10n.Inventory.HomeCard.showAll) {
                 container.router.selectedTab = .module(.inventory)
@@ -174,7 +194,15 @@ struct InventoryHomeCard: View {
             recent = (try? await host.feature.repositories.items.listRecent(limit: 3)) ?? []
             loaded = true
         }
-        .task { await host.importOffer.offerOnce() }
+        .task {
+            #if DEBUG
+            if InventoryImportDemo.show == "importOffer" {
+                await host.importOffer.showDemo()
+                return
+            }
+            #endif
+            await host.importOffer.offerOnce()
+        }
         .sheet(isPresented: Binding(
             get: { host.importOffer.isPresented },
             set: { if !$0 { host.importOffer.dismissed() } }
@@ -184,10 +212,23 @@ struct InventoryHomeCard: View {
     }
 }
 
+extension InventoryHomeCard {
+    /// The Inventory tab, its Home section, with the item on top.
+    private func open(_ row: ItemWithContext) {
+        container.router.selectedTab = .module(.inventory)
+        let router = host.app.router
+        router.selectTab(.home)
+        router.push(.item(id: row.item.id, filing: false))
+    }
+}
+
 /// Inventory's rows in Account: its settings, and the import offer while it is open.
 struct InventoryAccountRows: View {
     let host: InventoryTabHost
     @State private var showsOffer = false
+    /// `-inventoryShow settings` (Debug screenshots): core owns Account's path, so the screen
+    /// opens in a sheet there.
+    @State private var showsSettings = false
 
     var body: some View {
         NavigationLink {
@@ -196,6 +237,12 @@ struct InventoryAccountRows: View {
             Label(L10n.Inventory.settingsRow, systemImage: "shippingbox")
         }
         .accessibilityIdentifier("account-inventory-settings")
+        #if DEBUG
+        .task { showsSettings = InventoryImportDemo.show == "settings" }
+        .sheet(isPresented: $showsSettings) {
+            NavigationStack { InventorySettingsScreen(host: host) }
+        }
+        #endif
         if host.importOffer.isOpen {
             Button {
                 host.importOffer.prepare()
