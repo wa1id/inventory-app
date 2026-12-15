@@ -69,6 +69,26 @@ final class LabelImportUITests: XCTestCase {
         attachScreenshot("leave without saving")
     }
 
+    /// Shrunk below actual size, the print size and "The barcode may not scan" are words a person
+    /// must read: in light mode (the test simulator's) they pass the contrast audit (system orange
+    /// did not: about 2.2:1 on white).
+    func testScaleWarningReads() throws {
+        app.launchArguments = ["-gallery", "labelImport", "-galleryPage", "1", "-AppleLanguages", "(en)"]
+        app.launch()
+        let smaller = element("label-editor-smaller")
+        XCTAssertTrue(smaller.waitForExistence(timeout: 60), "the editor did not open")
+        let warning = element("label-editor-scale-warning")
+        for _ in 0..<40 where !warning.exists { smaller.tap() }
+        XCTAssertTrue(warning.waitForExistence(timeout: 5), "a print smaller than actual size warns")
+        attachScreenshot("scale warning")
+        // Only the scale's words are judged here (the page and the rest have their own tests): an
+        // issue the handler does not let through fails the test.
+        let checked: Set<String> = ["label-editor-scale", "label-editor-scale-warning"]
+        try app.performAccessibilityAudit(for: .contrast) { issue in
+            !checked.contains(issue.element?.identifier ?? "")
+        }
+    }
+
     func testSourcesOfferFilesPhotosAndPaste() throws {
         app.launchArguments = ["-gallery", "labelImport", "-galleryPage", "0", "-AppleLanguages", "(en)"]
         app.launch()

@@ -2,6 +2,7 @@
 import InventoryStrings
 import LabelEditor
 import SwiftUI
+import UIKit
 
 /// The crop editor's screen content (label-editor.md, "The editor"): the page and its frame, Fit,
 /// Actual size, Rotate, the print size and its warnings, the pages, the "Remember" switch. The
@@ -137,13 +138,14 @@ struct LabelEditorControls: View {
         }
     }
 
-    /// "Print size 96 %", orange with its warning when it is one, and a step smaller or larger.
+    /// "Print size 96 %", in the warning colour with its warning when it is one, and a step
+    /// smaller or larger.
     private var scale: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 Text(L10n.LabelEditor.Editor.printSize(percent: "\(model.scalePercent)"))
                     .font(.body.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(model.scaleWarns ? Color.orange : Color.primary)
+                    .foregroundStyle(model.scaleWarns ? LabelEditorColor.warning : Color.primary)
                     .accessibilityIdentifier("label-editor-scale")
                 Spacer(minLength: 0)
                 Button {
@@ -168,7 +170,7 @@ struct LabelEditorControls: View {
             ForEach(model.warnings.filter { $0 == .smallerThanActualSize || $0 == .lowResolution }, id: \.self) { warning in
                 Label(LabelEditorModel.text(for: warning), systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(LabelEditorColor.warning)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("label-editor-scale-warning")
             }
@@ -199,6 +201,18 @@ struct LabelEditorControls: View {
                 .accessibilityIdentifier("label-editor-remember-needs-shop")
         }
     }
+}
+
+/// The editor's colours.
+enum LabelEditorColor {
+    /// A warning in words ("Smaller than actual size. The barcode may not scan."): a dark orange
+    /// that reads at 4.5:1 on the light background (the system orange is about 2.2:1 on white),
+    /// a light one on the dark background. Returns' warning words use the same two.
+    static let warning = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.0, green: 0.74, blue: 0.33, alpha: 1)
+            : UIColor(red: 0.6, green: 0.33, blue: 0.0, alpha: 1)
+    })
 }
 
 /// Icon over the word, so three buttons fit side by side at large sizes.

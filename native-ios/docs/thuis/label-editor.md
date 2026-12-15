@@ -217,6 +217,9 @@ step; light, dark, Dutch.
   "Open Thuis to sign in."; a 401 at `/me` or later: "Open Thuis to sign in again.", the Keychain
   item is never touched; not exactly one PDF or picture: "Share one PDF or one picture of a
   return label."; offline: core's "Needs internet" with Try again.
+- **Warning colour**: the print size and its scale warnings are drawn in a dark orange in light
+  mode (`LabelEditorColor.warning`, 4.5:1 on white; the system orange is about 2.2:1) and a light
+  one in dark mode, as returns' warning words.
 - **Debug gallery** `-gallery labelImport -galleryPage n` (0 sources, 1 PDF, 2 picture, 3 two
   pages uploaded before, 4 preview, 5 space question, 6 unusable file, 7 printed): against the
   demo answers, or the dev server with `-thuisOrigin` and `-thuisDevSession` (each PDF page then
