@@ -90,6 +90,8 @@ final class InventoryImportOfferModel {
                 phase = .ready(snapshot)
             } else {
                 phase = .nothing
+                // Read, and nothing of the person's in it: no offer to keep in Account.
+                if snapshot != nil { isOpen = false }
                 snapshotTask = nil
             }
         }

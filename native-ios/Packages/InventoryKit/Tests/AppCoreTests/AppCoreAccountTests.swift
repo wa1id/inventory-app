@@ -177,6 +177,40 @@ import ThuisAPI
         #expect(try Data(contentsOf: file) == filled)
         #expect(before != filled)
     }
+
+    @Test("build 18's own drop zone is not inventory: only the person's places, boxes and items count")
+    func legacyProbeSkipsTheSystemDropZone() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let file = root.appending(path: "inventory.db")
+        // What build 18's migration 3 leaves on every phone that opened the app once.
+        let queue = try DatabaseQueue(path: file.path)
+        try queue.write { db in
+            try db.execute(sql: """
+                CREATE TABLE spaces (id TEXT PRIMARY KEY, name TEXT, kind TEXT NOT NULL DEFAULT 'normal');
+                CREATE TABLE containers (id TEXT PRIMARY KEY, space_id TEXT, kind TEXT NOT NULL DEFAULT 'normal');
+                CREATE TABLE items (id TEXT PRIMARY KEY, container_id TEXT);
+                INSERT INTO spaces (id, name, kind) VALUES ('drop-zone-space', 'Drop zone', 'system');
+                INSERT INTO containers (id, space_id, kind) VALUES ('drop-zone', 'drop-zone-space', 'system');
+                """)
+        }
+        try queue.close()
+        #expect(LegacyInventoryProbe.hasInventory(at: file) == false)
+
+        let place = try DatabaseQueue(path: file.path)
+        try place.write { db in try db.execute(sql: "INSERT INTO spaces (id, name) VALUES ('s1', 'Garage')") }
+        try place.close()
+        #expect(LegacyInventoryProbe.hasInventory(at: file))
+
+        let snap = try DatabaseQueue(path: file.path)
+        try snap.write { db in
+            try db.execute(sql: "DELETE FROM spaces WHERE id = 's1'")
+            try db.execute(sql: "INSERT INTO items (id, container_id) VALUES ('i1', 'drop-zone')")
+        }
+        try snap.close()
+        #expect(LegacyInventoryProbe.hasInventory(at: file), "a Quick Snap waiting in the drop zone is the person's")
+    }
 }
 
 /// A Keychain stand-in: one item per (group or default), with the status to answer adds in the

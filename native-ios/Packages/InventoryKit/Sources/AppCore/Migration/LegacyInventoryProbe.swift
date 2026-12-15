@@ -12,6 +12,10 @@ public enum LegacyInventoryProbe {
             .appending(path: "inventory.db")
     }
 
+    /// True when the person kept anything there: an item, or a place or box of their own. Build
+    /// 18's own drop zone (the `system` place and box its migration 3 makes on every phone) is
+    /// not inventory, so a phone that only ever opened the app counts as none, as the import
+    /// offer counts it (`LegacyInventorySnapshot.isEmpty`).
     public static func hasInventory(at file: URL? = liveFile) -> Bool {
         guard let file, FileManager.default.fileExists(atPath: file.path) else { return false }
         var configuration = Configuration()
@@ -22,7 +26,8 @@ public enum LegacyInventoryProbe {
             defer { try? queue.close() }
             return try queue.read { db in
                 for table in ["items", "containers", "spaces"] where try db.tableExists(table) {
-                    if try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM \(table))") == true { return true }
+                    let own = try db.columns(in: table).contains { $0.name == "kind" } ? " WHERE kind != 'system'" : ""
+                    if try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM \(table)\(own))") == true { return true }
                 }
                 return false
             }
