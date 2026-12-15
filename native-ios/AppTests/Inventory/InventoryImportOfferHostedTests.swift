@@ -67,7 +67,7 @@ struct InventoryImportOfferHostedTests {
         }
         #expect(summary.created.items == 5)
         #expect(summary.created.containers == 3)
-        #expect(summary.unchanged.places == 1)
+        #expect(summary.unchanged.places == 0, "build 18's drop zone, which the server reports unchanged, is not counted")
         #expect(!model.isOpen, "a finished import is not offered again in Account")
         let sent = transport.sent("inventory_import_create")
         #expect(sent.count == 1)

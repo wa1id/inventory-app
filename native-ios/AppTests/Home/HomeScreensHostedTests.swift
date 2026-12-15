@@ -117,7 +117,8 @@ struct HomeScreensHostedTests {
             _ = try await app.repositories.items.create(ItemDraft(containerId: DropZone.containerId, name: "Thing in \(space.name)"))
         }
         app.database.invalidate()
-        if tab != .home { app.router.selectTab(tab) }
+        // Home lists twelve recent items, short of a long list on a tall phone; Show more lists forty.
+        if tab == .home { app.home.showMore() } else { app.router.selectTab(tab) }
         try await Task.sleep(for: .seconds(1))
 
         let list = try #require(HomeHostedSupport.largestScrollView(in: host.window))

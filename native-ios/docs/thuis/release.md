@@ -94,6 +94,21 @@ reach Thuis through the admin. In this order:
    NAS (backend inventory.md, "(a)"), photos from the household's R2 (`--photos-dir` filled with
    rclone, or `--photos-worker <origin> --photos-secret-file <file>`). Run it with `--dry-run`
    first and read the report. Check the counts in the console.
+   On this NAS the API container has no shell and a read-only root, so stage the files in a
+   folder of the file store that is not a blob folder (the store skips names that are not hex):
+   - Take a consistent copy on the household server, which reads the live file and changes
+     nothing: `docker exec inventory-api node -e` with `node:sqlite`, `new
+     DatabaseSync('/data/inventory.db', {readOnly: true})` and `VACUUM INTO
+     '/tmp/inventory-snapshot.db'`.
+   - Stream it to `/mnt/tank/private/thuis-app/files/import-household/inventory.db`, owner
+     568, folder mode 700, file mode 600, and compare `sha256sum` on both ends.
+   - Stream the photo secret beside it, as `photo-secret` with the same owner and modes, from
+     `docker exec inventory-api printenv HOUSEHOLD_PHOTO_SECRET`, without printing it. The
+     Worker's origin is the household server's `HOUSEHOLD_PHOTO_ORIGIN`.
+   - Run `sudo docker exec ix-thuis-app-thuis-api-1 thuis admin inventory import-household
+     --sqlite /data/files/import-household/inventory.db --space home --photos-worker <origin>
+     --photos-secret-file /data/files/import-household/photo-secret`, `--dry-run` first.
+   - Delete the folder when the import is done.
 3. **Upload build 19** (the checks below pass).
 4. **Household import, second pass**, after the last phone shows build 19 (the console's
    Sessions list shows each phone's app sessions). First bring the photos up to date: run rclone
