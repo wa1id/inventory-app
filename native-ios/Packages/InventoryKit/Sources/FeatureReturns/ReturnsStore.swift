@@ -358,7 +358,12 @@ public final class ReturnsStore {
             guard !Task.isCancelled, let self else { return }
             let ids = self.pendingCases.union(self.onScreen.keys)
             self.pendingCases = []
-            if self.listSelection != nil { await self.refresh() }
+            if self.listSelection != nil {
+                await self.refresh()
+            } else if self.summary != nil {
+                // Only Home's card has read: its summary follows the change too.
+                await self.loadSummary()
+            }
             for id in ids where self.details[id] != nil || self.onScreen[id] != nil {
                 await self.refreshCase(id)
             }

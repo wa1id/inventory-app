@@ -187,4 +187,19 @@ struct FeatureReturnsStoreTests {
         #expect(transport.sent("returns_case_list").count == before.0 + 1)
         #expect(transport.sent("returns_case_get").count == before.1 + 1)
     }
+
+    @Test("with only Home's card read, an event refreshes the summary and not a list")
+    func eventRefreshesHomeSummary() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.ok"))
+        let (store, _, _) = try FeatureReturnsFixtures.store(transport)
+        await store.loadSummary()
+        #expect(store.summary != nil)
+        #expect(transport.sent("returns_summary_get").count == 1)
+
+        store.changed()
+        await store.settle()
+        #expect(transport.sent("returns_summary_get").count == 2)
+        #expect(transport.sent("returns_case_list").isEmpty)
+    }
 }

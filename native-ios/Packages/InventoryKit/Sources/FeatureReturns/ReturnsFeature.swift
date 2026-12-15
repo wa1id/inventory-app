@@ -64,7 +64,7 @@ public final class ReturnsFeature: ThuisFeature {
 
     /// Launch, sign-in and foreground: what was shown is loaded again.
     public func start() async {
-        if store.listSelection != nil { store.changed() }
+        if store.listSelection != nil || store.summary != nil { store.changed() }
     }
 
     public func stop() {
