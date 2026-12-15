@@ -74,7 +74,6 @@ struct CaptureScreen: View {
             } else {
                 CameraPermissionView(
                     model: model.permission,
-                    isPaired: app.household.session != nil,
                     onLibrary: { openLibrary(model) },
                     onManual: model.permissionOffersManual ? { model.continueManually() } : nil,
                     onCancel: { model.close() },

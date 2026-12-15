@@ -20,11 +20,6 @@ struct CrossImplementationVectorTests {
         #expect(CrockfordBase32.encode(secret) == "89144GJ289144GJ289144GJ288")
     }
 
-    @Test("derives the account id the service derives")
-    func derivesTheAccountId() {
-        #expect(deriveAccountId(secret) == "900dfeb7f1b5e344209e2abce56c333d")
-    }
-
     // 03 §3.8.
     static let table: [(UInt8?, String, String, String)] = [
         (0x42, "89144GJ289144GJ289144GJ288", "89144-GJ289-144GJ-28914-4GJ28-8", "900dfeb7f1b5e344209e2abce56c333d"),
@@ -39,7 +34,6 @@ struct CrossImplementationVectorTests {
         let secret = fillByte.map { fill($0) } ?? Array(1...16)
         #expect(CrockfordBase32.encode(secret) == code)
         #expect(RecoveryCode.format(code) == formatted)
-        #expect(deriveAccountId(secret) == accountId)
         #expect(CrockfordBase32.decode(formatted) == secret)
     }
 }
@@ -205,17 +199,15 @@ struct Base32ParityTests {
     func formatMatchesJS() {
         for entry in file.format {
             #expect(sameScalars(RecoveryCode.format(entry.input), entry.formatRecoveryCode), "\(scalarDump(entry.input))")
-            #expect(sameScalars(formatCode(entry.input), entry.formatCode), "\(scalarDump(entry.input))")
         }
     }
 
-    @Test("account ids match JS")
-    func accountIdsMatchJS() {
+    @Test("account codes match JS")
+    func accountCodesMatchJS() {
         for entry in file.accounts {
             let secret = bytes(hex: entry.hex)
             #expect(CrockfordBase32.encode(secret) == entry.code)
             #expect(RecoveryCode.format(entry.code) == entry.formatted)
-            #expect(deriveAccountId(secret) == entry.accountId, "\(entry.hex)")
         }
     }
 }

@@ -44,11 +44,6 @@ struct ShellOverlayWindowTests {
         #expect(window.hitTest(CGPoint(x: card.midX, y: window.bounds.maxY - 2), with: nil) == nil)
         #expect(window.hitTest(CGPoint(x: card.midX, y: card.midY), with: nil) != nil)
 
-        // The removed-phone layer captures everything and is modal for VoiceOver.
-        window.capturesAllTouches = true
-        #expect(window.hitTest(CGPoint(x: window.bounds.midX, y: 120), with: nil) != nil)
-        window.capturesAllTouches = false
-
         let id = try #require(app.toasts.current?.id)
         app.toasts.dismiss(id)
         await ShellTestWait.until("the window hidden again") { window.isHidden }

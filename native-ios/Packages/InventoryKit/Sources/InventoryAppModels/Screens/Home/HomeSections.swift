@@ -8,7 +8,7 @@ import InventoryStrings
 ///
 /// - The search field is the navigation bar's `.searchable` field, so ``HomeList/Entry/field``
 ///   adds no section.
-/// - The stale-data banner, the unpaired notice and the drop-zone card are a section each, as
+/// - The stale-data banner and the drop-zone card are a section each, as
 ///   is a status (loading, an error, an empty household, no results).
 /// - A section title starts a titled section; the item and place rows after it belong to it
 ///   until the next title.
@@ -21,8 +21,6 @@ public enum HomeSections {
         public enum Kind: Sendable, Hashable {
             /// `L10n.Errors.refreshFailed` with Try again.
             case refreshFailed
-            /// "This phone keeps its own inventory."
-            case notice
             /// The drop-zone card.
             case dropZone
             /// A status in place of a list.
@@ -105,9 +103,6 @@ public enum HomeSections {
                 continue
             case .refreshFailed:
                 sections.append(Section(id: entry.key, kind: .refreshFailed))
-                openRows = false
-            case .notice:
-                sections.append(Section(id: entry.key, kind: .notice))
                 openRows = false
             case .dropZone:
                 sections.append(Section(id: entry.key, kind: .dropZone))

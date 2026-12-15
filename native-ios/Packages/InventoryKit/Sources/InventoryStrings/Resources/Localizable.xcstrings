@@ -866,24 +866,6 @@
         }
       }
     },
-    "backup.accountAlreadyOnThisPhone" : {
-      "comment" : "A restore stopped because this phone already backs up under a different recovery code. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This phone already backs up under another recovery code, so nothing was restored or changed. Show the recovery code to see which one."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze telefoon maakt al back-ups onder een andere herstelcode, dus er is niets hersteld of gewijzigd. Toon de herstelcode om te zien welke."
-          }
-        }
-      }
-    },
     "backup.automatic" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1068,24 +1050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar een kopie buiten deze telefoon"
-          }
-        }
-      }
-    },
-    "backup.keptExistingCode" : {
-      "comment" : "Turn on found a recovery code already on this phone (one it could not read earlier) and uses it instead of making a new one; shown above the revealed code. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This phone already had a recovery code, so backup carries on with it instead of making a new one."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze telefoon had al een herstelcode, dus de back-up gaat daarmee verder in plaats van een nieuwe te maken."
           }
         }
       }
@@ -1414,114 +1378,6 @@
         }
       }
     },
-    "backup.restoreOffer.action" : {
-      "comment" : "Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore the saved copy…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De bewaarde kopie herstellen…"
-          }
-        }
-      }
-    },
-    "backup.restoreOffer.actionHint" : {
-      "comment" : "VoiceOver hint on the action. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replaces what is on this phone with the newest backup"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vervangt wat op deze telefoon staat door de nieuwste back-up"
-          }
-        }
-      }
-    },
-    "backup.restoreOffer.body" : {
-      "comment" : "Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This phone’s inventory is empty, so backup keeps the copy it already has instead of replacing it, and carries on once something is added. If that copy has things you want on this phone, restore it."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De voorraad op deze telefoon is leeg, dus de back-up houdt de kopie die er al is in plaats van die te vervangen, en gaat verder zodra er iets is toegevoegd. Staan er in die kopie dingen die je op deze telefoon wilt, herstel haar dan."
-          }
-        }
-      }
-    },
-    "backup.restoreOffer.failedTitle" : {
-      "comment" : "Banner title when restoring the saved copy failed; its message is a `backup.reasons` sentence. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The restore did not finish"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het herstellen is niet afgerond"
-          }
-        }
-      }
-    },
-    "backup.restoreOffer.title" : {
-      "comment" : "Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing to back up yet"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog niets om te back-uppen"
-          }
-        }
-      }
-    },
-    "backup.restoreOffer.working" : {
-      "comment" : "The status line while the saved copy is being restored. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restoring…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herstellen…"
-          }
-        }
-      }
-    },
     "backup.restoreTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1552,24 +1408,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je voorraad is terug. De foto’s zijn zo meteen klaar met downloaden."
-          }
-        }
-      }
-    },
-    "backup.restoredCodeNotKept" : {
-      "comment" : "A restore worked, but the keychain refused to keep the code, so backup is off. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your inventory is back. This phone could not keep its recovery code, so backup is off until it is turned on again."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je voorraad is terug. Deze telefoon kon zijn herstelcode niet bewaren, dus de back-up staat uit tot je hem weer aanzet."
           }
         }
       }
@@ -1690,60 +1528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back-up is in deze versie niet ingesteld. Alles blijft op deze telefoon, en als je de app verwijdert, is het weg."
-          }
-        }
-      }
-    },
-    "backup.unreadable.body" : {
-      "comment" : "Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This phone could not read its recovery code just now. This can happen while the phone is locked. Nothing has been changed or lost."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze telefoon kon zijn herstelcode zojuist niet lezen. Dat kan gebeuren terwijl de telefoon vergrendeld is. Er is niets gewijzigd of verloren gegaan."
-          }
-        }
-      }
-    },
-    "backup.unreadable.retryHint" : {
-      "comment" : "VoiceOver hint on Try again. Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads the recovery code again"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest de herstelcode opnieuw"
-          }
-        }
-      }
-    },
-    "backup.unreadable.title" : {
-      "comment" : "Native only (native/account.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backup cannot be checked right now"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De back-up kan nu niet worden gecontroleerd"
           }
         }
       }

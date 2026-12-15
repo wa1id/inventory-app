@@ -42,13 +42,8 @@ struct LegacyImportTests {
 
         let preferences = suite.defaults
         #expect(OnboardingPreference(preferences: preferences).isCompleted)
-        #expect(UnpairedNoticePreference(preferences: preferences).isDismissed)
-        #expect(LastBackupPreference(preferences: preferences).lastBackupAt == 1_754_236_800_000)
         #expect(RecentPlacesStore(preferences: preferences).read()
             == ["3f1c2a9e-8b7d-4c1e-9f00-1a2b3c4d5e6f", "0b6d8a52-1c3e-4f7a-9b2d-5e8f1a3c7d90"])
-        let join = HouseholdJoinPreferences(preferences: preferences)
-        #expect(join.hasJoinedBefore)
-        #expect(join.importOffer == ImportOffer(spaces: 3, items: 41))
         let categories = CategoryMemory(preferences: preferences).known
         #expect(categories.count == 20)
         #expect(categories.first == "Garden tools & watering cans for the allotment")

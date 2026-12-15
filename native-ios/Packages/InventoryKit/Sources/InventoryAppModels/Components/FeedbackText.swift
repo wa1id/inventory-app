@@ -39,11 +39,4 @@ public enum FeedbackText {
 
     /// "Loading…": a skeleton's one spoken label unless the screen names what loads.
     public static var loading: String { L10n.A11y.loading }
-
-    /// A settings row's label with its value, so the state is heard before opening:
-    /// "Household, Joined as Walid's iPhone" (RN `SettingsRow`).
-    public static func settingsAccessibilityLabel(label: String, value: String?) -> String {
-        guard let value, !value.isEmpty else { return label }
-        return "\(label), \(value)"
-    }
 }

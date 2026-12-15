@@ -47,7 +47,8 @@ enum CaptureDemo {
         CaptureStandIn.current = standIn(for: state)
         holdsPhotos = state == "singleProcessing"
         guard state == "fastShots" else { return nil }
-        return recognizingContainer(platform: platform)
+        let recognition = CaptureDemoRecognition()
+        return AppContainer.preview(platform: platform, recognizer: { _, _ in await recognition.next() })
     }
 
     /// `singleProcessing`: the capture screens store photos that never finish saving.
@@ -183,43 +184,6 @@ enum CaptureDemo {
         app.database.invalidate()
         return ids
     }
-
-    // MARK: A container whose recognition answers
-
-    /// The seeded demo container, with photo recognition configured and answered by
-    /// ``CaptureDemoRecognitionTransport`` (everything else stays offline).
-    @MainActor
-    private static func recognizingContainer(platform: AppPlatform) -> AppContainer {
-        let root = URL.temporaryDirectory.appending(path: "inventory-capture-demo-\(UUID().uuidString)", directoryHint: .isDirectory)
-        let resolver = PhotoPathResolver(
-            documents: root.appending(path: "Documents", directoryHint: .isDirectory),
-            caches: root.appending(path: "Library/Caches", directoryHint: .isDirectory)
-        )
-        var config = AppConfig()
-        config.recognitionEndpoint = "https://recognition.demo.invalid/api/recognize"
-        return AppContainer(
-            dependencies: AppContainer.Dependencies(
-                config: config,
-                keychain: InMemoryKeychain(),
-                preferences: InMemoryPreferences([PreferenceKey.onboardingCompleted: "true"]),
-                openDatabase: {
-                    let store = try DatabaseStore.inMemory()
-                    try await store.migrate()
-                    try await AppContainerPreviewData.seed(
-                        LocalRepositories(store: store, environment: AppContainerPreviewData.environment),
-                        photos: ImageStore(resolver: resolver)
-                    )
-                    return store
-                },
-                transport: CaptureDemoRecognitionTransport(),
-                networkTelemetry: NetworkTelemetry(event: { _, _ in }, error: { _, _ in }),
-                photoPathResolver: resolver,
-                protectedData: HouseholdModel.ProtectedDataGate(isAvailable: { true }, waitUntilAvailable: {}),
-                bootSystem: .inert
-            ),
-            platform: platform
-        )
-    }
 }
 
 /// The app's photo store, except that a new photo is never done saving (`singleProcessing`).
@@ -249,22 +213,17 @@ private struct CaptureDemoHeldPhotos: PhotoStoring {
 }
 
 /// Answers recognition after 8 s, naming the first two photos and not the third (then round
-/// again); every other request is offline.
-private actor CaptureDemoRecognitionTransport: HTTPTransport {
+/// again).
+private actor CaptureDemoRecognition {
     private var answered = 0
 
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        guard request.url?.host() == "recognition.demo.invalid" else { throw URLError(.notConnectedToInternet) }
+    func next() async -> RecognitionResult {
         let names = ["Cordless drill", "Tape measure", nil]
         let name = names[answered % names.count]
         answered += 1
-        try await Task.sleep(for: .seconds(8))
-        let body = if let name {
-            #"{"contractVersion":1,"suggestion":{"name":"\#(name)","category":"Tools","tags":["demo"],"confidence":0.9}}"#
-        } else {
-            #"{"contractVersion":1,"status":"unrecognized"}"#
-        }
-        return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: Data(body.utf8))
+        try? await Task.sleep(for: .seconds(8))
+        guard let name else { return .failed(.unrecognized) }
+        return .success(RecognitionSuggestion(name: name, category: "Tools", tags: ["demo"], confidence: 0.9), contractVersion: 1)
     }
 }
 #endif

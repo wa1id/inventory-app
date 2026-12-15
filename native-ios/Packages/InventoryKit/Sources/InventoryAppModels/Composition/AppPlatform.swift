@@ -7,7 +7,7 @@ public struct AppPlatform {
     /// Plays a haptic event with the prepared UIKit feedback generators (08 §7).
     public var haptics: HapticPlayer
     /// Posts a VoiceOver announcement that interrupts (`AccessibilityNotification.Announcement`):
-    /// the reconnecting copy, error states, the removed-phone layer.
+    /// error states.
     public var announce: @MainActor @Sendable (String) -> Void
     /// Posts a VoiceOver announcement queued behind current speech (toasts; RN `{ queue: true }`).
     public var announceQueued: @MainActor @Sendable (String) -> Void

@@ -220,17 +220,6 @@ struct ScanModelTests {
         #expect(background.result.name == "notOurs")
     }
 
-    @Test("the scanner is off under the removed-phone layer")
-    func revoked() {
-        let harness = ScanModelHarness()
-        let model = harness.model()
-        model.setRevoked(true)
-        #expect(!model.scannerActive)
-        #expect(!model.scanner.cameraRuns)
-        model.setRevoked(false)
-        #expect(model.scanner.cameraRuns)
-    }
-
     @Test("a container picked from the code list opens once")
     func openTyped() {
         let harness = ScanModelHarness()
@@ -317,7 +306,7 @@ struct ScanModelTests {
     @Test("the permission screen offers typing a code")
     func permissionCopy() {
         let model = ScanModelHarness().model()
-        let copy = model.permissionCopy(isPaired: true)
+        let copy = model.permissionCopy()
         #expect(copy.body == "Point it at the label on a box and the box opens straight away.")
         #expect(copy.alternatives == [.typeCode])
     }

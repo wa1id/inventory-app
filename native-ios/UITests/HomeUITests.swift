@@ -55,20 +55,13 @@ final class HomeUITests: XCTestCase {
 
     // MARK: Home
 
-    func testTheOverviewShowsTheNoticeTheCardAndRecentlyAdded() throws {
+    func testTheOverviewShowsTheCardAndRecentlyAdded() throws {
         launch()
-        XCTAssertTrue(screen("unpaired-join").waitForExistence(timeout: 5))
-        XCTAssertTrue(screen("drop-zone-card").exists)
+        XCTAssertTrue(screen("drop-zone-card").waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Recently added"].exists)
+        // The inventory's settings are in Account: no gear on Home.
+        XCTAssertFalse(app.buttons["home-settings"].exists)
         attachScreenshot("home-overview")
-
-        // Not now puts the notice away.
-        app.buttons["Not now"].tap()
-        XCTAssertTrue(waitForAbsence(screen("unpaired-join")))
-
-        // The gear opens Settings.
-        app.buttons["home-settings"].tap()
-        XCTAssertTrue(screen("screen-settings").waitForExistence(timeout: 5))
     }
 
     func testSearchingShowsResultsInPlaceAndOpensAnItem() throws {
@@ -147,7 +140,7 @@ final class HomeUITests: XCTestCase {
     }
 
     func testReTappingHomeScrollsToTheTopThenFocusesTheSearch() throws {
-        launch(["-demoArea", "home", "-demoState", "noticeDismissed"])
+        launch()
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 5))
         let card = screen("drop-zone-card")
@@ -212,15 +205,14 @@ final class HomeUITests: XCTestCase {
     }
 
     func testASearchButtonOnAnotherTabPopsHomesOwnStackAndComesBackWithTheKeyboardUp() throws {
-        launch()
-        app.buttons["home-settings"].tap()
-        XCTAssertTrue(screen("screen-settings").waitForExistence(timeout: 5))
+        launch(["-demoRoute", "space:Garage"])
+        XCTAssertTrue(screen("screen-space").waitForExistence(timeout: 10))
         app.buttons["tab-spaces"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
 
         app.buttons["spaces-search"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
-        XCTAssertTrue(waitForAbsence(screen("screen-settings")))
+        XCTAssertTrue(waitForAbsence(screen("screen-space")))
         XCTAssertTrue(keyboardIsUp)
     }
 

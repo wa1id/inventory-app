@@ -90,7 +90,7 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
         5: ["Stepper", "Saved", "Chip"],
         6: ["Banner", "Suggestion"],
         7: ["Skeleton", "Buttons", "Status pill"],
-        9: ["Text fields", "Code", "Settings"],
+        9: ["Text fields", "Facts"],
         10: ["Chips", "Segmented", "Choice", "Emoji", "Swatch", "Type"],
         16: ["Placeholder", "Photo", "Row"],
     ]

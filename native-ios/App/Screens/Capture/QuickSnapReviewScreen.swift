@@ -188,12 +188,10 @@ struct QuickSnapReviewScreen: View {
         guard model == nil else { return }
         let router = app.router
         let navigator = address.map { QuickSnapReviewNavigator(router: router, address: $0) }
-        let household = app.household
         model = QuickSnapReviewModel(
             route: route,
             items: app.repositories.items,
             photos: app.imageStore,
-            isPaired: { household.session != nil },
             invalidator: app.database,
             toasts: app.toasts,
             confirm: app.platform.confirm,

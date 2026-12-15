@@ -59,7 +59,8 @@ public final class AddSheetModel {
     }
 
     /// Recognises the stored photo at a URI, anchored to a name hint (RN `recognizeItem`).
-    /// The app resolves the URI with `PhotoPathResolver` and calls `RecognitionClient`.
+    /// The app resolves the URI with `PhotoPathResolver` and asks the Thuis server
+    /// (`AppContainer.recognize`).
     public typealias Recognize = @Sendable (_ photoUri: String, _ nameHint: String?) async -> RecognitionResult
 
     // MARK: State

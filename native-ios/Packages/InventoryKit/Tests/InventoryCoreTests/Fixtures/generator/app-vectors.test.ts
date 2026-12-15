@@ -1,6 +1,7 @@
 /**
- * Generates the AppConfig, describeError and joinFailure parity vectors from the real
- * TypeScript (src/services/config.ts, src/ui/errors.ts and src/ui/household/join.ts).
+ * Generates the describeError and joinFailure parity vectors from the real TypeScript
+ * (src/ui/errors.ts and src/ui/household/join.ts). Build 19 removed the native AppConfig and
+ * joinFailure, so config.json is no longer written and the `join` column is no longer read.
  *
  * Not part of the RN test suite. To regenerate (see native-ios/docs/CONVENTIONS.md):
  *
@@ -32,60 +33,6 @@ const OUT = join(__dirname, '../../../native-ios/Packages/InventoryKit/Tests/Inv
 function write(name: string, data: unknown): void {
   writeFileSync(join(OUT, name), `${JSON.stringify(data, null, 1)}\n`);
 }
-
-const ENV_KEYS = [
-  'EXPO_PUBLIC_RECOGNITION_URL',
-  'EXPO_PUBLIC_RECOGNITION_KEY',
-  'EXPO_PUBLIC_RECOGNITION_TIMEOUT_MS',
-  'EXPO_PUBLIC_SYNC_URL',
-  'EXPO_PUBLIC_SYNC_KEY',
-  'EXPO_PUBLIC_SYNC_TIMEOUT_MS',
-  'EXPO_PUBLIC_HOUSEHOLD_ORIGIN',
-  'EXPO_PUBLIC_ENV',
-] as const;
-
-type Env = Partial<Record<(typeof ENV_KEYS)[number], string>>;
-
-/** `appConfig` as config.ts computes it at module load for `env`. */
-function loadConfig(env: Env): Record<string, unknown> {
-  for (const key of ENV_KEYS) delete process.env[key];
-  Object.assign(process.env, env);
-  let config: Record<string, unknown> = {};
-  jest.isolateModules(() => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    config = require('@/services/config').appConfig;
-  });
-  for (const key of ENV_KEYS) delete process.env[key];
-  return config;
-}
-
-/** Values for the string settings: white space (JS trim set, and what it leaves), slashes, empties. */
-const TEXT = [
-  '', ' ', '\t\n\r', 'https://a.example', 'https://a.example/', 'https://a.example///',
-  ' https://a.example/ ', 'https://a.example/ /', 'https://a.example /', 'https://a.example/path/',
-  'https://a.example/path//', '/', '///', ' / ', '/ /', 'https:/', 'http://192.168.1.5:8788/',
-  '﻿https://a.example　', ' https://a.example/ ', ' https://a.example/ ',
-  '\u0085https://a.example\u0085', '​https://a.example/​', '᠎https://a.example᠎',
-  'https://a.example\\', 'https://a.example/\\/', 'https://a.example/?q=/', 'https://a.example/#/',
-  '  key with spaces  ', 'k', 'ünïcode/', 'é/', '\u{1F511}//',
-];
-
-const ENVIRONMENTS = [
-  '', 'production', 'preview', 'development', 'Production', 'PREVIEW', ' production', 'production ',
-  'preview\n', 'staging', 'prod', 'test', '﻿preview',
-];
-
-const TIMEOUTS = [
-  '', ' ', '15000', ' 20000 ', ' 30000﻿', '20000.7', '1.5e4', '.5e4', '5.', '+500', '0x3A98',
-  '0X3a98', '0o17', '0b101', '0', '-0', '-1', '-20000', '0.4', '0.9999', '1', '1.9', 'abc', '12abc',
-  'Infinity', '-Infinity', '+Infinity', 'infinity', 'NaN', '1e21', '1e400', '9007199254740993',
-  '1_000', '1,000', '٣٠٠٠', '１５０００', '0x', '1e', 'e5',
-  // Signed or broken radix literals, bare signs and dots, exponents, leading zeros, huge values.
-  '-0x10', '+0x10', '0x10.5', '0o', '0b2', '0xG', '.', '+', '-', '.e1', '1.e1', '0.5e1', '1e-3',
-  '1e+3', '1E3', '00015000', '15000.000', '15000n', 'Infinityx', 'INFINITY', '\u2028 15000 \u2029',
-  '\t60000\n', '15 000', '0.0', '-0.0', '1.7976931348623157e308', '1e309', '9223372036854775807',
-  '9223372036854775808',
-];
 
 const STATUSES = [0, 200, 400, 401, 403, 404, 409, 500, 501, 502, 503, 519, 520, 525, 530, 531];
 
@@ -134,46 +81,7 @@ function build(spec: CauseSpec): unknown {
   }
 }
 
-describe('AppConfig and describeError parity vectors', () => {
-  it('writes config.json', () => {
-    const text = TEXT.map((value) => {
-      const config = loadConfig({
-        EXPO_PUBLIC_RECOGNITION_URL: value,
-        EXPO_PUBLIC_RECOGNITION_KEY: value,
-        EXPO_PUBLIC_SYNC_URL: value,
-        EXPO_PUBLIC_SYNC_KEY: value,
-        EXPO_PUBLIC_HOUSEHOLD_ORIGIN: value,
-      });
-      return {
-        input: value,
-        recognitionEndpoint: config.recognitionEndpoint,
-        recognitionKey: config.recognitionKey,
-        syncEndpoint: config.syncEndpoint,
-        syncKey: config.syncKey,
-        householdOrigin: config.householdOrigin,
-      };
-    });
-    const environments = ENVIRONMENTS.map((value) => ({
-      input: value,
-      environment: loadConfig({ EXPO_PUBLIC_ENV: value }).environment,
-    }));
-    // JS keeps whatever `Number()` gives (0 and NaN abort a request at once); the native
-    // parser falls back to the default for those (00-index §5, 09 §15 Q14), so record the raw number.
-    const timeouts = TIMEOUTS.map((value) => {
-      const config = loadConfig({
-        EXPO_PUBLIC_RECOGNITION_TIMEOUT_MS: value,
-        EXPO_PUBLIC_SYNC_TIMEOUT_MS: value,
-      });
-      return {
-        input: value,
-        recognition: String(config.recognitionTimeoutMs),
-        sync: String(config.syncTimeoutMs),
-      };
-    });
-    const unset = loadConfig({});
-    write('config.json', { unset, text, environments, timeouts });
-  });
-
+describe('describeError parity vectors', () => {
   it('writes errors.json', () => {
     const causes: CauseSpec[] = [];
     for (const status of STATUSES) {

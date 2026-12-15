@@ -187,15 +187,13 @@ final class IPadShellUITests: XCTestCase {
 
     // MARK: Every screen, both orientations
 
-    /// Every main screen, in portrait then turned to landscape (and back); the toast and the
-    /// connection banner too.
+    /// Every main screen, in portrait then turned to landscape (and back); the toast too.
     func testEveryScreenInBothOrientations() throws {
         let states: [(name: String, arguments: [String], screen: String)] = [
             ("home", [], "screen-home"),
             ("spaces", ["-demoTab", "spaces"], "screen-spaces"),
             ("scan", ["-demoTab", "scan"], "screen-scan"),
             ("drop-zone", ["-demoTab", "dropZone"], "screen-drop-zone"),
-            ("settings", ["-demoRoute", "settings"], "screen-settings"),
             ("space", ["-demoTab", "spaces", "-demoRoute", "space:Garage"], "screen-space"),
             ("container", ["-demoRoute", "container:Tool_chest"], "screen-container"),
             ("item", ["-demoRoute", "item:Cordless_drill"], "screen-item"),
@@ -206,14 +204,10 @@ final class IPadShellUITests: XCTestCase {
             ("capture", ["-demoRoute", "quickSnap"], "screen-capture"),
             ("photo", ["-demoRoute", "item:Cordless_drill>photo:Cordless_drill"], "screen-photo"),
             ("toast", ["-demoToast", "action"], "toast"),
-            ("offline", ["-demoHousehold", "offline"], "text:Reconnecting to the home server"),
         ]
         for state in states {
             launch(state.arguments)
-            // "text:…": the element whose label starts so (the banner has no identifier of its own).
-            let element = state.screen.hasPrefix("text:")
-                ? app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", String(state.screen.dropFirst(5)))).firstMatch
-                : screen(state.screen)
+            let element = screen(state.screen)
             XCTAssertTrue(element.waitForExistence(timeout: 20), "\(state.name) did not show")
             sleep(2)
             attachScreenshot("ipad-\(state.name)-portrait")

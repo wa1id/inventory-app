@@ -2,10 +2,10 @@ import SwiftUI
 import InventoryAppModels
 
 /// The boot gate (RN `RootNavigator`, app/_layout.tsx:104-221; 09 §2.4, §3.2): the database
-/// failure first, then the boot view while the database, onboarding or the household session is
-/// loading, then onboarding or the main shell. Boot runs from here, once (`AppBoot.run()` is
-/// cancellation-safe). Once the gate has passed, the overlay window for toasts and the
-/// removed-phone layer is installed; deep links and quick actions wait until the main shell shows.
+/// failure first, then the boot view while the database or onboarding is loading, then onboarding
+/// or the main shell. Boot runs from here, once (`AppBoot.run()` is cancellation-safe). Once the
+/// gate has passed, the overlay window for toasts is installed; deep links and quick actions wait
+/// until the main shell shows.
 struct RootView: View {
     @Environment(AppContainer.self) private var app
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled

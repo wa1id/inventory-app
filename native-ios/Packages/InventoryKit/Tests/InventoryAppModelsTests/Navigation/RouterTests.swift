@@ -25,7 +25,7 @@ struct NavigationHelperTests {
     @Test("goToTab closes what is presented, selects the tab and pops it to its root, keeping other tabs' stacks")
     func goToTab() {
         let router = navigationRouter()
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.selectTab(.spaces)
         router.push(.space(id: "s1"))
         router.present(.sheet(.spaceEdit(id: "s1")))
@@ -162,7 +162,7 @@ struct NavigationTabBarTests {
         router.selectTab(.home)
         #expect(router.reselections[.home] == 1)
 
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.selectTab(.home)
         #expect(router.path(.home).isEmpty)
         #expect(router.reselections[.home] == 1)
@@ -174,11 +174,11 @@ struct NavigationTabBarTests {
     @Test("selecting another tab keeps each tab's stack")
     func switchTabs() {
         let router = navigationRouter()
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.selectTab(.scan)
         router.push(.label(token: "abc"))
         router.selectTab(.home)
-        #expect(router.path(.home).map(\.route) == [.settings])
+        #expect(router.path(.home).map(\.route) == [.space(id: "s-a")])
         #expect(router.path(.scan).map(\.route) == [.label(token: "abc")])
         #expect(router.reselections.isEmpty)
     }
@@ -248,9 +248,9 @@ struct NavigationStackTests {
     @Test("pushes go on the top modal's stack while anything is presented, else on the selected tab's")
     func pushTarget() {
         let router = navigationRouter()
-        let settings = router.push(.settings)
+        let settings = router.push(.space(id: "s-a"))
         router.present(.sheet(.spaceNew(request: nil)))
-        let inSheet = router.push(.household)
+        let inSheet = router.push(.space(id: "s-b"))
         #expect(router.path(.home) == [settings])
         #expect(router.modals[0].path == [inSheet])
         #expect(settings.id != inSheet.id)
@@ -265,7 +265,7 @@ struct NavigationStackTests {
         #expect(router.path(.home).first?.id != label.id)
 
         let second = router.push(.label(token: "def"))
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         #expect(!router.replace(second.address, with: .container(id: "c2")))
         #expect(!router.replace(label.address, with: .container(id: "c3")))
         #expect(!router.replace(.tabRoot(.home), with: .container(id: "c4")))
@@ -316,8 +316,8 @@ struct NavigationStackTests {
     @Test("close pops a pushed screen with what is above it, and dismisses a modal with what is over it")
     func close() {
         let router = navigationRouter()
-        let first = router.push(.settings)
-        router.push(.household)
+        let first = router.push(.space(id: "s-a"))
+        router.push(.space(id: "s-b"))
         router.close(first.address)
         #expect(router.path(.home).isEmpty)
 
@@ -346,7 +346,7 @@ struct NavigationStackTests {
     @Test("dismissAll closes every modal and pops every tab, keeping the selected tab")
     func dismissAll() {
         let router = navigationRouter()
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.selectTab(.spaces)
         router.push(.space(id: "s1"))
         router.present(.sheet(.spaceEdit(id: "s1")))
@@ -359,8 +359,8 @@ struct NavigationStackTests {
     @Test("the stack bindings report back swipes, and an unchanged path changes nothing")
     func bindings() {
         let router = navigationRouter()
-        let a = router.push(.settings)
-        router.push(.household)
+        let a = router.push(.space(id: "s-a"))
+        router.push(.space(id: "s-b"))
         router.setPath([a], for: .home)
         #expect(router.path(.home) == [a])
 
@@ -499,7 +499,7 @@ struct NavigationRemovalTests {
         var closed = 0
         router.onRemoval(of: label.address) { closed += 1 }
 
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.present(.sheet(.spaceNew(request: nil)))
         router.selectTab(.spaces)
         #expect(closed == 0)
@@ -510,7 +510,7 @@ struct NavigationRemovalTests {
         #expect(closed == 0)
         router.setPath([], for: .home)
         #expect(closed == 1)
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         router.setPath([], for: .home)
         #expect(closed == 1)
     }
@@ -558,7 +558,7 @@ struct NavigationRemovalTests {
 
         router.setAcceptsNavigation(true)
         router.onRemoval(of: .tabRoot(.scan)) { ran.append("scan") }
-        let pushed = router.push(.settings)
+        let pushed = router.push(.space(id: "s-a"))
         router.onRemoval(of: pushed.address) { ran.append("settings") }
         router.setAcceptsNavigation(false)
         #expect(ran == ["gone", "settings", "scan"])

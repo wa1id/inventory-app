@@ -981,24 +981,6 @@ export const strings = {
       notConfigured: 'Back-up is in deze versie niet beschikbaar.',
       other: 'De back-updienst was niet bereikbaar. Je voorraad staat veilig op deze telefoon.',
     },
-    unreadable: {
-      title: 'De back-up kan nu niet worden gecontroleerd',
-      body: 'Deze telefoon kon zijn herstelcode zojuist niet lezen. Dat kan gebeuren terwijl de telefoon vergrendeld is. Er is niets gewijzigd of verloren gegaan.',
-      retryHint: 'Leest de herstelcode opnieuw',
-    },
-    restoreOffer: {
-      title: 'Nog niets om te back-uppen',
-      body: 'De voorraad op deze telefoon is leeg, dus de back-up houdt de kopie die er al is in plaats van die te vervangen, en gaat verder zodra er iets is toegevoegd. Staan er in die kopie dingen die je op deze telefoon wilt, herstel haar dan.',
-      action: 'De bewaarde kopie herstellen…',
-      actionHint: 'Vervangt wat op deze telefoon staat door de nieuwste back-up',
-      working: 'Herstellen…',
-      failedTitle: 'Het herstellen is niet afgerond',
-    },
-    keptExistingCode: 'Deze telefoon had al een herstelcode, dus de back-up gaat daarmee verder in plaats van een nieuwe te maken.',
-    accountAlreadyOnThisPhone:
-      'Deze telefoon maakt al back-ups onder een andere herstelcode, dus er is niets hersteld of gewijzigd. Toon de herstelcode om te zien welke.',
-    restoredCodeNotKept:
-      'Je voorraad is terug. Deze telefoon kon zijn herstelcode niet bewaren, dus de back-up staat uit tot je hem weer aanzet.',
   },
   privacy: {
     title: 'Privacy en je gegevens',

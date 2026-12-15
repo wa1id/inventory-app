@@ -146,8 +146,8 @@ struct NavigationExternalRequestTests {
 
 @Suite("Router › focus rules")
 struct NavigationFocusTests {
-    private static let a = PushEntry(id: 1, route: .settings)
-    private static let b = PushEntry(id: 2, route: .household)
+    private static let a = PushEntry(id: 1, route: .space(id: "s-a"))
+    private static let b = PushEntry(id: 2, route: .space(id: "s-b"))
     private static let s = PushEntry(id: 3, route: .space(id: "s1"))
     private static let sheet = ModalEntry(id: 10, screenID: 11, route: .sheet(.addItem(AddParams())))
     private static let cover = ModalEntry(
@@ -222,7 +222,7 @@ struct NavigationFocusTests {
     func router() {
         let router = Router()
         #expect(router.isFocused(.tabRoot(.home)))
-        let settings = router.push(.settings)
+        let settings = router.push(.space(id: "s-a"))
         #expect(router.isFocused(settings.address))
         #expect(router.isTabShellFocused)
         let sheet = router.present(.sheet(.spaceNew(request: nil)))

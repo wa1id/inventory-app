@@ -46,10 +46,7 @@ struct SpacesScreen: View {
         .accessibilityIdentifier("screen-spaces")
         .onAppear {
             guard model == nil else { return }
-            let household = app.household
-            model = SpacesScreenModel(repositories: app.repositories, revision: app.database.revision) {
-                household.session != nil
-            }
+            model = SpacesScreenModel(repositories: app.repositories, revision: app.database.revision)
         }
     }
 
@@ -62,14 +59,12 @@ struct SpacesScreen: View {
                     SkeletonView(variant: .rows).padding(.horizontal)
                 case .failed(let cause):
                     ErrorStateView(cause: .failed(cause), onRetry: { model.retry() })
-                case .start(let offersJoin):
+                case .start:
                     EmptyStateView(
                         title: L10n.Locations.Start.title,
                         message: L10n.Locations.Start.body,
                         glyph: .spaces,
-                        primary: StateAction(label: L10n.Locations.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() },
-                        // A phone that has not joined may be about to: its household already has spaces.
-                        secondary: offersJoin ? StateAction(label: L10n.Spaces.Start.join) { app.router.push(.household) } : nil
+                        primary: StateAction(label: L10n.Locations.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() }
                     )
                 }
             }
@@ -89,7 +84,7 @@ struct SpacesScreen: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            // Offline has the connection banner; anything else is said here, over the old list.
+            // Offline has the offline line; anything else is said here, over the old list.
             if model.showsRefreshBanner {
                 Section { refreshBanner(model) }
             }

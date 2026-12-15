@@ -208,8 +208,8 @@ public final class CaptureModel {
 
     /// The permission screen's copy: "Choose a photo instead" always, "Type it instead" except in
     /// request mode (RN `onLibrary` / `onManual`, `index.tsx:377-392`).
-    public func permissionCopy(isPaired: Bool) -> CameraPermissionCopy {
-        permission.copy(isPaired: isPaired, offersLibrary: true, offersManual: permissionOffersManual)
+    public func permissionCopy() -> CameraPermissionCopy {
+        permission.copy(offersLibrary: true, offersManual: permissionOffersManual)
     }
 
     // MARK: Inputs from the view

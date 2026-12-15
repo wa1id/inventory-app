@@ -175,7 +175,7 @@ struct ShellIPadTests {
         await app.boot.run()
         let host = try ShellTestWindow(ShellTabStack(tab: .home) { Color.clear }.shellEnvironment(app))
         defer { host.close() }
-        app.router.push(.settings)
+        app.router.push(.space(id: "s-elsewhere"))
         try await Task.sleep(for: .milliseconds(900))
         let before = app.router.searchFocus.focusRequests
 

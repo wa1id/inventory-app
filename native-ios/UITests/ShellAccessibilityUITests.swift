@@ -1,8 +1,9 @@
 import XCTest
 
 /// Xcode's accessibility audit over the shell's own chrome (08 §9): the tab items (the bottom bar
-/// on an iPhone; the top bar and the sidebar on an iPad) and the connection banner (build 18's
-/// removed-phone layer went with the household, inventory.md). Run it on both: `scripts/mac.sh uitest` and `DEVICE=ipad`. Screen content
+/// on an iPhone; the top bar and the sidebar on an iPad). Build 18's connection banner and
+/// removed-phone layer went with the household (inventory.md). Run it on both:
+/// `scripts/mac.sh uitest` and `DEVICE=ipad`. Screen content
 /// under the chrome belongs to the screens' own audits; where it shows here, its exceptions say
 /// so.
 @MainActor
@@ -76,30 +77,10 @@ final class ShellAccessibilityUITests: XCTestCase {
         AuditException(.dynamicType, element: "camera-pill",
                        because: "TRACK shared: the camera's title pill (CameraChrome) keeps its size over the picture; the screens' audits own it"),
     ]
-
-    /// Spaces of a household whose home server does not answer: the banner over the list's
-    /// error state.
-    func testTheConnectionBannerPassesTheAudit() throws {
-        launch(["-demoHousehold", "offline", "-demoTab", "spaces"])
-        let banner = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", ShellAuditCopy.reconnecting)).firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 15))
-        sleep(1)
-        try audit("offline", except: [
-            AuditException(.dynamicType, element: ShellAuditCopy.reconnecting,
-                           because: "the banner is pinned above the content, so its text stops at RN's meta cap (maxScale 2.0 = AX1, 08 §6)"),
-            AuditException(.hitRegion, element: ShellAuditCopy.tryAgain,
-                           because: "TRACK shared: the banner's Try again is BannerView's small LoadingButton, an 18 pt tall hit area (as Home's notice's Not now)"),
-            AuditException(.contrast, element: ShellAuditCopy.offlineErrorBody,
-                           because: "the list's error state is a stock ContentUnavailableView, whose description uses the secondary label colour the audit finds nearly passing"),
-        ])
-    }
 }
 
 /// The copy these audits name, as the app shows it (strings.ts).
 private enum ShellAuditCopy {
-    static let reconnecting = "Reconnecting to the home server… What you see may be a few minutes old."
-    static let tryAgain = "Try again"
-    static let offlineErrorBody = "Check the internet connection, then try again. Nothing on this phone was lost."
     static let cameraFailed = "The camera did not start. Close and try again, or type the code instead."
     static let typeACode = "Type a code instead"
 }

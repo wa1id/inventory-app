@@ -145,10 +145,6 @@ final class ScreensAuditUITests: XCTestCase {
             The Thuis toolbar's initials are a navigation bar item, capped at 1.6 times their \
             size, with the Large Content Viewer naming the person at accessibility sizes.
             """),
-        AuditException(.dynamicType, Match(description: partly, labelPrefix: "Reconnecting to the home server"), because: """
-            The connection banner is pinned above the content and stops at AX1 (RN banner text \
-            maxScale 2.0, 08 §6; UI-KIT §2 ConnectionBanner).
-            """),
     ]
 
     /// The head of a space or container screen: its crumb and type line stop at AX1 (RN label
@@ -236,9 +232,7 @@ final class ScreensAuditUITests: XCTestCase {
     // MARK: - Home, Spaces, Drop zone
 
     func testHome() throws {
-        try audit("home", [], ready: "home-settings", settle: 2, largest: [
-            Self.underTabBar("This phone keeps its own inventory."),
-        ])
+        try audit("home", [], ready: "drop-zone-card", settle: 2)
     }
 
     func testHomeSearch() throws {
@@ -251,12 +245,6 @@ final class ScreensAuditUITests: XCTestCase {
         ])
     }
 
-    func testHomeReconnecting() throws {
-        try audit("homeReconnecting", Self.area("home", "reconnecting"), ready: "home-settings", settle: 6, largest: [
-            Self.underTabBar("Your household’s things show here"),
-        ])
-    }
-
     func testSpaces() throws {
         try audit("spaces", ["-demoTab", "spaces"], ready: "spaces-create", settle: 2)
     }
@@ -265,55 +253,10 @@ final class ScreensAuditUITests: XCTestCase {
         try audit("dropZone", ["-demoTab", "dropZone"], ready: "drop-zone-search", settle: 2)
     }
 
-    // MARK: - Account
-
-    func testSettings() throws {
-        try audit("settings", ["-demoRoute", "settings"], ready: "settings-household")
-    }
-
-    func testSettingsBackupFailing() throws {
-        try audit("settingsBackupFailing", Self.area("account", "backupFailing", route: "settings"), ready: "settings-household", settle: 3)
-    }
-
-    func testPrivacy() throws {
-        try audit("privacy", ["-demoRoute", "privacy"], ready: "screen-privacy")
-    }
-
-    func testHouseholdJoin() throws {
-        try audit("householdJoin", Self.area("account", "unpaired", route: "household"), ready: "join-submit", except: [
-            AuditException(.contrast, Match(description: "Contrast failed", element: "Name for this phone"), because: """
-                The name field's label is primary text on the white cell (the screenshot of this \
-                state); the audit reported it as failed in one run of three, with nothing \
-                drawn over it.
-                """),
-        ])
-    }
-
-    func testHouseholdPaired() throws {
-        try audit("householdPaired", Self.area("account", "paired", route: "household"), ready: "household-connection", settle: 2)
-    }
-
-    func testBackupOff() throws {
-        try audit("backupOff", Self.area("account", "backupOff", route: "backup"), ready: "backup-enable")
-    }
-
-    func testBackupReveal() throws {
-        try audit("backupReveal", Self.area("account", "backupReveal", route: "backup"), ready: "backup-code", except: [
-            AuditException(.dynamicType, Match(description: Self.partly, labelPattern: "[0-9A-Z\\n-]{20,}"), because: """
-                The recovery code grows with the text but breaks only between its groups: one of \
-                three fixed line layouts (`BackupCodeText`, a ViewThatFits), so a group is never \
-                split across lines, which the audit reports as partial support.
-                """),
-            Self.endsInEllipsis("Share recovery code…"),
-        ])
-    }
+    // MARK: - Onboarding
 
     func testOnboarding() throws {
-        try audit("onboarding", Self.area("account", "onboarding"), ready: "onboarding-join")
-    }
-
-    func testOnboardingJoin() throws {
-        try audit("onboardingJoin", Self.area("account", "onboardingJoin"), ready: "join-submit")
+        try audit("onboarding", ["-demoOnboarding", "YES"], ready: "onboarding-start")
     }
 
     // MARK: - Labels
@@ -336,7 +279,7 @@ final class ScreensAuditUITests: XCTestCase {
         try audit("scanCodeList", Self.area("labels", "codeList"), ready: "scan-back-to-camera", settle: 2, except: [
             AuditException(.dynamicType, Match(description: Self.partly, element: "Back to the camera"), because: """
                 "Back to the camera" is pinned above the list, outside its scroll view, and stops \
-                at AX1 (RN banner and pinned text maxScale 2.0, 08 §6), as the connection banner.
+                at AX1 (RN banner and pinned text maxScale 2.0, 08 §6).
                 """),
         ], largest: [
             AuditException(.contrast, Match(description: "Contrast failed", element: "Back to the camera"), because: """
@@ -429,13 +372,13 @@ final class ScreensAuditUITests: XCTestCase {
     func testAddSaveProblemOffline() throws {
         try audit(
             "addOffline",
-            Self.add("saveProblem", ["-demoHousehold", "offline"]),
+            Self.add("saveProblemOffline"),
             ready: "add-save-problem",
             settle: 3,
             except: ["The home server did not answer", "It was not saved."].map { prefix in
                 AuditException(.dynamicType, Match(description: Self.partly, labelPrefix: prefix), because: """
-                    The save notice is pinned above the form and stops at AX1, as the connection \
-                    banner above it (RN banner text maxScale 2.0, 08 §6), so the form keeps room.
+                    The save notice is pinned above the form and stops at AX1 (RN banner text \
+                    maxScale 2.0, 08 §6), so the form keeps room.
                     """)
             },
             largest: [Self.pinnedNoticeScrolls("It was not saved.")]

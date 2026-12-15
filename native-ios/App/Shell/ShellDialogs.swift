@@ -100,7 +100,7 @@ final class ShellDialogPresenter: ConfirmPresenting, ShellActionSheetPresenting 
 
 /// Whether a confirmation or action sheet from ``ShellDialogPresenter`` is showing. The overlay
 /// window follows it: it sits at `.alert + 1`, above system alerts, so while a dialog is up the
-/// toast steps aside instead of covering its buttons (the removed-phone layer stays).
+/// toast steps aside instead of covering its buttons.
 @MainActor
 @Observable
 final class ShellDialogTracker {

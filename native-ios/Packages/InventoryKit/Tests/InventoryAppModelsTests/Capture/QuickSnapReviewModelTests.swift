@@ -17,7 +17,6 @@ final class QuickSnapReviewHarness {
     let telemetry = RecordingTelemetry()
     let navigation = CaptureTestNavigation<QuickSnapReviewNavigation>()
     let clock = ManualClock()
-    var paired = false
 
     init(confirm: [Bool] = [true], holdReads: Bool = false) {
         self.confirm = SharedSeamsConfirmScript(answers: confirm)
@@ -29,7 +28,6 @@ final class QuickSnapReviewHarness {
             route: QuickSnapReviewRoute(containerId: containerId, since: since, expected: expected),
             items: items,
             photos: photos,
-            isPaired: { [self] in paired },
             invalidator: invalidator,
             toasts: toasts,
             confirm: confirm,
@@ -266,15 +264,14 @@ struct QuickSnapReviewActionTests {
         #expect(model.summary.pending == 0)
     }
 
-    @Test("delete says the household loses it too when paired; Cancel deletes nothing")
-    func deletePairedCancelled() async {
+    @Test("Cancel on the delete question deletes nothing")
+    func deleteCancelled() async {
         let harness = QuickSnapReviewHarness(confirm: [false])
-        harness.paired = true
         harness.items.rows = [CaptureTestRows.dropZone("a", createdAt: 150)]
         let model = harness.model(expected: 1)
         await model.reload()
         await model.delete("a")
-        #expect(harness.confirm.asked.first?.body == "This removes it and its photo from the household, on every phone. This cannot be undone.")
+        #expect(harness.confirm.asked.first?.body == "This removes it and its photo from this phone. This cannot be undone.")
         #expect(harness.items.deleted.isEmpty)
         #expect(model.list.map(\.id) == ["a"])
         #expect(harness.invalidator.count == 0)
@@ -331,7 +328,6 @@ struct QuickSnapReviewActionTests {
             route: model.route,
             items: harness.items,
             photos: harness.photos,
-            isPaired: { false },
             invalidator: harness.invalidator,
             toasts: harness.toasts,
             confirm: held,

@@ -4,8 +4,8 @@ import InventoryStrings
 import Testing
 @testable import InventoryAppModels
 
-/// The field copy of TextField.tsx, CodeInput.tsx and QuantityStepper.tsx (07 §4.7, §4.10).
-@Suite("Field copy (TextField.tsx, CodeInput.tsx, QuantityStepper.tsx)")
+/// The field copy of TextField.tsx and QuantityStepper.tsx (07 §4.7, §4.10).
+@Suite("Field copy (TextField.tsx, QuantityStepper.tsx)")
 struct ComponentsFieldTextTests {
     @Test("the spoken label adds required and the error")
     func spokenLabel() {
@@ -16,38 +16,6 @@ struct ComponentsFieldTextTests {
                 == "Name, \(L10n.Forms.required), \(L10n.Forms.errorA11y(error: "Give it a name."))"
         )
         #expect(TextFieldCopy.spokenLabel(label: "Name", required: false, error: "") == "Name")
-    }
-
-    @Test("the code field shows groups of five and stores the normalised code")
-    func codeDisplay() {
-        #expect(CodeFieldText.normalise(" mmwky-m2h78 ") == "MMWKYM2H78")
-        #expect(CodeFieldText.normalise("il0o") == "1100")
-        #expect(CodeFieldText.display("MMWKYM2H78A") == "MMWKY-M2H78-A")
-        #expect(CodeFieldText.display("") == "")
-        // Display then normalise round-trips, so editing the shown text never changes the code.
-        let code = "89144GJ289ABCDEFGHJKMNPQRS"
-        #expect(CodeFieldText.normalise(CodeFieldText.display(code)) == code)
-    }
-
-    @Test("the counter shows once there is something to count, and is read even when empty")
-    func codeCounter() {
-        #expect(CodeFieldText.visibleCounter("") == nil)
-        #expect(CodeFieldText.visibleCounter("ABC") == L10n.Forms.codeCounter(count: 3, total: 26))
-        #expect(CodeFieldText.counter("") == L10n.Forms.codeCounter(count: 0, total: 26))
-        #expect(CodeFieldText.counter("ABCDE", length: 10) == L10n.Forms.codeCounter(count: 5, total: 10))
-    }
-
-    @Test("only the Return key submits; a pasted line break is just normalised")
-    func codeSubmit() {
-        // Return at the end or in the middle of what was shown submits.
-        #expect(CodeFieldText.isReturnKey(shown: "MMWKY-M2H78", typed: "MMWKY-M2H78\n"))
-        #expect(CodeFieldText.isReturnKey(shown: "MMWKY-M2H78", typed: "MMWKY\n-M2H78"))
-        #expect(CodeFieldText.isReturnKey(shown: "", typed: "\n"))
-        // Typing and pasting do not, even when the paste brings line breaks along.
-        #expect(!CodeFieldText.isReturnKey(shown: "MMWKY", typed: "MMWKYM"))
-        #expect(!CodeFieldText.isReturnKey(shown: "MMWKY", typed: "MMWKYM2H78\n"))
-        #expect(!CodeFieldText.isReturnKey(shown: "", typed: "MMWKY\nM2H78"))
-        #expect(!CodeFieldText.isReturnKey(shown: "", typed: "MMWKY\nM2H78\n"))
     }
 
     @Test("the stepper names the item or speaks plainly")
@@ -183,11 +151,5 @@ struct ComponentsFeedbackTextTests {
         let custom = FeedbackText.errorState(cause: nil, title: "T", body: "B")
         #expect(custom.title == "T")
         #expect(custom.body == "B")
-    }
-
-    @Test("a settings row speaks its value with its label")
-    func settingsLabel() {
-        #expect(FeedbackText.settingsAccessibilityLabel(label: "Backup", value: "On") == "Backup, On")
-        #expect(FeedbackText.settingsAccessibilityLabel(label: "Privacy", value: nil) == "Privacy")
     }
 }

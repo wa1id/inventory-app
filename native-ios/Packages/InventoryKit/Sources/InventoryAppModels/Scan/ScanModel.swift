@@ -94,8 +94,8 @@ public struct ScanPanel: Sendable, Hashable {
 /// label and its container opens; a label of ours that is not linked goes to `/c/<token>`;
 /// anything else says plainly it is not ours; a failed lookup says what went wrong.
 ///
-/// The view reports focus (``focusGained()`` / ``focusLost()``), a re-tap of the Scan tab
-/// (``tabReselected()``) and the removed-phone layer (``setRevoked(_:)``), and drives ``scanner``.
+/// The view reports focus (``focusGained()`` / ``focusLost()``) and a re-tap of the Scan tab
+/// (``tabReselected()``), and drives ``scanner``.
 /// Lookups are numbered: one that finishes after the tab was left, or after a newer one started,
 /// changes nothing.
 @MainActor
@@ -105,8 +105,6 @@ public final class ScanModel {
     public private(set) var result: ScanResult = .idle
     /// "Opening that label…" shows only once a lookup has run 180 ms (RN `useDelayedFlag`).
     public var showsOpening: Bool { openingDelay.value }
-    /// The removed-phone layer is up: the scanner is off under it.
-    public private(set) var isRevoked = false
     /// The camera part.
     public let scanner: QrScannerModel
 
@@ -143,14 +141,15 @@ public final class ScanModel {
 
     // MARK: Derived state
 
-    /// The scanner is on: in the camera phase (RN rendered no `QrScanner` in the code phase), not
-    /// under the removed-phone layer, and not while a notice waits for an answer.
+    /// The scanner is on: in the camera phase (RN rendered no `QrScanner` in the code phase),
+    /// and not while a notice waits for an answer. (Build 18 also turned it off under the
+    /// removed-phone layer, which went with the household.)
     // RN: app/(tabs)/scan.tsx:271-291, :336-338
-    public var scannerActive: Bool { phase == .camera && !isRevoked && result.keepsScanning }
+    public var scannerActive: Bool { phase == .camera && result.keepsScanning }
 
     /// The permission screen's copy for the Scan tab, which always offers typing a code instead.
-    public func permissionCopy(isPaired: Bool) -> CameraPermissionCopy {
-        scanner.permission.copy(isPaired: isPaired, offersLibrary: false, offersManual: true)
+    public func permissionCopy() -> CameraPermissionCopy {
+        scanner.permission.copy(offersLibrary: false, offersManual: true)
     }
 
     /// The footer panel for the camera phase (06 §8.2).
@@ -198,12 +197,6 @@ public final class ScanModel {
         } else {
             setResult(.idle)
         }
-    }
-
-    /// The removed-phone layer came or went (the tab stays focused under it).
-    public func setRevoked(_ revoked: Bool) {
-        isRevoked = revoked
-        syncScanner()
     }
 
     /// A code the scanner handed over (RN `open`). Ignored unless the camera phase is up and the

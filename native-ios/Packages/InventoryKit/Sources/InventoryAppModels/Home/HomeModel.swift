@@ -42,40 +42,38 @@ public struct HomeReads: Sendable {
     }
 }
 
-/// What Home reads from the household and connection models, as closures so this model needs
-/// none of their types (observation passes through: a view reading ``HomeModel/paired``
-/// re-renders when the session changes).
+/// What Home reads about where the inventory lives, as closures so this model needs none of the
+/// feature's types (observation passes through: a view reading ``HomeModel/whereLine``
+/// re-renders when the account goes on- or offline). Build 18 read the household session and
+/// its connection here; Thuis passes its title and the account's reachability, and says
+/// "offline" in its own where line.
 public struct HomeContext: Sendable {
     /// The joined household's name as stored, or nil when not joined (RN `session?.householdName`).
     public var householdName: @MainActor @Sendable () -> String?
-    /// The connection state is exactly `online` (false while local, unsure, offline or revoked).
+    /// The account reaches the server (false on a phone that keeps its own inventory).
     public var connectionIsOnline: @MainActor @Sendable () -> Bool
-    /// The connection state is `offline` (the banner is up).
-    public var connectionIsOffline: @MainActor @Sendable () -> Bool
     /// Thuis: subtitle line 2 in its own words (where the data lives); nil keeps build 18's.
     public var whereText: (@MainActor @Sendable () -> String)?
 
     public init(
         householdName: @escaping @MainActor @Sendable () -> String?,
         connectionIsOnline: @escaping @MainActor @Sendable () -> Bool,
-        connectionIsOffline: @escaping @MainActor @Sendable () -> Bool,
         whereText: (@MainActor @Sendable () -> String)? = nil
     ) {
         self.householdName = householdName
         self.connectionIsOnline = connectionIsOnline
-        self.connectionIsOffline = connectionIsOffline
         self.whereText = whereText
     }
 
     /// A phone that keeps its own inventory.
-    public static let local = HomeContext(householdName: { nil }, connectionIsOnline: { false }, connectionIsOffline: { false })
+    public static let local = HomeContext(householdName: { nil }, connectionIsOnline: { false })
 }
 
 /// Home: her first screen. It answers "where is it?" and "do we still have it?" in place, and
 /// shows the household at a glance (RN app/(tabs)/index.tsx; 06 §5).
 ///
 /// One list (``entries``): the search field, then either the overview (the stale-data banner,
-/// the unpaired notice, the drop-zone card and Recently added) or the search results in its
+/// the drop-zone card and Recently added) or the search results in its
 /// place. The view renders each ``HomeList/Entry``, and handles what only a view can (keyboard,
 /// scrolling, navigation, animation).
 ///
@@ -113,8 +111,6 @@ public final class HomeModel {
     public private(set) var scrollToTopRequests = 0
     /// The last recent rows read, kept while a "Show more" read fails (06 §5.1).
     private var shownRecent: [ItemWithContext]?
-    /// The "This phone keeps its own inventory" notice and its "Not now".
-    public let unpairedNotice: UnpairedNoticeModel
 
     @ObservationIgnored private var reads: HomeReads
     @ObservationIgnored private let context: HomeContext
@@ -124,8 +120,7 @@ public final class HomeModel {
     ///   - revision: the global revision now.
     ///   - reads: the reads, local or household.
     ///   - dropZone: the shared drop-zone read.
-    ///   - context: the household name and the connection state.
-    ///   - unpairedNotice: the unpaired notice; read when Home is first focused.
+    ///   - context: the title and the connection state.
     ///   - clock: the debounce's and the delayed flags' clock.
     ///   - telemetry: where `search_performed` goes.
     ///   - rememberCategories: feeds categories of loaded items to the category memory.
@@ -135,7 +130,6 @@ public final class HomeModel {
         reads: HomeReads,
         dropZone: DropZoneModel,
         context: HomeContext,
-        unpairedNotice: UnpairedNoticeModel,
         clock: any Clock<Duration> = ContinuousClock(),
         telemetry: TelemetryReporter = .shared,
         rememberCategories: @escaping @MainActor @Sendable ([String?]) -> Void = { _ in },
@@ -144,7 +138,6 @@ public final class HomeModel {
         self.reads = reads
         self.dropZone = dropZone
         self.context = context
-        self.unpairedNotice = unpairedNotice
         self.rememberCategories = rememberCategories
         search = SearchModel(
             revision: revision, clock: clock, telemetry: telemetry,
@@ -165,8 +158,6 @@ public final class HomeModel {
 
     /// Home gained or lost focus (or a sheet went over it).
     public func focusChanged(_ focused: Bool, revision: Int? = nil) {
-        // Preferences are read only once Home shows, after the legacy import (09 §3.2).
-        if focused { unpairedNotice.load() }
         spaces.focusChanged(focused, revision: revision)
         recent.focusChanged(focused, revision: revision)
         containers.focusChanged(focused, revision: revision)
@@ -214,11 +205,6 @@ public final class HomeModel {
     /// Closes the open quantity chip.
     public func collapse() {
         expandedId = nil
-    }
-
-    /// "Not now" on the unpaired notice: hidden at once, remembered on this phone.
-    public func dismissNotice() {
-        unpairedNotice.dismiss()
     }
 
     /// The search key.
@@ -298,21 +284,14 @@ public final class HomeModel {
         return counts.summary
     }
 
-    /// Joined and the home server is not answering: line 2 and its icon turn signal.
-    public var reconnecting: Bool { paired && context.connectionIsOffline() }
-
     /// Subtitle line 2, where the data lives (always shown).
     public var whereLine: String {
         if let whereText = context.whereText { return whereText() }
-        if reconnecting { return L10n.Connection.sharedReconnecting }
         return paired ? L10n.Connection.shared : L10n.Connection.local
     }
 
     /// The recent rows on screen: the newest read, else the last one that answered.
     public var recentRows: [ItemWithContext]? { recent.data ?? shownRecent }
-
-    /// The "This phone keeps its own inventory" notice may show (not joined, not put away).
-    public var noticeVisible: Bool { unpairedNotice.isVisible(paired: paired) }
 
     public var idleBody: HomeList.IdleBody {
         HomeDerivation.idleBody(
@@ -323,11 +302,6 @@ public final class HomeModel {
             spacesLoaded: spaces.data != nil,
             spacesFailed: spaces.cause != nil,
             recentLimit: recentLimit)
-    }
-
-    /// The empty household offers to join or start with a space.
-    public var startHere: Bool {
-        HomeDerivation.startHere(idleBody, paired: paired, spaces: spaces.data)
     }
 
     /// Older results are on screen, dimmed, not tappable and hidden from VoiceOver.
@@ -361,8 +335,6 @@ public final class HomeModel {
             connectionIsOnline: online)
         let body = idleBody
         return [.field] + HomeList.idleEntries(HomeList.IdleInput(
-            // The empty household already offers to join; the notice would repeat it.
-            notice: noticeVisible && !HomeDerivation.startHere(body, paired: paired, spaces: spaces.data),
             refreshFailed: refreshFailed,
             dropZoneCount: dropZone.count,
             body: body))

@@ -57,8 +57,6 @@ public enum HomeList {
     public enum Entry: Sendable, Hashable, Identifiable {
         /// The search field: always first, and the list's one sticky row.
         case field
-        /// "This phone keeps its own inventory."
-        case notice
         /// `L10n.Errors.refreshFailed` with Try again.
         case refreshFailed
         /// The drop-zone card.
@@ -77,13 +75,12 @@ public enum HomeList {
 
         /// The entry's kind, for tests and for views that switch on it.
         public enum Kind: String, Sendable, Hashable {
-            case field, notice, refreshFailed, dropZone, summary, title, totals, item, place, more, status
+            case field, refreshFailed, dropZone, summary, title, totals, item, place, more, status
         }
 
         public var kind: Kind {
             switch self {
             case .field: .field
-            case .notice: .notice
             case .refreshFailed: .refreshFailed
             case .dropZone: .dropZone
             case .summary: .summary
@@ -100,7 +97,6 @@ public enum HomeList {
         public var key: String {
             switch self {
             case .field: "field"
-            case .notice: "notice"
             case .refreshFailed: "refresh-failed"
             case .dropZone: "drop-zone"
             case .summary: "summary"
@@ -134,7 +130,7 @@ public enum HomeList {
         }
     }
 
-    /// Home with nothing typed, below the notice and the card (RN `IdleBody`).
+    /// Home with nothing typed, below the card (RN `IdleBody`).
     public enum IdleBody: Sendable, Hashable {
         /// Recently added, newest first, and whether "Show more" is offered.
         case list(recent: [ItemWithContext], canShowMore: Bool)
@@ -144,15 +140,12 @@ public enum HomeList {
 
     /// The inputs of ``idleEntries(_:)`` (RN `IdleInput`).
     public struct IdleInput: Sendable, Hashable {
-        /// The "This phone keeps its own inventory" notice.
-        public var notice: Bool
         /// A refresh failed for a reason the connection banner does not explain.
         public var refreshFailed: Bool
         public var dropZoneCount: Int
         public var body: IdleBody
 
-        public init(notice: Bool, refreshFailed: Bool, dropZoneCount: Int, body: IdleBody) {
-            self.notice = notice
+        public init(refreshFailed: Bool, dropZoneCount: Int, body: IdleBody) {
             self.refreshFailed = refreshFailed
             self.dropZoneCount = dropZoneCount
             self.body = body
@@ -223,12 +216,11 @@ public enum HomeList {
         nameTotals(items.map { NameTotalInput(name: $0.name, quantity: $0.quantity, containerId: $0.containerId) })
     }
 
-    /// Home with nothing typed: the stale-data banner, the unpaired notice, the drop-zone card,
+    /// Home with nothing typed: the stale-data banner, the drop-zone card,
     /// then Recently added (drop-zone items included, so "somewhere" adds show up).
     public static func idleEntries(_ input: IdleInput) -> [Entry] {
         var entries: [Entry] = []
         if input.refreshFailed { entries.append(.refreshFailed) }
-        if input.notice { entries.append(.notice) }
         if input.dropZoneCount > 0 { entries.append(.dropZone) }
 
         switch input.body {

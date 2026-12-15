@@ -118,7 +118,7 @@ struct DropZoneScreen: View {
                     }
                 }
             }
-            // Offline has the connection banner; anything else is said here, over the old list.
+            // Offline has the offline line; anything else is said here, over the old list.
             if model.showsRefreshBanner {
                 Section { refreshBanner(model) }
             }

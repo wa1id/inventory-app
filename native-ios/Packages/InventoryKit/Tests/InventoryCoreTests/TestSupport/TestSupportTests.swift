@@ -15,7 +15,7 @@ private final class TestSupportLog<Item: Sendable>: Sendable {
 }
 
 /// The shape of the app models' timers: a main-actor Task asleep on the injected clock, cancelled
-/// on a state change, re-armed from inside itself (ConnectionModel's reconnect, ToastCenter's life).
+/// on a state change, re-armed from inside itself (ToastCenter's life).
 @MainActor
 private final class TestSupportRetryModel {
     private(set) var attempts = 0
@@ -227,47 +227,5 @@ struct TestSupportRecordingTelemetryTests {
         #expect(telemetry.errors.map(\.payload) == [["errorClass": .string("URLError")]])
         telemetry.reset()
         #expect(telemetry.entries.isEmpty)
-    }
-}
-
-@Suite("StubServer")
-struct TestSupportStubServerTests {
-    @Test("records each request and answers from its script")
-    func scripted() async throws {
-        let seen = TestSupportLog<String>()
-        let server = StubServer { request in
-            seen.append(request.method)
-            return seen.items.count == 1 ? .json(201, #"{"id":"a"}"#, headers: ["X-Request": request.method]) : .status(404)
-        }
-        var request = URLRequest(url: try #require(URL(string: "https://stub.example/v1/items?q=a%20b")))
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = Data(#"{"name":"Drill"}"#.utf8)
-        let (data, response) = try await server.session.data(for: request)
-        let http = try #require(response as? HTTPURLResponse)
-        #expect(http.statusCode == 201)
-        #expect(http.value(forHTTPHeaderField: "x-request") == "POST")
-        #expect(data.utf8Text == #"{"id":"a"}"#)
-
-        let recorded = try #require(server.lastRequest)
-        #expect(recorded.method == "POST")
-        #expect(recorded.path == "/v1/items?q=a%20b")
-        #expect(recorded.header("content-type") == "application/json")
-        #expect(recorded.header(StubURLProtocol.routeHeader) == nil)
-        #expect(recorded.jsonObject == ["name": .string("Drill")])
-
-        let (_, second) = try await server.session.data(from: try #require(URL(string: "https://stub.example/v1/missing")))
-        #expect((second as? HTTPURLResponse)?.statusCode == 404)
-        #expect(server.requests.map(\.line) == ["POST https://stub.example/v1/items?q=a%20b", "GET https://stub.example/v1/missing"])
-    }
-
-    @Test("a scripted failure reaches the client as that URLError")
-    func failure() async throws {
-        let server = StubServer(reply: .failure(.notConnectedToInternet, delay: nil))
-        let url = try #require(URL(string: "https://stub.example/"))
-        let error = await #expect(throws: URLError.self) {
-            _ = try await server.session.data(from: url)
-        }
-        #expect(error?.code == .notConnectedToInternet)
     }
 }

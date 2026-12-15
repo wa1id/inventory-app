@@ -384,7 +384,6 @@ extension ItemDetailScreen {
     /// platform's dialogs and haptics, and the router for Move, Edit, the photo and the run.
     static func makeModel(app: AppContainer, id: String, filing: Bool, address: ScreenAddress?) -> ItemDetailModel {
         let router = app.router
-        let household = app.household
         return ItemDetailModel(
             id: id,
             filing: filing,
@@ -396,7 +395,6 @@ extension ItemDetailScreen {
             confirm: app.platform.confirm,
             haptics: app.platform.haptics,
             telemetry: app.telemetry,
-            isPaired: { household.session != nil },
             announce: app.platform.announce,
             routing: ItemDetailModel.Routing(
                 openMove: { filing in

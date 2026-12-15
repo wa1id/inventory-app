@@ -10,13 +10,8 @@ import Testing
 struct SpacesScreenModelTests {
     private typealias Fixtures = ShellFixtures
 
-    @MainActor
-    private final class Pairing {
-        var paired = false
-    }
-
-    private func model(_ reads: ShellQueuedReads<[SpaceWithCounts]>, pairing: Pairing = Pairing()) -> SpacesScreenModel {
-        SpacesScreenModel(read: reads.read, isPaired: { pairing.paired })
+    private func model(_ reads: ShellQueuedReads<[SpaceWithCounts]>) -> SpacesScreenModel {
+        SpacesScreenModel(read: reads.read)
     }
 
     private func appear(_ model: SpacesScreenModel) async {
@@ -60,17 +55,14 @@ struct SpacesScreenModelTests {
         #expect(!model.showsRefreshBanner)
     }
 
-    @Test("no spaces yet: start with one, and join instead only when not joined", arguments: [false, true])
-    func empty(paired: Bool) async {
-        let pairing = Pairing()
-        pairing.paired = paired
-        let model = model(ShellQueuedReads([.value([])]), pairing: pairing)
+    @Test("no spaces yet: start with one")
+    func empty() async {
+        let model = model(ShellQueuedReads([.value([])]))
         await appear(model)
-        guard case .start(let offersJoin)? = model.placeholder else {
+        guard case .start? = model.placeholder else {
             Issue.record("expected the empty state, got \(String(describing: model.placeholder))")
             return
         }
-        #expect(offersJoin == !paired)
         // No "0 spaces" over the empty state.
         #expect(model.subtitle == nil)
         #expect(!model.showsNewSpaceRow)
@@ -101,8 +93,7 @@ struct SpacesScreenModelTests {
                 calls.record("read")
                 if calls.events.count > 1 { throw error }
                 return [ShellFixtures.space("Garage", containers: 1, items: 2)]
-            },
-            isPaired: { true })
+            })
         await appear(model)
         model.retry()
         await model.query.readTask?.value
@@ -114,7 +105,7 @@ struct SpacesScreenModelTests {
     @Test("pull to refresh returns once the read has answered")
     func pull() async {
         let reads = ShellHeldReads<[SpaceWithCounts]>()
-        let model = SpacesScreenModel(read: reads.read, isPaired: { false })
+        let model = SpacesScreenModel(read: reads.read)
         let pulling = Task { await model.refresh() }
         await reads.waitForCalls(1)
         #expect(model.query.isLoading)
@@ -129,7 +120,7 @@ struct SpacesScreenModelTests {
         try await store.migrate()
         let repositories = LocalRepositories(store: store)
         _ = try await repositories.spaces.create(CreateSpaceInput(name: "Loft", icon: "📦", color: "#81B29A"))
-        let model = SpacesScreenModel(repositories: repositories, isPaired: { false })
+        let model = SpacesScreenModel(repositories: repositories)
         await appear(model)
         #expect(model.spaces.map(\.name) == ["Loft"])
     }

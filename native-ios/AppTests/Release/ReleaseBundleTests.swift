@@ -106,17 +106,16 @@ struct ReleaseBundleTests {
 
     @Test("build 18's INV configuration is gone: no key in the bundle, so no endpoint or app key (migration.md)")
     func configurationKeys() throws {
-        for key in AppConfig.InfoKey.allCases {
-            #expect(info[key.rawValue] == nil, "\(key.rawValue)")
+        // The keys build 18's AppConfig read: recognition, backup and the household server.
+        let retired = [
+            "INVAppEnvironment", "INVRecognitionURL", "INVRecognitionKey", "INVRecognitionTimeoutMs",
+            "INVSyncURL", "INVSyncKey", "INVSyncTimeoutMs", "INVHouseholdOrigin",
+        ]
+        for key in retired {
+            #expect(info[key] == nil, "\(key)")
         }
         #expect(info.keys.filter { $0.hasPrefix("INV") }.isEmpty)
-        let config = AppConfig.load(from: .main)
-        // Nothing left for the retired clients: no recognition, backup or household endpoint, no key.
-        #expect(config.recognitionEndpoint == nil)
-        #expect(config.syncEndpoint == nil)
-        #expect(config.recognitionKey == nil)
-        #expect(config.syncKey == nil)
-        #expect(config.appVersion == info["CFBundleShortVersionString"] as? String)
+        #expect(info["CFBundleShortVersionString"] as? String != nil)
     }
 
     @Test("the privacy manifest ships at the bundle root with the reasons the code needs (02 §9.9)")

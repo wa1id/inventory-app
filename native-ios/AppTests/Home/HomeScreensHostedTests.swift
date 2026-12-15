@@ -57,7 +57,7 @@ struct HomeScreensHostedTests {
         defer { host.close() }
         await ShellTestWait.until("the main shell") { app.boot.phase == .main && app.router.acceptsNavigation }
 
-        app.router.push(.settings)
+        app.router.push(.space(id: "s-elsewhere"))
         try await Task.sleep(for: .milliseconds(800))
         let before = app.router.searchFocus.focusRequests
 

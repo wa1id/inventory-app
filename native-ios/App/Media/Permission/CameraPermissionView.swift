@@ -14,8 +14,6 @@ import UIKit
 /// active, so a change made in Settings shows at once.
 struct CameraPermissionView: View {
     let model: CameraPermissionModel
-    /// A household session exists: the capture rationale says photos are shared with it.
-    var isPaired = false
     /// Capture only: pick a library photo instead (`camera-library`).
     var onLibrary: (() -> Void)?
     /// Type the item (capture) or the label code (scan) instead (`camera-manual`).
@@ -35,7 +33,7 @@ struct CameraPermissionView: View {
 
     var body: some View {
         let layout = CameraPermissionLayout(
-            copy: model.copy(isPaired: isPaired, offersLibrary: onLibrary != nil, offersManual: onManual != nil),
+            copy: model.copy(offersLibrary: onLibrary != nil, offersManual: onManual != nil),
             purpose: model.purpose
         )
         GeometryReader { proxy in
@@ -249,7 +247,6 @@ struct CameraPermissionLayout {
 #Preview("Capture, blocked") {
     CameraPermissionView(
         model: CameraPermissionModel(purpose: .capture, readAuthorization: { .denied }, requestAccess: { false }),
-        isPaired: true,
         onLibrary: {},
         onCancel: {}
     )

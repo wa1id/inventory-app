@@ -28,13 +28,11 @@ struct HomeTitleNote<Content: View>: View {
 }
 
 /// Home's two lines under the title: the household at a glance, then where the data lives,
-/// always (RN app/(tabs)/index.tsx:421-449). Joined and the home server not answering, the
-/// second line and its icon turn signal.
+/// always (RN app/(tabs)/index.tsx:421-449).
 struct HomeSummaryLines: View {
     let summary: String?
     let whereLine: String
     let paired: Bool
-    let reconnecting: Bool
 
     var body: some View {
         if let summary {
@@ -56,7 +54,7 @@ struct HomeSummaryLines: View {
         // One element with the icon's room in it (the icon is not read): the server glyph drawn
         // into the text's own frame read as clipped text to the accessibility audit.
         .accessibilityElement(children: .combine)
-        .foregroundStyle(reconnecting ? AnyShapeStyle(DesignColor.signal) : AnyShapeStyle(.secondary))
+        .foregroundStyle(.secondary)
     }
 }
 

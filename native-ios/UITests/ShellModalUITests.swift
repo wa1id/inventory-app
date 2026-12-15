@@ -95,16 +95,12 @@ final class ShellModalUITests: XCTestCase {
     }
 
     func testReTappingHomeOnAPushedScreenOnlyPopsIt() throws {
-        launch()
-        XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
-        let reselections = screen("debug-home-reselections")
-        XCTAssertEqual(reselections.label, "0")
+        launch(["-demoRoute", "space:Garage"])
+        XCTAssertTrue(screen("screen-space").waitForExistence(timeout: 15))
 
-        app.buttons["home-settings"].tap()
-        XCTAssertTrue(screen("screen-settings").waitForExistence(timeout: 5))
         app.shellTab("tab-home").tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
-        XCTAssertTrue(waitForAbsence(screen("screen-settings")))
+        XCTAssertTrue(waitForAbsence(screen("screen-space")))
         // The pop is the whole answer: no "scroll to top / focus search" on top of it.
         XCTAssertEqual(screen("debug-home-reselections").label, "0")
 

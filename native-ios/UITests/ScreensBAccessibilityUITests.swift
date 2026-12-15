@@ -96,7 +96,7 @@ final class ScreensBAccessibilityUITests: XCTestCase {
     /// the pinned chrome and the keyboard, and both Save buttons stay in reach (the known wave-5
     /// issue). The failed save put the keyboard away, so the notice was seen in full first.
     func testAddNameStaysInSightWhileTypingOfflineAtTheLargestSize() throws {
-        launch(["-demoHousehold", "offline", "-demoArea", "add", "-demoState", "saveProblem"], size: .largest)
+        launch(["-demoArea", "add", "-demoState", "saveProblemOffline"], size: .largest)
         let notice = element("add-save-problem")
         XCTAssertTrue(notice.waitForExistence(timeout: 25))
         let words = notice.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "It was not saved")).firstMatch

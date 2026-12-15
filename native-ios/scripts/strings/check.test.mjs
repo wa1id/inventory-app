@@ -178,8 +178,8 @@ test('--unused lists the catalog keys no native code reads', () => {
   const { status, out } = run(['--unused']);
   assert.equal(status, 0, out);
   assert.match(out, /of \d+ catalog keys are read by no native code/);
-  // Read only through a typealias in SyncStatus.swift.
-  assert.doesNotMatch(out, /^ {2}settings\.backupSummary\.on$/m);
-  // Read as L10n.Onboarding.`continue`.
-  assert.doesNotMatch(out, /^ {2}onboarding\.continue$/m);
+  // Read only through a typealias in ReturnsProblemTextProvider.swift.
+  assert.doesNotMatch(out, /^ {2}returns\.problems\.titleInvalid$/m);
+  // Read as L10n.Add.`where`.
+  assert.doesNotMatch(out, /^ {2}add\.where$/m);
 });

@@ -6,7 +6,6 @@ import UIKit
 @testable import Inventory
 import InventoryAppModels
 import InventoryCore
-import InventoryNetwork
 import InventoryStorage
 
 /// The app on the 10 000-item inventory of `-demoSeed large` (00-index M9, docs/PERFORMANCE.md),
@@ -193,8 +192,7 @@ final class PerfHostedHarness {
 
     static func start() async throws -> PerfHostedHarness {
         let started = ContinuousClock.now
-        let app = ShellDemoLargeSeed.container(
-            platform: .silent(), onboardingCompleted: true, householdSession: nil, transport: ShellOfflineTransport())
+        let app = ShellDemoLargeSeed.container(platform: .silent(), onboardingCompleted: true)
         let host = try ShellTestWindow(RootView().shellEnvironment(app))
         let harness = PerfHostedHarness(app: app, host: host)
         await ShellTestWait.until("the main shell", timeout: .seconds(60)) { app.boot.phase == .main && app.router.acceptsNavigation }

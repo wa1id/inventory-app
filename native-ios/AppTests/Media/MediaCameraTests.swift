@@ -150,7 +150,7 @@ struct MediaCameraPermissionTests {
 
     @Test("capture, can ask: Allow camera, Choose a photo instead, then the quiet Type it instead")
     func captureRationale() {
-        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: false, isPaired: false, offersLibrary: true, offersManual: true)
+        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: false, offersLibrary: true, offersManual: true)
         let layout = CameraPermissionLayout(copy: copy, purpose: .capture)
         #expect(layout.buttons.map(\.id) == ["camera-allow", "camera-library", "camera-manual"])
         #expect(layout.buttons.map(\.style) == [.primary, .secondary, .quiet])
@@ -160,7 +160,7 @@ struct MediaCameraPermissionTests {
 
     @Test("capture, blocked, request mode: Open Settings and the library only")
     func captureBlocked() {
-        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: true, isPaired: true, offersLibrary: true, offersManual: false)
+        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: true, offersLibrary: true, offersManual: false)
         let layout = CameraPermissionLayout(copy: copy, purpose: .capture)
         #expect(layout.buttons.map(\.id) == ["camera-open-settings", "camera-library"])
         #expect(layout.buttons.first?.action == .openSettings)
@@ -169,7 +169,7 @@ struct MediaCameraPermissionTests {
     @Test("scan: Allow camera and the secondary Type a code instead; nothing else without a callback")
     func scan() {
         let offered = CameraPermissionLayout(
-            copy: CameraPermissionCopy.make(purpose: .scan, blocked: false, isPaired: false, offersLibrary: false, offersManual: true),
+            copy: CameraPermissionCopy.make(purpose: .scan, blocked: false, offersLibrary: false, offersManual: true),
             purpose: .scan
         )
         #expect(offered.buttons.map(\.id) == ["camera-allow", "camera-manual"])
@@ -177,7 +177,7 @@ struct MediaCameraPermissionTests {
         #expect(offered.buttons.last?.systemImage == "keyboard")
 
         let bare = CameraPermissionLayout(
-            copy: CameraPermissionCopy.make(purpose: .scan, blocked: true, isPaired: false, offersLibrary: false, offersManual: false),
+            copy: CameraPermissionCopy.make(purpose: .scan, blocked: true, offersLibrary: false, offersManual: false),
             purpose: .scan
         )
         #expect(bare.buttons.map(\.id) == ["camera-open-settings"])

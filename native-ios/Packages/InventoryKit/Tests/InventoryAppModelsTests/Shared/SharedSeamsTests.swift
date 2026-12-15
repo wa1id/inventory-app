@@ -221,8 +221,8 @@ struct SharedToastSeamTests {
     }
 }
 
-@Suite("Invalidation and app activity")
-struct SharedInvalidationAndActivityTests {
+@Suite("Invalidation")
+struct SharedInvalidationTests {
     @Test("a writer bumps the revision through the protocol")
     @MainActor
     func invalidates() {
@@ -231,13 +231,6 @@ struct SharedInvalidationAndActivityTests {
         invalidator.invalidate()
         invalidator.invalidate()
         #expect(counter.count == 2)
-    }
-
-    @Test("only active is active")
-    func activity() {
-        #expect(AppActivity.active.isActive)
-        #expect(!AppActivity.inactive.isActive)
-        #expect(!AppActivity.background.isActive)
     }
 }
 

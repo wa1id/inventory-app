@@ -172,9 +172,8 @@ public struct HouseholdDump: Codable, Sendable, Hashable {
         }
     }
 
-    /// RN `DumpPhoto`: the row's metadata only. The bytes follow as
-    /// ``HouseholdClient/importPhoto(id:bytes:)`` under the same id, and the server
-    /// writes its own `r2:` URIs.
+    /// RN `DumpPhoto`: the row's metadata only. Build 18 sent the bytes after it under the same
+    /// id, and the server wrote its own `r2:` URIs.
     public struct PhotoRow: Codable, Sendable, Hashable {
         public var id: String
         public var itemId: String

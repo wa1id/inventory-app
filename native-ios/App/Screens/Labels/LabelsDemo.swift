@@ -4,8 +4,8 @@ import OSLog
 import SwiftUI
 import InventoryAppModels
 import InventoryCore
-import InventoryNetwork
 import InventoryServices
+import InventoryStorage
 import InventoryStrings
 
 /// DEBUG demo hooks for the labels area: the Scan tab, the label link, the QR label and linking a
@@ -14,9 +14,9 @@ import InventoryStrings
 ///
 /// The simulator has no camera, so every camera state runs on a stand-in feed with the camera
 /// permission granted; a state that scans "reads" its code from that feed 1.5 s after the camera
-/// starts, through the real scanner, guard and models. Household states join a household whose
-/// fake server is offline, never answers, or answers only for the sticker's container
-/// (`demo-chest`). The run hook selects the tab or opens the route the state is about, so
+/// starts, through the real scanner, guard and models. The failing states put
+/// ``DemoRepositories`` in front of the seeded inventory: every read fails as offline, never
+/// answers, or only the sticker lookup does. The run hook selects the tab or opens the route the state is about, so
 /// `-demoState` alone is enough unless the table says to add a route.
 ///
 /// | State | Shows |
@@ -25,16 +25,16 @@ import InventoryStrings
 /// | `permission`, `blocked` | the Scan tab's permission screen: Allow camera (which grants), or Open Settings |
 /// | `noCamera` | the Scan tab's "The camera did not start" panel (a capture session with no camera) |
 /// | `scanNotOurs` | a scan of someone else's QR: "Not one of our labels" with Scan again |
-/// | `scanOpening` | a scan whose household lookup never answers: "Opening that label…" |
-/// | `scanFailed` | a scan whose household lookup fails: the offline words with Try again |
+/// | `scanOpening` | a scan whose lookup never answers: "Opening that label…" |
+/// | `scanFailed` | a scan whose lookup fails: the offline words with Try again |
 /// | `scanBound` | a scan of the Tool chest's label: the Tool chest opens |
 /// | `scanUnknown` | a scan of a label of ours never linked: the label screen's bind picker |
 /// | `codeList` | the typed-code list (Type a code instead) |
-/// | `codeListFailed` | the typed-code list when the household's lists could not be read (Back to the camera stays) |
-/// | `labelResolving`, `labelFailed` | the label screen while its household lookup hangs, or after it failed |
+/// | `codeListFailed` | the typed-code list when the lists could not be read (Back to the camera stays) |
+/// | `labelResolving`, `labelFailed` | the label screen while its lookup hangs, or after it failed |
 /// | `labelInvalid` | the label screen for a code that is not ours |
 /// | `labelDeleted` | a label whose container was deleted: linked to nothing again, so the bind picker |
-/// | `qrLoading`, `qrFailed`, `qrGone` | the QR label screen loading (household hangs), failed (offline), or for a deleted container |
+/// | `qrLoading`, `qrFailed`, `qrGone` | the QR label screen loading (reads hang), failed (offline), or for a deleted container |
 /// | `sticker` | the sticker camera for the Tool chest, scanning |
 /// | `stickerPermission` | the sticker camera's permission screen, with its close button |
 /// | `stickerNotOurs` | the sticker camera after someone else's QR |
@@ -42,7 +42,7 @@ import InventoryStrings
 /// | `stickerMove` | the Tool chest's sticker scanned for the Red bin: "Move this sticker to Red bin?" |
 /// | `stickerLinked` | an unlinked sticker for the Red bin: linked, back on its QR label screen with the toast |
 /// | `stickerAlready` | the Tool chest's own sticker: back on its QR screen with "This sticker already opens Tool chest." |
-/// | `stickerChecking`, `stickerFailed` | a household sticker lookup that hangs ("Reading the sticker…"), or fails |
+/// | `stickerChecking`, `stickerFailed` | a sticker lookup for the Red bin that hangs ("Reading the sticker…"), or fails |
 /// | `stickerContainerFailed`, `stickerGone`, `stickerLocked` | the container could not be read, is gone, or is the drop zone |
 ///
 /// Seeded routes need no state: `-demoRoute label` (the bind picker), `label:c0ffee00c0ffee00c0ffee00c0ffee00`
@@ -60,6 +60,9 @@ enum LabelsDemo {
     @MainActor fileprivate static var codes: [String] = []
 
     static let log = Logger(subsystem: "com.wystudio.inventory", category: "demo")
+
+    /// The container the failing states open; every read of it fails or hangs.
+    static let unreadContainerId = "demo-chest"
 
     /// The container for `state`, or nil for the default demo container (the seeded inventory in
     /// memory, or an empty one with `-demoSeed empty`). Called before anything shows.
@@ -82,15 +85,11 @@ enum LabelsDemo {
         codes = demo.codes
         if demo == .codeList || demo == .codeListFailed { startScanInCodeList() }
 
-        let session = demo.household.map { _ in
-            HouseholdSession(origin: "https://box.example", token: "demo-token", deviceId: "demo-device", deviceName: "iPhone", householdName: "Home")
-        }
         return AppContainer.preview(
             platform: platform,
             seed: UserDefaults.standard.string(forKey: "demoSeed") != "empty",
             onboardingCompleted: true,
-            householdSession: session,
-            transport: demo.household.map { LabelsDemoTransport(mode: $0) } ?? ShellOfflineTransport()
+            repositoryOverlay: demo.gate.map(DemoGate.overlay)
         )
     }
 
@@ -110,7 +109,7 @@ enum LabelsDemo {
         case .labelDeleted:
             if let token = await deletedContainerLabel(app) { router.push(.label(token: token)) }
         case .qrLoading, .qrFailed:
-            router.push(.qrLabel(containerId: LabelsDemoTransport.containerId))
+            router.push(.qrLabel(containerId: unreadContainerId))
         case .qrGone:
             router.push(.qrLabel(containerId: "gone-container"))
         case .sticker, .stickerPermission, .stickerNotOurs, .stickerReplace, .stickerAlready:
@@ -119,8 +118,10 @@ enum LabelsDemo {
             await openSticker(named: "Red bin", overQrLabel: false, app: app)
         case .stickerLinked:
             await openSticker(named: "Red bin", overQrLabel: true, app: app)
-        case .stickerChecking, .stickerFailed, .stickerContainerFailed:
-            router.present(.linkSticker(containerId: LabelsDemoTransport.containerId))
+        case .stickerChecking, .stickerFailed:
+            await openSticker(named: "Red bin", overQrLabel: false, app: app)
+        case .stickerContainerFailed:
+            router.present(.linkSticker(containerId: unreadContainerId))
         case .stickerGone:
             router.present(.linkSticker(containerId: "gone-container"))
         case .stickerLocked:
@@ -223,13 +224,13 @@ enum LabelsDemoState: String, CaseIterable {
         }
     }
 
-    /// The household this state joins, if any.
-    var household: LabelsDemoTransport.Mode? {
+    /// How this state's reads fail, if they do.
+    var gate: DemoRepositories<LocalRepositories>.Gate? {
         switch self {
-        case .scanFailed, .codeListFailed, .labelFailed, .qrFailed, .stickerContainerFailed: .offline
-        case .scanOpening, .labelResolving, .qrLoading: .hangs
-        case .stickerChecking: .stickerContainer(scanHangs: true)
-        case .stickerFailed: .stickerContainer(scanHangs: false)
+        case .scanFailed, .codeListFailed, .labelFailed, .qrFailed, .stickerContainerFailed: DemoGate.unreachable
+        case .scanOpening, .labelResolving, .qrLoading: DemoGate.hangs
+        case .stickerChecking: DemoGate.only(["qr.resolveScan"], hang: true)
+        case .stickerFailed: DemoGate.only(["qr.resolveScan"], hang: false)
         default: nil
         }
     }
@@ -281,41 +282,5 @@ private final class LabelsDemoScannerFeed: QrScannerFeed {
     func makePreview() -> AnyView {
         standIn.makePreview()
     }
-}
-
-/// A household server for the demo: offline, never answering, or answering only for the
-/// sticker's container (`GET /v1/containers/demo-chest`, an unnamed-label Tool chest) while its
-/// sticker lookups hang or fail.
-struct LabelsDemoTransport: HTTPTransport {
-    enum Mode: Sendable {
-        case offline
-        case hangs
-        case stickerContainer(scanHangs: Bool)
-    }
-
-    static let containerId = "demo-chest"
-
-    let mode: Mode
-
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        switch mode {
-        case .offline:
-            throw URLError(.notConnectedToInternet)
-        case .hangs:
-            try await Task.sleep(for: .seconds(3600))
-            throw URLError(.timedOut)
-        case .stickerContainer(let scanHangs):
-            let path = request.url?.path() ?? ""
-            if request.httpMethod == "GET", path == "/v1/containers/\(Self.containerId)" {
-                return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: Data(Self.container.utf8))
-            }
-            if path == "/v1/qr/scan", scanHangs {
-                try await Task.sleep(for: .seconds(3600))
-            }
-            throw URLError(.notConnectedToInternet)
-        }
-    }
-
-    private static let container = #"{"id":"demo-chest","spaceId":"demo-garage","name":"Tool chest","visualType":"cabinet","shortCode":"CAB-J92R","createdAt":1700000000000,"updatedAt":1700000000000,"itemCount":2,"qrToken":null}"#
 }
 #endif

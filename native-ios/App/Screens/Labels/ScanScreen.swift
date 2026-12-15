@@ -13,8 +13,8 @@ import InventoryStrings
 ///
 /// `ScanModel` owns the rules. This view reports the tab's focus (`\.isScreenFocused`; a screen
 /// under a sheet is unfocused, so the camera stops there), a re-tap of Scan
-/// (`router.reselections[.scan]`) and the removed-phone layer, and draws the camera phase full
-/// bleed (no navigation bar, no connection banner) or the code phase as a tab root with a large
+/// (`router.reselections[.scan]`), and draws the camera phase full bleed (no navigation bar, no
+/// offline line) or the code phase as a tab root with a large
 /// title. One camera feed serves the screen's life, so going to the code list and back does not
 /// start a second capture session.
 struct ScanScreen: View {
@@ -114,9 +114,6 @@ private struct ScanScreenContent: View {
             }
         }
         .onChange(of: app.router.reselections[.scan]) { scan.tabReselected() }
-        .onChange(of: app.connection.state == .revoked, initial: true) { _, revoked in
-            scan.setRevoked(revoked)
-        }
     }
 
     /// The camera, full bleed, with the hint, busy or error panel over the bottom of the picture
@@ -201,7 +198,7 @@ private struct ScanBackToCamera: View {
             action: action
         )
         // Pinned above the list, outside its scroll view: past AX1 it would take a quarter of the
-        // screen at the largest sizes, as the connection banner would (08 §6).
+        // screen at the largest sizes, as the offline line would (08 §6).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)

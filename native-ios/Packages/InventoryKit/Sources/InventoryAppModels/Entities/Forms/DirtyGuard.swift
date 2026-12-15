@@ -4,12 +4,11 @@ import Observation
 /// Asks before a form with unsaved typing closes (RN `useDirtyGuard`,
 /// src/hooks/useDirtyGuard.ts:27-67; 07 §4.16).
 ///
-/// The screen keeps ``dirty``, ``saving`` and ``revoked`` current. While the form is dirty
-/// and not saving, a close (Cancel, back) asks "Discard your changes?" first; the sheet's
-/// swipe-down is off while it is dirty or saving (``interactiveDismissDisabled``). While a
-/// save is in flight the guard does not ask, so a save that closes the form never asks. While
-/// the removed-phone layer is up (``revoked``) there is nothing to keep editing, so the layer
-/// closing every sheet is never asked about.
+/// The screen keeps ``dirty`` and ``saving`` current. While the form is dirty and not saving, a
+/// close (Cancel, back) asks "Discard your changes?" first; the sheet's swipe-down is off while
+/// it is dirty or saving (``interactiveDismissDisabled``). While a save is in flight the guard
+/// does not ask, so a save that closes the form never asks. (Build 18 also skipped the question
+/// under the removed-phone layer, which went with the household.)
 ///
 /// Used by Edit details and the space and container forms; the Add sheet keeps a draft instead.
 @MainActor
@@ -19,8 +18,6 @@ public final class DirtyGuard {
     public var dirty: Bool
     /// A write is in flight.
     public var saving: Bool
-    /// The phone was removed from the household (`ConnectionModel` state `revoked`).
-    public var revoked: Bool
 
     @ObservationIgnored private let confirmPresenter: any ConfirmPresenting
     @ObservationIgnored private let title: String?
@@ -30,18 +27,16 @@ public final class DirtyGuard {
         confirm: any ConfirmPresenting,
         title: String? = nil,
         dirty: Bool = false,
-        saving: Bool = false,
-        revoked: Bool = false
+        saving: Bool = false
     ) {
         confirmPresenter = confirm
         self.title = title
         self.dirty = dirty
         self.saving = saving
-        self.revoked = revoked
     }
 
     /// Whether a close is intercepted with the discard question (RN `guarded`).
-    public var guarded: Bool { dirty && !saving && !revoked }
+    public var guarded: Bool { dirty && !saving }
 
     /// Whether the sheet's swipe-down is off (RN `gestureEnabled: !(dirty || saving)`).
     public var interactiveDismissDisabled: Bool { dirty || saving }

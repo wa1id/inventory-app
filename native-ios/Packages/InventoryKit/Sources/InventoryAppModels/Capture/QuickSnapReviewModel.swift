@@ -71,7 +71,6 @@ public final class QuickSnapReviewModel {
 
     private let items: any ItemsRepository
     private let photos: any PhotoStoring
-    private let isPaired: @MainActor @Sendable () -> Bool
     private let invalidator: any InventoryInvalidating
     private let toasts: any ToastPresenting
     private let confirm: any ConfirmPresenting
@@ -96,15 +95,13 @@ public final class QuickSnapReviewModel {
     @ObservationIgnored public private(set) var readTask: Task<Void, Never>?
 
     /// - Parameters:
-    ///   - items: The items repository in use now (local, or the household's).
+    ///   - items: The items repository in use now.
     ///   - photos: Deletes the files a delete orphaned.
-    ///   - isPaired: Whether a household session exists now (the delete confirm's wording).
     ///   - clock: Drives the 30 s stall timer.
     public init(
         route: QuickSnapReviewRoute,
         items: any ItemsRepository,
         photos: any PhotoStoring,
-        isPaired: @escaping @MainActor @Sendable () -> Bool,
         invalidator: any InventoryInvalidating,
         toasts: any ToastPresenting,
         confirm: any ConfirmPresenting,
@@ -116,7 +113,6 @@ public final class QuickSnapReviewModel {
         self.route = route
         self.items = items
         self.photos = photos
-        self.isPaired = isPaired
         self.invalidator = invalidator
         self.toasts = toasts
         self.confirm = confirm
@@ -284,7 +280,7 @@ public final class QuickSnapReviewModel {
 
         let confirmed = await confirm.confirm(ConfirmOptions(
             title: L10n.Review.deleteTitle,
-            body: isPaired() ? L10n.Review.deleteBodyPaired : L10n.Review.deleteBodyLocal,
+            body: L10n.Review.deleteBodyLocal,
             confirmLabel: L10n.Common.delete
         ))
         guard confirmed else { return }

@@ -75,15 +75,10 @@ public enum AppTab: String, Sendable, Hashable, CaseIterable {
 
 /// A screen pushed on a navigation stack: a tab's, or the stack inside a sheet or cover
 /// (06 §3.1 "push" rows; the Quick Snap review is a push inside the capture cover).
+///
+/// Build 18's `/settings`, `/privacy`, `/household` and `/backup` went with build 19: Thuis has
+/// its own account screens, and the inventory's settings sit in the Inventory settings sheet.
 public enum PushRoute: Sendable, Hashable {
-    /// `/settings`.
-    case settings
-    /// `/privacy`.
-    case privacy
-    /// `/household`.
-    case household
-    /// `/backup`.
-    case backup
     /// `/c/<token>`: a QR label opened from the system Camera or handed over by Scan. The token
     /// is `ScanRules.tokenParam`'s (JS-trimmed); the repository decides whether it is ours.
     case label(token: String)

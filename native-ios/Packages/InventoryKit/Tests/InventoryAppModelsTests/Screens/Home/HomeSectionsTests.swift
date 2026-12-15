@@ -12,7 +12,6 @@ struct HomeSectionsTests {
         sections.map { section in
             switch section.kind {
             case .refreshFailed: "refreshFailed"
-            case .notice: "notice"
             case .dropZone: "dropZone"
             case .status(let status): "status:\(status.rawValue)"
             case .rows: "rows:\(section.title ?? "-")"
@@ -20,15 +19,15 @@ struct HomeSectionsTests {
         }
     }
 
-    @Test("the overview: the banner, the notice and the card each alone, then Recently added with its rows and Show more under them")
+    @Test("the overview: the banner and the card each alone, then Recently added with its rows and Show more under them")
     func overview() {
         let recent = (0..<12).map { Fixtures.item("i\($0)") }
         let entries = [HomeList.Entry.field] + HomeList.idleEntries(HomeList.IdleInput(
-            notice: true, refreshFailed: true, dropZoneCount: 3, body: .list(recent: recent, canShowMore: true)))
+            refreshFailed: true, dropZoneCount: 3, body: .list(recent: recent, canShowMore: true)))
         let sections = HomeSections.sections(entries)
 
-        #expect(kinds(sections) == ["refreshFailed", "notice", "dropZone", "rows:\(L10n.Home.recent)"])
-        let recentSection = sections[3]
+        #expect(kinds(sections) == ["refreshFailed", "dropZone", "rows:\(L10n.Home.recent)"])
+        let recentSection = sections[2]
         #expect(recentSection.count == 12)
         #expect(recentSection.summary == nil)
         #expect(recentSection.rows.map(\.id) == recent.map { "recent-\($0.id)" })
@@ -41,7 +40,7 @@ struct HomeSectionsTests {
     @Test("a status stands alone, after the card")
     func status() {
         let entries = [HomeList.Entry.field] + HomeList.idleEntries(HomeList.IdleInput(
-            notice: false, refreshFailed: false, dropZoneCount: 2, body: .status(.error)))
+            refreshFailed: false, dropZoneCount: 2, body: .status(.error)))
         #expect(kinds(HomeSections.sections(entries)) == ["dropZone", "status:error"])
     }
 

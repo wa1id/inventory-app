@@ -92,14 +92,12 @@ public struct CameraPermissionCopy: Sendable, Hashable {
     ///
     /// - Parameters:
     ///   - blocked: Denied for good (`!canAskAgain`).
-    ///   - isPaired: A household session exists (the capture rationale says photos are shared).
     ///   - offersLibrary: Capture's "Choose a photo instead" (always offered by the camera).
     ///   - offersManual: "Type it instead" / "Type a code instead" (never in request mode).
     // RN: src/ui/components/CameraPermission.tsx:83-170
     public static func make(
         purpose: CameraPermissionPurpose,
         blocked: Bool,
-        isPaired: Bool,
         offersLibrary: Bool,
         offersManual: Bool
     ) -> CameraPermissionCopy {
@@ -109,7 +107,7 @@ public struct CameraPermissionCopy: Sendable, Hashable {
         } else if scan {
             L10n.Permissions.scanBody
         } else {
-            isPaired ? L10n.Permissions.captureBodyPaired : L10n.Permissions.captureBodyLocal
+            L10n.Permissions.captureBodyLocal
         }
         var alternatives: [Alternative] = []
         if scan {
@@ -167,11 +165,10 @@ public final class CameraPermissionModel {
     public var isGranted: Bool { authorization == .authorized }
 
     /// The rationale or blocked copy for this purpose.
-    public func copy(isPaired: Bool, offersLibrary: Bool, offersManual: Bool) -> CameraPermissionCopy {
+    public func copy(offersLibrary: Bool, offersManual: Bool) -> CameraPermissionCopy {
         CameraPermissionCopy.make(
             purpose: purpose,
             blocked: screen == .blocked,
-            isPaired: isPaired,
             offersLibrary: offersLibrary,
             offersManual: offersManual
         )

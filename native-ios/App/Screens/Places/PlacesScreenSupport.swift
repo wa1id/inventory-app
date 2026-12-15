@@ -61,25 +61,12 @@ enum PlacesRepositories {
     }
 }
 
-/// Keeps a form's dirty guard told whether the removed-phone layer is up (it then never asks).
-private struct PlacesRevokedGuard: ViewModifier {
-    let guardModel: DirtyGuard
-    @Environment(AppContainer.self) private var app
-
-    func body(content: Content) -> some View {
-        content.onChange(of: app.connection.state, initial: true) { _, state in
-            guardModel.revoked = state == .revoked
-        }
-    }
-}
-
 extension View {
-    /// The form's discard question on the sheet's Cancel, the swipe-down held while it would ask
-    /// or a save runs, and the removed-phone layer never asked about (RN `useDirtyGuard`).
+    /// The form's discard question on the sheet's Cancel, and the swipe-down held while it would
+    /// ask or a save runs (RN `useDirtyGuard`).
     func placesDirtyGuard(_ guardModel: DirtyGuard) -> some View {
         sheetCloseGuard { await guardModel.attemptClose() }
             .interactiveDismissDisabled(guardModel.interactiveDismissDisabled)
-            .modifier(PlacesRevokedGuard(guardModel: guardModel))
     }
 
     /// An empty or error state as a row of a detail screen's list, under its head. Its heading

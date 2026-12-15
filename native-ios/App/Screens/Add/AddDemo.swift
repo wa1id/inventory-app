@@ -26,18 +26,18 @@ import InventoryStorage
 /// | `refreshed` | `stale`, then "Update the other details" answered |
 /// | `place` | the place step ("Where does it go?") |
 /// | `saveProblem` | a save into a container deleted under the sheet: the save problem notice |
+/// | `saveProblemOffline` | `saveProblem` with every read and write failing as offline: the offline save problem under the "could not be loaded" banner |
 /// | `savedNext` | "Save and add another" without a photo: "Saved. Add the next one." |
 /// | `draft` | a draft left from earlier, restored with its banner |
 ///
-/// The photo states run on a container whose recognition answers from ``AddDemoRecognitionTransport``
-/// (no network). `-demoHousehold offline -demoArea add -demoState saveProblem` shows the
-/// offline save problem under the "could not be loaded" banner instead.
+/// The photo states run on a container whose recognition answers in the app
+/// (``AddDemoRecognition``, no network); `saveProblemOffline` on ``DemoRepositories``.
 enum AddDemo {
     enum State: String, CaseIterable {
-        case empty, into, loading, offered, details, failed, stale, refreshed, place, saveProblem, savedNext, draft
+        case empty, into, loading, offered, details, failed, stale, refreshed, place, saveProblem, saveProblemOffline, savedNext, draft
 
         /// How the demo's recognition answers; nil keeps the default container.
-        var recognition: AddDemoRecognitionTransport.Answer? {
+        var recognition: AddDemoRecognition? {
             switch self {
             case .loading: .hold
             case .offered, .details, .stale, .refreshed: .suggestion
@@ -69,8 +69,12 @@ enum AddDemo {
     /// shows.
     @MainActor
     static func container(state: String, platform: AppPlatform) -> AppContainer? {
-        guard let answer = State(rawValue: state)?.recognition else { return nil }
-        return recognitionContainer(platform: platform, answer: answer)
+        guard let state = State(rawValue: state) else { return nil }
+        if state == .saveProblemOffline {
+            return AppContainer.preview(platform: platform, repositoryOverlay: DemoGate.overlay(DemoGate.unreachable))
+        }
+        guard let answer = state.recognition else { return nil }
+        return AppContainer.preview(platform: platform, recognizer: { url, hint in await answer.recognize(imageAt: url, nameHint: hint) })
     }
 
     /// Runs once the main shell shows, after `-demoTab` and before `-demoRoute`: opens the Add
@@ -109,7 +113,7 @@ enum AddDemo {
             guard let model = await sheetModel() else { return }
             try? await Task.sleep(for: .milliseconds(700))
             model.showPlaceStep()
-        case .saveProblem:
+        case .saveProblem, .saveProblemOffline:
             await saveProblem(app, inventory: inventory)
         case .savedNext:
             router.present(.addItem(AddParams(containerId: inventory.redBin)))
@@ -195,39 +199,6 @@ enum AddDemo {
             return nil
         }
     }
-
-    /// The seeded preview inventory with recognition answering `answer` from
-    /// ``AddDemoRecognitionTransport`` (`AppContainer.preview` has no recognition endpoint).
-    @MainActor
-    private static func recognitionContainer(platform: AppPlatform, answer: AddDemoRecognitionTransport.Answer) -> AppContainer {
-        let root = URL.temporaryDirectory.appending(path: "inventory-add-demo-\(UUID().uuidString)", directoryHint: .isDirectory)
-        let resolver = PhotoPathResolver(
-            documents: root.appending(path: "Documents", directoryHint: .isDirectory),
-            caches: root.appending(path: "Library/Caches", directoryHint: .isDirectory)
-        )
-        return AppContainer(
-            dependencies: AppContainer.Dependencies(
-                config: AppConfig(recognitionEndpoint: "https://recognition.invalid/v1/recognize", recognitionTimeoutMs: 3_600_000),
-                keychain: InMemoryKeychain(),
-                preferences: InMemoryPreferences([PreferenceKey.onboardingCompleted: "true"]),
-                openDatabase: {
-                    let store = try DatabaseStore.inMemory()
-                    try await store.migrate()
-                    try await AppContainerPreviewData.seed(
-                        LocalRepositories(store: store, environment: AppContainerPreviewData.environment),
-                        photos: ImageStore(resolver: resolver)
-                    )
-                    return store
-                },
-                transport: AddDemoRecognitionTransport(answer: answer),
-                networkTelemetry: NetworkTelemetry(event: { _, _ in }, error: { _, _ in }),
-                photoPathResolver: resolver,
-                protectedData: HouseholdModel.ProtectedDataGate(isAvailable: { true }, waitUntilAvailable: {}),
-                bootSystem: .inert
-            ),
-            platform: platform
-        )
-    }
 }
 
 /// What a demo state asks of the sheet's view (DEBUG only).
@@ -257,29 +228,25 @@ private struct AddDemoInventory {
     }
 }
 
-/// The recognition endpoint, answered in the app (DEBUG demo only): held forever, a suggestion
-/// for a cordless drill that ignores the name hint, or "too many requests".
-struct AddDemoRecognitionTransport: HTTPTransport {
-    enum Answer: Sendable {
-        case hold
-        case suggestion
-        case rateLimited
-    }
+/// Recognition answered in the app (DEBUG demo only): held forever, a suggestion for a cordless
+/// drill that ignores the name hint, or "too many requests".
+enum AddDemoRecognition: Sendable {
+    case hold
+    case suggestion
+    case rateLimited
 
-    let answer: Answer
-
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        switch answer {
+    func recognize(imageAt url: URL, nameHint: String?) async -> RecognitionResult {
+        switch self {
         case .hold:
-            try await Task.sleep(for: .seconds(3600))
-            throw CancellationError()
+            try? await Task.sleep(for: .seconds(3600))
+            return .failed(.timeout)
         case .suggestion:
-            try await Task.sleep(for: .milliseconds(900))
-            let body = #"{"contractVersion":1,"suggestion":{"name":"Cordless drill","category":"Power tools","tags":["drill","18V"],"confidence":0.86}}"#
-            return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: Data(body.utf8))
+            try? await Task.sleep(for: .milliseconds(900))
+            let drill = RecognitionSuggestion(name: "Cordless drill", category: "Power tools", tags: ["drill", "18V"], confidence: 0.86)
+            return .success(drill, contractVersion: 1)
         case .rateLimited:
-            try await Task.sleep(for: .milliseconds(900))
-            return HTTPResponse(status: 429, headers: ["content-type": "application/json"], body: Data(#"{"error":"rate_limited"}"#.utf8))
+            try? await Task.sleep(for: .milliseconds(900))
+            return .failed(.rateLimited)
         }
     }
 }

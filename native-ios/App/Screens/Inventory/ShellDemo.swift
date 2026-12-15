@@ -5,7 +5,6 @@ import SwiftUI
 import Synchronization
 import InventoryAppModels
 import InventoryCore
-import InventoryNetwork
 import InventoryServices
 import InventoryStorage
 import InventoryStrings
@@ -18,16 +17,14 @@ import InventoryStrings
 ///   `-demoOnboarding YES` starts on onboarding; `-demoSeed empty` starts with an empty
 ///   inventory (onboarding done); `-demoSeed large` with the 10 000-item one
 ///   (``ShellDemoLargeSeed``, docs/PERFORMANCE.md).
-/// - `-demoHousehold offline|revoked`: joined to a household whose server is unreachable (the
-///   connection banner after 2.5 s) or answers 401 (the removed-phone layer).
 /// - `-demoArea <area> -demoState <state>`: the area's own hook (`<Area>Demo` in
 ///   `App/Screens/<Area>/<Area>Demo.swift`) first makes the container (nil keeps the default
 ///   one), then runs once the main shell shows, after `-demoTab` and before `-demoRoute`.
-///   Areas: home, account, labels, places, item, add, capture.
+///   Areas: home, labels, places, item, add, capture.
 /// - `-demoTab spaces|scan|dropZone`: selects that tab first.
 /// - `-demoRoute <spec>[><spec>…]`: opens routes once the shell shows, in order, 0.7 s apart
 ///   (``ShellDemoRoute``), e.g. `container:Tool_chest>containerEdit:Tool_chest`.
-/// - `-demoOpen settings|label|add|addOverSheet|capture|review|move`: the wave-4 shortcuts,
+/// - `-demoOpen label|add|addOverSheet|capture|review|move`: the wave-4 shortcuts,
 ///   mapped onto `-demoRoute` (``ShellDemoRoute/demoOpen(_:)``).
 /// - `-demoToast info|error|action`: shows that toast last.
 enum ShellDemo {
@@ -52,24 +49,15 @@ enum ShellDemo {
     static func makeContainer(platform: AppPlatform) -> AppContainer? {
         guard defaults.bool(forKey: "demo") else { return nil }
         if let area, let container = area.container(state: state, platform: platform) { return container }
-        let household = defaults.string(forKey: "demoHousehold")
-        let session = household.map { _ in
-            HouseholdSession(origin: "https://box.example", token: "demo-token", deviceId: "demo-device", deviceName: "iPhone", householdName: "Home")
-        }
-        let transport: any HTTPTransport = household == "revoked" ? ShellDemoUnauthorizedTransport() : ShellOfflineTransport()
         if defaults.string(forKey: "demoSeed") == "large" {
             return ShellDemoLargeSeed.container(
                 platform: platform,
-                onboardingCompleted: !defaults.bool(forKey: "demoOnboarding"),
-                householdSession: session,
-                transport: transport)
+                onboardingCompleted: !defaults.bool(forKey: "demoOnboarding"))
         }
         return AppContainer.preview(
             platform: platform,
             seed: defaults.string(forKey: "demoSeed") != "empty",
-            onboardingCompleted: !defaults.bool(forKey: "demoOnboarding"),
-            householdSession: session,
-            transport: transport
+            onboardingCompleted: !defaults.bool(forKey: "demoOnboarding")
         )
     }
 
@@ -111,13 +99,12 @@ enum ShellDemo {
 /// The screen areas with demo hooks (`-demoArea`). Each area fills in its own
 /// `App/Screens/<Area>/<Area>Demo.swift`; this file never changes for them.
 enum ShellDemoArea: String, CaseIterable {
-    case home, account, labels, places, item, add, capture
+    case home, labels, places, item, add, capture
 
     @MainActor
     func container(state: String, platform: AppPlatform) -> AppContainer? {
         switch self {
         case .home: HomeDemo.container(state: state, platform: platform)
-        case .account: AccountDemo.container(state: state, platform: platform)
         case .labels: LabelsDemo.container(state: state, platform: platform)
         case .places: PlacesDemo.container(state: state, platform: platform)
         case .item: ItemDemo.container(state: state, platform: platform)
@@ -130,7 +117,6 @@ enum ShellDemoArea: String, CaseIterable {
     func run(state: String, app: AppContainer) async {
         switch self {
         case .home: await HomeDemo.run(state: state, app: app)
-        case .account: await AccountDemo.run(state: state, app: app)
         case .labels: await LabelsDemo.run(state: state, app: app)
         case .places: await PlacesDemo.run(state: state, app: app)
         case .item: await ItemDemo.run(state: state, app: app)
@@ -151,7 +137,6 @@ enum ShellDemoArea: String, CaseIterable {
 ///
 /// | Spec | Opens |
 /// |---|---|
-/// | `settings`, `privacy`, `household`, `backup` | that screen, pushed |
 /// | `label[:<token>]` | the label screen (no token: ``AppContainerPreviewData/unboundLabelToken``) |
 /// | `space:<name>`, `container:<name or code>`, `qrLabel:<container>` | pushed |
 /// | `item:<name>`, `itemFiling:<name>` | the item screen (filing: from the drop zone) |
@@ -172,7 +157,7 @@ enum ShellDemoRoute {
         /// Whether opening it looks a name up in the inventory.
         var namesSomething: Bool {
             switch name.lowercased() {
-            case "settings", "privacy", "household", "backup", "label", "spacenew", "quicksnap", "review": false
+            case "label", "spacenew", "quicksnap", "review": false
             case "add", "capture": argument != nil
             default: true
             }
@@ -192,7 +177,6 @@ enum ShellDemoRoute {
     /// The `-demoRoute` spec for a wave-4 `-demoOpen` value.
     static func demoOpen(_ value: String) -> String? {
         switch value {
-        case "settings": "settings"
         case "label": "label"
         case "add": "add"
         case "addOverSheet": "add>containerNew:Garage"
@@ -209,8 +193,7 @@ enum ShellDemoRoute {
         let steps = parse(spec)
         for (index, step) in steps.enumerated() {
             if index > 0 { try? await Task.sleep(for: .milliseconds(700)) }
-            // Only a spec that names something reads (over the household's transport when joined,
-            // which can be slow), so `add` or `settings` opens at once.
+            // Only a spec that names something reads, so `add` or `label` opens at once.
             let inventory = step.namesSomething ? await ShellDemoInventory.read(app.repositories) : ShellDemoInventory()
             if !(await open(step, inventory: inventory, app: app)) {
                 let text = step.argument.map { "\(step.name):\($0)" } ?? step.name
@@ -225,10 +208,6 @@ enum ShellDemoRoute {
         let router = app.router
         let argument = step.argument ?? ""
         switch step.name.lowercased() {
-        case "settings": router.push(.settings)
-        case "privacy": router.push(.privacy)
-        case "household": router.push(.household)
-        case "backup": router.push(.backup)
         case "label": router.push(.label(token: step.argument ?? AppContainerPreviewData.unboundLabelToken))
         case "space":
             guard let id = inventory.space(argument) else { return false }
@@ -358,9 +337,7 @@ enum ShellDemoLargeSeed {
     @MainActor
     static func container(
         platform: AppPlatform,
-        onboardingCompleted: Bool,
-        householdSession: HouseholdSession?,
-        transport: any HTTPTransport
+        onboardingCompleted: Bool
     ) -> AppContainer {
         let root = URL.temporaryDirectory.appending(path: "inventory-large-\(UUID().uuidString)", directoryHint: .isDirectory)
         let resolver = PhotoPathResolver(
@@ -368,18 +345,12 @@ enum ShellDemoLargeSeed {
             caches: root.appending(path: "Library/Caches", directoryHint: .isDirectory)
         )
         let preferences = InMemoryPreferences(onboardingCompleted ? [PreferenceKey.onboardingCompleted: "true"] : [:])
-        let keychain = InMemoryKeychain()
-        if let householdSession { try? HouseholdSessionStore(keychain: keychain).save(householdSession) }
         return AppContainer(
             dependencies: AppContainer.Dependencies(
-                config: AppConfig(),
-                keychain: keychain,
+                keychain: InMemoryKeychain(),
                 preferences: preferences,
                 openDatabase: { try await open(resolver: resolver, preferences: preferences) },
-                transport: transport,
-                networkTelemetry: NetworkTelemetry(event: { _, _ in }, error: { _, _ in }),
                 photoPathResolver: resolver,
-                protectedData: HouseholdModel.ProtectedDataGate(isAvailable: { true }, waitUntilAvailable: {}),
                 bootSystem: .inert
             ),
             platform: platform
@@ -467,14 +438,5 @@ enum ShellDemoLargeSeed {
 private struct ShellDemoSilentTelemetry: TelemetrySink {
     func event(_ name: String, _ payload: TelemetryPayload) {}
     func error(_ name: String, _ payload: TelemetryPayload) {}
-}
-
-/// Every request answered 401, as for a phone removed from the household. The answer takes
-/// 1.5 s, so a route opened with `-demoRoute` is up when the removed-phone layer arrives.
-private struct ShellDemoUnauthorizedTransport: HTTPTransport {
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        try await Task.sleep(for: .milliseconds(1500))
-        return HTTPResponse(status: 401, headers: ["content-type": "application/json"], body: Data(#"{"error":"unauthorized"}"#.utf8))
-    }
 }
 #endif

@@ -7,7 +7,7 @@ import InventoryStrings
 /// we still have it?" in place, and shows the household at a glance.
 ///
 /// One inset-grouped list under the household's large title: the summary lines, the stale-data
-/// banner, the unpaired notice, the drop-zone card and Recently added; typing in the search
+/// banner, the drop-zone card and Recently added; typing in the search
 /// field (the navigation bar's, always shown) replaces them with results in place. Item rows
 /// carry where each thing is and a quantity chip, so most searches end without opening
 /// anything. The list is `app.home` (`HomeModel`, kept by the container), grouped into
@@ -43,20 +43,8 @@ struct HomeScreen: View {
             list(home: home, sections: sections)
                 .inventoryQuery(home)
         }
+        // The inventory's settings are in Account ("Inventory settings"), so no toolbar button.
         .navigationTitle(home.title)
-        .toolbar {
-            // In Thuis the inventory's settings are in Account ("Inventory settings").
-            if !app.repositoryProvider.isThuis {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        app.router.push(.settings)
-                    } label: {
-                        Label(L10n.Home.settings, glyph: .settings)
-                    }
-                    .accessibilityIdentifier("home-settings")
-                }
-            }
-        }
         // The stock field takes no identifier or label of its own: UI tests find it as
         // `app.searchFields.firstMatch`, and VoiceOver reads its prompt.
         .searchable(
@@ -113,7 +101,7 @@ struct HomeScreen: View {
         List {
             if !home.isCompact {
                 HomeTitleNote {
-                    HomeSummaryLines(summary: home.summaryLine, whereLine: home.whereLine, paired: home.paired, reconnecting: home.reconnecting)
+                    HomeSummaryLines(summary: home.summaryLine, whereLine: home.whereLine, paired: home.paired)
                 }
             }
             ForEach(sections) { section in
@@ -145,24 +133,6 @@ struct HomeScreen: View {
                 )
             }
             .modifier(HomeOlderResults(dimmed: home.dim))
-        case .notice:
-            Section {
-                // Part of the page rather than news: read in order, not announced.
-                BannerView(
-                    tone: .info,
-                    glyph: .phone,
-                    title: L10n.Home.Unpaired.title,
-                    message: L10n.Home.Unpaired.body,
-                    primary: BannerAction(label: L10n.Home.Unpaired.join, identifier: "unpaired-join") {
-                        app.router.push(.household)
-                    },
-                    secondary: BannerAction(label: L10n.Common.notNow, accessibilityHint: L10n.Home.Unpaired.notNowHint) {
-                        home.dismissNotice()
-                    },
-                    live: .off,
-                    chrome: .row
-                )
-            }
         case .dropZone:
             Section {
                 HomeDropZoneCard(
@@ -247,8 +217,8 @@ struct HomeScreen: View {
                 }
             case .error:
                 if home.overviewWaitingForServer {
-                    // The connection banner already says the home server is not answering and
-                    // offers the one Try again; the list fills in once it answers.
+                    // The offline line already says the server cannot be reached, and the app
+                    // tries again on its own; the list fills in once it answers.
                     Text(verbatim: L10n.Home.waitingForServer)
                         .textRole(.body)
                         .foregroundStyle(.secondary)
@@ -290,14 +260,6 @@ struct HomeScreen: View {
                 title: L10n.Home.Empty.Paired.titleIn(household: home.title),
                 message: L10n.Home.Empty.Paired.body,
                 primary: StateAction(label: L10n.Home.Empty.Paired.add, glyph: .plus) { addItem() },
-                identifier: "home-empty"
-            )
-        } else if home.startHere {
-            EmptyStateView(
-                title: L10n.Home.Empty.Unpaired.title,
-                message: L10n.Home.Empty.Unpaired.body,
-                primary: StateAction(label: L10n.Home.Empty.Unpaired.join) { app.router.push(.household) },
-                secondary: StateAction(label: L10n.Home.Empty.Unpaired.start) { app.router.present(.spaceNew(request: nil)) },
                 identifier: "home-empty"
             )
         } else {
@@ -455,7 +417,7 @@ private struct HomeDebugReselections: View {
     ShellPreviewHost { NavigationStack { HomeScreen().homePreviewQuery("zebra") } }
 }
 
-#Preview("Empty, not joined") {
+#Preview("Empty") {
     ShellPreviewHost(seed: false) { NavigationStack { HomeScreen() } }
 }
 

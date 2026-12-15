@@ -2,7 +2,8 @@ import XCTest
 
 /// The shell's bottom bar with the keyboard up (RN `BottomBar`, 09 §7.8): the field being typed
 /// in stays above the bar, which rises with the keyboard, at the default size and the largest.
-/// Household's join form is the screen where the bar covered the name field.
+/// The item's Edit details sheet, whose notes field is the last thing above its Save bar (build
+/// 18's household join form, where the bar once covered the name field, went with build 19).
 @MainActor
 final class ComponentsBottomBarUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -29,14 +30,14 @@ final class ComponentsBottomBarUITests: XCTestCase {
     }
 
     private func checkNameFieldClearsTheBar(contentSize: String?) throws {
-        var arguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory", "-demoArea", "account", "-demoState", "unpaired", "-demoRoute", "household"]
+        var arguments = ["-legacyShell", "YES", "-demo", "YES", "-thuisTab", "inventory", "-demoRoute", "itemEdit:Cordless_drill"]
         if let contentSize { arguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launchArguments = arguments
         app.launch()
-        XCTAssertTrue(element("join-submit").waitForExistence(timeout: 15))
-        // At the largest sizes the field is further down the form than the screen shows (and a
-        // list builds rows only as they come into view).
-        let name = element("join-name")
+        XCTAssertTrue(element("item-save-changes").waitForExistence(timeout: 15))
+        // The field is further down the form than the screen shows (and a list builds rows only
+        // as they come into view).
+        let name = element("item-notes")
         for _ in 0..<8 where !(name.exists && name.isHittable) {
             app.swipeUp()
         }
@@ -45,13 +46,13 @@ final class ComponentsBottomBarUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         // The keyboard and the scroll that brings the field into view settle.
         sleep(2)
-        let join = element("join-submit")
-        XCTAssertTrue(join.exists)
+        let save = element("item-save-changes")
+        XCTAssertTrue(save.exists)
         let keyboard = app.keyboards.firstMatch.frame
-        attachScreenshot("join-name-focused-\(contentSize ?? "default")")
-        print("[bar] \(contentSize ?? "default"): field \(name.frame), join \(join.frame), keyboard \(keyboard)")
-        XCTAssertLessThanOrEqual(join.frame.maxY, keyboard.minY + 1, "the bar sits above the keyboard")
-        XCTAssertLessThanOrEqual(name.frame.maxY, join.frame.minY + 1, "the focused field is not under the bar: field \(name.frame), bar button \(join.frame)")
+        attachScreenshot("item-notes-focused-\(contentSize ?? "default")")
+        print("[bar] \(contentSize ?? "default"): field \(name.frame), save \(save.frame), keyboard \(keyboard)")
+        XCTAssertLessThanOrEqual(save.frame.maxY, keyboard.minY + 1, "the bar sits above the keyboard")
+        XCTAssertLessThanOrEqual(name.frame.maxY, save.frame.minY + 1, "the focused field is not under the bar: field \(name.frame), bar button \(save.frame)")
         XCTAssertGreaterThan(name.frame.maxY, 0)
     }
 

@@ -13,7 +13,7 @@ extension EnvironmentValues {
     /// chrome from the window's bottom edge.
     @Entry var shellWindowSize: CGSize = .zero
 
-    /// Posts a VoiceOver announcement that interrupts (error states, the removed-phone layer).
+    /// Posts a VoiceOver announcement that interrupts (error states).
     /// The shell sets it from the platform; previews stay silent.
     var shellAnnounce: @MainActor @Sendable (String) -> Void {
         get { self[ShellAnnounceKey.self] }

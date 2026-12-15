@@ -79,16 +79,6 @@ struct HomeDerivationTests {
         #expect(idle(rows: twelve, limit: 40) == .list(recent: twelve, canShowMore: false))
     }
 
-    @Test("start here: unpaired, empty, and no space yet")
-    func startHere() {
-        let empty = HomeList.IdleBody.status(.empty)
-        #expect(HomeDerivation.startHere(empty, paired: false, spaces: nil))
-        #expect(HomeDerivation.startHere(empty, paired: false, spaces: []))
-        #expect(!HomeDerivation.startHere(empty, paired: false, spaces: [Fixtures.space("s", containers: 0, items: 0)]))
-        #expect(!HomeDerivation.startHere(empty, paired: true, spaces: []))
-        #expect(!HomeDerivation.startHere(.status(.loading), paired: false, spaces: []))
-    }
-
     @Test("the idle stale-data banner: a failed read whose data is on screen, not explained elsewhere")
     func idleRefreshFailed() {
         #expect(HomeDerivation.idleRefreshFailed([(Self.server, true)], connectionIsOnline: true))

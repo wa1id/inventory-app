@@ -21,7 +21,6 @@ struct ItemScreensDetailModelTests {
         let confirms: SharedSeamsConfirmScript
         let haptics = SharedSeamsHapticRecorder()
         let telemetry = RecordingTelemetry()
-        var paired = false
         var focused = true
         /// What the camera brings back, and the containers it was opened for.
         var takenPhoto: StoredImage?
@@ -48,7 +47,6 @@ struct ItemScreensDetailModelTests {
                 confirm: self.confirms,
                 haptics: haptics.player,
                 telemetry: TelemetryReporter(sink: telemetry),
-                isPaired: { [unowned self] in paired },
                 announce: { log.entries.append("announce \($0)") },
                 routing: ItemDetailModel.Routing(
                     openMove: { [unowned self] filing in await openMove(filing) },
@@ -424,14 +422,13 @@ struct ItemScreensDetailModelTests {
         #expect(harness.haptics.played.isEmpty)
     }
 
-    @Test("Delete asks about the household when paired, and names an unnamed item plainly")
+    @Test("Delete names an unnamed item plainly; Cancel deletes nothing")
     func deleteCopy() async {
         let harness = Harness(items: EntitiesFakeItems(lastRead: .value(EntitiesFixtures.context(name: ""))), confirms: [false])
-        harness.paired = true
         await harness.load()
         await harness.model.delete()
         #expect(harness.confirms.asked.first?.title == L10n.Item.deleteTitleUnnamed)
-        #expect(harness.confirms.asked.first?.body == L10n.Item.deleteBodyPaired)
+        #expect(harness.confirms.asked.first?.body == L10n.Item.deleteBodyLocal)
         // Cancelled: nothing happens.
         #expect(await harness.items.deletes.isEmpty)
         #expect(harness.log.entries.isEmpty)
@@ -559,18 +556,17 @@ struct ItemScreensDetailModelTests {
         #expect(!harness.model.savingPhoto)
     }
 
-    @Test("Add photo on an item without one; paired, the new local files go once saved")
-    func addsPhotoPaired() async {
+    @Test("Add photo on an item without one keeps the new files and says it was added")
+    func addsPhoto() async {
         let items = EntitiesFakeItems(updates: [.value(EntitiesFixtures.item())], lastRead: .value(EntitiesFixtures.context()))
         let harness = Harness(items: items)
-        harness.paired = true
         harness.takenPhoto = Self.shot
         await harness.load()
         #expect(harness.model.photoChangeLabel == L10n.Item.PhotoChange.add)
 
         await harness.model.replacePhoto()
 
-        #expect(harness.photos.deleted == [["file:///new.webp", "file:///new-thumb.webp"]])
+        #expect(!harness.photos.deleted.contains { $0.contains("file:///new.webp") })
         #expect(harness.toasts.messages == [L10n.Item.PhotoChange.added])
     }
 

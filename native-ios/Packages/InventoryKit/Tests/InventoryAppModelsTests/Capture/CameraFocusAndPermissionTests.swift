@@ -112,7 +112,7 @@ struct CameraPermissionTests {
 
     @Test("capture: the rationale says where photos go, and offers a library photo and typing")
     func captureRationale() {
-        let local = CameraPermissionCopy.make(purpose: .capture, blocked: false, isPaired: false, offersLibrary: true, offersManual: true)
+        let local = CameraPermissionCopy.make(purpose: .capture, blocked: false, offersLibrary: true, offersManual: true)
         #expect(local.title == "Use the camera")
         #expect(local.body == "Photos of items stay in this app, not in your photo library.")
         #expect(local.primaryAction == .allow)
@@ -120,15 +120,15 @@ struct CameraPermissionTests {
         #expect(local.alternatives == [.choosePhoto, .typeItem])
         #expect(local.alternatives.map(\.label) == ["Choose a photo instead", "Type it instead"])
 
-        let paired = CameraPermissionCopy.make(purpose: .capture, blocked: false, isPaired: true, offersLibrary: true, offersManual: false)
-        #expect(paired.body == "Photos of items are shared with your household, not saved to your photo library.")
+        let request = CameraPermissionCopy.make(purpose: .capture, blocked: false, offersLibrary: true, offersManual: false)
+        #expect(request.body == local.body)
         // Request mode never offers typing.
-        #expect(paired.alternatives == [.choosePhoto])
+        #expect(request.alternatives == [.choosePhoto])
     }
 
     @Test("capture: blocked points to Settings")
     func captureBlocked() {
-        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: true, isPaired: true, offersLibrary: true, offersManual: true)
+        let copy = CameraPermissionCopy.make(purpose: .capture, blocked: true, offersLibrary: true, offersManual: true)
         #expect(copy.title == "Camera access is off")
         #expect(copy.body == "Turn it on in Settings, or type it instead.")
         #expect(copy.primaryAction == .openSettings)
@@ -137,14 +137,14 @@ struct CameraPermissionTests {
 
     @Test("scan: the rationale and the blocked screen offer typing a code")
     func scan() {
-        let rationale = CameraPermissionCopy.make(purpose: .scan, blocked: false, isPaired: true, offersLibrary: true, offersManual: true)
+        let rationale = CameraPermissionCopy.make(purpose: .scan, blocked: false, offersLibrary: true, offersManual: true)
         #expect(rationale.body == "Point it at the label on a box and the box opens straight away.")
         #expect(rationale.alternatives == [.typeCode])
         #expect(rationale.alternatives.map(\.label) == ["Type a code instead"])
-        let blocked = CameraPermissionCopy.make(purpose: .scan, blocked: true, isPaired: false, offersLibrary: false, offersManual: true)
+        let blocked = CameraPermissionCopy.make(purpose: .scan, blocked: true, offersLibrary: false, offersManual: true)
         #expect(blocked.body == "Turn it on in Settings, or type the code instead.")
         #expect(blocked.primaryAction == .openSettings)
-        let noManual = CameraPermissionCopy.make(purpose: .scan, blocked: true, isPaired: false, offersLibrary: false, offersManual: false)
+        let noManual = CameraPermissionCopy.make(purpose: .scan, blocked: true, offersLibrary: false, offersManual: false)
         #expect(noManual.alternatives.isEmpty)
     }
 
@@ -176,7 +176,7 @@ struct CameraPermissionTests {
         await model.allow()
         #expect(model.screen == .blocked)
         #expect(telemetry.events.map(\.payload) == [["permission": .string("camera"), "outcome": .string("denied")]])
-        #expect(model.copy(isPaired: false, offersLibrary: false, offersManual: true).primaryAction == .openSettings)
+        #expect(model.copy(offersLibrary: false, offersManual: true).primaryAction == .openSettings)
     }
 
     @Test("refresh reads a change made in Settings")

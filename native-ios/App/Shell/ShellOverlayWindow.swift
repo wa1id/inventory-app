@@ -3,18 +3,15 @@ import SwiftUI
 import UIKit
 import InventoryAppModels
 
-/// A window above sheets and covers that lets touches through everywhere except the toast card,
-/// and captures every touch while the removed-phone layer shows (D-8; 09 §7.7, 06 §2.2). It never
-/// becomes key, so the keyboard and the dialogs stay with the app's window.
+/// A window above sheets and covers that lets touches through everywhere except the toast card
+/// (09 §7.7, 06 §2.2). It never becomes key, so the keyboard and the dialogs stay with the app's
+/// window. (Build 18's removed-phone layer, which took every touch here, went with the household.)
 final class ShellOverlayWindow: UIWindow {
-    /// The removed-phone layer is up: every touch lands here.
-    var capturesAllTouches = false
     /// The toast card's frame in window coordinates; touches inside it land here.
     var touchableFrame: () -> CGRect? = { nil }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let hit = super.hitTest(point, with: event) else { return nil }
-        if capturesAllTouches { return hit }
         if let frame = touchableFrame(), frame.contains(point) { return hit }
         return nil
     }
@@ -36,7 +33,7 @@ final class ShellOverlayHostingController<Content: View>: UIHostingController<Co
 }
 
 /// Installs the overlay window once the gate has passed and keeps it showing only while there is
-/// something to show (a toast, the removed-phone layer); hidden, it can change nothing. While a
+/// a toast to show; hidden, it can change nothing. While a
 /// confirmation or action sheet is up (``ShellDialogTracker``) a toast does not count: the window
 /// is above system alerts, so the toast would cover the dialog's buttons and take their taps.
 @MainActor
@@ -82,7 +79,6 @@ final class ShellOverlayController {
 
     private func update() {
         guard let window else { return }
-        window.capturesAllTouches = false
         let showsToast = app.toasts.current != nil && !dialogs.isShowingDialog
         window.isHidden = !showsToast
     }

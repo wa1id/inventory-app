@@ -8,10 +8,6 @@ struct PushRouteScreen: View {
 
     var body: some View {
         switch route {
-        case .settings: SettingsScreen()
-        case .privacy: PrivacyScreen()
-        case .household: HouseholdScreen()
-        case .backup: BackupScreen()
         case .label(let token): LabelLinkScreen(token: token)
         case .space(let id): SpaceDetailScreen(id: id)
         case .container(let id): ContainerDetailScreen(id: id)

@@ -126,7 +126,6 @@ public final class ItemDetailModel {
     @ObservationIgnored private let confirmPresenter: any ConfirmPresenting
     @ObservationIgnored private let haptics: HapticPlayer
     @ObservationIgnored private let telemetry: TelemetryReporter
-    @ObservationIgnored private let isPaired: @MainActor () -> Bool
     @ObservationIgnored private let announce: @MainActor (String) -> Void
     @ObservationIgnored private let routing: Routing
     /// The one busy guard for Move/File, Delete and Replace photo (RN `busyRef`).
@@ -139,7 +138,6 @@ public final class ItemDetailModel {
     ///   - items: the items repository in use at each call (`app.repositories.items`).
     ///   - photos: deletes the photo files a delete orphaned (`app.imageStore`).
     ///   - revision: the database revision now.
-    ///   - isPaired: joined to a household (the delete confirmation says "on every phone").
     ///   - announce: posts a VoiceOver announcement (the name field's errors).
     public init(
         id: String,
@@ -152,7 +150,6 @@ public final class ItemDetailModel {
         confirm: any ConfirmPresenting,
         haptics: @escaping HapticPlayer,
         telemetry: TelemetryReporter = .shared,
-        isPaired: @escaping @MainActor () -> Bool,
         announce: @escaping @MainActor (String) -> Void = { _ in },
         routing: Routing
     ) {
@@ -165,7 +162,6 @@ public final class ItemDetailModel {
         confirmPresenter = confirm
         self.haptics = haptics
         self.telemetry = telemetry
-        self.isPaired = isPaired
         self.announce = announce
         self.routing = routing
         itemQuery = InventoryQuery(key: "item:\(id)", revision: revision) { try await items.getById(id) }
@@ -361,7 +357,7 @@ public final class ItemDetailModel {
         let sure = await confirmPresenter.confirm(
             ConfirmOptions(
                 title: name.isEmpty ? L10n.Item.deleteTitleUnnamed : L10n.Item.deleteTitle(name: name),
-                body: isPaired() ? L10n.Item.deleteBodyPaired : L10n.Item.deleteBodyLocal,
+                body: L10n.Item.deleteBodyLocal,
                 confirmLabel: L10n.Common.delete
             )
         )
@@ -396,19 +392,17 @@ public final class ItemDetailModel {
     /// "Replace photo" / "Add photo" (native only; RN could not, 05 C6): the camera opens for one
     /// photo, and the photo it brings back becomes the item's.
     ///
-    /// The old photo's files go once the new one is saved on this phone; a household keeps its
-    /// own copies, and the new photo's local files go once the photo cache has them. A photo
-    /// that was not saved has its files deleted, and a toast says why.
+    /// The old photo's files go once the new one is saved. A photo that was not saved has its
+    /// files deleted, and a toast says why.
     public func replacePhoto() async {
         guard let stored, !busy else { return }
         busy = true
         defer { busy = false }
         guard let taken = await routing.takePhoto(stored.containerId) else { return }
         let newFiles: [String?] = [taken.uri, taken.thumbUri]
-        let paired = isPaired()
         let hadPhoto = photoUri != nil
         // This phone's files of the old photo; read before they are replaced.
-        let oldFiles: [String?] = paired ? [] : ((try? await items.getPhotos(id)) ?? []).flatMap { [$0.uri, $0.thumbUri] }
+        let oldFiles: [String?] = ((try? await items.getPhotos(id)) ?? []).flatMap { [$0.uri, $0.thumbUri] }
         savingPhoto = true
         defer { savingPhoto = false }
         do {
@@ -432,7 +426,7 @@ public final class ItemDetailModel {
                 ))
                 return
             }
-            photos.deleteStoredPhotos(paired ? newFiles : oldFiles)
+            photos.deleteStoredPhotos(oldFiles)
             telemetry.event("item_photo_replaced", ["hasPhoto": .bool(hadPhoto)])
             haptics(.success)
             invalidator.invalidate()

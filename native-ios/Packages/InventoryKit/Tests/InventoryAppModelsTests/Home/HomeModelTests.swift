@@ -16,13 +16,11 @@ struct HomeModelTests {
     private final class Context {
         var householdName: String?
         var online = false
-        var offline = false
 
         var value: HomeContext {
             HomeContext(
                 householdName: { [self] in householdName },
-                connectionIsOnline: { [self] in online },
-                connectionIsOffline: { [self] in offline })
+                connectionIsOnline: { [self] in online })
         }
     }
 
@@ -30,7 +28,6 @@ struct HomeModelTests {
     private final class Harness {
         let clock = ManualClock()
         let context = Context()
-        let preferences = InMemoryPreferences()
         let spaces = ShellQueuedReads<[SpaceWithCounts]>([.value([Fixtures.space("Garage", containers: 4, items: 21)])])
         let recent = ShellQueuedReads<[ItemWithContext]>([.value([Fixtures.item("a", category: "Tools")])])
         let containers = ShellQueuedReads<[ContainerWithSpace]>([.value([Fixtures.container("box")])])
@@ -52,7 +49,6 @@ struct HomeModelTests {
                     search: { try searches.call($0) }),
                 dropZone: dropZone,
                 context: context.value,
-                unpairedNotice: UnpairedNoticeModel(preference: UnpairedNoticePreference(preferences: preferences)),
                 clock: clock,
                 telemetry: TelemetryReporter(sink: RecordingTelemetry()),
                 rememberCategories: { categories.record($0.map { $0 ?? "nil" }.joined(separator: ",")) })
@@ -74,11 +70,11 @@ struct HomeModelTests {
         }
     }
 
-    @Test("the overview: the field, the notice, then Recently added; categories remembered")
+    @Test("the overview: the field, then Recently added; categories remembered")
     func overview() async {
         let harness = Harness()
         await harness.appear()
-        #expect(harness.model.entries.map(\.kind) == [.field, .notice, .title, .item])
+        #expect(harness.model.entries.map(\.kind) == [.field, .title, .item])
         #expect(harness.model.summaryLine == "1 location, 4 containers and 21 items.")
         #expect(harness.model.whereLine == L10n.Connection.local)
         #expect(harness.model.title == L10n.Home.title)
@@ -89,46 +85,24 @@ struct HomeModelTests {
         #expect(harness.model.containers.key == "containers-none")
     }
 
-    @Test("the notice stays hidden until the preference is read, and Not now puts it away for good")
-    func notice() async {
-        let harness = Harness()
-        #expect(!harness.model.noticeVisible)
-        await harness.appear()
-        #expect(harness.model.noticeVisible)
-        harness.model.dismissNotice()
-        #expect(!harness.model.noticeVisible)
-        #expect(harness.preferences.values[PreferenceKey.unpairedNoticeDismissed] == "1")
-
-        let dismissed = Harness()
-        dismissed.preferences.setString("1", forKey: PreferenceKey.unpairedNoticeDismissed)
-        await dismissed.appear()
-        #expect(!dismissed.model.noticeVisible)
-    }
-
-    @Test("a joined phone shows its household's name, no notice, and the shared caption")
+    @Test("a named household shows its name and the shared caption")
     func paired() async {
         let harness = Harness()
         harness.context.householdName = "  The Smiths "
         harness.context.online = true
         await harness.appear()
         #expect(harness.model.title == "The Smiths")
-        #expect(!harness.model.noticeVisible)
         #expect(harness.model.whereLine == L10n.Connection.shared)
-        harness.context.online = false
-        harness.context.offline = true
-        #expect(harness.model.reconnecting)
-        #expect(harness.model.whereLine == L10n.Connection.sharedReconnecting)
         harness.context.householdName = "   "
         #expect(harness.model.title == L10n.Home.title)
     }
 
-    @Test("the empty unpaired household starts here, without the notice repeating the offer")
-    func startHere() async {
+    @Test("an empty inventory shows its empty state alone")
+    func emptyInventory() async {
         let harness = Harness()
         harness.spaces.answer([.value([])])
         harness.recent.answer([.value([])])
         await harness.appear()
-        #expect(harness.model.startHere)
         #expect(harness.model.entries.map(\.kind) == [.field, .status])
         #expect(harness.model.summaryLine == nil)
         #expect(harness.model.idleBody == .status(.empty))
@@ -245,7 +219,7 @@ struct HomeModelTests {
             reads: HomeReads(
                 spaces: { [] }, recent: { _ in [] }, containers: { [] },
                 search: { try await held.call($0) }),
-            dropZone: dropZone, context: .local, unpairedNotice: UnpairedNoticeModel(preference: UnpairedNoticePreference(preferences: InMemoryPreferences())), clock: clock,
+            dropZone: dropZone, context: .local, clock: clock,
             telemetry: TelemetryReporter(sink: RecordingTelemetry()))
         model.focusChanged(true)
         model.setQuery("glue")
@@ -356,7 +330,7 @@ struct HomeModelTests {
         let model = HomeModel(
             reads: HomeReads(repositories: repositories),
             dropZone: DropZoneModel(repositories: repositories),
-            context: .local, unpairedNotice: UnpairedNoticeModel(preference: UnpairedNoticePreference(preferences: InMemoryPreferences())),
+            context: .local,
             telemetry: TelemetryReporter(sink: RecordingTelemetry()))
         model.focusChanged(true)
         model.dropZone.focusChanged(true)

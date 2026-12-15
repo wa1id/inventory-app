@@ -85,11 +85,11 @@ struct CaptureNavigatorTests {
     @Test("back closes the camera's cover and nothing under it")
     func back() {
         let router = Router()
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         let cover = camera(router)
         CaptureNavigator(router: router, address: cover.address).navigate(.back)
         #expect(router.modals.isEmpty)
-        #expect(router.path(.home).map(\.route) == [.settings])
+        #expect(router.path(.home).map(\.route) == [.space(id: "s-a")])
     }
 
     @Test("a photo nobody waited for replaces the camera with the Add sheet carrying it; Type it instead carries none")
@@ -111,7 +111,7 @@ struct CaptureNavigatorTests {
     @Test("Done pushes the review inside the cover, and the swipe back from it lands where the set started (Q13)")
     func reviewSwipeBack() throws {
         let router = Router()
-        router.push(.settings)
+        router.push(.space(id: "s-a"))
         let cover = camera(router)
         let review = QuickSnapReviewRoute(containerId: DropZone.containerId, since: 100, expected: 2)
         CaptureNavigator(router: router, address: cover.address).navigate(.review(review))
@@ -122,7 +122,7 @@ struct CaptureNavigatorTests {
         // The edge swipe pops the review: the closed camera goes too.
         router.setModalPath([], modal: cover.id)
         #expect(router.modals.isEmpty)
-        #expect(router.path(.home).map(\.route) == [.settings])
+        #expect(router.path(.home).map(\.route) == [.space(id: "s-a")])
     }
 
     @Test("the review's Done and Keep shooting take the camera with them, and the swipe-back rule then does nothing")

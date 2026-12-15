@@ -7,11 +7,10 @@ import Synchronization
 ///
 /// ```swift
 /// let clock = ManualClock()
-/// let model = ConnectionModel(..., clock: clock)
-/// model.start()                          // arms a 2.5 s retry
-/// try await clock.waitForSleepers()      // the retry Task is now asleep on the clock
-/// await clock.advance(by: .milliseconds(2500))
-/// #expect(model.attempts == 2)
+/// let toasts = ToastCenter(clock: clock)
+/// toasts.show(ToastOptions(message: "Saved"))  // arms the toast's timer
+/// try await clock.waitForSleepers()             // the timer Task is now asleep on the clock
+/// await clock.advance(by: .seconds(10))         // the toast has timed out
 /// ```
 ///
 /// - Sleepers wake in deadline order (ties in the order they went to sleep), one at a time:

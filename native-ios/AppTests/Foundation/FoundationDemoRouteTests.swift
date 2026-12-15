@@ -29,11 +29,11 @@ struct FoundationDemoRouteTests {
         #expect(ShellDemoRoute.parse("label:a:b") == [.init(name: "label", argument: "a:b")])
     }
 
-    @Test("only a spec that names something reads the inventory (a joined household's reads can be slow)")
+    @Test("only a spec that names something reads the inventory")
     func namesSomething() {
         #expect(!ShellDemoRoute.Step(name: "add", argument: nil).namesSomething)
         #expect(ShellDemoRoute.Step(name: "add", argument: "Tool chest").namesSomething)
-        #expect(!ShellDemoRoute.Step(name: "settings", argument: nil).namesSomething)
+        #expect(!ShellDemoRoute.Step(name: "spaceNew", argument: nil).namesSomething)
         #expect(!ShellDemoRoute.Step(name: "label", argument: "abc").namesSomething)
         #expect(ShellDemoRoute.Step(name: "move", argument: "Spare keys").namesSomething)
         #expect(ShellDemoRoute.Step(name: "item", argument: "").namesSomething)
@@ -41,7 +41,7 @@ struct FoundationDemoRouteTests {
 
     @Test("the wave-4 -demoOpen values map onto specs")
     func demoOpen() {
-        #expect(ShellDemoRoute.demoOpen("settings") == "settings")
+        #expect(ShellDemoRoute.demoOpen("label") == "label")
         #expect(ShellDemoRoute.demoOpen("addOverSheet") == "add>containerNew:Garage")
         #expect(ShellDemoRoute.demoOpen("move") == "file:HDMI_cable")
         #expect(ShellDemoRoute.demoOpen("nonsense") == nil)

@@ -4,31 +4,18 @@ import InventoryCore
 import InventoryNetwork
 import InventoryStorage
 
-/// Reads the local inventory as the id-preserving dump `POST /v1/import` takes
-/// (RN: src/services/household/collectDump.ts; 04 §11.2).
+/// Reads build 18's local inventory as an id-preserving dump (RN:
+/// src/services/household/collectDump.ts; 04 §11.2). Build 18 posted it to the household's
+/// `POST /v1/import`; build 19's import offer (FeatureInventory's `InventoryImport`) turns it into
+/// the Thuis server's import bundles.
 ///
 /// Every row of the seven tables, unfiltered and unordered, snake_case mapped to camelCase:
 /// the drop zone's system space and container are included, and so are shadow rows. Photo
-/// rows carry their metadata only; their URIs stay on the phone (``localPhotoUris(from:)``)
-/// and the bytes follow as uploads under the same ids.
-///
-/// Always the raw local database, never the shadowed repositories: this is what the phone
-/// holds of its own.
+/// rows carry their metadata only; the import reads the files' URIs itself.
 public enum HouseholdDumpCollector {
     /// RN `collectHouseholdDump(db)`.
     public static func collectHouseholdDump(from store: DatabaseStore) async throws -> HouseholdDump {
-        try await snapshot(from: store).dump
-    }
-
-    /// RN `localPhotoUris(db)`: each photo row's stored URI by photo id.
-    public static func localPhotoUris(from store: DatabaseStore) async throws -> [String: String] {
-        try await store.queue.read { db in try photoUris(db) }
-    }
-
-    /// The dump and the photo URIs from one read, so they describe the same moment. RN read them
-    /// one after the other.
-    static func snapshot(from store: DatabaseStore) async throws -> (dump: HouseholdDump, photoUris: [String: String]) {
-        try await store.queue.read { db in (try dump(db), try photoUris(db)) }
+        try await store.queue.read { db in try dump(db) }
     }
 
     // MARK: - Queries (collectDump.ts:15-144)
@@ -111,13 +98,5 @@ public enum HouseholdDumpCollector {
             spaces: spaces, containers: containers, items: items, tags: tags,
             itemTags: itemTags, qrBindings: qrBindings, photos: photos
         )
-    }
-
-    static func photoUris(_ db: Database) throws -> [String: String] {
-        var uris: [String: String] = [:]
-        for row in try Row.fetchAll(db, sql: "SELECT id, uri FROM item_photos") {
-            uris[try row.decode(String.self, forColumn: "id")] = try row.decode(String.self, forColumn: "uri")
-        }
-        return uris
     }
 }

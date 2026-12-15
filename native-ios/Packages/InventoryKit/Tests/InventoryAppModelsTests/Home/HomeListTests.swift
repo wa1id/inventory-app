@@ -100,14 +100,14 @@ struct HomeListNameTotalsTests {
 struct HomeListIdleEntriesTests {
     private let recent = [Fixtures.item("a"), Fixtures.item("b"), Fixtures.item("c")]
 
-    @Test("shows the notice, the card and then Recently added with sheet positions")
-    func noticeCardRecent() throws {
+    @Test("shows the card and then Recently added with sheet positions")
+    func cardRecent() throws {
         let entries = HomeList.idleEntries(HomeList.IdleInput(
-            notice: true, refreshFailed: false, dropZoneCount: 2,
+            refreshFailed: false, dropZoneCount: 2,
             body: .list(recent: recent, canShowMore: true)))
-        #expect(kinds(entries) == [.notice, .dropZone, .title, .item, .item, .item, .more])
-        guard case .title(_, let title, let count, let first) = entries[2] else {
-            Issue.record("expected a title, got \(entries[2])")
+        #expect(kinds(entries) == [.dropZone, .title, .item, .item, .item, .more])
+        guard case .title(_, let title, let count, let first) = entries[1] else {
+            Issue.record("expected a title, got \(entries[1])")
             return
         }
         #expect(title == "Recently added")
@@ -127,14 +127,14 @@ struct HomeListIdleEntriesTests {
     @Test("leaves out the card when nothing is waiting, and the section when nothing is stored")
     func nothing() {
         #expect(HomeList.idleEntries(HomeList.IdleInput(
-            notice: false, refreshFailed: false, dropZoneCount: 0,
+            refreshFailed: false, dropZoneCount: 0,
             body: .list(recent: [], canShowMore: false))).isEmpty)
     }
 
     @Test("puts the section first when nothing comes before it")
     func sectionFirst() {
         let entries = HomeList.idleEntries(HomeList.IdleInput(
-            notice: false, refreshFailed: false, dropZoneCount: 0,
+            refreshFailed: false, dropZoneCount: 0,
             body: .list(recent: recent, canShowMore: false)))
         guard case .title(_, _, _, let first)? = entries.first else {
             Issue.record("expected a title first")
@@ -146,7 +146,7 @@ struct HomeListIdleEntriesTests {
     @Test("shows a status in place of the list, and the stale-data notice on top")
     func statusWithBanner() {
         #expect(kinds(HomeList.idleEntries(HomeList.IdleInput(
-            notice: false, refreshFailed: true, dropZoneCount: 1,
+            refreshFailed: true, dropZoneCount: 1,
             body: .status(.error)))) == [.refreshFailed, .dropZone, .status])
     }
 }
@@ -269,7 +269,6 @@ struct HomeListSearchCopyTests {
 struct HomeListEntryKeyTests {
     @Test("the fixed entries keep RN's keys", arguments: [
         (HomeList.Entry.field, "field"),
-        (.notice, "notice"),
         (.refreshFailed, "refresh-failed"),
         (.dropZone, "drop-zone"),
         (.summary(text: "x"), "summary"),

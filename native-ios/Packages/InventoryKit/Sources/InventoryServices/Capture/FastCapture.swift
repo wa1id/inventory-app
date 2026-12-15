@@ -137,7 +137,7 @@ public protocol FastCapturing: Sendable {
     ) async throws -> FastCaptureOutcome
 }
 
-/// Recognises a stored photo by its stored URI. Never throws, like ``RecognitionClient``.
+/// Recognises a stored photo by its stored URI. Never throws: a failure is a `.failed` result.
 public typealias FastCaptureRecognizer = @Sendable (_ storedURI: String) async -> RecognitionResult
 
 /// The Quick Snap pipeline, app-scoped so pipelines outlive the camera screen (05 §4.6).
@@ -148,8 +148,8 @@ public typealias FastCaptureRecognizer = @Sendable (_ storedURI: String) async -
 /// - at most ``maxConcurrentRecognitions`` recognitions are in flight; later ones wait their turn
 ///   in shutter order. Rows are written before they wait, so nothing is lost meanwhile.
 ///
-/// The items repository is passed per shot, as RN read `repos` at the shutter press: local, or the
-/// household's while paired.
+/// The items repository is passed per shot, as RN read `repos` at the shutter press (in Thuis,
+/// the server's repositories).
 public actor FastCapturePipeline: FastCapturing {
     /// Recognitions allowed in flight at once unless the initialiser says otherwise.
     public static let defaultMaxConcurrentRecognitions = 2
@@ -164,7 +164,8 @@ public actor FastCapturePipeline: FastCapturing {
 
     /// - Parameters:
     ///   - photos: Where photos are stored; the app's ``ImageStore``.
-    ///   - recognizer: Recognises a stored photo; see ``recognizer(client:resolver:)``.
+    ///   - recognizer: Recognises a stored photo (the app asks the Thuis server's
+    ///     `InventoryRecognitionClient`).
     ///   - maxConcurrentRecognitions: The in-flight cap; values below 1 mean 1.
     public init(
         photos: any PhotoStoring,
@@ -218,18 +219,6 @@ public actor FastCapturePipeline: FastCapturing {
             running -= 1
         } else {
             waiting.removeFirst().resume()
-        }
-    }
-
-    /// The production recogniser: resolves the stored URI to the current container's file
-    /// (05 C1, DECISIONS D-4) and asks `client`, never hinted (RN `recognizeItem({imageUri})`).
-    ///
-    /// A URI that resolves to nothing is still handed over as a URL, so the client's file read
-    /// fails inside its deadline and reports `server_error`, as RN's failed read did.
-    public static func recognizer(client: RecognitionClient, resolver: PhotoPathResolver) -> FastCaptureRecognizer {
-        { storedURI in
-            let url = resolver.resolve(storedURI) ?? URL(string: storedURI) ?? URL(filePath: storedURI)
-            return await client.recognize(imageAt: url)
         }
     }
 }

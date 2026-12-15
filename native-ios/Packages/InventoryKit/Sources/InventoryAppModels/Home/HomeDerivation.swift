@@ -51,12 +51,6 @@ public enum HomeDerivation {
         )
     }
 
-    /// The empty household offers to join or to start with a space, rather than to add an item:
-    /// not joined, nothing stored and no space yet.
-    public static func startHere(_ body: HomeList.IdleBody, paired: Bool, spaces: [SpaceWithCounts]?) -> Bool {
-        body == .status(.empty) && !paired && (spaces?.isEmpty ?? true)
-    }
-
     /// The stale-data banner above the idle list: anything on screen that its last read could
     /// not refresh, for a reason the connection banner and the removed-phone layer do not
     /// already explain. Home passes the spaces (shown when it has data), the recent rows (shown

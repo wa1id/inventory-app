@@ -378,10 +378,10 @@ echo "== Binaries (the app and ThuisShare)"
 # UI tests use, the galleries, the launch arguments they read, preview hosts, stand-in cameras and
 # scanners, the UI-test identifier and the debug telemetry sink's prefix. Each is a type name (in
 # Swift metadata) or a literal.
-MARKERS=(ShellDemo HomeDemo AccountDemo AddDemo CaptureDemo ItemDemo LabelsDemo PlacesDemo
+MARKERS=(ShellDemo HomeDemo AddDemo CaptureDemo ItemDemo LabelsDemo PlacesDemo DemoRepositories DemoGate
   DebugGallery ComponentsGallery MediaGallery FoundationGallery ComponentsFixtures ShellPreviewHost
-  AccountPreviewHost CaptureStandIn StandInQrScanner AppContainerPreviewData PreviewRegistry
-  demoRoute demoTab demoSeed demoArea demoState demoHousehold demoToast demoOpen demoOnboarding
+  CaptureStandIn StandInQrScanner AppContainerPreviewData PreviewRegistry
+  demoRoute demoTab demoSeed demoArea demoState demoToast demoOpen demoOnboarding
   galleryPage galleryAnchor galleryState debug-home-reselections '[telemetry]' '[telemetry:error]'
   'Cordless drill' 'Tool chest' c0ffee00c0ffee00c0ffee00c0ffee00 0123456789abcdef0123456789abcdef
   thuisDevSession ThuisDevLaunch thuisOrigin thuisTab thuisShow DemoTransport DemoResponder

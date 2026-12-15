@@ -2,8 +2,7 @@ import SwiftUI
 import InventoryAppModels
 import InventoryStrings
 
-/// What shows while the database opens, onboarding is read and the household session comes back
-/// (RN BootScreen.tsx; 09 §7.1). Usually a blink, so the caption only appears after
+/// What shows while the database opens and onboarding is read (RN BootScreen.tsx; 09 §7.1). Usually a blink, so the caption only appears after
 /// `Motion.delay.bootCaption` (400 ms), in a line reserved from the start so the mark never moves.
 /// Nothing is announced (RN's live region was Android-only).
 struct BootView: View {

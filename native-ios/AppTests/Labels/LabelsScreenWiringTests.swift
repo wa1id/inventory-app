@@ -50,10 +50,10 @@ struct LabelsScreenWiringTests {
         let app = await bootedApp()
         let router = app.router
         let label = router.push(.label(token: AppContainerPreviewData.unboundLabelToken))
-        router.push(.settings)
+        router.push(.space(id: "s-elsewhere"))
 
         #expect(!LabelLinkScreen.navigate(.replaceWithContainer(id: "c1"), router: router, address: label.address))
-        #expect(router.path(.home).map(\.route) == [.label(token: AppContainerPreviewData.unboundLabelToken), .settings])
+        #expect(router.path(.home).map(\.route) == [.label(token: AppContainerPreviewData.unboundLabelToken), .space(id: "s-elsewhere")])
         #expect(!LabelLinkScreen.navigate(.replaceWithContainer(id: "c1"), router: router, address: nil))
 
         router.setPath([label], for: .home)
@@ -74,14 +74,14 @@ struct LabelsScreenWiringTests {
         let token = AppContainerPreviewData.toolChestLabelToken
         let label = router.push(.label(token: token))
         // A second screen lands on top before the lookup answers (another link, say).
-        let settings = router.push(.settings)
+        let other = router.push(.space(id: "s-elsewhere"))
         let model = LabelLinkScreen.makeModel(app: app, token: token, address: label.address)
         router.onRemoval(of: label.address) { model.close() }
         model.start()
         await model.waitForLookup()
-        #expect(router.path(.home).map(\.route) == [.label(token: token), .settings], "nothing in front is replaced")
+        #expect(router.path(.home).map(\.route) == [.label(token: token), .space(id: "s-elsewhere")], "nothing in front is replaced")
 
-        router.close(settings.address)
+        router.close(other.address)
         model.focusGained()
         #expect(router.path(.home).map(\.route) == [.container(id: toolChest)])
     }

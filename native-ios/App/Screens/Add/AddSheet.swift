@@ -51,7 +51,7 @@ struct AddSheet: View {
             let made = app.makeAddSheetModel(params: params, address: address)
             model = made
             made.start()
-            // A swipe-down, the removed-phone layer or a replacement: the draft keeps the rest.
+            // A swipe-down or a replacement: the draft keeps the rest.
             if let address { app.router.onRemoval(of: address) { made.sheetClosed() } }
             #if DEBUG
             AddDemo.sheetMade(made)
@@ -155,7 +155,7 @@ private struct AddSheetContent: View {
     }
 
     /// Typing at an accessibility text size: the keyboard leaves little room between the pinned
-    /// chrome (the connection banner, the save notice, the bar), so the connection banner and
+    /// chrome (the offline line, the save notice, the bar), so the offline line and
     /// the save notice step aside and the bar's two buttons share a row, and the name field
     /// stays in sight, on a 667 pt phone too.
     private var isCramped: Bool {
@@ -165,9 +165,8 @@ private struct AddSheetContent: View {
     // MARK: Form step
 
     private var formStep: some View {
-        // While typing at an accessibility size the connection banner steps aside too (it takes
-        // a third of a 667 pt phone at AX1 and is never announced); it is back with the keyboard
-        // gone.
+        // While typing at an accessibility size the offline line steps aside too; it is back
+        // with the keyboard gone.
         ScreenFrame(.modal, banner: isCramped ? false : nil) {
             ScrollViewReader { proxy in
                 FormLayout(contentIdentifier: AddSheet.screenIdentifier) {
@@ -563,13 +562,13 @@ private struct AddSheetAnnouncements: ViewModifier {
 }
 
 /// Why the last save did not happen (`SaveNotice`: a warning banner, `add-save-problem`), pinned
-/// above the form. Its text stops at AX1, as the connection banner pinned above it does (RN
+/// above the form. Its text stops at AX1, as the offline line pinned above it does (RN
 /// capped banner text at 2×, 08 §6).
 ///
 /// The keyboard takes most of the pinned notice's room (it may use 40 % of what is left), so
 /// while typing the notice gives way to the name field: at the standard sizes its message
 /// stops at two lines (a whole card, rather than one cut off mid-sentence; VoiceOver still
-/// reads it all), and at the accessibility sizes, where the keyboard, the connection banner and
+/// reads it all), and at the accessibility sizes, where the keyboard, the offline line and
 /// the bar leave about one field's height, it folds away. It stays mounted throughout, so it is
 /// not announced again when the keyboard goes and it is back in full. A save that fails while
 /// typing at those sizes puts the keyboard away, so the notice is seen as well as heard.

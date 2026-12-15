@@ -99,7 +99,7 @@ struct ItemScreensEditDetailsModelTests {
         #expect(harness.model.seed?.base.updatedAt == 10)
     }
 
-    @Test("the guard asks only about real changes, holds the sheet while saving, and never asks while revoked")
+    @Test("the guard asks only about real changes and holds the sheet while saving")
     func dirtyGuard() async {
         let harness = Harness(items: EntitiesFakeItems(lastRead: .value(Self.drill)), confirms: [false, true])
         await harness.load()
@@ -119,10 +119,6 @@ struct ItemScreensEditDetailsModelTests {
         #expect(harness.confirms.asked.first?.title == L10n.Forms.discardTitle)
         #expect(harness.confirms.asked.first?.confirmLabel == L10n.Forms.discard)
         #expect(harness.confirms.asked.first?.cancelLabel == L10n.Forms.keepEditing)
-
-        harness.model.setRevoked(true)
-        #expect(await harness.model.attemptClose())
-        #expect(harness.confirms.asked.count == 2)
     }
 
     @Test("a save closes the sheet, refreshes, says so and remembers the category; it stays saving")

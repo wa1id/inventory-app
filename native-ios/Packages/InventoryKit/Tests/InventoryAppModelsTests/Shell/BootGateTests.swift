@@ -5,35 +5,33 @@ import InventoryTestSupport
 import Testing
 @testable import InventoryAppModels
 
-/// 09 §14.2 `BootGateTests`: precedence (the database error beats loading; all three are
-/// needed; fonts and the backup account never gate), and the boot order of 09 §3.2.
+/// 09 §14.2 `BootGateTests`: precedence (the database error beats loading; both inputs are
+/// needed; fonts never gate), and the boot order of 09 §3.2.
 @Suite("BootGate (app/_layout.tsx RootNavigator)")
 struct BootGateTests {
     typealias Database = DatabaseModel.Status
     typealias Onboarding = OnboardingModel.Status
 
     @Test("a database error shows the failure screen, even while everything else loads", arguments: [
-        (Onboarding.loading, false), (.loading, true), (.pending, false), (.completed, false), (.completed, true),
+        Onboarding.loading, .pending, .completed,
     ])
-    func databaseErrorFirst(onboarding: Onboarding, householdReady: Bool) {
-        #expect(BootGate.phase(database: .failed, onboarding: onboarding, householdReady: householdReady) == .failed)
+    func databaseErrorFirst(onboarding: Onboarding) {
+        #expect(BootGate.phase(database: .failed, onboarding: onboarding) == .failed)
     }
 
-    @Test("any of the three still loading shows the boot view", arguments: [
-        (Database.loading, Onboarding.completed, true),
-        (.ready, .loading, true),
-        (.ready, .completed, false),
-        (.ready, .pending, false),
-        (.loading, .loading, false),
+    @Test("either input still loading shows the boot view", arguments: [
+        (Database.loading, Onboarding.completed),
+        (.ready, .loading),
+        (.loading, .loading),
     ])
-    func allThreeNeeded(database: Database, onboarding: Onboarding, householdReady: Bool) {
-        #expect(BootGate.phase(database: database, onboarding: onboarding, householdReady: householdReady) == .booting)
+    func bothNeeded(database: Database, onboarding: Onboarding) {
+        #expect(BootGate.phase(database: database, onboarding: onboarding) == .booting)
     }
 
-    @Test("once all three are known, the onboarding status alone picks the root")
+    @Test("once both are known, the onboarding status alone picks the root")
     func onboardingOrMain() {
-        #expect(BootGate.phase(database: .ready, onboarding: .completed, householdReady: true) == .main)
-        #expect(BootGate.phase(database: .ready, onboarding: .pending, householdReady: true) == .onboarding)
+        #expect(BootGate.phase(database: .ready, onboarding: .completed) == .main)
+        #expect(BootGate.phase(database: .ready, onboarding: .pending) == .onboarding)
     }
 }
 
@@ -46,18 +44,13 @@ struct AppBootTests {
     private final class Harness {
         let log = ShellEventLog()
         let protectedData = ShellGate()
-        let session = ShellGate()
-        let syncAccount = ShellGate()
         let database: DatabaseModel
         let onboarding: OnboardingModel
         let boot: AppBoot
 
         init(
             onboardingStored: String? = "true",
-            databaseFails: Bool = false,
-            holdSession: Bool = false,
-            holdSyncAccount: Bool = false,
-            withSync: Bool = true
+            databaseFails: Bool = false
         ) {
             let log = log
             let preferences = InMemoryPreferences()
@@ -75,16 +68,6 @@ struct AppBootTests {
                 },
                 write: { _ in }))
             let protectedData = protectedData
-            let session = session
-            let syncAccount = syncAccount
-            var syncStep: (@MainActor @Sendable () async -> Void)?
-            if withSync {
-                syncStep = {
-                    log.record("sync.load")
-                    if holdSyncAccount { await syncAccount.wait() }
-                    log.record("sync.loaded")
-                }
-            }
             boot = AppBoot(database: database, onboarding: onboarding, steps: AppBoot.Steps(
                 waitForProtectedData: {
                     log.record("protectedData.wait")
@@ -96,19 +79,7 @@ struct AppBootTests {
                     // What the import copies is what the onboarding read must see.
                     if let onboardingStored { preferences.setString(onboardingStored, forKey: PreferenceKey.onboardingCompleted) }
                 },
-                loadHouseholdSession: {
-                    log.record("household.load")
-                    if holdSession { await session.wait() }
-                    log.record("household.loaded")
-                },
-                loadSyncAccount: syncStep,
                 purgeTemporaryCaches: { log.record("caches.purge") }))
-        }
-
-        func releaseAll() {
-            protectedData.open()
-            session.open()
-            syncAccount.open()
         }
     }
 
@@ -134,23 +105,19 @@ struct AppBootTests {
         harness.protectedData.open()
         await running.value
         #expect(harness.boot.phase == .main)
-        await harness.boot.syncAccountTask?.value
     }
 
-    @Test("the legacy import runs before any preference read, and both before the keychain and database")
+    @Test("the legacy import runs before any preference read, and both before the database")
     func order() async {
         let harness = Harness()
         harness.protectedData.open()
         await harness.boot.run()
-        await harness.boot.syncAccountTask?.value
         await harness.boot.cachePurgeTask?.value
         let log = harness.log
         #expect(log.order("protectedData.available", before: "legacy.import"))
         #expect(log.order("legacy.import", before: "onboarding.read"))
         #expect(log.order("onboarding.read", before: "database.open"))
-        #expect(log.order("onboarding.read", before: "household.load"))
-        #expect(log.order("legacy.import", before: "sync.load"))
-        #expect(log.order("household.loaded", before: "caches.purge"))
+        #expect(log.order("database.open", before: "caches.purge"))
         #expect(log.events.filter { $0 == "caches.purge" }.count == 1)
         // The flag the import copied was read: an existing user does not see onboarding again.
         #expect(harness.onboarding.status == .completed)
@@ -164,59 +131,15 @@ struct AppBootTests {
         harness.protectedData.open()
         await harness.boot.run()
         #expect(harness.boot.phase == .onboarding)
-        await harness.boot.syncAccountTask?.value
     }
 
-    @Test("the gate waits for the household session, paired or not")
-    func waitsForSession() async {
-        let harness = Harness(holdSession: true)
-        harness.protectedData.open()
-        let running = Task { await harness.boot.run() }
-        await ShellWait.until("the database") { harness.database.status == .ready }
-        await ShellWait.until("the session load") { harness.session.waiterCount == 1 }
-        #expect(!harness.boot.householdReady)
-        #expect(harness.boot.phase == .booting)
-        harness.session.open()
-        await running.value
-        #expect(harness.boot.householdReady)
-        #expect(harness.boot.phase == .main)
-        await harness.boot.syncAccountTask?.value
-    }
-
-    @Test("a database failure shows first, while the session is still loading")
+    @Test("a database failure shows the failure screen")
     func databaseFailureFirst() async {
-        let harness = Harness(databaseFails: true, holdSession: true)
-        harness.protectedData.open()
-        let running = Task { await harness.boot.run() }
-        await ShellWait.until("the failure") { harness.database.status == .failed }
-        #expect(!harness.boot.householdReady)
-        #expect(harness.boot.phase == .failed)
-        harness.releaseAll()
-        await running.value
-        #expect(harness.boot.phase == .failed)
-        await harness.boot.syncAccountTask?.value
-    }
-
-    @Test("the backup account never gates")
-    func syncAccountNeverGates() async {
-        let harness = Harness(holdSyncAccount: true)
+        let harness = Harness(databaseFails: true)
         harness.protectedData.open()
         await harness.boot.run()
-        #expect(harness.boot.phase == .main)
-        #expect(harness.log.events.contains("sync.load"))
-        #expect(!harness.log.events.contains("sync.loaded"))
-        harness.syncAccount.open()
-        await harness.boot.syncAccountTask?.value
-        #expect(harness.log.events.contains("sync.loaded"))
-    }
-
-    @Test("without sync configured the account is never loaded")
-    func noSyncConfigured() async {
-        let harness = Harness(withSync: false)
-        harness.protectedData.open()
-        await harness.boot.run()
-        #expect(harness.boot.syncAccountTask == nil)
-        #expect(!harness.log.events.contains("sync.load"))
+        #expect(harness.database.status == .failed)
+        #expect(harness.boot.phase == .failed)
     }
 
     @Test("boot runs once per process")
@@ -226,7 +149,6 @@ struct AppBootTests {
         await harness.boot.run()
         await harness.boot.run()
         await harness.boot.cachePurgeTask?.value
-        await harness.boot.syncAccountTask?.value
         #expect(harness.log.events.filter { $0 == "legacy.import" }.count == 1)
         #expect(harness.log.events.filter { $0 == "database.open" }.count == 1)
     }
@@ -254,8 +176,6 @@ struct AppBootTests {
                 }
             },
             importLegacyPreferences: { log.record(unlocked.value == true ? "import" : "import while locked") },
-            loadHouseholdSession: { log.record("household.loaded") },
-            loadSyncAccount: nil,
             purgeTemporaryCaches: {}))
 
         // The caller goes away while the device is still locked: boot keeps waiting for the unlock.
@@ -274,15 +194,14 @@ struct AppBootTests {
         gate.open()
         await second.value
         await caller.value
-        #expect(log.events == ["import", "household.loaded"])
+        #expect(log.events == ["import"])
         #expect(database.status == .ready)
-        #expect(boot.householdReady)
         #expect(boot.phase == .main)
         #expect(boot.progress == .finished)
 
         // A later call waits for the same boot; nothing runs twice.
         await boot.run()
-        #expect(log.events == ["import", "household.loaded"])
+        #expect(log.events == ["import"])
     }
 
     @Test("with the real import: an RN onboarding flag in the AsyncStorage manifest opens the main shell")
@@ -307,8 +226,6 @@ struct AppBootTests {
             importLegacyPreferences: {
                 LegacyImport(defaults: defaults, reader: reader, isProtectedDataAvailable: { true }).runIfNeeded()
             },
-            loadHouseholdSession: {},
-            loadSyncAccount: nil,
             purgeTemporaryCaches: {}))
         await boot.run()
         #expect(onboarding.status == .completed)

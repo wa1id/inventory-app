@@ -1,9 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// The photo-file operations the rest of the app depends on: capture and Quick Snap, photo sync
-/// (upload, rehydrate after a restore), household upload and import, the Add draft and the delete
-/// flows. ``ImageStore`` is the real one; tests swap in a fake, as the RN tests mock
+/// The photo-file operations the rest of the app depends on: capture and Quick Snap, the Add
+/// draft and the delete flows (build 18 also used them for photo sync and the household). ``ImageStore`` is the real one; tests swap in a fake, as the RN tests mock
 /// `src/services/capture/imageStore` (for example `photoSync.test.ts`, whose fake keeps files as
 /// a URI-to-bytes map).
 ///

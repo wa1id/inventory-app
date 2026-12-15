@@ -577,12 +577,12 @@ struct CaptureModelPermissionCopyTests {
         let harness = CaptureModelHarness(authorization: .notDetermined)
         let model = harness.model()
         #expect(model.permission.screen == .rationale)
-        let local = model.permissionCopy(isPaired: false)
+        let local = model.permissionCopy()
         #expect(local.body == "Photos of items stay in this app, not in your photo library.")
         #expect(local.alternatives == [.choosePhoto, .typeItem])
 
-        let request = harness.model(request: true).permissionCopy(isPaired: true)
-        #expect(request.body == "Photos of items are shared with your household, not saved to your photo library.")
+        let request = harness.model(request: true).permissionCopy()
+        #expect(request.body == local.body)
         #expect(request.alternatives == [.choosePhoto])
     }
 }

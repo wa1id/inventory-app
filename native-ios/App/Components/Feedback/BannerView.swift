@@ -18,7 +18,7 @@ struct BannerAction {
 /// and the message stays primary. A banner with a secondary action draws the primary bordered so
 /// the two are told apart; otherwise both are quiet. VoiceOver hears "<title>. <message>" when
 /// the banner appears and whenever its words change, unless `live` is off (copy that follows
-/// typing, the unpaired notice, the connection banner).
+/// typing, or a line that is already said elsewhere).
 struct BannerView: View {
     enum Tone: Sendable {
         case info, warning

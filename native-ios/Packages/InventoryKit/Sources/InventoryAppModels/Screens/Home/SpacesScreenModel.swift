@@ -17,34 +17,29 @@ public final class SpacesScreenModel {
         case loading
         /// The first read failed: never "no spaces yet" (RN issue #12).
         case failed(any Error)
-        /// There are none yet: "Start with a space", and "Join your household instead" for a
-        /// phone that has not joined (its household may already have spaces).
-        case start(offersJoin: Bool)
+        /// There are none yet: "Start with a space". (Build 18 also offered "Join your household
+        /// instead" to a phone that had not joined; pairing went with build 19.)
+        case start
     }
 
     public let query: InventoryQuery<[SpaceWithCounts]>
-    @ObservationIgnored private let isPaired: @MainActor () -> Bool
 
     /// - Parameters:
     ///   - revision: the global revision now.
-    ///   - read: `spaces.listWithCounts()`, local or household.
-    ///   - isPaired: whether this phone has joined a household (the session is set).
+    ///   - read: `spaces.listWithCounts()`.
     public init(
         revision: Int = 0,
-        read: @escaping @Sendable () async throws -> [SpaceWithCounts],
-        isPaired: @escaping @MainActor () -> Bool
+        read: @escaping @Sendable () async throws -> [SpaceWithCounts]
     ) {
         query = InventoryQuery(key: "spaces", revision: revision, read: read)
-        self.isPaired = isPaired
     }
 
     /// Reads through `repositories.spaces.listWithCounts()`.
     public convenience init<Repositories: InventoryRepositories>(
         repositories: Repositories,
-        revision: Int = 0,
-        isPaired: @escaping @MainActor () -> Bool
+        revision: Int = 0
     ) {
-        self.init(revision: revision, read: { try await repositories.spaces.listWithCounts() }, isPaired: isPaired)
+        self.init(revision: revision, read: { try await repositories.spaces.listWithCounts() })
     }
 
     // MARK: Outputs
@@ -75,7 +70,7 @@ public final class SpacesScreenModel {
             return .loading
         }
         guard data.isEmpty else { return nil }
-        return .start(offersJoin: !isPaired())
+        return .start
     }
 
     // MARK: Inputs

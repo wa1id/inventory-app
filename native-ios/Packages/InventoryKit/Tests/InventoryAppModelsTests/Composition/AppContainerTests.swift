@@ -1,6 +1,5 @@
 import Foundation
 import InventoryCore
-import InventoryNetwork
 import InventoryServices
 import InventoryStorage
 import InventoryTestSupport
@@ -68,33 +67,13 @@ private final class CompositionCounter: Sendable {
     func increment() { value.withLock { $0 += 1 } }
 }
 
-/// Sends household requests to a stub home server and sync requests to the fake Worker.
-private struct CompositionRoutingTransport: HTTPTransport {
-    let household: StubServer
-    let worker: SyncModelFakeWorker
-    let sends: CompositionCounter
-
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        sends.increment()
-        if request.url?.host == "sync.example" {
-            return try await SyncModelStubTransport(server: worker.server).send(request)
-        }
-        return try await HouseholdModelStubTransport(household).send(request)
-    }
-}
-
-/// A container over temporary directories, a stub home server and the fake Worker.
+/// A container over temporary directories, with its keychain, preferences and opens recorded.
 @MainActor
 private struct CompositionFixture {
-    nonisolated static let pairAnswer = #"{"deviceId":"dev-9","token":"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd","origin":"https://box.example/","householdName":"Home","contractVersion":1}"#
-
     let directory: TemporaryDirectory
     let keychain = CompositionRecordingKeychain()
     let preferences: CompositionRecordingPreferences
     let opens = CompositionCounter()
-    let sends = CompositionCounter()
-    let homeServer: StubServer
-    let worker = SyncModelFakeWorker()
     let telemetry = RecordingTelemetry()
     let container: AppContainer
 
@@ -102,17 +81,9 @@ private struct CompositionFixture {
         let directory = try TemporaryDirectory(prefix: "composition")
         self.directory = directory
         preferences = CompositionRecordingPreferences(onboardingCompleted ? [PreferenceKey.onboardingCompleted: "true"] : [:])
-        homeServer = StubServer { request in
-            switch request.path {
-            case "/v1/pair": .json(200, CompositionFixture.pairAnswer)
-            case "/v1/spaces": .json(200, #"{"spaces":[]}"#)
-            default: .json(200, "{}")
-            }
-        }
         let opens = opens
         container = AppContainer.test(
             resolver: PhotoPathResolver(documents: directory.documents, caches: directory.caches),
-            config: AppConfig(syncEndpoint: "https://sync.example"),
             keychain: keychain,
             preferences: preferences,
             openDatabase: {
@@ -121,7 +92,6 @@ private struct CompositionFixture {
                 try await store.migrate()
                 return store
             },
-            transport: CompositionRoutingTransport(household: homeServer, worker: worker, sends: sends),
             clock: clock,
             telemetry: TelemetryReporter(sink: telemetry)
         )
@@ -131,7 +101,7 @@ private struct CompositionFixture {
 @Suite("AppContainer")
 @MainActor
 struct CompositionAppContainerTests {
-    @Test("building the container does no disk, keychain, preference or network I/O")
+    @Test("building the container does no disk, keychain or preference I/O")
     func noIOBeforeBoot() async throws {
         let fixture = try CompositionFixture()
         let app = fixture.container
@@ -139,15 +109,11 @@ struct CompositionAppContainerTests {
         #expect(fixture.opens.count == 0)
         #expect(fixture.keychain.log.isEmpty)
         #expect(fixture.preferences.log.isEmpty)
-        #expect(fixture.sends.count == 0)
         #expect(fixture.directory.contents(of: "Documents").isEmpty)
         #expect(app.database.status == .loading)
         #expect(app.boot.phase == .booting)
         #expect(app.boot.progress == .notStarted)
         #expect(app.onboarding.status == .loading)
-        #expect(!app.household.ready)
-        #expect(app.connection.state == .local)
-        #expect(app.lifecycle.activity == .inactive)
 
         // The stable repositories exist from the start and say "not ready" until the database opens.
         await #expect(throws: CurrentRepositoriesNotReady.self) {
@@ -156,46 +122,35 @@ struct CompositionAppContainerTests {
         #expect(fixture.opens.count == 0)
 
         await app.boot.run()
-        await app.boot.syncAccountTask?.value
         #expect(fixture.opens.count == 1)
-        #expect(fixture.keychain.log.contains("get \(KeychainKey.householdSession)"))
-        #expect(fixture.keychain.log.contains("get \(KeychainKey.recoveryCode)"))
+        // Build 18 read the household session and the backup account here; nothing reads the
+        // keychain now.
+        #expect(fixture.keychain.log.isEmpty)
         #expect(fixture.preferences.log.contains("read \(PreferenceKey.onboardingCompleted)"))
     }
 
-    @Test("one boot reaches the onboarding gate, then the main shell, and the database observer reaches sync")
+    @Test("one boot reaches the onboarding gate, then the main shell, over the local repositories")
     func bootsToReady() async throws {
         let fixture = try CompositionFixture()
         let app = fixture.container
 
         await app.boot.run()
-        await app.boot.syncAccountTask?.value
         #expect(app.database.status == .ready)
-        #expect(app.household.ready)
         #expect(app.boot.phase == .onboarding)
-        #expect(app.sync.status == .off)
         #expect(app.repositoryProvider.repositories is LocalRepositories)
 
         app.onboarding.complete()
         #expect(app.boot.phase == .main)
         app.rootPhaseChanged(app.boot.phase)
         #expect(app.router.acceptsNavigation)
-
-        // Ready reached the sync model: Turn on backs the open database up at once.
-        let enabled = await app.sync.enable()
-        let account = try #require(enabled.account)
-        #expect(enabled == .enabled(account))
-        await app.sync.waitForBackgroundWork()
-        #expect(fixture.worker.state.backups.count == 1)
     }
 
-    @Test("a failed open and Try again reach the sync model through the state observer")
-    func retryReachesSync() async throws {
+    @Test("a failed open shows the failure gate, and Try again reaches the onboarding gate")
+    func retryReachesOnboarding() async throws {
         let directory = try TemporaryDirectory(prefix: "composition")
         let failures = CompositionCounter()
         let app = AppContainer.test(
             resolver: PhotoPathResolver(documents: directory.documents, caches: directory.caches),
-            config: AppConfig(syncEndpoint: "https://sync.example"),
             openDatabase: {
                 failures.increment()
                 if failures.count == 1 { throw ShellTestError("migrate") }
@@ -203,60 +158,17 @@ struct CompositionAppContainerTests {
             }
         )
         await app.boot.run()
-        await app.boot.syncAccountTask?.value
         #expect(app.boot.phase == .failed)
-        // No database for the backup: Turn on creates nothing.
-        #expect(await app.sync.enable() == .notStarted(.notConfigured))
+        #expect(app.repositoryProvider.repositories == nil)
 
         await app.database.retry()
         #expect(app.database.status == .ready)
         #expect(app.boot.phase == .onboarding)
-        // The reopened database reached the backup: Turn on creates the account (its first backup
-        // fails offline, which still reveals the code).
-        let enabled = await app.sync.enable()
-        #expect(enabled.account != nil)
-        #expect(enabled != .notStarted(.notConfigured))
-        await app.sync.waitForBackgroundWork()
+        #expect(app.repositoryProvider.repositories != nil)
     }
 
-    @Test("app activity reaches sync, then the connection, and the lifecycle remembers it")
-    func activityRouting() async throws {
-        let fixture = try CompositionFixture()
-        let app = fixture.container
-        #expect(app.activityStages == [.sync, .connection])
-
-        var seen: [AppActivity] = []
-        app.lifecycle.register(.other) { seen.append($0) }
-        app.activityChanged(.active)
-        app.activityChanged(.active)
-        app.activityChanged(.background)
-        #expect(seen == [.active, .background])
-        #expect(app.lifecycle.activity == .background)
-    }
-
-    @Test("the connection hears the app come back: a paired phone re-reads on a resume 5 s after the last")
-    func activityReachesTheConnection() async throws {
-        let clock = ManualClock()
-        let fixture = try CompositionFixture(onboardingCompleted: true, clock: clock)
-        let app = fixture.container
-        await app.boot.run()
-        try await app.household.pair(bootstrapSecret: "MMWKYM2H78ABCDEFGHJKMNPQRS", deviceName: "Anna’s iPhone")
-        #expect(app.connection.state == .online)
-
-        // The first activation only starts the resume clock (RN: the screens read anyway).
-        let armed = app.database.revision
-        app.activityChanged(.active)
-        #expect(app.database.revision == armed)
-        app.activityChanged(.background)
-        await clock.advance(by: .seconds(6))
-
-        // Back to the front more than 5 s later: one re-read, from the connection.
-        app.activityChanged(.active)
-        #expect(app.database.revision == armed + 1)
-    }
-
-    @Test("the stable repositories follow the session: local, the household while paired, local again")
-    func forwarderFollowsSession() async throws {
+    @Test("the stable repositories read and write the local database")
+    func forwarderReadsLocal() async throws {
         let fixture = try CompositionFixture(onboardingCompleted: true)
         let app = fixture.container
         await app.boot.run()
@@ -264,22 +176,10 @@ struct CompositionAppContainerTests {
         let repositories = app.repositories
         _ = try await repositories.spaces.create(CreateSpaceInput(name: "Garage", icon: "🧰", color: "#5B8DEF"))
         #expect(try await repositories.spaces.listWithCounts().map(\.space.name) == ["Garage"])
-        #expect(!fixture.homeServer.requests.contains { $0.path == "/v1/spaces" })
-
-        let before = app.database.revision
-        try await app.household.pair(bootstrapSecret: "MMWKYM2H78ABCDEFGHJKMNPQRS", deviceName: "Anna’s iPhone")
-        #expect(app.repositoryProvider.isPaired)
-        #expect(app.database.revision == before + 1)
-        #expect(try await repositories.spaces.listWithCounts().isEmpty)
-        #expect(fixture.homeServer.requests.contains { $0.line == "GET https://box.example/v1/spaces" })
-
-        app.household.disconnect(revokeDevice: false)
-        #expect(app.database.revision == before + 2)
-        #expect(try await repositories.spaces.listWithCounts().map(\.space.name) == ["Garage"])
     }
 
-    @Test("Home is made once over the stable repositories and follows a join without being rebuilt")
-    func homeFollowsSession() async throws {
+    @Test("Home is made once over the stable repositories")
+    func homeIsMadeOnce() async throws {
         let fixture = try CompositionFixture(onboardingCompleted: true)
         let app = fixture.container
         await app.boot.run()
@@ -292,14 +192,6 @@ struct CompositionAppContainerTests {
         await ShellWait.until("Home's first read") { home.spaces.data != nil && !app.dropZone.loading }
         #expect(home.spaces.data?.isEmpty == true)
         #expect(!home.paired)
-
-        try await app.household.pair(bootstrapSecret: "MMWKYM2H78ABCDEFGHJKMNPQRS", deviceName: "Anna’s iPhone")
-        home.revisionChanged(app.database.revision)
-        app.dropZone.revisionChanged(app.database.revision)
-        #expect(home.paired)
-        await ShellWait.until("Home re-read from the home server") {
-            fixture.homeServer.requests.contains { $0.line == "GET https://box.example/v1/spaces" }
-        }
     }
 
     @Test("the router waits for the main shell before opening a deep link")
@@ -316,17 +208,55 @@ struct CompositionAppContainerTests {
         #expect(app.router.path(.home).map(\.route) == [.label(token: "abc")])
     }
 
-    @Test("helpers for the screens: camera permission from the platform, the photo importer, recognition off without an endpoint")
+    @Test("helpers for the screens: camera permission from the platform, recognition off without the Thuis server")
     func helpers() async throws {
         let fixture = try CompositionFixture()
         let app = fixture.container
         let permission = app.makeCameraPermission(purpose: .scan)
         #expect(permission.authorization == .authorized)
-        let importer = app.makeHouseholdImporter(for: HouseholdSession(
-            origin: "https://box.example", token: "t", deviceId: "d", deviceName: "Phone", householdName: "Home"))
-        _ = importer
         let result = await app.recognize("file:///nowhere/a.webp", nil)
         #expect(result == .failed(.notConfigured))
+    }
+
+    @Test("recognition gets the stored photo in the current container, with the Add sheet's hint")
+    func recognizerResolvesStalePaths() async throws {
+        let directory = try TemporaryDirectory(prefix: "composition")
+        let resolver = PhotoPathResolver(documents: directory.documents, caches: directory.caches)
+        try FileManager.default.createDirectory(at: resolver.itemPhotosDirectory, withIntermediateDirectories: true)
+        let photo = resolver.itemPhotosDirectory.appending(path: "x.webp")
+        try Data("RIFF".utf8).write(to: photo)
+        let asked = Mutex<[String]>([])
+        let app = AppContainer(
+            dependencies: AppContainer.Dependencies(
+                keychain: InMemoryKeychain(),
+                preferences: InMemoryPreferences(),
+                openDatabase: AppContainer.inMemoryDatabase,
+                photoPathResolver: resolver,
+                bootSystem: .inert,
+                recognizer: { url, hint in
+                    asked.withLock { $0.append("\(url.lastPathComponent) \(hint ?? "-") \(url.standardizedFileURL == photo.standardizedFileURL)") }
+                    return .failed(.unrecognized)
+                }
+            ),
+            platform: .silent()
+        )
+        let stale = "file:///var/mobile/Containers/Data/Application/0000-OLD/Documents/item-photos/x.webp"
+        #expect(await app.recognize(stale, "Drill") == .failed(.unrecognized))
+        #expect(asked.withLock { $0 } == ["x.webp Drill true"])
+    }
+
+    @Test("a repository overlay stands in front of the local repositories once the database is open")
+    func repositoryOverlay() async throws {
+        let overlaid = CompositionCounter()
+        let app = AppContainer.preview(seed: false, repositoryOverlay: { local in
+            overlaid.increment()
+            return local
+        })
+        #expect(app.repositoryProvider.repositories == nil)
+        await app.boot.run()
+        let spaces = try await app.repositories.spaces.listWithCounts()
+        #expect(spaces.isEmpty)
+        #expect(overlaid.count >= 1)
     }
 
     @Test("the preview container boots seeded: spaces, containers with codes, items with photos and a drop-zone backlog")

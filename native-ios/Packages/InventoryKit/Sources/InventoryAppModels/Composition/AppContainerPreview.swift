@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import InventoryCore
-import InventoryNetwork
 import InventoryServices
 import InventoryStorage
 
@@ -17,14 +16,15 @@ extension AppContainer {
     /// - Parameters:
     ///   - seed: fill the database with sample spaces, containers, items and a drop-zone backlog.
     ///   - onboardingCompleted: start on the main shell instead of onboarding.
-    ///   - householdSession: start joined to this household (its requests go to `transport`).
-    ///   - transport: where HTTP goes; nowhere (offline) by default.
+    ///   - recognizer: photo suggestions answered in the app; nil leaves recognition not configured.
+    ///   - repositoryOverlay: what the screens use over the local repositories (reads that fail
+    ///     or never answer); nil uses them as they are.
     public static func preview(
         platform: AppPlatform = .silent(),
         seed: Bool = true,
         onboardingCompleted: Bool = true,
-        householdSession: HouseholdSession? = nil,
-        transport: any HTTPTransport = ShellOfflineTransport()
+        recognizer: Recognizer? = nil,
+        repositoryOverlay: RepositoryOverlay? = nil
     ) -> AppContainer {
         let root = URL.temporaryDirectory.appending(path: "inventory-preview-\(UUID().uuidString)", directoryHint: .isDirectory)
         let resolver = PhotoPathResolver(
@@ -32,12 +32,9 @@ extension AppContainer {
             caches: root.appending(path: "Library/Caches", directoryHint: .isDirectory)
         )
         let preferences = InMemoryPreferences(onboardingCompleted ? [PreferenceKey.onboardingCompleted: "true"] : [:])
-        let keychain = InMemoryKeychain()
-        if let householdSession { try? HouseholdSessionStore(keychain: keychain).save(householdSession) }
         return AppContainer(
             dependencies: Dependencies(
-                config: AppConfig(),
-                keychain: keychain,
+                keychain: InMemoryKeychain(),
                 preferences: preferences,
                 openDatabase: {
                     let store = try DatabaseStore.inMemory()
@@ -50,11 +47,10 @@ extension AppContainer {
                     }
                     return store
                 },
-                transport: transport,
-                networkTelemetry: NetworkTelemetry(event: { _, _ in }, error: { _, _ in }),
                 photoPathResolver: resolver,
-                protectedData: HouseholdModel.ProtectedDataGate(isAvailable: { true }, waitUntilAvailable: {}),
-                bootSystem: .inert
+                bootSystem: .inert,
+                recognizer: recognizer,
+                repositoryOverlay: repositoryOverlay
             ),
             platform: platform
         )
@@ -65,7 +61,7 @@ extension AppContainer {
 /// types (each with its short code, one with a QR label), items with and without photos, one
 /// with none left, and four items waiting in the drop zone. `docs/UI-KIT.md` lists every name.
 ///
-/// Through ``AppContainer/preview(platform:seed:onboardingCompleted:householdSession:transport:)``
+/// Through ``AppContainer/preview(platform:seed:onboardingCompleted:recognizer:repositoryOverlay:)``
 /// the short codes and the label are fixed (``shortCodes``, ``toolChestLabelToken``), so
 /// screenshots, demo routes and UI tests can name them; ids stay random.
 public enum AppContainerPreviewData {

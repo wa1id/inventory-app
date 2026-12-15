@@ -48,16 +48,6 @@ struct EntitiesDirtyGuardTests {
         #expect(guardModel.interactiveDismissDisabled)
     }
 
-    @Test("while the phone is removed it never asks")
-    func revoked() async {
-        let confirm = SharedSeamsConfirmScript()
-        let guardModel = DirtyGuard(confirm: confirm, dirty: true)
-        guardModel.revoked = true
-        #expect(!guardModel.guarded)
-        #expect(await guardModel.attemptClose())
-        #expect(confirm.asked.isEmpty)
-    }
-
     @Test("a form may ask its own question")
     func customTitle() async {
         let confirm = SharedSeamsConfirmScript(answers: [true])

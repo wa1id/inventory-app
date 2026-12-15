@@ -42,9 +42,8 @@ struct ComponentsRenderingTests {
             ("error", AnyView(ErrorStateView(cause: .gone, subject: .item, onRetry: {}))),
             ("buttons", AnyView(VStack { LoadingButton(label: "Save and add another", fullWidth: true, action: {}); LoadingButton(label: "Saving", isLoading: true, action: {}) })),
             ("status pill", AnyView(CameraTitlePill(text: "3 photos taken", systemImage: Glyph.layers.systemName))),
-            ("code input", AnyView(CodeInput(label: "Recovery code", value: .constant("MMWKYM2H78ABCDEFGHJKMNPQRS"), hint: "From the paper"))),
             ("text field", AnyView(LabeledTextField(label: "Tags", text: .constant("power tools"), error: "Too long", isOptional: true, counter: "12 of 26", chrome: .boxed))),
-            ("settings row", AnyView(SettingsRow(label: "Backup", value: "Needs attention", tone: .signal, glyph: .backup))),
+            ("fact row", AnyView(FactRow(label: "Category", text: "Tools"))),
             ("chips", AnyView(HStack { TagChip(label: "power tools"); TagChip(label: "Tools", isSelected: true) {} })),
             ("emoji picker", AnyView(EmojiPicker(label: "Icon", value: .constant("🛋"), color: "#5B8DEF"))),
             ("swatch picker", AnyView(SwatchPicker(label: "Colour", value: .constant("#123456")))),
@@ -221,11 +220,5 @@ struct ComponentsAccessibilityTests {
         let recent = rendered.element(label: L10n.Picker.recent)
         #expect(recent?.traits.contains(.header) == true, "\(rendered.dump)")
         #expect(rendered.elements.allSatisfy { $0.label != "Clock" }, "\(rendered.dump)")
-    }
-
-    @Test("a settings row speaks its value with its label")
-    func settingsRow() {
-        let rendered = ComponentsHost.render(SettingsRow(label: "Backup", value: "On", identifier: "settings-backup"))
-        #expect(rendered.element(identifier: "settings-backup")?.label == "Backup, On")
     }
 }

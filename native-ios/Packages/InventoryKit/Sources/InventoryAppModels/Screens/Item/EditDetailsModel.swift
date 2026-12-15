@@ -225,11 +225,6 @@ public final class EditDetailsModel {
         return await dirtyGuard.attemptClose()
     }
 
-    /// The removed-phone layer is up (nothing to keep editing, so closing is never asked about).
-    public func setRevoked(_ revoked: Bool) {
-        dirtyGuard.revoked = revoked
-    }
-
     /// Starts ``save()`` from the button.
     public func startSave() {
         saveTask = Task { await save() }

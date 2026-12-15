@@ -304,7 +304,7 @@ private struct GalleryBannersPage: View {
         GalleryAnchored {
             List {
                 Section {
-                    BannerView(tone: .info, title: "Saved on this phone only", message: "Join a household to share it.", primary: BannerAction(label: "Join") {}, secondary: BannerAction(label: "Not now") {}, live: .off)
+                    BannerView(tone: .info, title: "This phone has an older inventory", message: "Add it to Thuis so everyone can find it.", primary: BannerAction(label: "Add to Thuis") {}, secondary: BannerAction(label: "Not now") {}, live: .off)
                     BannerView(tone: .warning, title: "Not saved", message: "Check the connection and try again. What you typed is still here.", primary: BannerAction(label: "Try again", isLoading: true) {}, onDismiss: {})
                     BannerView(tone: .info, message: "Showing what was last read.", live: .off, chrome: .row)
                 } header: { galleryHeader("Banner") }.gallerySection("Banner")
@@ -389,8 +389,6 @@ private struct GalleryInputsPage: View {
     @State private var name = ""
     @State private var tags = "power tools"
     @State private var notes = "Bought in 2024.\nThe charger is in the kitchen drawer."
-    @State private var code = "MMWKYM2H78A"
-    @State private var expanded = true
 
     var body: some View {
         GalleryAnchored {
@@ -402,24 +400,8 @@ private struct GalleryInputsPage: View {
                     LabeledTextField(label: L10n.Forms.notesLabel, text: $notes, isMultiline: true)
                 } header: { galleryHeader("Text fields") }.gallerySection("Text fields")
                 Section {
-                    CodeInput(label: "Recovery code", value: $code, hint: "From the paper you kept")
-                } header: { galleryHeader("Code") }.gallerySection("Code")
-                .listRowBackground(Color.clear)
-                Section {
-                    NavigationLink { EmptyView() } label: {
-                        SettingsRow(label: "Household", value: "Joined as Walid's iPhone", glyph: .server)
-                    }
-                    NavigationLink { EmptyView() } label: {
-                        SettingsRow(label: "Backup", value: "Needs attention", tone: .signal, glyph: .backup)
-                    }
-                    SettingsRow(label: "Version", value: "0.2.0", glyph: .phone)
-                    DisclosureGroup(isExpanded: $expanded) {
-                        SettingsRow(label: "Schema", value: "v7")
-                    } label: {
-                        SettingsRow(label: "Technical details", glyph: .settings)
-                    }
                     FactRow(label: L10n.Forms.categoryLabel, text: "Tools")
-                } header: { galleryHeader("Settings") }.gallerySection("Settings")
+                } header: { galleryHeader("Facts") }.gallerySection("Facts")
             }
         }
     }
