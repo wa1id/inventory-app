@@ -21,6 +21,14 @@ struct AuditException {
         var elementType: XCUIElement.ElementType?
         /// The element's frame starts at least this far down the window, in points.
         var minY: CGFloat?
+        /// The element's frame ends below this line, in points down the window: it runs on into
+        /// whatever starts there. The line is measured on the running app (where the soft scroll
+        /// edge effect over the bottom chrome starts), not a fixed distance from the bottom.
+        var endsBelow: CGFloat?
+        /// The element's frame lies inside this rectangle, in window points (to within a point
+        /// for rounding): text drawn inside one control, such as a bar item, whose frame is
+        /// measured on the running app.
+        var within: CGRect?
         /// The audit attached the issue to no element at all.
         var withoutElement = false
     }
@@ -45,7 +53,8 @@ struct AuditException {
         self.match = match
     }
 
-    /// Whether this exception lets `issue` through.
+    /// Whether this exception lets `issue` through. On the main actor, as the element it reads.
+    @MainActor
     func covers(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         guard type == issue.auditType else { return false }
         if let description = match.description, !issue.compactDescription.hasPrefix(description) { return false }
@@ -60,6 +69,12 @@ struct AuditException {
         if let elementType = match.elementType, issue.element?.elementType != elementType { return false }
         if let minY = match.minY {
             guard let frame = issue.element?.frame, frame.minY >= minY else { return false }
+        }
+        if let line = match.endsBelow {
+            guard let frame = issue.element?.frame, frame.maxY > line else { return false }
+        }
+        if let rect = match.within {
+            guard let frame = issue.element?.frame, rect.insetBy(dx: -1, dy: -1).contains(frame) else { return false }
         }
         return element == nil || element == identifier || element == label
     }

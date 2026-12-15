@@ -48,6 +48,7 @@ final class ScreensAuditUITests: XCTestCase {
         _ arguments: [String],
         ready: String,
         settle: TimeInterval = 1,
+        bottomBar: String? = nil,
         except exceptions: [AuditException] = [],
         largest largestExceptions: [AuditException] = []
     ) throws {
@@ -64,7 +65,8 @@ final class ScreensAuditUITests: XCTestCase {
             Thread.sleep(forTimeInterval: settle)
             attach(label)
             let all = AuditException.componentsDefaults(in: app) + Self.everywhere + exceptions
-                + (size == .largest ? largestExceptions : []) + behindKeyboard()
+                + (size == .largest ? largestExceptions : []) + behindKeyboard() + shellBarText()
+                + underBottomChrome(bottomBar: bottomBar)
             let others: XCUIAccessibilityAuditType = [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .textClipped, .trait]
             try retryingSlowAudit { try app.auditScreen(label, types: others, except: all, reportOnly: Self.survey) }
             if size == .standard {
@@ -91,6 +93,77 @@ final class ScreensAuditUITests: XCTestCase {
                 The system keyboard's own unlabelled cells (its suggestion bar), not the app's.
                 """),
         ]
+    }
+
+    /// The words inside the Thuis toolbar's items on a tab root, each held to its item's frame on
+    /// this launch. The toolbar draws an item's label itself and hands the audit that label's
+    /// text without the item's identifier (so `everywhere`'s space-switcher and account-button
+    /// exceptions never meet it), and without the label's `.accessibilityHidden` (the switcher's
+    /// hidden chevron is listed too).
+    private func shellBarText() -> [AuditException] {
+        let items: [(identifier: String, text: String, reason: String)] = [
+            ("space-switcher", "My spaces", """
+                The space switcher's title (the demo starts on My spaces), inside its navigation \
+                bar item: the bar caps its items and the switcher shows the Large Content Viewer, \
+                as every system bar item does.
+                """),
+            ("account-button", "SP", """
+                The demo person's initials, which the account button draws and hides from \
+                VoiceOver (the button is read as "Account, Sam Peeters"); the toolbar still hands \
+                them to the audit, with the whole item's frame. In the bar they stop at 1.6 times \
+                their size (on the iPhone SE they keep their size, which the audit calls \
+                unsupported), with the Large Content Viewer naming the person at accessibility \
+                sizes.
+                """),
+        ]
+        return items.compactMap { item in
+            let control = app.navigationBars.descendants(matching: .any).matching(identifier: item.identifier).firstMatch
+            guard control.exists else { return nil }
+            return AuditException(.dynamicType, Match(
+                description: "Dynamic Type font sizes are", element: item.text, elementType: .staticText, within: control.frame
+            ), because: item.reason)
+        }
+    }
+
+    /// How far above the bottom chrome iOS 26's soft scroll edge effect starts to fade what scrolls
+    /// under it: in the audit's screenshots of both iPhones the page and the cells begin to change
+    /// colour 30–40 pt above the top of the Inventory tab's sections.
+    private static let bottomEdgeEffectReach: CGFloat = 40
+
+    /// Text the first screen leaves inside the soft scroll edge effect over the bottom chrome,
+    /// measured on this launch (`bottomChromeTop(bottomBar:)`).
+    private func underBottomChrome(bottomBar: String?) -> [AuditException] {
+        guard let top = bottomChromeTop(bottomBar: bottomBar) else { return [] }
+        return [
+            AuditException(.contrast, Match(description: "Contrast failed", elementType: .staticText, endsBelow: top - Self.bottomEdgeEffectReach), because: """
+                Text that on the first screen runs on into iOS 26's soft scroll edge effect over \
+                the bottom chrome (a bottom bar, the Thuis shell's Inventory sections in the tab \
+                bar's accessory, the tab bar), where the audit measures it faded or against the \
+                glass. The accessory raises that chrome above the shared exception's fixed bottom \
+                band, so a row can start above the band and still end in the fade: the item's \
+                Replace photo and the QR label's problems header (default size) pass the audit \
+                once scrolled up to where nothing fades them, at 16:1 and 5.8:1 in the \
+                screenshots; the last rows of the first screen at AX5 and on the iPhone SE show \
+                the same fade.
+                """),
+        ]
+    }
+
+    /// Where the bottom chrome starts on this launch: the highest top of the state's bottom bar
+    /// (12 pt of BottomBar's padding above its button `bottomBar`, for a screen whose bar sits over
+    /// the tab bar), the Inventory tab's sections (the tab bar's accessory, whose first section is
+    /// `tab-home`) and the tab bar; nil when none of them sits in the lower half of the window (an
+    /// iPad's tab bar is at the top).
+    private func bottomChromeTop(bottomBar: String?) -> CGFloat? {
+        let half = AuditException.componentsWindowHeight(app) / 2
+        var tops = [app.buttons["tab-home"].firstMatch, app.tabBars.firstMatch]
+            .filter { $0.exists }
+            .map { $0.frame.minY }
+        if let bottomBar {
+            let button = app.buttons[bottomBar].firstMatch
+            if button.exists { tops.append(button.frame.minY - 12) }
+        }
+        return tops.filter { $0 > half }.min()
     }
 
     /// XCTest gives up on an audit that takes too long ("Audit failed to complete in time", code
@@ -311,7 +384,7 @@ final class ScreensAuditUITests: XCTestCase {
     // MARK: - Places
 
     func testSpace() throws {
-        try audit("space", ["-demoTab", "spaces", "-demoRoute", "space:Garage"], ready: "containers-create", except: Self.headCap(["3 containers and 4 items"]) + [
+        try audit("space", ["-demoTab", "spaces", "-demoRoute", "space:Garage"], ready: "containers-create", bottomBar: "containers-create", except: Self.headCap(["3 containers and 4 items"]) + [
             AuditException(.contrast, Match(description: "Contrast failed", element: "3 containers and 4 items"), because: """
                 The counts are reported with their whole row's frame (x 16, 370 × 88 pt: the \
                 space tile included), so the audit sometimes samples the tile's tint; the words \
@@ -322,7 +395,7 @@ final class ScreensAuditUITests: XCTestCase {
     }
 
     func testContainer() throws {
-        try audit("container", ["-demoRoute", "container:Tool_chest"], ready: "items-add", except: Self.headCap(["Garage", "Cabinet · 2 items", "QR label"]))
+        try audit("container", ["-demoRoute", "container:Tool_chest"], ready: "items-add", bottomBar: "items-add", except: Self.headCap(["Garage", "Cabinet · 2 items", "QR label"]))
     }
 
     func testSpaceNew() throws {
