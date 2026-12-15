@@ -331,8 +331,8 @@ private struct GalleryButtonsPage: View {
         GalleryAnchored {
             List {
                 Section {
-                    SkeletonView(variant: .rows, rows: 2)
-                    SkeletonView(variant: .options, rows: 3)
+                    GalleryHoldsRoom { SkeletonView(variant: .rows, rows: 2) }
+                    GalleryHoldsRoom { SkeletonView(variant: .options, rows: 3) }
                 } header: { galleryHeader("Skeleton") }.gallerySection("Skeleton")
                 .listRowBackground(Color.clear)
                 Section {
@@ -357,6 +357,25 @@ private struct GalleryButtonsPage: View {
                 } header: { galleryHeader("Status pill") }.gallerySection("Status pill")
             }
         }
+    }
+}
+
+/// Keeps a skeleton's room while it waits again, so the sections under it hold still. A skeleton
+/// shows only once its wait is over (180 ms) and starts the wait again whenever its row reappears,
+/// as the list's rows do at every text-size change, taking no room meanwhile. The accessibility
+/// audit takes the text size down and back up while it runs, and on its own the skeleton let
+/// Buttons rise into the first screen and drop out of it again under the audit at AX5. The
+/// skeleton's height is fixed geometry, so the room it took last is the room it takes.
+private struct GalleryHoldsRoom<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var room: CGFloat = 0
+
+    var body: some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                if height > room { room = height }
+            }
+            .frame(minHeight: room, alignment: .top)
     }
 }
 
