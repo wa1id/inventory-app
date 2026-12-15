@@ -196,6 +196,9 @@ struct InventoryHomeCard: View {
             .accessibilityIdentifier("inventory-home-card-open")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Its whole height in Home's list row, whatever arrives later: at the accessibility
+        // sizes the row otherwise cut the words to one line under an empty band.
+        .fixedSize(horizontal: false, vertical: true)
         .environment(\.inventoryPhotoSource, InventoryPhotoSource(files: host.feature.photoFiles))
         .task(id: host.app.database.revision) {
             recent = (try? await host.feature.repositories.items.listRecent(limit: 3)) ?? []
