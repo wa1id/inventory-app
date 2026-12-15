@@ -1356,7 +1356,7 @@ export const strings = {
       labels: 'Print een label voor een doos. Scan het om te zien wat erin zit.',
     },
     homeCard: {
-      title: 'Net toegevoegd',
+      title: 'Onlangs toegevoegd',
       empty: 'Nog niets toegevoegd',
       showAll: 'Naar de voorraad',
     },
