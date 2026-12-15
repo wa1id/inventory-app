@@ -12,10 +12,10 @@ writing. When they change, update this file in the same commit.
 |---|---|
 | `Packages/InventoryKit/Sources/InventoryAppModels/Composition/` | `AppContainer` (the composition root), `AppPlatform`, `CurrentRepositories`, the preview container and its sample data. |
 | `…/InventoryAppModels/Navigation/` | `Router`, `RouterState`, the route enums, `DeepLink`. |
-| `…/InventoryAppModels/{Home,Entities,Capture,Scan,Household,Sync,Shell,Query}/` | The wave-3 models (flows, stores, queries). They are UI-free and tested with `mac.sh test`. |
-| `…/InventoryAppModels/Screens/<Area>/` | The screens' own models and wiring (wave 5): `SpacesScreenModel`, `BackupScreenModel`, `QrLabelModel`, `ContainerDetailModel`, `ItemDetailModel`, … (§6). |
+| `…/InventoryAppModels/{Home,Entities,Capture,Scan,Shell,Query}/` | The wave-3 models (flows, stores, queries). They are UI-free and tested with `mac.sh test`. |
+| `…/InventoryAppModels/Screens/<Area>/` | The screens' own models and wiring (wave 5): `SpacesScreenModel`, `QrLabelModel`, `ContainerDetailModel`, `ItemDetailModel`, … (§6). |
 | `…/InventoryAppModels/Components/`, `…/Media/` | The pure logic behind the components and media views (copy, layout rules, the thumbnail loader). |
-| `App/Shell/` | The root view, tabs and the tab bar bridge, overlay window (toasts, removed-phone layer), `ScreenFrame`, `BottomBar`, focus modifiers, dialogs, haptics, the DEBUG demo (§7). |
+| `App/Shell/` | The root view, tabs and the tab bar bridge, overlay window (toasts), `ScreenFrame`, `BottomBar`, focus modifiers, dialogs, haptics, the DEBUG demo (§7). |
 | `App/Navigation/` | The tab stacks, the modal presentation, the iPad's readable column and the route → screen switch (§7, §8). |
 | `App/Screens/<Area>/` | The screens (§6) and each area's DEBUG demo hooks (`<Area>Demo.swift`). |
 | `App/Screens/Shared/` | Screen-level views several areas embed: `PlacePickerHost`; the foundation gallery. |
@@ -36,7 +36,6 @@ router calls it makes.
 |---|---|---|
 | Root while onboarding is pending | `Account/OnboardingScreen.swift` | `OnboardingScreen()`: completing calls `app.onboarding.complete()`, the gate flips by itself |
 | Tab root Home · Spaces · Scan · Drop zone | `Home/HomeScreen.swift`, `Home/SpacesScreen.swift`, `Labels/ScanScreen.swift`, `Home/DropZoneScreen.swift` | `HomeScreen()`, `SpacesScreen()`, `ScanScreen()`, `DropZoneScreen()` |
-| `PushRoute.settings` / `.privacy` / `.household` / `.backup` | `Account/…Screen.swift` | `SettingsScreen()`, `PrivacyScreen()`, `HouseholdScreen()`, `BackupScreen()` |
 | `.label(token:)` | `Labels/LabelLinkScreen.swift` | `LabelLinkScreen(token:)` |
 | `.space(id:)` | `Places/SpaceDetailScreen.swift` | `SpaceDetailScreen(id:)` |
 | `.container(id:)` (never the drop zone) | `Places/ContainerDetailScreen.swift` | `ContainerDetailScreen(id:)` |
@@ -141,8 +140,8 @@ ScreenFrame(_ kind: Kind, banner: Bool? = nil, background: Background = .grouped
 - `Kind`: `.tabRoot`, `.detail`, `.modal` (all in a navigation stack, which owns the title) and
   `.camera`. `.camera` is full bleed on black in a dark scheme with a white tint, and has no
   banner, but keeps the bottom bar.
-- The frame draws the connection banner in a top inset, outside any scroll view, so it never
-  scrolls away (`banner: false` turns it off), and puts `systemGroupedBackground` (`.grouped`)
+- The frame draws the offline line (`OfflineLine`) in a top inset while Thuis cannot be
+  reached, outside any scroll view, so it never scrolls away (`banner: false` turns it off), and puts `systemGroupedBackground` (`.grouped`)
   or `systemBackground` (`.plain`) behind the content. On an iPad the content keeps to a 640 pt
   centred column: in the shell's stacks the stack pads the safe area (the list still spans the
   window and scrolls from anywhere, §8.2); outside them (galleries, previews) the frame caps the
@@ -171,8 +170,8 @@ BottomBar { primary }
 - Put `LoadingButton(…, fullWidth: true)` in both slots: the bar sets
   `.buttonSizing(.flexible)` and `.controlSize(.large)`.
 - With the keyboard up the bar rises above it and the focused field scrolls clear of the bar
-  (`UITests/ComponentsBottomBarUITests` checks Household's join form at the default size and
-  AX5).
+  (`UITests/ComponentsBottomBarUITests` checks the item's Edit details form at the default
+  size and AX5).
 
 Forms in sheets: use `ScreenFrame(.modal) { FormLayout { notice } content: { … } } bottomBar:
 { BottomBar { … } }`. The two-closure `FormLayout(notice:content:)` has no bar of its own. The
@@ -191,7 +190,9 @@ app it would skip the toast and stacking behaviour.
   settles. `cause` is set only once a read has failed, and `refreshFailed` means data is still
   on screen. A read that answered nil is data ("gone"), not a cause.
 - **Repositories.** Always go through `app.repositories` (`CurrentRepositories`). It forwards
-  each call to whatever is in use now: this phone's SQLite, or the household's after a join.
+  each call to whatever is in use now: in Thuis the server's cache (`ServerInventoryRepositories`),
+  in the DEBUG demo and the previews this phone's in-memory SQLite (behind the demo's
+  `RepositoryOverlay` when a demo state makes the reads fail or hang).
   Models created once can keep it. Before the database is ready a call throws
   `CurrentRepositoriesNotReady`, which `describeError` reads as a local failure.
 - **Writes.** Models take `invalidator: app.database`. Invalidating bumps `revision`, and every
@@ -256,13 +257,13 @@ stores and seams: `toasts: app.toasts`, `confirm: app.platform.confirm`,
 | QR label | `QrLabelModel(containerId:reads:qr:revision:invalidator:toasts:confirm:haptics:telemetry:)` (`QrLabelScreen.makeModel(app:containerId:)`): `focusChanged(_:revision:)`, `revisionChanged(_:)`, `make()`/`replace()`/`remove()`. It re-reads the label right after each write, so a read already running cannot bring back a retired sticker. |
 | Sticker link cover | `LinkStickerModel` (`LinkStickerScreen.makeModel(app:containerId:address:)`) owns its own `QrScannerModel` (`scanner`) with the default `managesFocus: true`. Pass the changing title through `QrScannerView(title:)`, because `QrScannerModel.title` is a `let`. Overlay its own `CameraPanel` (`model.panel`), also over the permission screen. `ScanScreen` and `LinkStickerScreen` take an optional `makeFeed:` for tests. |
 | Capture | `CaptureModel(route:deliverPhoto:permission:photos:fastCapture:items:invalidator:toasts:haptics:…, navigate:)` with `deliverPhoto: { app.router.results.deliver(request, $0) }` when there is a request, `photos: app.imageStore` and `fastCapture: app.fastCapture`. `CaptureNavigator(router:address:).navigate(_:)` maps `CaptureNavigation` to the router (back closes the cover, the Add sheet replaces it, the review is pushed inside it, and popping the review closes the camera under it). Wire `camera.reportEvents(to: model)` and register `disappeared()` with `onRemoval`. Attach `.captureLibraryPicker` once at the root, and pass `CameraPermissionView(isProcessing: model.processing)`. Stop the session when the screen loses focus, since the review is pushed over the live camera: `CameraPreview(camera:runs: isScreenFocused && …)`. Built in `App/Screens/Capture` (the camera seam is `CaptureCameraFeed`; DEBUG builds stand in for the simulator's missing camera, see `CaptureDemo`). |
-| Quick Snap review | `QuickSnapReviewModel(route:items:photos:isPaired:invalidator:toasts:confirm:haptics:…, navigate:)`, driven like a query: `.inventoryQuery(model)` (focus and revision), `.refreshable { await model.refresh() }`, `reload()` for Try again. `QuickSnapReviewNavigator(router:address:)` maps `QuickSnapReviewNavigation` to the router. |
+| Quick Snap review | `QuickSnapReviewModel(route:items:photos:invalidator:toasts:confirm:haptics:…, navigate:)`, driven like a query: `.inventoryQuery(model)` (focus and revision), `.refreshable { await model.refresh() }`, `reload()` for Try again. `QuickSnapReviewNavigator(router:address:)` maps `QuickSnapReviewNavigation` to the router. |
 | Add sheet | `AddSheet(params:)` makes `app.makeAddSheetModel(params:address:)` (every store wired, routing `AddSheetModel.Routing.router(_:address:)`: the camera for a result, Snap several and "Save and add another" with a photo replacing the sheet, `AddSheetRoutes`). Its own Cancel (`add-cancel`) calls `router.requestClose`, guarded by `.sheetCloseGuard { await model.confirmCancel() }`; the thumbnail shows `model.photoOptionsSheet()` with `app.platform.actionSheets`. `.interactiveDismissDisabled(model.interactiveDismissDisabled \|\| model.isPickingPlace)`. The place step swaps in `PlacePickerHost(mode: .choose, selectedContainerId:, showsDropZone: true) { model.pickPlace($0) }` (§5.1) with Back (`add-back`, `model.closePlaceStep()`). Demo states: `AddDemo` (`-demoArea add -demoState …`). |
 | Move / file | `MoveModel(items:filing:request:routeResults: app.router.results, recentPlaces: app.recentPlaces, …, isFocused: { router.isFocused(address) }, close: { router.close(address) })`. Keep `loaded` current with `move.follow(query)` (the sheet's `item:<id>` read) before the picker is first built. Embed `PlacePickerHost(mode: move.pickerMode, currentContainerId:busyId: move.busyId) { place in Task { await move.pick(place) } }` (§5.1), which reads the lists and runs the inline create itself, with the notice in `.pinnedNotice { … }` above it, or passed as the host's `notice:`, which pins it the same way (a list row scrolled away is neither seen nor announced). |
-| Edit forms | `DirtyGuard(confirm:title:dirty:saving:revoked:)`, plus `.sheetCloseGuard { await guard.attemptClose() }` and `.interactiveDismissDisabled(guard.interactiveDismissDisabled)`. |
+| Edit forms | `DirtyGuard(confirm:title:dirty:saving:)`, plus `.sheetCloseGuard { await guard.attemptClose() }` and `.interactiveDismissDisabled(guard.interactiveDismissDisabled)`. |
 | Item screen naming | `NameItModel(itemId:updatedAt:incomingName:items:invalidator:haptics:announce:onNamed:)`. `WhereCard(actionFocus:)` moves VoiceOver to "File it…". |
 | Camera permission anywhere | `app.makeCameraPermission(purpose:)` (container telemetry, a fake platform in previews and tests). `CameraPermissionModel.device(purpose:)` is for galleries and tests. |
-| Household, backup, onboarding | `app.household`, `app.connection`, `app.sync`, `app.onboarding`, `app.joinPreferences`, `app.unpairedNotice`, `app.makeHouseholdImporter(for:)`. |
+| Onboarding | `app.onboarding` (`OnboardingModel`); `app.makeOnboardingFlow()` for the screen. Build 18's household, connection, backup, join and unpaired-notice models went with build 19 (docs/thuis/inventory.md, "Retired"). |
 
 ### 1.8 Feedback
 
@@ -297,13 +298,11 @@ stores and seams: `toasts: app.toasts`, `confirm: app.platform.confirm`,
   - `-demo YES` runs the sample inventory in memory; add `-demoOnboarding YES` to start on
     onboarding, `-demoSeed empty` to start with no inventory, or `-demoSeed large` for the
     10 000-item one (§5.3).
-  - `-demoHousehold offline|revoked` shows the connection banner after 2.5 s, or the
-    removed-phone layer.
   - `-demoArea <area> -demoState <state>`: your area's own hook (`<Area>Demo`).
   - `-demoTab spaces|scan|dropZone`.
   - `-demoRoute <spec>[><spec>…]` opens any route by the names in the inventory, e.g.
     `'container:Tool_chest>containerEdit:Tool_chest'` (quote a chain: `>` is a shell redirect).
-    `-demoOpen settings|label|add|addOverSheet|capture|review|move` still works (mapped onto
+    `-demoOpen label|add|addOverSheet|capture|review|move` still works (mapped onto
     routes).
   - `-demoToast info|error|action`.
 - **Galleries** (`App/Shared/DebugGallery.swift`): `-gallery components -galleryPage N` (0–17:
@@ -388,7 +387,7 @@ All are in the app target (module `Inventory`). Logic and copy behind them live 
 | Init | Purpose |
 |---|---|
 | `Tape(code:size: = .small, spoken: = false)`; sizes `.small/.medium/.large/.badge` | Yellow label tape with the code as stored, never truncated. `spoken` reads it letter by letter. |
-| `BrandMark(size: = .regular)`; `.regular` 52×46, `.large` 72×64 | The household mark (boot, the removed-phone layer). Decorative. |
+| `BrandMark(size: = .regular)`; `.regular` 52×46, `.large` 72×64 | The household mark (boot). Decorative. |
 | `SpacePip(color:size: = 12)` | The colour dot before a space name. |
 | `SpaceTile(icon:color:size: = 56, surface: = .cell)` | A space's emoji on a 24 % tint. Sizes 32/48/56/64. |
 | `TypeTile(type:size: = 48, glyph: = nil)` | A container type's symbol. Sizes 40/48/72. |
@@ -409,7 +408,7 @@ All are in the app target (module `Inventory`). Logic and copy behind them live 
 | `SkeletonView(variant: = .rows, rows: = 6, thumb: = 56, label: = "Loading…")`; variants `.rows/.list/.options/.detail/.grid` | The shape of what loads, after 180 ms. Static, one VoiceOver element. |
 | `CenteredStateScroll { state }` | A state view that fills the screen (error, gone, locked): centred while it fits, scrolling once it does not, so its heading and buttons stay reachable at AX5. |
 | `DropZoneLocked(onGoToDropZone:)` | The answer to a stale link to the drop zone's forms. |
-| `ConnectionBanner(state:retry:)` (`App/Shell`) | "Reconnecting…" while `offline`: a warning `BannerView`, never announced, its text capped at AX1 because it is pinned. `ScreenFrame` draws it, so screens do not. |
+| `OfflineLine()` (`App/Shell`) | "You're offline. Showing what's on this phone." while Thuis cannot be reached: one quiet line on the bar material, announced once, its text capped at AX1 because it is pinned. `ScreenFrame` draws it, so screens do not. |
 | `SearchButton(identifier: = "search-button")` (`App/Shell`) | The toolbar search button: Home with the keyboard up. |
 
 ### Rows
@@ -425,7 +424,6 @@ All are in the app target (module `Inventory`). Logic and copy behind them live 
 | `PlaceRow(hit:spaces:containers:terms:onPress:)` | A search hit drawn as a space or container row, inside RN's wrapper `place-row-<hit id>` (a container element, so the row keeps `space-row-<id>` / `container-row-<id>`); a hit the lists do not know yet is a row with `place-row-<hit id>` itself. |
 | `LocationLine(place: some PlaceLike, size: = .row, showsContainer: = true, onCamera: = false, links: = nil)`; sizes `.row/.card/.inline`; `LocationLine.Links(openSpace:openContainer:)` | "Space › Container" with its tape. The only way a location is drawn. It flows in a `WrappingHStack`, which now draws what it measured, also over the camera. |
 | `WhereCard(place:name:links: = nil, actionFocus: AccessibilityFocusState<Bool>.Binding? = nil, onMove:)` | The item screen's "Kept in" card with Move or "File it…". The footer (tape or note, then the action) is a `ComponentFitOrStack`. |
-| `SettingsRow(label:value:tone: = .normal, glyph:identifier:)` | A settings line: the icon in its own column (growing to 1.6×, then capped), then a stock `LabeledContent`. Not a `Label`, whose narrow title column at AX5 broke "Household" inside the word: the words take the rest of the row and wrap between words, and at the accessibility sizes the icon goes above them so they get the whole width (an `AnyLayout` swap). Put it in a `NavigationLink` or a `DisclosureGroup` label. |
 | `FactRow(label:) { content }`, `FactRow(label:text:)`, `FactRow(label:selectableText:)` | A labelled fact on the item screen. |
 
 ### Quantity
@@ -443,7 +441,6 @@ All are in the app target (module `Inventory`). Logic and copy behind them live 
 | `LabeledTextField(label:text:placeholder:error:hint:isRequired:isOptional:isMultiline:grows:counter:accessibilityLabel:input:chrome: = .formRow, identifier:focus:field:)` (without `focus:field:` outside a focus chain; the full memberwise init adds `trailing:`) | A labelled field. The error replaces the hint and is announced (queued). `chrome` is `.formRow` or `.boxed`. |
 | `LabeledFieldInput(maxLength:submitLabel:onSubmit:capitalization:disablesAutocorrection:keyboard:)` | Keyboard behaviour for a field. |
 | `FieldMessage(text:)` | The red warning line under a field. |
-| `CodeInput(label:value:length:hint:error:identifier:onSubmit:)` | A household or recovery code: grouped, normalised, and Return submits. |
 | `ItemDetailsFields(values: Binding<ItemFormValues>, suggestions:focus: FocusState<ItemDetailsField?>.Binding)` | Category (with recent-category chips), Tags and Notes. |
 | `SpaceFields(values:nameError:onSubmit:previewMeta:previewFallbackName:focus:heading:)` | Space name, icon and colour, with a live row preview. `heading` (default none) is a prominent header over the fields ("Your own" on New space). |
 | `FormLayout(contentIdentifier: = nil) { notice } content: { }` and `FormLayout { notice } content: { } bottomBar: { }` | A form with a notice pinned above it (see 1.4 for the bar). `contentIdentifier` puts the screen's `screen-*` identifier on the form alone (§4). |
@@ -539,10 +536,10 @@ again (and lose the `ViewThatFits` swap, §4).
   unsupported" (a lab page proved it: the same text passes under `AnyLayout` and fails under
   `if/else`).
 - Size caps: only fixed-geometry text (tapes, badges, stepper digits; `TextRole.maximumSize`),
-  pinned chrome at RN's caps (the connection banner and camera pills at AX1, the bottom bar's and
+  pinned chrome at RN's caps (the offline line and camera pills at AX1, the bottom bar's and
   camera notices' buttons at `.xxxLarge`) and the type grid's names under their 72 pt tiles. Each
   cap shows in the audit as "partially unsupported"; except it with its 08 §6 reason. Icons beside
-  text scale with it (only the banner's leading icon and the settings icon stop at 1.6×, RN
+  text scale with it (only the banner's leading icon stops at 1.6×, RN
   `inlineIconSize`, and a row's chevron, which would take the words' room).
 - Accessibility audits: `app.auditScreen(_:types:except:)` (`UITests/Support/AccessibilityAudit.swift`).
   An `AuditException` can be narrowed with `AuditException(type, Match(…), because:)`: by the
@@ -668,13 +665,11 @@ space, so a spec needs no quotes for its spaces; a quoted argument may hold real
 a chain** for `mac.sh` (`-demoRoute 'item:Cordless_drill>itemEdit:Cordless_drill'`): unquoted,
 the shell takes `>` as a redirect and the app gets only the first spec. A spec naming nothing
 known is logged (category `demo`) and skipped; the rest still open. Only a spec that names
-something reads the inventory first (through the household when joined); `add`, `settings` and
-the like open at once. A chain takes a few seconds after launch: give screenshots
+something reads the inventory first; `add`, `spaceNew` and the like open at once. A chain takes a few seconds after launch: give screenshots
 `RUN_SETTLE_SECONDS=8`.
 
 | Spec | Opens |
 |---|---|
-| `settings`, `privacy`, `household`, `backup` | that screen, pushed on the selected tab |
 | `label[:<token>]` | the label screen; no token: the unbound one below |
 | `space:<name>`, `container:<name or code>`, `qrLabel:<container>` | pushed (`container:Drop_zone` goes to its tab) |
 | `item:<name>`, `itemFiling:<name>` | the item screen (filing: as opened from the drop zone) |
@@ -688,12 +683,15 @@ the like open at once. A chain takes a few seconds after launch: give screenshot
 `item:` with no argument (also `move:`, `photo:`, …) names the unnamed Quick Snap shot.
 Examples: `'container:Tool_chest>containerEdit:Tool_chest'`, `'add>containerNew:Garage'`,
 `'item:Cordless_drill>itemEdit:Cordless_drill'`, `container:CAB-J92R` (by code), `review`. `-demoOpen` maps onto specs:
-`settings`, `label`, `add`, `addOverSheet` = `add>containerNew:Garage`, `capture` = `quickSnap`,
+`label`, `add`, `addOverSheet` = `add>containerNew:Garage`, `capture` = `quickSnap`,
 `review`, `move` = `file:HDMI_cable`.
 
 **`-demoSeed empty`** starts with no inventory (onboarding done). `-demoOnboarding YES` starts
-on onboarding; `-demoHousehold offline|revoked` joins a household that is unreachable or
-answers 401.
+on onboarding. (Build 18's `-demoHousehold offline|revoked` went with the household; a demo
+state that needs the server to fail or hang wraps the local repositories in a
+`DemoRepositories` gate instead, `App/Screens/Shared/DemoRepositories.swift`, through
+`AppContainer.preview(repositoryOverlay:)`, and one that needs a recognition answer passes
+`AppContainer.preview(recognizer:)`.)
 
 **`-demoSeed large`** starts with 10 000 items for performance work (`ShellDemoLargeSeed` in
 `ShellDemo.swift`, rows from `PerfInventorySeed` in `InventoryStorage/Seeding/`;
@@ -708,11 +706,11 @@ newest), so `container:Tool_chest`, `item:Cordless_drill`, `move:Cordless_drill`
 `container:Parts_bin` work; `item:` specs see the 100 newest items only.
 
 **`-demoArea <area> -demoState <state>`**: each area has `App/Screens/<Area>/<Area>Demo.swift`
-(home, account, labels, places, item, add, capture) with two hooks it fills in itself; nobody
+(home, labels, places, item, add, capture) with two hooks it fills in itself; nobody
 edits `ShellDemo.swift` for them:
 
 ```swift
-enum AccountDemo {
+enum HomeDemo {
     /// The container for `state`, or nil for the default demo container (seeded, or empty with
     /// -demoSeed empty). Build it with AppContainer.preview(platform: platform, …).
     @MainActor static func container(state: String, platform: AppPlatform) -> AppContainer?
@@ -721,8 +719,9 @@ enum AccountDemo {
 }
 ```
 
-For example a paired household answering from a fake transport, backup states (on, failing,
-the keychain unreadable, the Restore offer), or a seeded Quick Snap review.
+For example reads that fail or hang (a `DemoRepositories` gate passed as
+`AppContainer.preview(repositoryOverlay:)`), a recognition answer
+(`AppContainer.preview(recognizer:)`), or a seeded Quick Snap review.
 
 **The seeded inventory** (`AppContainerPreviewData`, behind `-demo YES`, `ShellPreviewHost` and
 `AppContainer.preview()`). Short codes and the label are fixed; ids are random.
@@ -746,23 +745,11 @@ nothing. Recent places start empty.
 ### 5.4 Native-only copy (`scripts/strings/native/<area>.ts`)
 
 Copy RN never had goes in your area's own file, shaped like `strings.ts` and merged into the
-same tree: `native/account.ts`'s `backup.unreadable.title` is `L10n.Backup.Unreadable.title`.
+same tree: `native/home.ts`'s `home.dropZone.bodyOne` is `L10n.Home.DropZone.bodyOne`.
 Run `node native-ios/scripts/strings/generate.mjs` and commit the outputs; the generator fails
 on a key that already exists in `strings.ts` or another area's file, and on a file not named
 after an area. No booleans in native functions: one key per branch, chosen in Swift. Details
 in `scripts/strings/README.md`.
-
-Already there for the Backup screen (account area), from `SyncModel`'s outcomes (03 B8, B12):
-
-| Key | When |
-|---|---|
-| `L10n.Backup.Unreadable.title`, `.body`, `.retryHint` | `sync.isAccountUnreadable`: hide Turn on and Restore; Try again (`L10n.Common.tryAgain`) calls `await sync.retryAccountLoad()` |
-| `L10n.Backup.RestoreOffer.title`, `.body`, `.action`, `.actionHint` | `sync.suggestsRestore`: the neutral Restore offer (it also reads right for a new user whose only backup is of an empty inventory). The action replaces this phone's inventory, which may no longer be empty (`suggestsRestore` stays until a backup is stored), so confirm first exactly as RN's Restore… did (`L10n.Backup.restoreConfirmTitle`, `.restoreConfirmBody`, destructive `.restoreConfirm`), then `await sync.restoreFromAccount()`; success is the `L10n.Backup.restored` toast with the success haptic |
-| `L10n.Backup.RestoreOffer.working` | the status line while `restoreFromAccount()` runs (the status is `.working`, whose own line says "Backing up…") |
-| `L10n.Backup.RestoreOffer.failedTitle` | `restoreFromAccount()` failed: the banner title over `BackupFailureReason.message` |
-| `L10n.Backup.keptExistingCode` | `enable()` returned `.backupHeldBack`: the code revealed is the one already on this phone |
-| `L10n.Backup.accountAlreadyOnThisPhone` | `restoreFromCode(_:)` returned `.accountAlreadyOnThisPhone` |
-| `L10n.Backup.restoredCodeNotKept` | `restoreFromCode(_:)` returned `.restored` but `sync.account` is nil (the keychain refused the code) |
 
 ## 6. The screens
 
@@ -777,8 +764,8 @@ tests in `AppTests/<Area>/` and UI tests in `UITests/<Area>UITests.swift`.
 
 | Screen | Built from | Demo |
 |---|---|---|
-| `HomeScreen()` (`screen-home`) | `app.home` (`HomeModel`), `HomeSections`, `HomeTotalLineText`, `HomeSearchFieldRules`, `app.makeRowQuantityModels()`; views in `HomeSectionViews.swift` (`HomeTitleNote`, `HomeSummaryLines`, `HomeSectionHeader`, `HomeTotalLine`, `HomeDropZoneCard`, `HomeFillingState`, `.homeStateRow()`, `HomeLayoutMotion`), `HomeListScroller`, `HomeTransitionProbe`; the list is `home-list` | (none); `-demoSeed empty`; `-demoArea home -demoState search`, `searchPlaces`, `noResults`, `misspelt` (a corrected search), `noticeDismissed`, `empty`, `emptyLocal`, `paired`, `pairedEmpty`, `serverError`, `refreshFailed` and `reconnecting` (`RUN_SETTLE_SECONDS=8`) |
-| `SpacesScreen()` (`screen-spaces`) | `SpacesScreenModel(repositories:revision:isPaired:)` | `-demoTab spaces`; `-demoSeed empty -demoTab spaces`; with `-demoArea home -demoState refreshFailed` |
+| `HomeScreen()` (`screen-home`) | `app.home` (`HomeModel`), `HomeSections`, `HomeTotalLineText`, `HomeSearchFieldRules`, `app.makeRowQuantityModels()`; views in `HomeSectionViews.swift` (`HomeTitleNote`, `HomeSummaryLines`, `HomeSectionHeader`, `HomeTotalLine`, `HomeDropZoneCard`, `HomeFillingState`, `.homeStateRow()`, `HomeLayoutMotion`), `HomeListScroller`, `HomeTransitionProbe`; the list is `home-list` | (none); `-demoSeed empty`; `-demoArea home -demoState search`, `searchPlaces`, `noResults`, `misspelt` (a corrected search), `empty`, `emptyLocal`, `serverError` and `refreshFailed` (`RUN_SETTLE_SECONDS=8`) |
+| `SpacesScreen()` (`screen-spaces`) | `SpacesScreenModel(repositories:revision:)` | `-demoTab spaces`; `-demoSeed empty -demoTab spaces`; with `-demoArea home -demoState refreshFailed` |
 | `DropZoneScreen()` (`screen-drop-zone`) | `app.dropZone` and `DropZoneScreenModel` (`DropZoneScreen.makeModel(app:)`); filing presents the Move sheet for a `MoveResult` | `-demoTab dropZone`; `-demoArea home -demoState backlog -demoTab dropZone`, `filed`, `serverError` |
 
 The household summary and "where it lives" are a plain first row under the large title (they
@@ -788,35 +775,24 @@ haptic is inferred (`HomeSearchFieldRules.isClear`: emptied in one step from two
 characters), since the stock field does not report its clear button; clearing a one-letter
 query plays nothing.
 `HomeLayoutMotion.animation(reduceMotion:)` is RN's `animateNextLayout` (180 ms, none under
-Reduce Motion) for Home's compact title lines, a filed drop-zone row and Settings' Technical
-details; `HomeListScroller` scrolls without animation under Reduce Motion, its settling passes
+Reduce Motion) for Home's compact title lines and a filed drop-zone row; `HomeListScroller` scrolls without animation under Reduce Motion, its settling passes
 included. Home's DEBUG `debug-home-reselections` (the re-tap counter ShellModalUITests reads)
 sits just off the left edge, out of screenshots and audits.
-`HomeDemo.container(state:platform:)` builds the paired states on `HomeDemoHouseholdTransport`.
+`HomeDemo.container(state:platform:)` builds the failing states on `DemoRepositories` over the
+seeded inventory (`refreshFailed`: the first reads answer, later ones fail; `serverError`: every
+read fails).
 
-### 6.2 Account (`App/Screens/Account`)
+### 6.2 Onboarding (`App/Screens/Account`)
 
-| Screen | Built from | Demo (`-demoArea account -demoState …`) |
+| Screen | Built from | Demo |
 |---|---|---|
-| `SettingsScreen()` (`screen-settings`) | `app.accountSettings` (`AccountSettingsContent`) | `backupFailing -demoRoute settings`, `backupPaired -demoRoute settings` |
-| `PrivacyScreen()` (`screen-privacy`) | `app.accountPrivacyParts` (`AccountPrivacyContent`) | `paired -demoRoute privacy` |
-| `HouseholdScreen()` (`screen-household`) | unpaired: `AccountJoinForm(model: app.makeJoinForm(), …)`; paired: `app.makeHouseholdPairedModel(session:)`; leaving: `HouseholdScreenExit.leave(router:address:)` | `unpaired`, `pairedOffer`, `devicesFailed`, `householdOffline` (`RUN_SETTLE_SECONDS=9`), each with `-demoRoute household` |
-| `BackupScreen()` (`screen-backup`) | `app.makeBackupScreenModel()` (`BackupScreenModel`, laid out by `body`) | `backupOff`, `backupUnreadable`, `backupRestoreOffer`, `backupReveal`, `backupKeptCode` (`RUN_SETTLE_SECONDS=10`), each with `-demoRoute backup` |
-| `OnboardingScreen()` (`screen-onboarding`), the root while onboarding is pending | `app.makeOnboardingFlow()` (`OnboardingFlowModel`), the shared `AccountJoinForm` | `onboarding`, `onboardingJoin`, `onboardingJoined` (also `-demoOnboarding YES`) |
+| `OnboardingScreen()` (`screen-onboarding`), the root while onboarding is pending | `app.makeOnboardingFlow()` (`OnboardingFlowModel`): one Welcome step with Start (`onboarding-start`) | `-demoOnboarding YES` |
 
-`HouseholdModel.isJoining` keeps one join at a time across every join form. The join form
-scrolls the focused name field to the middle once the keyboard is up (the form keeps a field
-above the keyboard, not above the bar that rises with it), and onboarding gives it its 480 pt
-column (`AccountJoinForm(columnWidth:)`). Settings' Technical details is a stock
-`DisclosureGroup` with a plain `Label`, so the group's own button reads "Technical details"
-(a `SettingsRow` there was an element of its own beside the group's button). The stock
-chevron still shows in the XCUITest hierarchy as an unlabelled child of that button; check
-it with VoiceOver on a device.
-Swapped-in steps move VoiceOver to their heading: onboarding's steps, and the Backup page's
-parts when Turn on, "I have saved it", Show recovery code or a restore changes it
-(`BackupFocusPart`). Onboarding's Join step answers VoiceOver's escape with Back, and its
-pinned buttons grow to AX1 at most. The demo scenarios are `AccountDemoScenario` (20 cases)
-on `AccountDemoServer` and `AccountDemoKeychain`; previews use `AccountPreviewHost`.
+Build 18's Settings, Privacy, Household and Backup screens, the join forms and their demo
+(`-demoArea account`) went with build 19: Thuis has its own account screens (core.md,
+"Account"), and the inventory's settings are Account › Inventory settings
+(`App/Screens/Inventory/InventorySettingsScreen.swift`). The onboarding step's pinned button
+grows to AX1 at most.
 
 ### 6.3 Labels (`App/Screens/Labels`)
 
@@ -833,7 +809,9 @@ identifier (§4); the Scan tab's camera frame keeps RN's `scan-camera` the same 
 escape goes from the typed-code list back to the camera, and closes the sticker cover. The
 sticker cover's notice is the scanner's footer over the picture (under the title, however many
 lines it takes), and an overlay only over the permission screen or a camera that failed.
-`LabelsDemoTransport` serves the paired and failing lookups.
+The failing and hanging lookups (`scanFailed`, `codeListFailed`, `labelFailed`, `qrFailed`,
+`stickerFailed`, `scanOpening`, `labelResolving`, `qrLoading`, `stickerChecking`) run on
+`DemoRepositories` gates over the seeded inventory.
 
 ### 6.4 Places (`App/Screens/Places`)
 
@@ -909,9 +887,9 @@ including the Add sheet's; a device and release builds use the real camera.
   every bottom bar at the button cap (`.xxxLarge`, with the large content viewer on its
   buttons), the container head's crumb and type line and the space head's counts at AX1 (meta
   and label 2.0), the container's QR entry at `.xxxLarge`, the Add sheet's save notice at AX1
-  (as the connection banner). While the keyboard is up at an accessibility size the Add sheet's
-  save notice folds away (it stays mounted, so it is not announced again), the connection
-  banner steps aside (`ScreenFrame(banner: false)`) and the bar's two buttons share a row, so
+  (as the offline line). While the keyboard is up at an accessibility size the Add sheet's
+  save notice folds away (it stays mounted, so it is not announced again), the offline line
+  steps aside (`ScreenFrame(banner: false)`) and the bar's two buttons share a row, so
   the name field stays in sight on a 667 pt phone too; at the standard sizes the notice's
   message stops at two lines while typing. A save that fails while typing at an accessibility
   size puts the keyboard away. The audits record these caps as RN-parity exceptions.
@@ -941,7 +919,7 @@ only use the environment (§1.3), `ScreenFrame` and `BottomBar` (§1.4) and the 
 | `ShellTabBarBridge` | `Shell/ShellTabBarBridge.swift` | The UIKit side of whichever bar shows (§7.1): Add's long press, the tape badge, Add's VoiceOver hint and action, the items' identifiers, the toast chrome. |
 | `ShellTabStack`, `ShellModalPresentation`, `ShellModalScreen`, `ShellSheetCancel` | `Navigation/ShellStacks.swift` | Stacks bound to the router; one modal per level, the next one presented once the old one has gone (§1.1); the sheets' Cancel. |
 | `ShellReadableColumn`, `ShellStackProbe` | `Navigation/ShellReadableColumn.swift` | The iPad's readable column (§8.2) and the end of a pop (§7.2). |
-| Overlay window | `Shell/ShellOverlayWindow.swift`, `ToastHost.swift`, `RevokedOverlay.swift` | Toasts and the removed-phone layer above every sheet (D-8). |
+| Overlay window | `Shell/ShellOverlayWindow.swift`, `ToastHost.swift` | Toasts above every sheet (D-8). |
 | Dialogs, haptics, platform | `Shell/ShellDialogs.swift`, `ShellHaptics.swift`, `ShellPlatform.swift` | `app.platform.confirm` / `.actionSheets`, the haptic engine, announcements. |
 | Quick actions | `Shell/ShellAppDelegate.swift`, `InventoryApp.swift` | The scene delegate posts the Home Screen quick action to the router, which opens it in front once the main shell shows. |
 
@@ -993,12 +971,10 @@ only use the environment (§1.3), `ScreenFrame` and `BottomBar` (§1.4) and the 
   fallback, so the report, not the fallback, is what times the keyboard after the animation.
   (Home's own `HomeTransitionProbe` does the same from inside Home and is now redundant.)
 - **Reduce Motion.** The shell animates nothing of its own but the toast (no rise and no fade
-  when reduced, `ToastHost`) and the removed-phone layer's fade (an opacity change, which Reduce
-  Motion keeps). Pushes, sheets, covers and the tab bars are the system's and follow the
+  when reduced, `ToastHost`). Pushes, sheets, covers and the tab bars are the system's and follow the
   setting themselves.
 - **Accessibility audits.** `UITests/ShellAccessibilityUITests.swift` runs Xcode's audit over
-  the tab items, the connection banner (`-demoHousehold offline`) and the removed-phone layer
-  (`-demoHousehold revoked`), on an iPhone and with `DEVICE=ipad`; each exception is written
+  the tab items, on an iPhone and with `DEVICE=ipad`; each exception is written
   next to the test with its reason.
 - **Scene phase in hosted tests.** `ShellTestWindow` hands its view the scene's real phase
   (active while tests run on an iPhone, sometimes inactive on the iPad simulator); SwiftUI
@@ -1014,9 +990,8 @@ iPad (the capture screen included) and portrait only on iPhone.
 
 - Every tab and the main pushed and modal screens on the iPad Pro 13" simulator in portrait,
   turned to landscape and back, light and dark: `IPadShellUITests.testEveryScreenInBothOrientations`
-  attaches a screenshot of each (Home, Spaces, Scan, Drop zone, Settings, a space, a container,
-  an item, the Add sheet, Move, Edit details, New space, Quick Snap, the photo, a toast and the
-  connection banner). Export them with `xcrun xcresulttool export attachments` from the newest
+  attaches a screenshot of each (Home, Spaces, Scan, Drop zone, a space, a container, an item,
+  the Add sheet, Move, Edit details, New space, Quick Snap, the photo and a toast). Export them with `xcrun xcresulttool export attachments` from the newest
   result bundle under `DerivedData/Logs/Test`. A landscape screenshot comes out in the
   portrait frame buffer: turn it upright before looking. For dark mode, run a
   `APPEARANCE=dark DEVICE=ipad mac.sh launch` first (the simulator keeps the appearance; a plain

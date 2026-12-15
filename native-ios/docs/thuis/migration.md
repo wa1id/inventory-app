@@ -86,7 +86,8 @@ household" flow stop being created by the composition root. Their code stays one
 (build 19) where the import needs it (`HouseholdDump`, the legacy `DatabaseStore` opened
 read-only, the migrations for the copy, `ImageStore`, `RecoveryCodeStore` read-only, the household
 session store read-only); the rest, with its tests, is deleted in the same change that stops
-using it. Build 20 deletes the remaining legacy code once the import offer has been in use.
+using it. That deletion is done in build 19: docs/thuis/inventory.md ("Retired") lists what
+went. Build 20 deletes the remaining legacy code once the import offer has been in use.
 
 ## Tests (inventory)
 

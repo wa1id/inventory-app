@@ -6,13 +6,16 @@
 
   Collected data (what leaves the phone and is kept longer than one request needs; nothing is used
   for tracking, advertising or analytics, and the Release telemetry sink discards every event):
-  - photos: an item photo goes to the recognition service (and its AI provider) for a suggestion;
-    opt-in backup uploads every photo; a phone in a household stores its photos on the home server;
-  - other user content: the backup snapshot (spaces, containers, items, notes, tags), the household
-    inventory, and the typed name sent with a photo as a recognition hint;
-  - user ID: the backup account id derived from the recovery code;
-  - device ID: the household's id and token for this phone; for Thuis, the session's device name
-    (Account > Sessions) and, later, the push token;
+  - photos: item photos are kept on the household's Thuis server, and one goes through it (to
+    its AI provider) for a suggestion;
+  - other user content: the inventory kept on that server (spaces, containers, items, notes,
+    tags), the copy of this phone's earlier inventory the import offer sends, and the typed name
+    sent with a photo as a recognition hint;
+  - user ID: the person's Thuis account;
+  - device ID: the session's device name (Account > Sessions) and, later, the push token.
+  Build 18's Vercel recognition, Worker backup (its recovery-code account id) and household server
+  (its per-phone id and token) are gone (docs/thuis/inventory.md, "Retired"); docs/thuis/release.md
+  owns these declarations;
   - name (Thuis, build 19): the person's display name on the household's Thuis server, and the
     names on return labels;
   - purchase history: return orders, shops and amounts kept on the household's Thuis server;
@@ -22,8 +25,9 @@
   declaring none); libwebp-Xcode 1.6.0 ships none and its sources call none of these APIs.
   - UserDefaults, CA92.1: the preferences (DECISIONS U8, 02 §5.4);
   - disk space, E174.1: the free-space check before a photo is written (ImageStore);
-  - file timestamp, C617.1: file metadata inside the container (the household photo cache reads
-    a cached file's size and type).
+  - file timestamp, C617.1: file metadata inside the container (the label editor reads a picked
+    file's size before uploading it; build 18's household photo cache, which also read it, is
+    gone).
 -->
 <plist version="1.0">
 <dict>

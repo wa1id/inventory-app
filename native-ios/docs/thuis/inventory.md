@@ -116,9 +116,10 @@ UI and word the rest per operation, in `native/inventory.ts`:
 
 ## Composition
 
-`AppContainer` (InventoryAppModels) keeps composing the inventory screens. Its `live` factory
-takes what core passes in (`ThuisDependencies`) instead of building the household client,
-`SyncCoordinator`, `RecognitionClient` (Vercel) and pairing. `AppBoot` and onboarding lose the
+`AppContainer` (InventoryAppModels) keeps composing the inventory screens. Its
+`thuis(feature:platform:)` factory takes what core passes in (the `InventoryFeature` over
+`ThuisDependencies`); the household client, `SyncCoordinator`, the Vercel `RecognitionClient`
+and pairing are gone (see "Retired"). `AppBoot` and onboarding lose the
 "join your household" and local-only paths (sign-in replaces them); the database model still
 opens the legacy database, read-only, for the import offer only.
 
@@ -127,19 +128,52 @@ opens the legacy database, read-only, for the import offer only.
 - **Onboarding ("How it works")**: rewritten for Thuis: things live on the household's server,
   the phone keeps a copy for offline use, Quick Snap, labels. No "join your household", no
   "everything stays on this phone".
-- **Inventory settings** (today's Settings, `App/Screens/Account/`): remove the Household and
-  Backup rows and the pairing screens; keep what is about the inventory (default container
-  view, labels, demo in Debug). Its old Privacy screen goes; core's Privacy screen replaces it
+- **Inventory settings** (`App/Screens/Inventory/InventorySettingsScreen.swift`, build 18's
+  Settings without its Household and Backup rows and the pairing screens): what is about the
+  inventory (default container view, labels, demo in Debug). Its old Privacy screen goes; core's Privacy screen replaces it
   (core.md, "Account"); inventory reviews core's paragraph about inventory and photos.
 
 ## Retired (migration.md)
 
 Household client and shadow, Worker backup and photo sync, Vercel recognition, pairing and join
-flows, the removed-phone overlay, `INV*` config reads. Stop creating them in the composition
-root; delete code and tests not needed by the import in the same change. Keep `HouseholdDump`,
-the legacy `DatabaseStore` (read-only) and its migrations (for the copy), `ImageStore`,
+flows, the removed-phone overlay, `INV*` config reads. Kept: `HouseholdDump`, the legacy
+`DatabaseStore` (read-only) and its migrations (for the copy), `ImageStore`,
 `RecoveryCodeStore` (read, for Account), the household session store (read, to know the phone was
-paired).
+paired), the QR label scheme, and `HouseholdHttpError`/`describeError` (the server's refusals
+and the demo's failing reads still use them).
+
+Deleted in build 19, with their tests, previews, gallery entries, fixtures and copy:
+
+- **InventoryNetwork**: `HouseholdClient`, `HouseholdEndpoints`, `HouseholdWire`,
+  `ReachabilityHub`, the Vercel `RecognitionClient` (`RecognitionContract` keeps only the result
+  types `InventoryRecognitionClient` answers in), `SyncClient` and `SyncContract`, and the
+  transport layer (`HTTPTransport`, `TotalTimeout`, `WireFormat`, `ImageMediaType`,
+  `NetworkTelemetry`); the contract fixtures and their generators went with them.
+- **InventoryServices**: the household session, importer, photo cache, shadow mirror,
+  `HTTPRepositories`/`HTTPItemsRepository` and `ShadowingRepositories`; `SyncCoordinator`,
+  `BackupService`, `PhotoSyncService`, `RestoreService`, the sync account store; the production
+  recogniser in `FastCapture`.
+- **InventoryStorage**: snapshot and restore (`DatabaseStore+Snapshot`), the join and
+  import-offer preferences (`HouseholdJoinPreferences`), the unpaired-notice and last-backup
+  preferences.
+- **InventoryCore**: `AppConfig`, the recovery and household codes (`Codes`, `AccountID`) and
+  `JoinFailure`.
+- **InventoryAppModels**: `HouseholdModel`, `HouseholdPairedModel`, `ConnectionModel`,
+  `JoinFormModel`, `JoinRules`, `UnpairedNoticeModel`, `SyncModel`, `AppLifecycle` (the sync and
+  connection handlers), `AppActivity`, the Settings and Backup screen models and the account
+  demo; `RepositoryProvider` moved to `Composition/` and now picks the server or the demo's
+  overlay. Home lost its unpaired notice, its "reconnecting" line and its settings gear; the
+  delete and camera copy always speaks of this phone.
+- **InventoryTestSupport**: `StubServer` (its last users were the deleted network tests).
+- **App**: `SettingsScreen`, `HouseholdScreen`, `BackupScreen`, the old `PrivacyScreen`, the
+  join form, `CodeInput`, `SettingsRow` (`FactRow` stays), the connection banner (Thuis's
+  `OfflineLine` fills its slot), the overlay window's removed-phone capture, the
+  `-demoHousehold` launch argument and the `account` demo area. The demos that needed a failing
+  or hanging server, or a recognition answer, use `DemoRepositories` gates
+  (`AppContainer.preview(repositoryOverlay:)`) and an in-app recogniser
+  (`AppContainer.preview(recognizer:)`) instead.
+- **Strings**: `native/account.ts` (the Backup screen's copy). Build 18 keys in `strings.ts` stay
+  in the catalog, unread by native code, while React Native still reads them.
 
 ## Strings
 
@@ -175,7 +209,9 @@ Where this contract was silent, inventory decided as follows.
   showed two tab bars, so build 18's five tabs (Home, Locations, Add, Scan, Drop zone) are a
   section bar in the tab's bottom accessory (`InventorySectionBar`): Add still opens on a tap and
   Quick Snap on a long press, with the same accessibility actions; the captions hide when the
-  accessory is inline. Each section keeps its own navigation stack.
+  accessory is inline. Each section keeps its own navigation stack. The first section reads
+  **Overview** (`inventory.sections.overview`; Dutch keeps "Start"), not build 18's "Home",
+  which would sit right above Thuis's own Home tab; its VoiceOver label follows.
 - **Build 18's screens read the server.** `RepositoryProvider` hands the screens
   `ServerInventoryRepositories` when the feature is present; the container's own database is an
   in-memory one that exists only for the boot gate and preferences, and nothing opens or migrates
@@ -201,12 +237,17 @@ Where this contract was silent, inventory decided as follows.
   saw build 18's onboarding does not see it again.
 - **The import is offered once per phone** (`thuis.import.offered`) on the Home card after the
   first sign-in, then stays in Account and in Inventory settings ("Add this phone’s inventory") until an
-  import from this phone finishes.
+  import from this phone finishes. The sheet's navigation title is the short
+  `inventory.importOffer.screenTitle` ("This phone’s inventory", "Voorraad van deze telefoon"):
+  the row's wording did not fit beside Not now on an iPhone SE in Dutch.
+- **The drop-zone card counts its words too**: "Give it a home when you have a moment." for one
+  item (`home.dropZone.bodyOne`), `strings.ts`'s "Give them a home…" for more.
 - **Retired configuration.** The `INV…` Info.plist keys and `INV_*` build settings went with the
-  clients that read them; `AppConfig` still parses an Info.plist (for the tests and the legacy
-  types still compiled) but the app no longer builds a container from it.
+  clients that read them, and `AppConfig` went with them (`BuildSettingsTests` and
+  `ReleaseBundleTests` keep the keys out).
 - **Build 18's UI tests** run inside the Thuis shell with `-demo YES -legacyShell YES -thuisTab
-  inventory` (Debug only): the Inventory tab then holds build 18's seeded demo container. The
+  inventory` (Debug only): the Inventory tab then holds build 18's seeded demo container; states
+  that need the server to fail or hang wrap its repositories in a `DemoRepositories` gate. The
   dev-server journey (`UITests/Inventory/InventoryThuisUITests`) signs in with `THUIS_DEV_TOKEN`,
   uses the stand-in camera (`-inventoryStandInCamera YES`, simulator only) and deletes what it
   added.

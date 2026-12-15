@@ -21,9 +21,10 @@ everyone first, then upload). The scripts already assert build 19:
   `[4BQ3BX3UHK.com.wystudio.thuis.shared]` (the export check asserts both, with each
   application identifier); it refuses a build number below 19.
 
-Until two areas land, `check-release.sh` fails on purpose: the `INV*` keys go when inventory
-retires the household, backup and recognition clients that read them, and the document types
-come with label editor's import. Nothing else may fail. The sections below are build 18's
+Both areas that once made `check-release.sh` fail on purpose have landed: inventory retired the
+household, backup and recognition clients that read the `INV*` keys (docs/thuis/inventory.md,
+"Retired"), and label editor's import brought the document types. The last run ended with
+`[release] all checks passed` (131 `ok` lines); nothing may fail. The sections below are build 18's
 evidence; where they disagree with docs/thuis/release.md, that file wins for build 19.
 
 
@@ -63,7 +64,7 @@ The last `check-release.sh` run (wave 6 review) ended with `[release] all checks
 |---|---|---|---|
 | Marketing version | above the last EAS version 0.1.0 | done | `MARKETING_VERSION: 0.2.0`; check-release: `ok MARKETING_VERSION = 0.2.0 (above 0.1.0)`, built `"CFBundleShortVersionString" => "0.2.0"` |
 | Build number | above the last EAS build, 15 (from commit `13193e9b`, EAS remote version source) | done | `CURRENT_PROJECT_VERSION: 16`; built `"CFBundleVersion" => "16"`. `ExportOptions.plist` sets `manageAppVersionAndBuildNumber` to false, so a collision fails the upload instead of being renumbered silently |
-| In-app version | Settings and Privacy show `CFBundleShortVersionString` | done | `AppConfig.appVersion` reads it; `ReleaseBundleTests` "every configuration key is substituted…" |
+| In-app version | Account shows `CFBundleShortVersionString (CFBundleVersion)` (build 18's Settings and Privacy went in build 19) | done | `ThuisContainer.version()` reads it; `ReleaseBundleTests` "build 18's INV configuration is gone…" checks it is set |
 
 Each later TestFlight build needs a higher `CURRENT_PROJECT_VERSION` in `project.yml`. Both scripts read the version from the build settings and refuse a build number of 15 or lower.
 
@@ -138,9 +139,9 @@ There are no `UIBackgroundModes` and no `BGTaskScheduler`. Backup and photo sync
 | Entry | Why | Evidence |
 |---|---|---|
 | `NSPrivacyTracking` false, no tracking domains | Nothing tracks: no ads, no analytics vendor, no cross-app identifiers | Release telemetry is `DebugLogSink`, which logs only under `#if DEBUG`. Its `[telemetry]` prefix is absent from the Release binary (check-release marker list) |
-| UserDefaults `CA92.1` | The preferences: onboarding, recent places and categories, notice, backup time, household markers (U8, 02 §5.4) | `PreferenceStoring`, `LegacyImport`, `TemporaryCachePurge` |
+| UserDefaults `CA92.1` | The preferences: onboarding, recent places and categories, household markers (U8, 02 §5.4); build 18's notice and backup time went with the household and backup in build 19 | `PreferenceStoring`, `LegacyImport`, `TemporaryCachePurge` |
 | Disk space `E174.1` | The free-space check before a photo is written | `ImageStore.systemFreeSize` (`attributesOfFileSystem` → `.systemFreeSize`) |
-| File timestamp `C617.1` | File metadata inside the container | `HouseholdPhotoCache.hasBytes` (`attributesOfItem`: size and type) |
+| File timestamp `C617.1` | File metadata inside the container | `LabelUpload` reads a picked file's size (`resourceValues(forKeys: [.fileSizeKey])`). Build 18's reader, `HouseholdPhotoCache.hasBytes`, went with the household in build 19; docs/thuis/release.md re-checks this entry |
 | System boot time | not declared: no `systemUptime` or `mach_absolute_time`. Durations use `ContinuousClock`, which is not a required-reason API | grep of `App/` and `Packages/InventoryKit/Sources` |
 | Collected data types | photos, other user content, user ID, device ID; each linked, not tracking, for app functionality only | see §16 |
 
@@ -156,9 +157,9 @@ manifest (ITMS-91061), the fix is an entry in our manifest, not a package change
 | xcconfigs | done | `Config/Shared.xcconfig` holds the production URLs (the same as `eas.json` production) and the timeouts. `Debug/Preview/Release.xcconfig` set `INV_APP_ENV` (development/preview/production). `Secrets.xcconfig` is optional and gitignored (`native-ios/.gitignore`), with `Local.xcconfig` in Debug only. Preview uses the production endpoints (U1) |
 | Release compiles for a device, unsigned, with no app keys | done | `xcodebuild -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO INV_RECOGNITION_KEY= INV_SYNC_KEY=` → `ok BUILD SUCCEEDED`, `ok no warnings in App/ or Packages/InventoryKit/Sources/`. The only other warning is the toolchain's `appintentsmetadataprocessor … No AppIntents.framework dependency found` |
 | Release build settings | done | `ok SWIFT_COMPILATION_MODE = wholemodule`, `ok SWIFT_OPTIMIZATION_LEVEL = -O`, `ok DEBUG_INFORMATION_FORMAT = dwarf-with-dsym` (and `Inventory.app.dSYM` built), `ok ENABLE_TESTABILITY = NO`, `ok DEAD_CODE_STRIPPING = YES`, `ok ENABLE_NS_ASSERTIONS = NO`, `ok VALIDATE_PRODUCT = YES` (added to `project.yml`; XcodeGen's preset leaves it out), `ok ONLY_ACTIVE_ARCH = NO`, `ok STRIP_INSTALLED_PRODUCT = YES`, `ok SWIFT_ACTIVE_COMPILATION_CONDITIONS = '' (no DEBUG)`, `ok GCC_PREPROCESSOR_DEFINITIONS has no DEBUG=1` |
-| No DEBUG-only code or strings in the binary | done | `strings` on the Release binary finds none of: the demo (`ShellDemo` and every `<Area>Demo`), the galleries, `ComponentsFixtures`, `ShellPreviewHost`, `AccountPreviewHost`, `CaptureStandIn`, `StandInQrScanner`, `AppContainerPreviewData`, `PreviewRegistry`, every `-demo…`/`-gallery…` launch argument, `debug-home-reselections`, `[telemetry]`, the seeded names (`Tool chest`, `Cordless drill`) and the demo label tokens. Previews are dropped by the compiler: no preview name is in the binary. Beyond that fixed list, check-release also fails on any type name in the binary shaped like DEBUG code (`…Demo…`, `…Gallery…`, `…StandIn…`, `…Fixture(s)…`, `…PreviewHost/Data/Record/Route/Body/Registry…`, `…Stub…`, `…Fake…`, `…Mock…`; only the camera's `CameraPreview…` layer views are allowed), so a demo or test double another track adds later is caught without editing the list: `ok binary holds no type named like a demo, gallery, preview host, stand-in or test double`. Run against the Debug simulator build's `Inventory.debug.dylib`, the same scan lists `AccountDemoServer`, `AccountPreviewHost`, `AddDemo`, `AppContainerPreviewData`, `CaptureStandInFeed`, `ComponentsFixtures`, `ComponentsGallery` and more, so it does detect them. Fixes made for this (each also listed in the track report): `HomeScreen.swift`'s previews called a DEBUG-only modifier, which broke the Release build, so they are now under `#if DEBUG`. `AppContainerPreview.swift`, `AccountDemoScenario.swift` and `AccountDemoServer.swift` in the package, plus `ShellPreviewHost`, `StandInQrScannerFeed` and the previews that use them (`DropZoneScreen`, `SpacesScreen`, `MainShell`, `RootView`, `ScreenFrame`, `SearchButton`, `RevokedOverlay`, `BottomBar`, `QrScannerView`), are now `#if DEBUG` |
+| No DEBUG-only code or strings in the binary | done | `strings` on the Release binary finds none of: the demo (`ShellDemo` and every `<Area>Demo`), the galleries, `ComponentsFixtures`, `ShellPreviewHost`, the demo's `DemoRepositories` and `DemoGate`, `CaptureStandIn`, `StandInQrScanner`, `AppContainerPreviewData`, `PreviewRegistry`, every `-demo…`/`-gallery…` launch argument, `debug-home-reselections`, `[telemetry]`, the seeded names (`Tool chest`, `Cordless drill`) and the demo label tokens. Previews are dropped by the compiler: no preview name is in the binary. Beyond that fixed list, check-release also fails on any type name in the binary shaped like DEBUG code (`…Demo…`, `…Gallery…`, `…StandIn…`, `…Fixture(s)…`, `…PreviewHost/Data/Record/Route/Body/Registry…`, `…Stub…`, `…Fake…`, `…Mock…`; only the camera's `CameraPreview…` layer views are allowed), so a demo or test double another track adds later is caught without editing the list: `ok binary holds no type named like a demo, gallery, preview host, stand-in or test double`. Run against the Debug simulator build's `Inventory.debug.dylib`, the same scan lists `AccountDemoServer`, `AccountPreviewHost`, `AddDemo`, `AppContainerPreviewData`, `CaptureStandInFeed`, `ComponentsFixtures`, `ComponentsGallery` and more, so it does detect them. Fixes made for this (each also listed in the track report): `HomeScreen.swift`'s previews called a DEBUG-only modifier, which broke the Release build, so they are now under `#if DEBUG`. `AppContainerPreview.swift`, `AccountDemoScenario.swift` and `AccountDemoServer.swift` in the package, plus `ShellPreviewHost`, `StandInQrScannerFeed` and the previews that use them (`DropZoneScreen`, `SpacesScreen`, `MainShell`, `RootView`, `ScreenFrame`, `SearchButton`, `RevokedOverlay`, `BottomBar`, `QrScannerView`), are now `#if DEBUG` |
 | Links no test or preview library; no `*.debug.dylib` or `__preview.dylib` | done | `ok links no test or preview library`, `ok no debug dylib or preview stub in the bundle` |
-| Empty keys (Secrets missing) | done | The parser reads an empty key as nil (`AppConfigTests`; `ReleaseBundleTests` "every configuration key is substituted…"). The clients then send no `x-inventory-key` (`RecognitionClientTests` "sends no x-inventory-key when the key is missing or empty", `SyncClientTests`). The servers answer 401, which reads as a failed suggestion banner (`RecognitionClientTests` "reads every non-2xx other than 429 as a server error…") or a backup error, `unauthorized` (`SyncClientTests`). Nothing crashes and no other screen is affected, exactly as RN without keys. An archive never ships like that: `archive-and-upload.sh` refuses to run without both keys and checks they reached the archived Info.plist |
+| Empty keys (Secrets missing) | done | Build 19 has no app keys and no client that would send one: build 18's `AppConfig`, `RecognitionClient` and `SyncClient` (and their tests) went with the Vercel recognition and the Worker backup. `ReleaseBundleTests` "build 18's INV configuration is gone…" and check-release's `no retired INV* configuration keys` keep the keys out. Photo suggestions go through the Thuis server (`InventoryRecognitionClient`) |
 
 ## 11. RN/Expo workarounds not carried over (02 §10)
 
@@ -217,6 +218,12 @@ If signing fails:
 
 None are read only by DEBUG code.
 
+Build 19 (Thuis) leaves many more `strings.ts` keys unread: build 18's Settings, Privacy,
+Household and Backup screens, the join forms, the connection banner and the removed-phone layer
+are gone (docs/thuis/inventory.md, "Retired"), and their keys stay in the catalog while React
+Native still reads `strings.ts`. The native-only copy those screens had (`native/account.ts`)
+was deleted through the generator.
+
 The app ships in English and Dutch (build 18). The catalog's `nl` values come from `scripts/strings/locales/nl.ts`, which the generator holds to the English tree key by key; `StringsParityTests` runs every accessor against the compiled `nl.lproj`. The Info.plist copy (the name, the usage strings, "Quick Snap") is in Info.plist in English and in `App/Resources/InfoPlist.xcstrings` in both languages; `CFBundleLocalizations` lists `en` and `nl`. `ReleaseBundleTests` ties the shortcut title to `L10n.Tabs.quickSnapAction`.
 
 ## 15. First-launch purge (U11)
@@ -232,7 +239,12 @@ The native label share picture goes to the temporary directory, not `Caches`, so
 
 ## 16. App Store privacy label (notes for App Store Connect)
 
-What leaves the phone, from the code (09 §8-9; `strings.privacy` describes the same to users):
+Build 19: the Photo suggestions (Vercel), Backup and Household rows below are build 18's. Those
+clients are gone (docs/thuis/inventory.md, "Retired"); in build 19 photos, suggestions and the
+inventory go to the household's Thuis server only, and docs/thuis/release.md ("Privacy
+manifest") holds the answers.
+
+What leaves the phone in build 18, from the code (09 §8-9; `strings.privacy` describes the same to users):
 
 | Flow | Data | Where it goes | Linked to the user | Kept |
 |---|---|---|---|---|
@@ -248,6 +260,10 @@ Consistency with RN (**owner**): RN only reached TestFlight, which needs no priv
 - whether the household server counts as collection by the developer (it runs on the developer's domain, so it is treated as such).
 
 ## 17. Device-only checks (before inviting external testers)
+
+Build 18's list. In build 19 checks 2 and 9 change: there is no pairing, backup or Vercel
+recognition any more, so check 2 is that the import offer reads a phone paired by RN as paired
+(it goes to Home), and check 9 is a suggestion through the Thuis server.
 
 1. **Upgrade in place on a phone with RN 0.1.0 (15) and real data:** the inventory, photos, onboarding flag, recent places and categories, the dismissed notice and the last backup time are all there, with no onboarding again.
 2. **Keychain adoption:** a phone paired by RN is still paired, and its backup still runs under the same recovery code (shown by Show recovery code). This proves the access group derivation and the expo-coordinate reads.
@@ -267,8 +283,8 @@ Consistency with RN (**owner**): RN only reached TestFlight, which needs no priv
 - **Screenshots** per required device class: iPhone 6.9" (1320×2868, e.g. iPhone 17 Pro Max; mac.sh's default simulator is the 6.3" 17 Pro) and iPad 13" (2064×2752; `DEVICE=ipad`, the iPad Pro 13-inch). `-demo YES` with `-demoRoute`/`-demoTab` gives every screen in a known state.
 - **App Store metadata:** description, subtitle, keywords, category (Productivity), support URL, marketing URL and copyright. **A privacy policy URL is required**; the in-app notice is not one, and `strings.ts` still marks it "Owner to approve before release (#8)".
 - **App privacy label:** review and enter §16.
-- **Review notes:** everything works offline without an account. A household needs a household code, so give App Review one, or say the feature is optional. Backup creates an anonymous recovery code; recognition sends one photo to our service.
-- **Account deletion (guideline 5.1.1(v)): a review risk.** Turning on backup creates a server-side backup under a recovery code, and the app has no way to delete it or turn backup off (RN parity; U10, no new features in v1). Decide before App Store review whether this counts as an account. If it does, add deletion (the worker would need a delete endpoint).
+- **Review notes:** (build 18) everything works offline without an account. A household needs a household code, so give App Review one, or say the feature is optional. Backup creates an anonymous recovery code; recognition sends one photo to our service. Build 19 signs in to a Thuis server instead (docs/thuis/release.md).
+- **Account deletion (guideline 5.1.1(v)): a review risk** in build 18. Turning on backup created a server-side backup under a recovery code, and the app had no way to delete it or turn backup off (RN parity; U10, no new features in v1). Build 19 has no backup; Thuis accounts are the server's (docs/thuis/release.md).
 - **Export compliance:** `ITSAppUsesNonExemptEncryption` is false (HTTPS and Apple crypto only), so App Store Connect asks nothing.
 - **Age rating:** answer the questionnaire. There is no objectionable content, no public user-generated content (a household shares only with its own phones), no messaging and no web browsing, so 4+ is expected.
 - **Version for the store:** 0.2.0 is above everything shipped. Whether the App Store debut should be 1.0.0 is the owner's call: bump `MARKETING_VERSION`, and the build number keeps rising.

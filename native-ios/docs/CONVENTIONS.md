@@ -49,7 +49,7 @@ Each checkout, including each git worktree, gets its own folder and simulator on
 ## Tests
 
 - Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`). Use parameterised `arguments:` for RN `it.each` tables.
-- Use the shared test support instead of writing your own: `InventoryTestSupport` (`ManualClock`, `TemporaryDirectory`, `TemporaryDefaults`, `RecordingTelemetry`, `StubServer`/`StubReply`), `TelemetryReporter(sink:)` for injecting telemetry into models and services, and the seam fakes in `Tests/InventoryAppModelsTests/Support/SharedSeamsFakes.swift` (toasts, confirms, haptics, invalidation).
+- Use the shared test support instead of writing your own: `InventoryTestSupport` (`ManualClock`, `TemporaryDirectory`, `TemporaryDefaults`, `RecordingTelemetry`), `TelemetryReporter(sink:)` for injecting telemetry into models and services, and the seam fakes in `Tests/InventoryAppModelsTests/Support/SharedSeamsFakes.swift` (toasts, confirms, haptics, invalidation).
 - Test targets are shared between areas. Give every top-level type in a test target (suites and helpers) a name that starts with your area, so parallel work never clashes.
 - Port every RN test the owner spec lists for your area, and name each Swift test after the RN test it ports.
 - The string generator has Node tests: `node --test native-ios/scripts/strings/generate.test.mjs` (they also check that the committed outputs are current).
@@ -62,7 +62,7 @@ Each checkout, including each git worktree, gets its own folder and simulator on
 
 - Never assert wall-clock durations. Inject the clock (every deadline, debounce and timer takes `clock:`) and drive it with `ManualClock`: `waitForSleepers` until the timer is armed, then `advance(by:)` exactly to the deadline. Pass `waitForSleepers` an explicit generous timeout (60 s) where the Mac may be loaded.
 - A fake that holds a call must let a cancelled caller go (as a GRDB read is interrupted), and every wait on it needs a generous real-time limit that records an issue, so a regressed model fails instead of hanging the run (`ScanTestLatch`, `HomePerfCancellableReads`, `labelsEventually`).
-- Real time is only a watchdog: `networkResult(of:)` (InventoryNetworkTests) and `ScanTestLatch.patience` fail a test that is still waiting after 30–60 s. Waits that poll (`StubServer.waitForRequests`, `.waitForHead`, `networkEventually`) end as soon as their condition holds.
+- Real time is only a watchdog: `ScanTestLatch.patience` fails a test that is still waiting after 30–60 s. Waits that poll end as soon as their condition holds.
 - Bound a polling wait by real time (60 s), never by a count of `Task.yield()`s: under load 100 000 yields have passed before the model's task ran.
 - Network clients in tests get a `ManualClock` that never moves unless the test is about the deadline, so no exchange times out because the process was slow.
 - Performance guards measure the CPU time of the thread that ran the work, inside the database closure, best of several runs, against limits far above what a quiet Mac measures (`InventoryPerformanceTests`, docs/PERFORMANCE.md). Measure-only reports run only with `INVENTORY_PERF=1` (`mac.sh shell 'cd Packages/InventoryKit && INVENTORY_PERF=1 swift test --scratch-path ~/inventory-native/<key>/spm-build --filter PerfReport'`).

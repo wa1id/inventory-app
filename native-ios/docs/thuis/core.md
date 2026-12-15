@@ -10,7 +10,8 @@ Everything the other areas stand on, the shell they live in, and the rename. Mer
   space switcher, Account, Sessions, Privacy, notifications, Debug-only dev launch and demo
   transport), and the app-wide shell files in `App/Shell/` (README, "Today's shell": `RootView`,
   `BootView`, `ShellAppDelegate`, `ShellOverlayWindow`, `ToastHost`, `ShellHaptics`,
-  `ShellPlatform`, `ShellEnvironment`, `ScreenFrame`, `ShellDialogs`, `ConnectionBanner`)
+  `ShellPlatform`, `ShellEnvironment`, `ScreenFrame`, `ShellDialogs`, `OfflineLine`, which
+  replaced build 18's `ConnectionBanner`)
 - `App/Resources/` (Info.plist, InfoPlist.xcstrings, Assets.xcassets, Inventory.entitlements,
   PrivacyInfo.xcprivacy), `ShareExtension/{ThuisShare.entitlements,PrivacyInfo.xcprivacy}`,
   `Config/`, `project.yml`, `Package.swift`
@@ -257,8 +258,8 @@ feature reload; `notification.*` moves the unread count.
 
 **Offline.** `Connectivity`: no network path, or the last request failed in transport (a
 cancelled request says nothing); any response is online again. `ScreenFrame` shows the offline
-line ("You're offline. Showing what's on this phone.") when it is in the environment, else
-today's `ConnectionBanner` in the legacy tab.
+line ("You're offline. Showing what's on this phone.") when it is in the environment (build 18's
+`ConnectionBanner` went with the household client, inventory.md "Retired").
 
 **Account.** Sessions lists only the person's own app and browser sessions (`user_id` filter:
 the admin's list holds everyone's; print computers stay in the console), this phone first; this

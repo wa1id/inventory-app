@@ -3,8 +3,10 @@
 Thuis is the household's app: its inventory, its returns and the labels it prints, kept on the
 household's own Thuis server (`backend/`). This native Swift 6 / SwiftUI app for iOS 26 and later
 ships as an update to the earlier Voorraad app (same bundle id, `com.wystudio.inventory`), from
-TestFlight build 19 (`0.3.0`) on. Until the inventory area's own tab lands, the Inventory tab
-still shows the earlier app on its own data. See `docs/thuis/README.md`.
+TestFlight build 19 (`0.3.0`) on. The Inventory tab shows the earlier app's screens over the
+Thuis server's cache; the earlier app's household client, backup, photo sync, Vercel recognition
+and pairing are gone, and its database is only read, once, to offer an import
+(`docs/thuis/inventory.md`, "Retired"). See `docs/thuis/README.md`.
 
 - `App/` holds the SwiftUI app target. `App/Thuis/` is core's shell: the session and sign-in,
   the tab bar from `/me`, the space switcher, Account, notifications, routing, the demo transport
@@ -14,9 +16,10 @@ still shows the earlier app on its own data. See `docs/thuis/README.md`.
   generated from the server's OpenAPI document, `scripts/openapi/`), `AppCore` (core: session,
   client factory, problems and their texts, the event stream, the cache file, `/me` and the space
   switcher), `FeatureInventory`, `FeatureReturns`, `LabelEditor`, `LabelEditorUI`, and the earlier
-  app's modules (`InventoryCore`, `InventoryStorage`, `InventoryNetwork`, `InventoryServices`,
-  `InventoryAppModels`). `InventoryTestSupport` is a test-only library (a manual clock, temporary
-  directories and defaults suites, a telemetry recorder, a URLProtocol stub server).
+  app's modules (`InventoryCore`, `InventoryStorage`, `InventoryNetwork`, now only the household
+  dump and the recognition result types, `InventoryServices`, `InventoryAppModels`).
+  `InventoryTestSupport` is a test-only library (a manual clock, temporary directories and
+  defaults suites, a telemetry recorder).
 - `Config/` holds the build configurations; see `Config/README.md`.
 - `docs/thuis/` is the contract for build 19 (start at its README; `dev-loop.md` for the shared
   dev server, minted sessions and demo mode). `docs/spec/` holds the earlier porting specs and
