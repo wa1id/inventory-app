@@ -152,8 +152,13 @@ case "$cmd" in
     shift || true
     sync_up
     # Signed ad hoc like apptest: the Keychain (the Thuis session) fails with -34018 in an
-    # unsigned simulator app.
-    run_logged run "$ensure_sim && $(xcbuild_app build 'id=$udid' 'CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual') && $boot_sim && xcrun simctl install \$udid ~/$REMOTE_ROOT/DerivedData/Build/Products/Debug-iphonesimulator/Inventory.app && $(launch_app "$@")"
+    # unsigned simulator app. When xcodebuild finds no simulator destination (exit 70: an Xcode
+    # update whose first-launch install is not finished leaves it without simulator support,
+    # while simctl still works), it builds for any iOS Simulator instead, as `build` does, and
+    # simctl installs that.
+    sign='CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual'
+    run_build="{ $(xcbuild_app build 'id=$udid' "$sign") || { code=\$?; [ \$code -eq 70 ] || exit \$code; echo '[run] no simulator destination: building for any iOS Simulator'; $(xcbuild_app build 'generic/platform=iOS Simulator' "$sign"); }; }"
+    run_logged run "$ensure_sim && $run_build && $boot_sim && xcrun simctl install \$udid ~/$REMOTE_ROOT/DerivedData/Build/Products/Debug-iphonesimulator/Inventory.app && $(launch_app "$@")"
     scp -q "$MAC_HOST:$REMOTE_ROOT/screenshot.png" "$out" && echo "screenshot: $out"
     ;;
   launch)
