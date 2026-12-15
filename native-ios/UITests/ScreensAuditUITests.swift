@@ -50,6 +50,7 @@ final class ScreensAuditUITests: XCTestCase {
         settle: TimeInterval = 1,
         bottomChrome: BottomChrome? = nil,
         except exceptions: [AuditException] = [],
+        standard standardExceptions: [AuditException] = [],
         largest largestExceptions: [AuditException] = []
     ) throws {
         for size in Size.allCases {
@@ -65,7 +66,7 @@ final class ScreensAuditUITests: XCTestCase {
             Thread.sleep(forTimeInterval: settle)
             attach(label)
             let all = AuditException.componentsDefaults(in: app) + Self.everywhere + exceptions
-                + (size == .largest ? largestExceptions : []) + behindKeyboard() + shellBarText()
+                + (size == .largest ? largestExceptions : standardExceptions) + behindKeyboard() + shellBarText()
                 + underBottomChrome(bottomChrome)
             let others: XCUIAccessibilityAuditType = [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .textClipped, .trait]
             try retryingSlowAudit { try app.auditScreen(label, types: others, except: all, reportOnly: Self.survey) }
@@ -352,7 +353,7 @@ final class ScreensAuditUITests: XCTestCase {
     // MARK: - Home, Spaces, Drop zone
 
     func testHome() throws {
-        try audit("home", [], ready: "drop-zone-card", settle: 2, bottomChrome: .tabBar, except: [
+        try audit("home", [], ready: "drop-zone-card", settle: 2, bottomChrome: .tabBar, standard: [
             AuditException(.textClipped, Match(description: "Text clipped", element: "Kept on this phone", elementType: .staticText), because: """
                 The where line under the title (build 18's words, true of the demo's inventory in \
                 memory on the phone), one line in the caption role with its 0.1 pt tracking. On \
@@ -360,7 +361,8 @@ final class ScreensAuditUITests: XCTestCase {
                 screenshot every glyph sits at least 1 pt inside the frame it names (118 × 16 \
                 pt). The same words in the same font without the tracking pass there, beside the \
                 glyph or alone, and with it a wider frame changes nothing; on the iPhone 17 Pro \
-                they pass as they are.
+                they pass as they are. At AX5 the line wraps and passes on both phones, so this \
+                holds at the default size only.
                 """),
         ])
     }
