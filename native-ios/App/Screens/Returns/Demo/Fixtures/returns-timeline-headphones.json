@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "id": "01a2763b-292c-7581-8718-24dcae2e4f80",
+   "case_id": "01a2763b-292b-7b78-917b-a95b5953f2e5",
+   "kind": "created",
+   "occurred_at": "2026-12-14T20:25:18.376408Z",
+   "actor_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+   "actor": {
+    "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+    "display_name": "Sam Peeters"
+   },
+   "from_status": null,
+   "to_status": "imported",
+   "amount_cents": null,
+   "currency": null,
+   "date": null,
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a2763b-293e-775d-9dd9-a0b357cd878c",
+   "case_id": "01a2763b-292b-7b78-917b-a95b5953f2e5",
+   "kind": "dropped_off",
+   "occurred_at": "2026-12-14T20:25:18.391646Z",
+   "actor_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+   "actor": {
+    "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+    "display_name": "Sam Peeters"
+   },
+   "from_status": "imported",
+   "to_status": "dropped_off",
+   "amount_cents": null,
+   "currency": null,
+   "date": "2026-12-06",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a2763b-294f-7441-a1c7-e15ca0896ed9",
+   "case_id": "01a2763b-292b-7b78-917b-a95b5953f2e5",
+   "kind": "partly_refunded",
+   "occurred_at": "2026-12-14T20:25:18.409175Z",
+   "actor_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+   "actor": {
+    "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+    "display_name": "Sam Peeters"
+   },
+   "from_status": "dropped_off",
+   "to_status": "partly_refunded",
+   "amount_cents": 5000,
+   "currency": "EUR",
+   "date": "2026-12-12",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  }
+ ],
+ "next_after": null
+}

@@ -1,0 +1,15 @@
+{
+ "id": "01a276fd-8739-7320-ba2c-39ce5a15581a",
+ "space_id": "1a2b3c4d-0000-4000-8000-000000000001",
+ "name": "Receipt bpost.jpg",
+ "mime": "image/jpeg",
+ "bytes": 11624,
+ "sha256": "a9e05a6b1f48c8f1b542b31df8531494279ccb87ce6202b4072170b599086bd2",
+ "width": 400,
+ "height": 600,
+ "owner_kind": null,
+ "created_by": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+ "created_at": "2026-12-14T23:57:36.440476Z",
+ "updated_at": "2026-12-14T23:57:36.440476Z",
+ "version": 1
+}

@@ -1,0 +1,55 @@
+{
+ "case": {
+  "id": "01a2763b-290e-7266-9051-f71dac8fd5bd",
+  "space_id": "1a2b3c4d-0000-4000-8000-000000000002",
+  "owner_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+  "owner": {
+   "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+   "display_name": "Sam Peeters"
+  },
+  "title": "Winter coat",
+  "shop": {
+   "id": "01a2763b-290c-7ec9-a118-11b8b5aefb32",
+   "name": "Bol.com"
+  },
+  "order_ref": "4012345678",
+  "tracking_number": "JJD000390007735",
+  "carrier": "dhl",
+  "status": "dropped_off",
+  "actions": [
+   "refund",
+   "dispute",
+   "cancel"
+  ],
+  "needs_drop_off": false,
+  "overdue": true,
+  "days_overdue": 27,
+  "requested_on": "2026-11-04",
+  "drop_off_by": null,
+  "drop_off_by_set": false,
+  "printed_at": null,
+  "dropped_off_on": "2026-11-09",
+  "refund_days": 14,
+  "refund_days_override": null,
+  "refund_due_on": "2026-11-18",
+  "expected_amount_cents": 8995,
+  "refunded_amount_cents": 0,
+  "waiting_amount_cents": 8995,
+  "currency": "EUR",
+  "refunded_on": null,
+  "disputed_on": null,
+  "cancelled_at": null,
+  "label_id": null,
+  "receipt_file_id": null,
+  "notes": null,
+  "last_print": null,
+  "last_print_current": false,
+  "created_by": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+  "created_at": "2026-12-14T20:25:18.347543Z",
+  "updated_at": "2026-12-14T20:25:18.362889Z",
+  "deleted_at": null,
+  "version": 2
+ },
+ "label": null,
+ "already_imported": false
+}

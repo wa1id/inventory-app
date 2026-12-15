@@ -14,6 +14,10 @@ public final class ReturnsNavigation {
     /// Increases with each request, so the same case can be asked for twice.
     public private(set) var requests = 0
 
+    /// The return just deleted from its screen: the list offers Undo for it until it is
+    /// dismissed or the list goes to another space.
+    public var lastDeleted: ReturnsCase?
+
     public init() {}
 
     public func open(caseID: String) {
@@ -66,6 +70,7 @@ public final class ReturnsFeature: ThuisFeature {
     public func stop() {
         store.reset()
         navigation.caseToOpen = nil
+        navigation.lastDeleted = nil
     }
 
     // MARK: Events

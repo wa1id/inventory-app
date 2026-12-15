@@ -1,0 +1,55 @@
+{
+ "case": {
+  "id": "01a2763b-292b-7b78-917b-a95b5953f2e5",
+  "space_id": "1a2b3c4d-0000-4000-8000-000000000002",
+  "owner_id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+  "owner": {
+   "id": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+   "display_name": "Sam Peeters"
+  },
+  "title": "Headphones",
+  "shop": {
+   "id": "01a2763b-2929-7d5e-b9f4-023422e9888e",
+   "name": "Coolblue"
+  },
+  "order_ref": null,
+  "tracking_number": "3SCBLU7654321",
+  "carrier": "postnl",
+  "status": "partly_refunded",
+  "actions": [
+   "refund",
+   "dispute",
+   "cancel"
+  ],
+  "needs_drop_off": false,
+  "overdue": false,
+  "days_overdue": null,
+  "requested_on": "2026-12-04",
+  "drop_off_by": null,
+  "drop_off_by_set": false,
+  "printed_at": null,
+  "dropped_off_on": "2026-12-06",
+  "refund_days": 30,
+  "refund_days_override": null,
+  "refund_due_on": "2027-01-03",
+  "expected_amount_cents": 12900,
+  "refunded_amount_cents": 5000,
+  "waiting_amount_cents": 7900,
+  "currency": "EUR",
+  "refunded_on": "2026-12-12",
+  "disputed_on": null,
+  "cancelled_at": null,
+  "label_id": null,
+  "receipt_file_id": null,
+  "notes": null,
+  "last_print": null,
+  "last_print_current": false,
+  "created_by": "0f5b6a52-3c1e-4c8e-9a51-6b2f1d0c7a11",
+  "created_at": "2026-12-14T20:25:18.376515Z",
+  "updated_at": "2026-12-14T20:25:18.510812Z",
+  "deleted_at": null,
+  "version": 4
+ },
+ "label": null,
+ "already_imported": false
+}

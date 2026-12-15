@@ -1,0 +1,31 @@
+{
+ "totals": [
+  {
+   "currency": "EUR",
+   "waiting_cents": 16895,
+   "overdue_cents": 8995
+  }
+ ],
+ "open_cases": 4,
+ "overdue_cases": 1,
+ "to_drop_off": 2,
+ "drop_off_soon": 1,
+ "next_drop_off_by": "2026-12-15",
+ "cases_without_amount": 2,
+ "spaces": [
+  {
+   "space_id": "1a2b3c4d-0000-4000-8000-000000000002",
+   "kind": "shared",
+   "totals": [
+    {
+     "currency": "EUR",
+     "waiting_cents": 16895,
+     "overdue_cents": 8995
+    }
+   ],
+   "open_cases": 4,
+   "overdue_cases": 1,
+   "cases_without_amount": 2
+  }
+ ]
+}

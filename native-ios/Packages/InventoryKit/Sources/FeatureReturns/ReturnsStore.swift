@@ -171,6 +171,21 @@ public final class ReturnsStore {
         }
     }
 
+    /// The summary alone (Home's card): the phone's copy at once, then the server's.
+    public func loadSummary() async {
+        let selection = account.selection
+        let key = ReturnsCacheStore.selectionKey(selection)
+        if summary == nil, let (cached, at) = await cache.summary(key) {
+            summary = cached
+            summaryUpdatedAt = at
+        }
+        if case .success(let fresh) = await loadSummary(selection: selection) {
+            summary = fresh
+            summaryUpdatedAt = clock()
+            await cache.storeSummary(key, fresh, at: clock())
+        }
+    }
+
     /// The next page, when there is one. A `returns.list_restart` (the cursor no longer points
     /// into this list) loads the first page again.
     public func loadMore() async {
