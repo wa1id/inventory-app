@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "id": "01a2763b-29a1-7100-8dca-7a780a72c019",
+   "case_id": "01a2763b-29a0-7bf1-9a38-88bca0d94772",
+   "kind": "created",
+   "occurred_at": "2026-12-14T20:25:18.494765Z",
+   "actor_id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+   "actor": {
+    "id": "01a2763b-2312-7906-9a56-ada759d7a19f",
+    "display_name": "Sam"
+   },
+   "from_status": null,
+   "to_status": "imported",
+   "amount_cents": null,
+   "currency": null,
+   "date": null,
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  }
+ ],
+ "next_after": null
+}

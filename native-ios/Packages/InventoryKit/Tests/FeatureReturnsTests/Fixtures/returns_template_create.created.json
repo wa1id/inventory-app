@@ -1,0 +1,25 @@
+{
+ "id": "01a276fe-35cc-78b3-83e9-07ff2c822c0f",
+ "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
+ "name": "Zalando",
+ "shop": {
+  "id": "01a276fd-e48f-7998-943c-07c4196cfae9",
+  "name": "Zalando"
+ },
+ "page_width": 595.0,
+ "page_height": 842.0,
+ "rect": {
+  "x": 19.333333333333343,
+  "y": 5.666666666666657,
+  "width": 298.6666666666667,
+  "height": 448.0
+ },
+ "rotation": 0,
+ "scale_percent": 96.42857142857142,
+ "use_count": 0,
+ "last_used_at": null,
+ "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
+ "created_at": "2026-12-14T23:58:21.128198Z",
+ "updated_at": "2026-12-14T23:58:21.128198Z",
+ "version": 1
+}

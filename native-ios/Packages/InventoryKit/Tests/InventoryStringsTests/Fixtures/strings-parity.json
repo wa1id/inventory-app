@@ -774,7 +774,308 @@
   "quantity.notSavedNamed.other",
   "quantity.notSavedOffline",
   "quantity.typeNumber",
+  "returns.actions.cancel",
+  "returns.actions.close",
+  "returns.actions.dispute",
+  "returns.actions.dropOff",
+  "returns.actions.nothing",
+  "returns.actions.refund",
+  "returns.actions.reopen",
+  "returns.actions.save",
+  "returns.actions.title",
+  "returns.cancel.confirm",
+  "returns.cancel.done",
+  "returns.cancel.keep",
+  "returns.cancel.note",
+  "returns.cancel.text",
+  "returns.cancel.title",
+  "returns.carriers.bpost",
+  "returns.carriers.dhl",
+  "returns.carriers.dpd",
+  "returns.carriers.fedex",
+  "returns.carriers.gls",
+  "returns.carriers.none",
+  "returns.carriers.other",
+  "returns.carriers.postnl",
+  "returns.carriers.ups",
+  "returns.dateLocale",
+  "returns.days.today",
+  "returns.days.tomorrow",
+  "returns.days.yesterday",
+  "returns.detail.delete",
+  "returns.detail.deleteText",
+  "returns.detail.deleteTitle",
+  "returns.detail.details",
+  "returns.detail.edit",
+  "returns.detail.expected",
+  "returns.detail.gone",
+  "returns.detail.handledBy",
+  "returns.detail.loadFailed",
+  "returns.detail.money",
+  "returns.detail.more",
+  "returns.detail.received",
+  "returns.detail.refundDueAfterDropOff",
+  "returns.detail.refundDueLine",
+  "returns.detail.space",
+  "returns.detail.stillWaiting",
+  "returns.detail.trackParcel",
+  "returns.dispute.confirm",
+  "returns.dispute.done",
+  "returns.dispute.note",
+  "returns.dispute.text",
+  "returns.dispute.title",
+  "returns.dropOff.day",
+  "returns.dropOff.done",
+  "returns.dropOff.receipt",
+  "returns.dropOff.receiptHint",
+  "returns.dropOff.text",
+  "returns.dropOff.title",
+  "returns.due.cancelled",
+  "returns.due.daysLate",
+  "returns.due.dropOffBy",
+  "returns.due.dropOffPassed",
+  "returns.due.refundDue",
+  "returns.due.refunded",
+  "returns.edit.close",
+  "returns.edit.discard",
+  "returns.edit.discardTitle",
+  "returns.edit.dropOffByFromShop",
+  "returns.edit.expectedHint",
+  "returns.edit.hasDropOffBy",
+  "returns.edit.keepEditing",
+  "returns.edit.refundDaysHint",
+  "returns.edit.save",
+  "returns.edit.saved",
+  "returns.edit.title",
+  "returns.fields.carrier",
+  "returns.fields.dropOffBy",
+  "returns.fields.droppedOffOn",
+  "returns.fields.expected",
+  "returns.fields.notes",
+  "returns.fields.order",
+  "returns.fields.refundDays",
+  "returns.fields.refundedOn",
+  "returns.fields.requestedOn",
+  "returns.fields.shop",
+  "returns.fields.title",
+  "returns.fields.tracking",
+  "returns.input.amountInvalid",
+  "returns.input.amountZero",
+  "returns.input.daysInvalid",
+  "returns.input.titleEmpty",
+  "returns.label.addNew",
+  "returns.label.edit",
+  "returns.label.none",
+  "returns.label.noneHint",
+  "returns.label.previewA11y",
+  "returns.label.previewFailed",
+  "returns.label.title",
+  "returns.list.add",
+  "returns.list.amountUnknown",
+  "returns.list.deleted",
+  "returns.list.dropHere",
+  "returns.list.emptyHint",
+  "returns.list.emptyHintViewer",
+  "returns.list.emptyTitle",
+  "returns.list.filter",
+  "returns.list.filters.all",
+  "returns.list.filters.done",
+  "returns.list.filters.late",
+  "returns.list.filters.open",
+  "returns.list.importLabel",
+  "returns.list.lastUpdated",
+  "returns.list.loadFailed",
+  "returns.list.loadMoreFailed",
+  "returns.list.noDone",
+  "returns.list.noLate",
+  "returns.list.noLateHint",
+  "returns.list.noOpen",
+  "returns.list.noShop",
+  "returns.list.title",
+  "returns.list.undo",
+  "returns.list.withoutLabel",
+  "returns.newCase.close",
+  "returns.newCase.create",
+  "returns.newCase.optional",
+  "returns.newCase.personal",
+  "returns.newCase.shared",
+  "returns.newCase.space",
+  "returns.newCase.spaceHint",
+  "returns.newCase.title",
+  "returns.print.againPrintedTitle",
+  "returns.print.againSentTitle",
+  "returns.print.closed",
+  "returns.print.computerOff",
+  "returns.print.lastPrint",
+  "returns.print.notSetUp",
+  "returns.print.print",
+  "returns.print.printAgain",
+  "returns.print.printedJustNow",
+  "returns.print.printedMinutesAgo",
+  "returns.print.printerOff",
+  "returns.print.sendAgain",
+  "returns.print.sent",
+  "returns.print.sentJustNow",
+  "returns.print.sentMinutesAgo",
+  "returns.print.states.cancelled",
+  "returns.print.states.expired",
+  "returns.print.states.failed",
+  "returns.print.states.printed",
+  "returns.print.states.queued",
+  "returns.print.states.sent",
+  "returns.print.states.submitting",
+  "returns.problems.alreadyDisputed",
+  "returns.problems.alreadyDroppedOff",
+  "returns.problems.alreadyRefunded",
+  "returns.problems.amountNegative",
+  "returns.problems.amountNotPositive",
+  "returns.problems.amountTooLarge",
+  "returns.problems.cancelled",
+  "returns.problems.closed",
+  "returns.problems.copies",
+  "returns.problems.currencyFixed",
+  "returns.problems.currencyInvalid",
+  "returns.problems.dayInFuture",
+  "returns.problems.daysOutOfRange",
+  "returns.problems.dropOffFirst",
+  "returns.problems.labelChanged",
+  "returns.problems.listRestart",
+  "returns.problems.nameInvalid",
+  "returns.problems.noLabel",
+  "returns.problems.noPrinter",
+  "returns.problems.notAllowed",
+  "returns.problems.notCancellable",
+  "returns.problems.notCancellableCancelled",
+  "returns.problems.notCancellableExpired",
+  "returns.problems.notCancellableFailed",
+  "returns.problems.notCancellablePrinted",
+  "returns.problems.notCancellableSent",
+  "returns.problems.notDeleted",
+  "returns.problems.notDroppedOff",
+  "returns.problems.notRefunded",
+  "returns.problems.ownerAdminOnly",
+  "returns.problems.ownerInvalid",
+  "returns.problems.personalOwner",
+  "returns.problems.printInProgress",
+  "returns.problems.printKey",
+  "returns.problems.printKeyReused",
+  "returns.problems.receiptInUse",
+  "returns.problems.receiptMissing",
+  "returns.problems.receiptOtherSpace",
+  "returns.problems.receiptType",
+  "returns.problems.recentlyPrinted",
+  "returns.problems.setAndCleared",
+  "returns.problems.shopChanged",
+  "returns.problems.shopExists",
+  "returns.problems.shopNameInvalid",
+  "returns.problems.stillOpen",
+  "returns.problems.templateNeedsShop",
+  "returns.problems.titleInvalid",
+  "returns.problems.tooLong",
+  "returns.problems.trackingInvalid",
+  "returns.receipt.add",
+  "returns.receipt.added",
+  "returns.receipt.camera",
+  "returns.receipt.chosen",
+  "returns.receipt.discard",
+  "returns.receipt.files",
+  "returns.receipt.none",
+  "returns.receipt.open",
+  "returns.receipt.openFailed",
+  "returns.receipt.photoFileName",
+  "returns.receipt.photos",
+  "returns.receipt.remove",
+  "returns.receipt.removeText",
+  "returns.receipt.removeTitle",
+  "returns.receipt.removed",
+  "returns.receipt.title",
+  "returns.receipt.unusable",
+  "returns.refund.amount",
+  "returns.refund.day",
+  "returns.refund.done",
+  "returns.refund.text",
+  "returns.refund.title",
+  "returns.refund.waitingHint",
+  "returns.reopen.done",
+  "returns.shops.accountRow",
+  "returns.shops.daysSuffix",
+  "returns.shops.delete",
+  "returns.shops.deleteText",
+  "returns.shops.deleteTitle",
+  "returns.shops.deleted",
+  "returns.shops.dropOffWithin",
+  "returns.shops.hint",
+  "returns.shops.lastUsed",
+  "returns.shops.lead",
+  "returns.shops.loadFailed",
+  "returns.shops.noDropOffLimit",
+  "returns.shops.noPositions",
+  "returns.shops.noPositionsHint",
+  "returns.shops.none",
+  "returns.shops.noneHint",
+  "returns.shops.notUsed",
+  "returns.shops.openReturns",
+  "returns.shops.pageA4",
+  "returns.shops.pageA5",
+  "returns.shops.pageA6",
+  "returns.shops.pageCm",
+  "returns.shops.pageLabel",
+  "returns.shops.pageLetter",
+  "returns.shops.positions",
+  "returns.shops.positionsHint",
+  "returns.shops.printSize",
+  "returns.shops.refundWithin",
+  "returns.shops.save",
+  "returns.shops.saved",
+  "returns.shops.sideways",
+  "returns.shops.title",
+  "returns.shops.usedOnce",
+  "returns.shops.usedTimes",
+  "returns.shops.usedTwice",
+  "returns.shops.usualDays",
+  "returns.status.cancelled",
+  "returns.status.disputed",
+  "returns.status.droppedOff",
+  "returns.status.imported",
+  "returns.status.partlyRefunded",
+  "returns.status.printed",
+  "returns.status.refundLate",
+  "returns.status.refunded",
+  "returns.summary.dropOffSoon",
+  "returns.summary.firstDropOff",
+  "returns.summary.fromReturns",
+  "returns.summary.fromReturnsAndNoAmount",
+  "returns.summary.lateMoney",
+  "returns.summary.noAmountYet",
+  "returns.summary.nothingWaiting",
+  "returns.summary.openReturns",
+  "returns.summary.show",
+  "returns.summary.title",
+  "returns.summary.toDropOff",
+  "returns.summary.waitingIn",
   "returns.tabTitle",
+  "returns.timeline.cancelled",
+  "returns.timeline.created",
+  "returns.timeline.cropChanged",
+  "returns.timeline.disputed",
+  "returns.timeline.droppedOff",
+  "returns.timeline.edited",
+  "returns.timeline.imported",
+  "returns.timeline.labelAdded",
+  "returns.timeline.partlyRefunded",
+  "returns.timeline.printFailed",
+  "returns.timeline.printRequested",
+  "returns.timeline.printed",
+  "returns.timeline.refunded",
+  "returns.timeline.reminder",
+  "returns.timeline.reminderDropOff",
+  "returns.timeline.reminderRefundDue",
+  "returns.timeline.reminderRefundLate",
+  "returns.timeline.reopened",
+  "returns.timeline.showMore",
+  "returns.timeline.someone",
+  "returns.timeline.system",
+  "returns.timeline.title",
   "review.allNamed",
   "review.deleteBodyLocal",
   "review.deleteBodyPaired",
@@ -55341,6 +55642,8425 @@
     {
      "args": [],
      "expected": "Returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.dateLocale",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "en_GB"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.add",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add a return"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.importLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Import a label"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.withoutLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Without a label"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.filter",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.filters.open",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.filters.late",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Late"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.filters.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Done"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.filters.all",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "All"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.emptyTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No returns yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.emptyHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Share a return label to Thuis or tap +."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.emptyHintViewer",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Returns added in your spaces show up here."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.noOpen",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No open returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.noLate",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nothing is late"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.noLateHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Every refund still has time."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.noDone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nothing done yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.loadFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The returns could not be loaded."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.loadMoreFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "More returns could not be loaded. Tap to try again."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.lastUpdated",
+   "kind": "function",
+   "params": [
+    "when: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Last updated Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Last updated "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Last updated Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Last updated %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Last updated Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Last updated 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Last updated two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Last updated   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Last updated שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Last updated مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Last updated Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Last updated nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Last updated line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Last updated ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Last updated ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Last updated back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Last updated %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.dropHere",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop the label here"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.noShop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No shop yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.amountUnknown",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Amount not known"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.deleted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The return is deleted."
+    }
+   ]
+  },
+  {
+   "path": "returns.list.undo",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Undo"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Money waiting"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.nothingWaiting",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nothing is waiting."
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.fromReturns",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 0 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 1 return"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 2 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "from 3 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "from 5 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "from 11 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 21 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "from 99 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "from 100 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "from 101 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "from 1000 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 1234 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "from 9999 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "from 1000000 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "from 2147483648 returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "from 9007199254740991 returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.noAmountYet",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 return has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 returns have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 returns have no amount yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.fromReturnsAndNoAmount",
+   "kind": "function",
+   "params": [
+    "count: number",
+    "without: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 0 returns · 0 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 0 returns · 1 more has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 0 returns · 2 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 0 returns · 21 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 0
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 0 returns · 1234 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 1 return · 0 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 1 return · 1 more has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 1 return · 2 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 1 return · 21 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 1 return · 1234 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 2 returns · 0 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 2 returns · 1 more has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 2 returns · 2 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 2 returns · 21 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 2 returns · 1234 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 21 returns · 0 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 21 returns · 1 more has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 21 returns · 2 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 21 returns · 21 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 21 returns · 1234 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "from 1234 returns · 0 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "from 1234 returns · 1 more has no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "from 1234 returns · 2 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "from 1234 returns · 21 more have no amount yet"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "from 1234 returns · 1234 more have no amount yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.lateMoney",
+   "kind": "function",
+   "params": [
+    "amount: string",
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage of it is late, on 0 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage of it is late, on 1 return."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage of it is late, on 2 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage of it is late, on 21 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage of it is late, on 1234 returns."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " of it is late, on 0 returns."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " of it is late, on 1 return."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " of it is late, on 2 returns."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " of it is late, on 21 returns."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " of it is late, on 1234 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* of it is late, on 0 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* of it is late, on 1 return."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* of it is late, on 2 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* of it is late, on 21 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* of it is late, on 1234 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום of it is late, on 0 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום of it is late, on 1 return."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום of it is late, on 2 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום of it is late, on 21 returns."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום of it is late, on 1234 returns."
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.toDropOff",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 parcel to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 parcels to drop off."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 parcels to drop off."
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.dropOffSoon",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 of them must go within two days."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 of them must go within two days."
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.firstDropOff",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "The first by Garage."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "The first by ."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "The first by Spare “keys” — 100% & <b>*bold*</b>."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "The first by %@ %1$@ %lld %d %%."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "The first by Ünïcödé ß İ."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "The first by 🛋️ Sofa."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "The first by two\nlines."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "The first by   padded  ."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "The first by שלום עולם."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "The first by مرحبا."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "The first by Box שלום 12."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "The first by nul\u0000inside."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "The first by line para end."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "The first by ‮right-to-left‬."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "The first by ́leading mark."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "The first by back\\slash \"double\" 'single'."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "The first by %n%s%x%p %."
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.waitingIn",
+   "kind": "function",
+   "params": [
+    "amount: string",
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Garage waiting in 0 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Garage waiting in 1 return"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Garage waiting in 2 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Garage waiting in 21 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Garage waiting in 1234 returns"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": " waiting in 0 returns"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": " waiting in 1 return"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": " waiting in 2 returns"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": " waiting in 21 returns"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": " waiting in 1234 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "100% %@ *x* waiting in 0 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "100% %@ *x* waiting in 1 return"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "100% %@ *x* waiting in 2 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "100% %@ *x* waiting in 21 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "100% %@ *x* waiting in 1234 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "שלום waiting in 0 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "שלום waiting in 1 return"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "שלום waiting in 2 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "שלום waiting in 21 returns"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "שלום waiting in 1234 returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.openReturns",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 open return"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 open returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.summary.show",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.imported",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not printed yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.printed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Printed"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.droppedOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dropped off"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.partlyRefunded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Partly refunded"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.disputed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Disputed"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.refunded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Refunded"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.cancelled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancelled"
+    }
+   ]
+  },
+  {
+   "path": "returns.status.refundLate",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Refund late"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.daysLate",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Refund 0 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Refund 1 day late"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Refund 2 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Refund 3 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Refund 5 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Refund 11 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Refund 21 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Refund 99 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Refund 100 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Refund 101 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Refund 1000 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Refund 1234 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Refund 9999 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Refund 1000000 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Refund 2147483648 days late"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Refund 9007199254740991 days late"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.refundDue",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Refund due Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Refund due "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Refund due Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Refund due %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Refund due Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Refund due 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Refund due two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Refund due   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Refund due שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Refund due مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Refund due Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Refund due nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Refund due line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Refund due ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Refund due ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Refund due back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Refund due %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.dropOffBy",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Drop off by Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Drop off by "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Drop off by Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Drop off by %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Drop off by Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Drop off by 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Drop off by two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Drop off by   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Drop off by שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Drop off by مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Drop off by Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Drop off by nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Drop off by line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Drop off by ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Drop off by ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Drop off by back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Drop off by %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.dropOffPassed",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Drop-off day passed (Garage)"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Drop-off day passed ()"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Drop-off day passed (Spare “keys” — 100% & <b>*bold*</b>)"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Drop-off day passed (%@ %1$@ %lld %d %%)"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Drop-off day passed (Ünïcödé ß İ)"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Drop-off day passed (🛋️ Sofa)"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Drop-off day passed (two\nlines)"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Drop-off day passed (  padded  )"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Drop-off day passed (שלום עולם)"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Drop-off day passed (مرحبا)"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Drop-off day passed (Box שלום 12)"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Drop-off day passed (nul\u0000inside)"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Drop-off day passed (line para end)"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Drop-off day passed (‮right-to-left‬)"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Drop-off day passed (́leading mark)"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Drop-off day passed (back\\slash \"double\" 'single')"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Drop-off day passed (%n%s%x%p %)"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.refunded",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Refunded Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Refunded "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Refunded Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Refunded %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Refunded Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Refunded 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Refunded two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Refunded   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Refunded שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Refunded مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Refunded Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Refunded nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Refunded line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Refunded ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Refunded ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Refunded back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Refunded %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.due.cancelled",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Cancelled Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Cancelled "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Cancelled Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Cancelled %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Cancelled Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Cancelled 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Cancelled two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Cancelled   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Cancelled שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Cancelled مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Cancelled Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Cancelled nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Cancelled line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Cancelled ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Cancelled ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Cancelled back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Cancelled %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.days.today",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "today"
+    }
+   ]
+  },
+  {
+   "path": "returns.days.tomorrow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "tomorrow"
+    }
+   ]
+  },
+  {
+   "path": "returns.days.yesterday",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "yesterday"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.handledBy",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "handled by Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "handled by "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "handled by Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "handled by %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "handled by Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "handled by 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "handled by two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "handled by   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "handled by שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "handled by مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "handled by Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "handled by nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "handled by line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "handled by ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "handled by ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "handled by back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "handled by %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.gone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is no longer here."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.loadFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return could not be loaded."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.more",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "More"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.edit",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Edit details"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.delete",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Delete return"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.deleteTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Delete this return?"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.deleteText",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "It goes from every list. You can undo it right after."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.details",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Details"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.space",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Space"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.trackParcel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Track the parcel"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.money",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Money"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.expected",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Expected back"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.received",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Received"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.stillWaiting",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Still waiting"
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.refundDueLine",
+   "kind": "function",
+   "params": [
+    "day: string",
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund is due Garage (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund is due Garage (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund is due Garage (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund is due Garage (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund is due Garage (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund is due  (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund is due  (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund is due  (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund is due  (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund is due  (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund is due 100% %@ *x* (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund is due 100% %@ *x* (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund is due 100% %@ *x* (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund is due 100% %@ *x* (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund is due 100% %@ *x* (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund is due שלום (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund is due שלום (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund is due שלום (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund is due שלום (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund is due שלום (1234 days after the return was asked for, or the drop-off day if that is later)."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.refundDueAfterDropOff",
+   "kind": "function",
+   "params": [
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund is due 0 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund is due 1 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund is due 2 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "The refund is due 3 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "The refund is due 5 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "The refund is due 11 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund is due 21 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "The refund is due 99 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "The refund is due 100 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "The refund is due 101 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "The refund is due 1000 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund is due 1234 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "The refund is due 9999 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "The refund is due 1000000 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "The refund is due 2147483648 days after the return was asked for, counted once the parcel is dropped off."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "The refund is due 9007199254740991 days after the return was asked for, counted once the parcel is dropped off."
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Name"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.shop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shop"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.order",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Order number"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.tracking",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Tracking number"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.carrier",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Carrier"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.expected",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Amount expected back"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.requestedOn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Return asked for on"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.dropOffBy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop off by"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.refundDays",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Refund within (days)"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.droppedOffOn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dropped off on"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.refundedOn",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Last money received on"
+    }
+   ]
+  },
+  {
+   "path": "returns.fields.notes",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Notes"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not known"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.other",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Another carrier"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.bpost",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "bpost"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.postnl",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "PostNL"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.dhl",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "DHL"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.dpd",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "DPD"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.gls",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "GLS"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.ups",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "UPS"
+    }
+   ]
+  },
+  {
+   "path": "returns.carriers.fedex",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "FedEx"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Label"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.previewA11y",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label exactly as it prints"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No label yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.noneHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add the label the shop sent."
+    }
+   ]
+  },
+  {
+   "path": "returns.label.edit",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Edit label"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.addNew",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add a new label"
+    }
+   ]
+  },
+  {
+   "path": "returns.label.previewFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label can’t be shown right now."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.print",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print again"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.sendAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Send again"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.sent",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sent to the printer."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.againPrintedTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.againSentTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Send it again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printedJustNow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label was printed less than a minute ago. Print it again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printedMinutesAgo",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "This label was printed 0 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "This label was printed 1 minute ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "This label was printed 2 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "This label was printed 3 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "This label was printed 5 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "This label was printed 11 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "This label was printed 21 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "This label was printed 99 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "This label was printed 100 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "This label was printed 101 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "This label was printed 1000 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "This label was printed 1234 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "This label was printed 9999 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "This label was printed 1000000 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "This label was printed 2147483648 minutes ago. Print it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "This label was printed 9007199254740991 minutes ago. Print it again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.sentJustNow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label was sent to the printer less than a minute ago and hasn’t come out yet. Send it again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.sentMinutesAgo",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "This label was sent to the printer 0 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "This label was sent to the printer 1 minute ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "This label was sent to the printer 2 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "This label was sent to the printer 3 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "This label was sent to the printer 5 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "This label was sent to the printer 11 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "This label was sent to the printer 21 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "This label was sent to the printer 99 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "This label was sent to the printer 100 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "This label was sent to the printer 101 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "This label was sent to the printer 1000 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "This label was sent to the printer 1234 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "This label was sent to the printer 9999 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "This label was sent to the printer 1000000 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "This label was sent to the printer 2147483648 minutes ago and hasn’t come out yet. Send it again?"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "This label was sent to the printer 9007199254740991 minutes ago and hasn’t come out yet. Send it again?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.computerOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The printer’s computer is off. It will print when it’s back."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printerOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The printer is off. It will print when it’s turned on."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.notSetUp",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No label printer is set up yet."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.closed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is closed, so its label isn’t printed any more."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.lastPrint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Last print"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.submitting",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sending to the printer"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.queued",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Waiting for the printer"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.sent",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Printing"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.printed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Printed"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.failed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Didn’t print"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.expired",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Didn’t print: the printer was off."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.states.cancelled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancelled"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "What happened next"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.nothing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Nothing more to do for this return."
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.dropOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dropped off"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.refund",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Money received"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.dispute",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dispute"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.cancel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel return"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.reopen",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Reopen"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.save",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Save"
+    }
+   ]
+  },
+  {
+   "path": "returns.actions.close",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel"
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dropped off"
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.text",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The day you handed the parcel in. Add a photo of the receipt if you have one."
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.day",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Day"
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.receipt",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Receipt (optional)"
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.receiptHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A photo or a PDF."
+    }
+   ]
+  },
+  {
+   "path": "returns.dropOff.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Marked as dropped off."
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Money received"
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.text",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "How much the shop paid back, and when. Part payments add up."
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.amount",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Amount"
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.day",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Day"
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.waitingHint",
+   "kind": "function",
+   "params": [
+    "amount: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' still waiting"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % still waiting"
+    }
+   ]
+  },
+  {
+   "path": "returns.refund.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The money is noted."
+    }
+   ]
+  },
+  {
+   "path": "returns.dispute.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dispute the refund"
+    }
+   ]
+  },
+  {
+   "path": "returns.dispute.text",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "When the shop won’t pay, or pays too little. Reminders stop until you mark money as received."
+    }
+   ]
+  },
+  {
+   "path": "returns.dispute.note",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Note (optional)"
+    }
+   ]
+  },
+  {
+   "path": "returns.dispute.confirm",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Dispute"
+    }
+   ]
+  },
+  {
+   "path": "returns.dispute.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Marked as disputed."
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel this return?"
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.text",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "For when you keep the item after all. You can reopen it later."
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.note",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Note (optional)"
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.confirm",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel return"
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.keep",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Keep it open"
+    }
+   ]
+  },
+  {
+   "path": "returns.cancel.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The return is cancelled. You can reopen it below."
+    }
+   ]
+  },
+  {
+   "path": "returns.reopen.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The return is open again."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop-off receipt"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.open",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open the receipt"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.remove",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Remove"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.removeTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Remove the receipt?"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.removeText",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt is taken off this return."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.add",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add a receipt"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No receipt added."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.added",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt is added."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.removed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt is removed."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.camera",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Take a photo"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.photos",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Choose a photo"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.files",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Choose a file"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.chosen",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Receipt added. It is sent when you save."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.discard",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Remove the receipt"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.openFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt can’t be opened right now."
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.photoFileName",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Receipt"
+    }
+   ]
+  },
+  {
+   "path": "returns.receipt.unusable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This file can’t be a receipt. Use a photo or a PDF of up to 20 MB."
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "What happened"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.system",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.someone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Someone"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.imported",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Uploaded the label"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.created",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Added the return"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.labelAdded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Added a new label"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.cropChanged",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Moved the frame"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.printRequested",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sent the label to the printer"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.printed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label came out of the printer"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.printFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label didn’t print"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.droppedOff",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Dropped off the parcel (Garage)"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Dropped off the parcel ()"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Dropped off the parcel (Spare “keys” — 100% & <b>*bold*</b>)"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Dropped off the parcel (%@ %1$@ %lld %d %%)"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Dropped off the parcel (Ünïcödé ß İ)"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Dropped off the parcel (🛋️ Sofa)"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Dropped off the parcel (two\nlines)"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Dropped off the parcel (  padded  )"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Dropped off the parcel (שלום עולם)"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Dropped off the parcel (مرحبا)"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Dropped off the parcel (Box שלום 12)"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Dropped off the parcel (nul\u0000inside)"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Dropped off the parcel (line para end)"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Dropped off the parcel (‮right-to-left‬)"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Dropped off the parcel (́leading mark)"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Dropped off the parcel (back\\slash \"double\" 'single')"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Dropped off the parcel (%n%s%x%p %)"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.refunded",
+   "kind": "function",
+   "params": [
+    "amount: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Received Garage: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Received : all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Received Spare “keys” — 100% & <b>*bold*</b>: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Received %@ %1$@ %lld %d %%: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Received Ünïcödé ß İ: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Received 🛋️ Sofa: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Received two\nlines: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Received   padded  : all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Received שלום עולם: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Received مرحبا: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Received Box שלום 12: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Received nul\u0000inside: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Received line para end: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Received ‮right-to-left‬: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Received ́leading mark: all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Received back\\slash \"double\" 'single': all of it"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Received %n%s%x%p %: all of it"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.partlyRefunded",
+   "kind": "function",
+   "params": [
+    "amount: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Received Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Received "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Received Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Received %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Received Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Received 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Received two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Received   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Received שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Received مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Received Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Received nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Received line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Received ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Received ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Received back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Received %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.disputed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Disputed the refund"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.cancelled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancelled the return"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.reopened",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Reopened the return"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.edited",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Changed the details"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.reminderDropOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Reminded: drop off by tomorrow"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.reminderRefundDue",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Reminded: the refund is due tomorrow"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.reminderRefundLate",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Reminded: the refund is late"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.reminder",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Sent a reminder"
+    }
+   ]
+  },
+  {
+   "path": "returns.timeline.showMore",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show more"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Edit details"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.save",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Save"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.close",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.saved",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Saved."
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.expectedHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Like 59,95. Leave empty when you don’t know yet."
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.dropOffByFromShop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "From the shop’s drop-off days: it moves when the shop or the day the return was asked for changes. Pick another day to keep one."
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.hasDropOffBy",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop-off deadline"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.refundDaysHint",
+   "kind": "function",
+   "params": [
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 0 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 1 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 2 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 3 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 5 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 11 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 21 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 99 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 100 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 101 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 1000 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 1234 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 9999 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 1000000 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 2147483648 days after the return was asked for."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Leave empty to use the shop’s: 9007199254740991 days after the return was asked for."
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.discardTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Discard your changes?"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.discard",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Discard"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.keepEditing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Keep editing"
+    }
+   ]
+  },
+  {
+   "path": "returns.input.amountInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Type an amount like 59,95."
+    }
+   ]
+  },
+  {
+   "path": "returns.input.amountZero",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Type an amount above zero."
+    }
+   ]
+  },
+  {
+   "path": "returns.input.daysInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Use a number of days from 1 to 365."
+    }
+   ]
+  },
+  {
+   "path": "returns.input.titleEmpty",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give the return a name."
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New return"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.create",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.close",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Cancel"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.space",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Where does this return go?"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.spaceHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Thuis remembers your choice for the next return."
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.personal",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Only you"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.shared",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shared"
+    }
+   ]
+  },
+  {
+   "path": "returns.newCase.optional",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Optional"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.title",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shops"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.lead",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "How long each shop takes to pay back, and the label positions Thuis remembers."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.accountRow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shops"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.refundWithin",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Refund within"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.dropOffWithin",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop off within"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.daysSuffix",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "days"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.usualDays",
+   "kind": "function",
+   "params": [
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Empty: the usual 0 days."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Empty: the usual 1 days."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Empty: the usual 2 days."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Empty: the usual 3 days."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Empty: the usual 5 days."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Empty: the usual 11 days."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Empty: the usual 21 days."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Empty: the usual 99 days."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Empty: the usual 100 days."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Empty: the usual 101 days."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Empty: the usual 1000 days."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Empty: the usual 1234 days."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Empty: the usual 9999 days."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Empty: the usual 1000000 days."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Empty: the usual 2147483648 days."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Empty: the usual 9007199254740991 days."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.noDropOffLimit",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Empty: no drop-off day."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.hint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Days count from the day the return was asked for. A change moves the due days of open returns too, unless a return has its own."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.none",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No shops yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.noneHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A shop is added when a return names it."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.openReturns",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 open return"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 open returns"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 open returns"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.save",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Save"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.saved",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Saved."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.loadFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The shops could not be loaded."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.positions",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Saved positions"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.positionsHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Labels whose page matches open with the saved position."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.noPositions",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No saved positions"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.noPositionsHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Turn on “Remember this position” when you place a label."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.usedOnce",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Used once"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.usedTwice",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Used twice"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.usedTimes",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "Used 0 times"
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "Used 1 times"
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "Used 2 times"
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "Used 3 times"
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "Used 5 times"
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "Used 11 times"
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "Used 21 times"
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "Used 99 times"
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "Used 100 times"
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "Used 101 times"
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "Used 1000 times"
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "Used 1234 times"
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "Used 9999 times"
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "Used 1000000 times"
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "Used 2147483648 times"
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "Used 9007199254740991 times"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.notUsed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not used yet"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.lastUsed",
+   "kind": "function",
+   "params": [
+    "when: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "last used Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "last used "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "last used Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "last used %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "last used Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "last used 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "last used two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "last used   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "last used שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "last used مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "last used Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "last used nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "last used line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "last used ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "last used ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "last used back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "last used %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.printSize",
+   "kind": "function",
+   "params": [
+    "percent: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print size Garage %"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print size  %"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Print size Spare “keys” — 100% & <b>*bold*</b> %"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Print size %@ %1$@ %lld %d %% %"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Print size Ünïcödé ß İ %"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Print size 🛋️ Sofa %"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Print size two\nlines %"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Print size   padded   %"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Print size שלום עולם %"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Print size مرحبا %"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Print size Box שלום 12 %"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Print size nul\u0000inside %"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Print size line para end %"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Print size ‮right-to-left‬ %"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Print size ́leading mark %"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Print size back\\slash \"double\" 'single' %"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Print size %n%s%x%p % %"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageA4",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A4"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageLetter",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Letter"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageA5",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A5"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageA6",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A6"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "4 × 6 in"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.pageCm",
+   "kind": "function",
+   "params": [
+    "width: string",
+    "height: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage × Garage cm"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Garage ×  cm"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Garage × 100% %@ *x* cm"
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Garage × שלום cm"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": " × Garage cm"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": " ×  cm"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": " × 100% %@ *x* cm"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": " × שלום cm"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "100% %@ *x* × Garage cm"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "100% %@ *x* ×  cm"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "100% %@ *x* × 100% %@ *x* cm"
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "100% %@ *x* × שלום cm"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "שלום × Garage cm"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "שלום ×  cm"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "שלום × 100% %@ *x* cm"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "שלום × שלום cm"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.sideways",
+   "kind": "function",
+   "params": [
+    "page: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": ", sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %%, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded  , sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark, sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single', sideways"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p %, sideways"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.delete",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Delete"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.deleteTitle",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Delete “Garage”?"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Delete “”?"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Delete “Spare “keys” — 100% & <b>*bold*</b>”?"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Delete “%@ %1$@ %lld %d %%”?"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Delete “Ünïcödé ß İ”?"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Delete “🛋️ Sofa”?"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Delete “two\nlines”?"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Delete “  padded  ”?"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Delete “שלום עולם”?"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Delete “مرحبا”?"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Delete “Box שלום 12”?"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Delete “nul\u0000inside”?"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Delete “line para end”?"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Delete “‮right-to-left‬”?"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Delete “́leading mark”?"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Delete “back\\slash \"double\" 'single'”?"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Delete “%n%s%x%p %”?"
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.deleteText",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The next label from this shop opens with a suggested frame again."
+    }
+   ]
+  },
+  {
+   "path": "returns.shops.deleted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The position is deleted."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.titleInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give the return a name on one line."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.nameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give it a name on one line."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.shopNameInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give the shop a name on one line."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.tooLong",
+   "kind": "function",
+   "params": [
+    "max: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "That’s too long: at most Garage characters."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "That’s too long: at most  characters."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "That’s too long: at most Spare “keys” — 100% & <b>*bold*</b> characters."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "That’s too long: at most %@ %1$@ %lld %d %% characters."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "That’s too long: at most Ünïcödé ß İ characters."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "That’s too long: at most 🛋️ Sofa characters."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "That’s too long: at most two\nlines characters."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "That’s too long: at most   padded   characters."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "That’s too long: at most שלום עולם characters."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "That’s too long: at most مرحبا characters."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "That’s too long: at most Box שלום 12 characters."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "That’s too long: at most nul\u0000inside characters."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "That’s too long: at most line para end characters."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "That’s too long: at most ‮right-to-left‬ characters."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "That’s too long: at most ́leading mark characters."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "That’s too long: at most back\\slash \"double\" 'single' characters."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "That’s too long: at most %n%s%x%p % characters."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.trackingInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That isn’t a tracking number. Use letters and digits only."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.currencyInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That isn’t a currency code like EUR."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.amountNegative",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "An amount can’t be below zero."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.amountNotPositive",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Type an amount above zero."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.amountTooLarge",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That amount is too large."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.daysOutOfRange",
+   "kind": "function",
+   "params": [
+    "min: string",
+    "max: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Use a number of days from Garage to Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Use a number of days from Garage to ."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Use a number of days from Garage to 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Use a number of days from Garage to שלום."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Use a number of days from  to Garage."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Use a number of days from  to ."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Use a number of days from  to 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Use a number of days from  to שלום."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Use a number of days from 100% %@ *x* to Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Use a number of days from 100% %@ *x* to ."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Use a number of days from 100% %@ *x* to 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Use a number of days from 100% %@ *x* to שלום."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Use a number of days from שלום to Garage."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Use a number of days from שלום to ."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Use a number of days from שלום to 100% %@ *x*."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Use a number of days from שלום to שלום."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.dayInFuture",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That day hasn’t come yet. Pick today or an earlier day."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.setAndCleared",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A field was both changed and emptied. Try again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.currencyFixed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Money already came back, so the currency stays as it is."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.ownerInvalid",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That person can’t handle returns in this space."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.personalOwner",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A return in a personal space is always handled by its owner."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.ownerAdminOnly",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Only the person who manages Thuis can hand a return to someone else."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notDroppedOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The parcel hasn’t been dropped off, so there is no drop-off day to change."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notRefunded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No money came back yet, so there is no day to change."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.listRestart",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The list changed meanwhile. It is loaded again from the top."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.receiptMissing",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt didn’t arrive. Add it again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.receiptOtherSpace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The receipt belongs to another space. Add it again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.receiptType",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "A receipt must be a photo or a PDF."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.receiptInUse",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That receipt is already used. Add a new photo of it."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.shopExists",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "There is already a shop with that name."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.shopChanged",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The shop changed meanwhile. Try again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.templateNeedsShop",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add the shop to this return first, so the position can be remembered for it."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.alreadyRefunded",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is already refunded."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.alreadyDroppedOff",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This parcel is already dropped off."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.alreadyDisputed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This refund is already disputed."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.dropOffFirst",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Drop the parcel off before disputing the refund."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.cancelled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is cancelled. Reopen it first."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.stillOpen",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is still open."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notAllowed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That can’t be done with this return now."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notDeleted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return isn’t deleted."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.closed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return is closed, so its label isn’t printed any more."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.noLabel",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Add a label first."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.labelChanged",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This return has another label now. Print it again to send that one."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.printInProgress",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The label is still on its way to the printer. Try again in a moment."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.recentlyPrinted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label was printed a moment ago."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.copies",
+   "kind": "function",
+   "params": [
+    "min: string",
+    "max: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print Garage to Garage copies."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print Garage to  copies."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Print Garage to 100% %@ *x* copies."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Print Garage to שלום copies."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print  to Garage copies."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print  to  copies."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Print  to 100% %@ *x* copies."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Print  to שלום copies."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print 100% %@ *x* to Garage copies."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print 100% %@ *x* to  copies."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Print 100% %@ *x* to 100% %@ *x* copies."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Print 100% %@ *x* to שלום copies."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Print שלום to Garage copies."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Print שלום to  copies."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "100% %@ *x*"
+      }
+     ],
+     "expected": "Print שלום to 100% %@ *x* copies."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "string": "שלום"
+      }
+     ],
+     "expected": "Print שלום to שלום copies."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.printKey",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The print request was incomplete. Try again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.printKeyReused",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The print request got mixed up with another. Try again."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.noPrinter",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "No label printer is set up yet."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellableSent",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label already went to the printer."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellablePrinted",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label already printed."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellableFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label didn’t print, so there is nothing to cancel."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellableExpired",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label was not printed in time and will not print."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellableCancelled",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This label was already cancelled."
+    }
+   ]
+  },
+  {
+   "path": "returns.problems.notCancellable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This print can’t be cancelled any more."
     }
    ]
   },

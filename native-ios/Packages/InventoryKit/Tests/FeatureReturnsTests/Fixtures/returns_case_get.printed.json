@@ -1,0 +1,129 @@
+{
+ "case": {
+  "id": "01a276fd-e490-7946-82eb-9ceba73714c9",
+  "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
+  "owner_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+  "owner": {
+   "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "display_name": "Dev Returns"
+  },
+  "title": "Zalando",
+  "shop": {
+   "id": "01a276fd-e48f-7998-943c-07c4196cfae9",
+   "name": "Zalando"
+  },
+  "order_ref": "10203040506",
+  "tracking_number": "3SABCD1234567",
+  "carrier": "postnl",
+  "status": "printed",
+  "actions": [
+   "drop_off",
+   "refund",
+   "cancel",
+   "print"
+  ],
+  "needs_drop_off": true,
+  "overdue": false,
+  "days_overdue": null,
+  "requested_on": "2026-12-15",
+  "drop_off_by": null,
+  "drop_off_by_set": false,
+  "printed_at": "2026-12-14T23:58:04.648398Z",
+  "dropped_off_on": null,
+  "refund_days": 14,
+  "refund_days_override": null,
+  "refund_due_on": null,
+  "expected_amount_cents": null,
+  "refunded_amount_cents": 0,
+  "waiting_amount_cents": null,
+  "currency": "EUR",
+  "refunded_on": null,
+  "disputed_on": null,
+  "cancelled_at": null,
+  "label_id": "01a276fd-e492-7de5-89d1-51ac0553c869",
+  "receipt_file_id": null,
+  "notes": null,
+  "last_print": {
+   "id": "01a276fd-f50e-7dc7-a571-c5b860fd2900",
+   "case_id": "01a276fd-e490-7946-82eb-9ceba73714c9",
+   "label_id": "01a276fd-e492-7de5-89d1-51ac0553c869",
+   "print_job_id": "01a276fd-f534-750e-a298-4da323880f29",
+   "status": "printed",
+   "copies": 1,
+   "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "created_at": "2026-12-14T23:58:04.556986Z",
+   "updated_at": "2026-12-14T23:58:04.653097Z"
+  },
+  "last_print_current": true,
+  "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
+  "created_at": "2026-12-14T23:58:00.333734Z",
+  "updated_at": "2026-12-14T23:58:04.653097Z",
+  "deleted_at": null,
+  "version": 3
+ },
+ "label": {
+  "id": "01a276fd-e492-7de5-89d1-51ac0553c869",
+  "case_id": "01a276fd-e490-7946-82eb-9ceba73714c9",
+  "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
+  "file_id": "01a276fd-e491-7345-aeec-7f9860c89c75",
+  "file_name": "retour-zalando.pdf",
+  "media_type": "application/pdf",
+  "pages": [
+   {
+    "index": 0,
+    "width": 595.276,
+    "height": 841.89,
+    "has_text": true,
+    "source_width_px": null,
+    "source_height_px": null,
+    "suggested": {
+     "rect": {
+      "x": 19.333333333333343,
+      "y": 5.666666666666657,
+      "width": 298.6666666666667,
+      "height": 448.0
+     },
+     "rotation": 0,
+     "reason": "label_outline"
+    }
+   }
+  ],
+  "crop": {
+   "page_index": 0,
+   "rect": {
+    "x": 19.333333333333343,
+    "y": 5.666666666666657,
+    "width": 298.6666666666667,
+    "height": 448.0
+   },
+   "rotation": 0,
+   "scale_percent": 96.42857142857142,
+   "source": "suggested",
+   "suggestion_reason": "label_outline"
+  },
+  "warnings": [],
+  "fields": {
+   "shop": {
+    "value": "Zalando",
+    "confidence": 0.8
+   },
+   "order_ref": {
+    "value": "10203040506",
+    "confidence": 0.7
+   },
+   "tracking": {
+    "number": "3SABCD1234567",
+    "carrier": "postnl",
+    "confidence": 0.9
+   }
+  },
+  "template_id": null,
+  "shop_has_position": false,
+  "at_shop_position": false,
+  "rendered": true,
+  "created_at": "2026-12-14T23:58:00.333734Z",
+  "updated_at": "2026-12-14T23:58:00.333734Z",
+  "version": 1
+ },
+ "already_imported": false
+}

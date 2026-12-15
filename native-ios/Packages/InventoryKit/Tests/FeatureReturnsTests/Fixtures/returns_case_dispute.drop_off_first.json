@@ -1,0 +1,9 @@
+{
+ "type": "/problems/conflict",
+ "title": "Conflict",
+ "status": 409,
+ "detail": "Drop the parcel off before disputing the refund.",
+ "code": "conflict",
+ "reason": "returns.drop_off_first",
+ "params": {}
+}

@@ -874,6 +874,307 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "locations.form.delete": return L10n.Locations.Form.delete
     case "locations.form.deleteEmpty": return L10n.Locations.Form.deleteEmpty
     case "returns.tabTitle": return L10n.Returns.tabTitle
+    case "returns.dateLocale": return L10n.Returns.dateLocale
+    case "returns.list.title": return L10n.Returns.List.title
+    case "returns.list.add": return L10n.Returns.List.add
+    case "returns.list.importLabel": return L10n.Returns.List.importLabel
+    case "returns.list.withoutLabel": return L10n.Returns.List.withoutLabel
+    case "returns.list.filter": return L10n.Returns.List.filter
+    case "returns.list.filters.open": return L10n.Returns.List.Filters.`open`
+    case "returns.list.filters.late": return L10n.Returns.List.Filters.late
+    case "returns.list.filters.done": return L10n.Returns.List.Filters.done
+    case "returns.list.filters.all": return L10n.Returns.List.Filters.all
+    case "returns.list.emptyTitle": return L10n.Returns.List.emptyTitle
+    case "returns.list.emptyHint": return L10n.Returns.List.emptyHint
+    case "returns.list.emptyHintViewer": return L10n.Returns.List.emptyHintViewer
+    case "returns.list.noOpen": return L10n.Returns.List.noOpen
+    case "returns.list.noLate": return L10n.Returns.List.noLate
+    case "returns.list.noLateHint": return L10n.Returns.List.noLateHint
+    case "returns.list.noDone": return L10n.Returns.List.noDone
+    case "returns.list.loadFailed": return L10n.Returns.List.loadFailed
+    case "returns.list.loadMoreFailed": return L10n.Returns.List.loadMoreFailed
+    case "returns.list.lastUpdated": return L10n.Returns.List.lastUpdated(when: try args.string(0))
+    case "returns.list.dropHere": return L10n.Returns.List.dropHere
+    case "returns.list.noShop": return L10n.Returns.List.noShop
+    case "returns.list.amountUnknown": return L10n.Returns.List.amountUnknown
+    case "returns.list.deleted": return L10n.Returns.List.deleted
+    case "returns.list.undo": return L10n.Returns.List.undo
+    case "returns.summary.title": return L10n.Returns.Summary.title
+    case "returns.summary.nothingWaiting": return L10n.Returns.Summary.nothingWaiting
+    case "returns.summary.fromReturns": return L10n.Returns.Summary.fromReturns(count: try args.int(0))
+    case "returns.summary.noAmountYet": return L10n.Returns.Summary.noAmountYet(count: try args.int(0))
+    case "returns.summary.fromReturnsAndNoAmount": return L10n.Returns.Summary.fromReturnsAndNoAmount(count: try args.int(0), without: try args.int(1))
+    case "returns.summary.lateMoney": return L10n.Returns.Summary.lateMoney(amount: try args.string(0), count: try args.int(1))
+    case "returns.summary.toDropOff": return L10n.Returns.Summary.toDropOff(count: try args.int(0))
+    case "returns.summary.dropOffSoon": return L10n.Returns.Summary.dropOffSoon(count: try args.int(0))
+    case "returns.summary.firstDropOff": return L10n.Returns.Summary.firstDropOff(day: try args.string(0))
+    case "returns.summary.waitingIn": return L10n.Returns.Summary.waitingIn(amount: try args.string(0), count: try args.int(1))
+    case "returns.summary.openReturns": return L10n.Returns.Summary.openReturns(count: try args.int(0))
+    case "returns.summary.show": return L10n.Returns.Summary.show
+    case "returns.status.imported": return L10n.Returns.Status.imported
+    case "returns.status.printed": return L10n.Returns.Status.printed
+    case "returns.status.droppedOff": return L10n.Returns.Status.droppedOff
+    case "returns.status.partlyRefunded": return L10n.Returns.Status.partlyRefunded
+    case "returns.status.disputed": return L10n.Returns.Status.disputed
+    case "returns.status.refunded": return L10n.Returns.Status.refunded
+    case "returns.status.cancelled": return L10n.Returns.Status.cancelled
+    case "returns.status.refundLate": return L10n.Returns.Status.refundLate
+    case "returns.due.daysLate": return L10n.Returns.Due.daysLate(count: try args.int(0))
+    case "returns.due.refundDue": return L10n.Returns.Due.refundDue(day: try args.string(0))
+    case "returns.due.dropOffBy": return L10n.Returns.Due.dropOffBy(day: try args.string(0))
+    case "returns.due.dropOffPassed": return L10n.Returns.Due.dropOffPassed(day: try args.string(0))
+    case "returns.due.refunded": return L10n.Returns.Due.refunded(day: try args.string(0))
+    case "returns.due.cancelled": return L10n.Returns.Due.cancelled(day: try args.string(0))
+    case "returns.days.today": return L10n.Returns.Days.today
+    case "returns.days.tomorrow": return L10n.Returns.Days.tomorrow
+    case "returns.days.yesterday": return L10n.Returns.Days.yesterday
+    case "returns.detail.handledBy": return L10n.Returns.Detail.handledBy(name: try args.string(0))
+    case "returns.detail.gone": return L10n.Returns.Detail.gone
+    case "returns.detail.loadFailed": return L10n.Returns.Detail.loadFailed
+    case "returns.detail.more": return L10n.Returns.Detail.more
+    case "returns.detail.edit": return L10n.Returns.Detail.edit
+    case "returns.detail.delete": return L10n.Returns.Detail.delete
+    case "returns.detail.deleteTitle": return L10n.Returns.Detail.deleteTitle
+    case "returns.detail.deleteText": return L10n.Returns.Detail.deleteText
+    case "returns.detail.details": return L10n.Returns.Detail.details
+    case "returns.detail.space": return L10n.Returns.Detail.space
+    case "returns.detail.trackParcel": return L10n.Returns.Detail.trackParcel
+    case "returns.detail.money": return L10n.Returns.Detail.money
+    case "returns.detail.expected": return L10n.Returns.Detail.expected
+    case "returns.detail.received": return L10n.Returns.Detail.received
+    case "returns.detail.stillWaiting": return L10n.Returns.Detail.stillWaiting
+    case "returns.detail.refundDueLine": return L10n.Returns.Detail.refundDueLine(day: try args.string(0), days: try args.int(1))
+    case "returns.detail.refundDueAfterDropOff": return L10n.Returns.Detail.refundDueAfterDropOff(days: try args.int(0))
+    case "returns.fields.title": return L10n.Returns.Fields.title
+    case "returns.fields.shop": return L10n.Returns.Fields.shop
+    case "returns.fields.order": return L10n.Returns.Fields.order
+    case "returns.fields.tracking": return L10n.Returns.Fields.tracking
+    case "returns.fields.carrier": return L10n.Returns.Fields.carrier
+    case "returns.fields.expected": return L10n.Returns.Fields.expected
+    case "returns.fields.requestedOn": return L10n.Returns.Fields.requestedOn
+    case "returns.fields.dropOffBy": return L10n.Returns.Fields.dropOffBy
+    case "returns.fields.refundDays": return L10n.Returns.Fields.refundDays
+    case "returns.fields.droppedOffOn": return L10n.Returns.Fields.droppedOffOn
+    case "returns.fields.refundedOn": return L10n.Returns.Fields.refundedOn
+    case "returns.fields.notes": return L10n.Returns.Fields.notes
+    case "returns.carriers.none": return L10n.Returns.Carriers.none
+    case "returns.carriers.other": return L10n.Returns.Carriers.other
+    case "returns.carriers.bpost": return L10n.Returns.Carriers.bpost
+    case "returns.carriers.postnl": return L10n.Returns.Carriers.postnl
+    case "returns.carriers.dhl": return L10n.Returns.Carriers.dhl
+    case "returns.carriers.dpd": return L10n.Returns.Carriers.dpd
+    case "returns.carriers.gls": return L10n.Returns.Carriers.gls
+    case "returns.carriers.ups": return L10n.Returns.Carriers.ups
+    case "returns.carriers.fedex": return L10n.Returns.Carriers.fedex
+    case "returns.label.title": return L10n.Returns.Label.title
+    case "returns.label.previewA11y": return L10n.Returns.Label.previewA11y
+    case "returns.label.none": return L10n.Returns.Label.none
+    case "returns.label.noneHint": return L10n.Returns.Label.noneHint
+    case "returns.label.edit": return L10n.Returns.Label.edit
+    case "returns.label.addNew": return L10n.Returns.Label.addNew
+    case "returns.label.previewFailed": return L10n.Returns.Label.previewFailed
+    case "returns.print.print": return L10n.Returns.Print.print
+    case "returns.print.printAgain": return L10n.Returns.Print.printAgain
+    case "returns.print.sendAgain": return L10n.Returns.Print.sendAgain
+    case "returns.print.sent": return L10n.Returns.Print.sent
+    case "returns.print.againPrintedTitle": return L10n.Returns.Print.againPrintedTitle
+    case "returns.print.againSentTitle": return L10n.Returns.Print.againSentTitle
+    case "returns.print.printedJustNow": return L10n.Returns.Print.printedJustNow
+    case "returns.print.printedMinutesAgo": return L10n.Returns.Print.printedMinutesAgo(count: try args.int(0))
+    case "returns.print.sentJustNow": return L10n.Returns.Print.sentJustNow
+    case "returns.print.sentMinutesAgo": return L10n.Returns.Print.sentMinutesAgo(count: try args.int(0))
+    case "returns.print.computerOff": return L10n.Returns.Print.computerOff
+    case "returns.print.printerOff": return L10n.Returns.Print.printerOff
+    case "returns.print.notSetUp": return L10n.Returns.Print.notSetUp
+    case "returns.print.closed": return L10n.Returns.Print.closed
+    case "returns.print.lastPrint": return L10n.Returns.Print.lastPrint
+    case "returns.print.states.submitting": return L10n.Returns.Print.States.submitting
+    case "returns.print.states.queued": return L10n.Returns.Print.States.queued
+    case "returns.print.states.sent": return L10n.Returns.Print.States.sent
+    case "returns.print.states.printed": return L10n.Returns.Print.States.printed
+    case "returns.print.states.failed": return L10n.Returns.Print.States.failed
+    case "returns.print.states.expired": return L10n.Returns.Print.States.expired
+    case "returns.print.states.cancelled": return L10n.Returns.Print.States.cancelled
+    case "returns.actions.title": return L10n.Returns.Actions.title
+    case "returns.actions.nothing": return L10n.Returns.Actions.nothing
+    case "returns.actions.dropOff": return L10n.Returns.Actions.dropOff
+    case "returns.actions.refund": return L10n.Returns.Actions.refund
+    case "returns.actions.dispute": return L10n.Returns.Actions.dispute
+    case "returns.actions.cancel": return L10n.Returns.Actions.cancel
+    case "returns.actions.reopen": return L10n.Returns.Actions.reopen
+    case "returns.actions.save": return L10n.Returns.Actions.save
+    case "returns.actions.close": return L10n.Returns.Actions.close
+    case "returns.dropOff.title": return L10n.Returns.DropOff.title
+    case "returns.dropOff.text": return L10n.Returns.DropOff.text
+    case "returns.dropOff.day": return L10n.Returns.DropOff.day
+    case "returns.dropOff.receipt": return L10n.Returns.DropOff.receipt
+    case "returns.dropOff.receiptHint": return L10n.Returns.DropOff.receiptHint
+    case "returns.dropOff.done": return L10n.Returns.DropOff.done
+    case "returns.refund.title": return L10n.Returns.Refund.title
+    case "returns.refund.text": return L10n.Returns.Refund.text
+    case "returns.refund.amount": return L10n.Returns.Refund.amount
+    case "returns.refund.day": return L10n.Returns.Refund.day
+    case "returns.refund.waitingHint": return L10n.Returns.Refund.waitingHint(amount: try args.string(0))
+    case "returns.refund.done": return L10n.Returns.Refund.done
+    case "returns.dispute.title": return L10n.Returns.Dispute.title
+    case "returns.dispute.text": return L10n.Returns.Dispute.text
+    case "returns.dispute.note": return L10n.Returns.Dispute.note
+    case "returns.dispute.confirm": return L10n.Returns.Dispute.confirm
+    case "returns.dispute.done": return L10n.Returns.Dispute.done
+    case "returns.cancel.title": return L10n.Returns.Cancel.title
+    case "returns.cancel.text": return L10n.Returns.Cancel.text
+    case "returns.cancel.note": return L10n.Returns.Cancel.note
+    case "returns.cancel.confirm": return L10n.Returns.Cancel.confirm
+    case "returns.cancel.keep": return L10n.Returns.Cancel.keep
+    case "returns.cancel.done": return L10n.Returns.Cancel.done
+    case "returns.reopen.done": return L10n.Returns.Reopen.done
+    case "returns.receipt.title": return L10n.Returns.Receipt.title
+    case "returns.receipt.open": return L10n.Returns.Receipt.`open`
+    case "returns.receipt.remove": return L10n.Returns.Receipt.remove
+    case "returns.receipt.removeTitle": return L10n.Returns.Receipt.removeTitle
+    case "returns.receipt.removeText": return L10n.Returns.Receipt.removeText
+    case "returns.receipt.add": return L10n.Returns.Receipt.add
+    case "returns.receipt.none": return L10n.Returns.Receipt.none
+    case "returns.receipt.added": return L10n.Returns.Receipt.added
+    case "returns.receipt.removed": return L10n.Returns.Receipt.removed
+    case "returns.receipt.camera": return L10n.Returns.Receipt.camera
+    case "returns.receipt.photos": return L10n.Returns.Receipt.photos
+    case "returns.receipt.files": return L10n.Returns.Receipt.files
+    case "returns.receipt.chosen": return L10n.Returns.Receipt.chosen
+    case "returns.receipt.discard": return L10n.Returns.Receipt.discard
+    case "returns.receipt.openFailed": return L10n.Returns.Receipt.openFailed
+    case "returns.receipt.photoFileName": return L10n.Returns.Receipt.photoFileName
+    case "returns.receipt.unusable": return L10n.Returns.Receipt.unusable
+    case "returns.timeline.title": return L10n.Returns.Timeline.title
+    case "returns.timeline.system": return L10n.Returns.Timeline.system
+    case "returns.timeline.someone": return L10n.Returns.Timeline.someone
+    case "returns.timeline.imported": return L10n.Returns.Timeline.imported
+    case "returns.timeline.created": return L10n.Returns.Timeline.created
+    case "returns.timeline.labelAdded": return L10n.Returns.Timeline.labelAdded
+    case "returns.timeline.cropChanged": return L10n.Returns.Timeline.cropChanged
+    case "returns.timeline.printRequested": return L10n.Returns.Timeline.printRequested
+    case "returns.timeline.printed": return L10n.Returns.Timeline.printed
+    case "returns.timeline.printFailed": return L10n.Returns.Timeline.printFailed
+    case "returns.timeline.droppedOff": return L10n.Returns.Timeline.droppedOff(day: try args.string(0))
+    case "returns.timeline.refunded": return L10n.Returns.Timeline.refunded(amount: try args.string(0))
+    case "returns.timeline.partlyRefunded": return L10n.Returns.Timeline.partlyRefunded(amount: try args.string(0))
+    case "returns.timeline.disputed": return L10n.Returns.Timeline.disputed
+    case "returns.timeline.cancelled": return L10n.Returns.Timeline.cancelled
+    case "returns.timeline.reopened": return L10n.Returns.Timeline.reopened
+    case "returns.timeline.edited": return L10n.Returns.Timeline.edited
+    case "returns.timeline.reminderDropOff": return L10n.Returns.Timeline.reminderDropOff
+    case "returns.timeline.reminderRefundDue": return L10n.Returns.Timeline.reminderRefundDue
+    case "returns.timeline.reminderRefundLate": return L10n.Returns.Timeline.reminderRefundLate
+    case "returns.timeline.reminder": return L10n.Returns.Timeline.reminder
+    case "returns.timeline.showMore": return L10n.Returns.Timeline.showMore
+    case "returns.edit.title": return L10n.Returns.Edit.title
+    case "returns.edit.save": return L10n.Returns.Edit.save
+    case "returns.edit.close": return L10n.Returns.Edit.close
+    case "returns.edit.saved": return L10n.Returns.Edit.saved
+    case "returns.edit.expectedHint": return L10n.Returns.Edit.expectedHint
+    case "returns.edit.dropOffByFromShop": return L10n.Returns.Edit.dropOffByFromShop
+    case "returns.edit.hasDropOffBy": return L10n.Returns.Edit.hasDropOffBy
+    case "returns.edit.refundDaysHint": return L10n.Returns.Edit.refundDaysHint(days: try args.int(0))
+    case "returns.edit.discardTitle": return L10n.Returns.Edit.discardTitle
+    case "returns.edit.discard": return L10n.Returns.Edit.discard
+    case "returns.edit.keepEditing": return L10n.Returns.Edit.keepEditing
+    case "returns.input.amountInvalid": return L10n.Returns.Input.amountInvalid
+    case "returns.input.amountZero": return L10n.Returns.Input.amountZero
+    case "returns.input.daysInvalid": return L10n.Returns.Input.daysInvalid
+    case "returns.input.titleEmpty": return L10n.Returns.Input.titleEmpty
+    case "returns.newCase.title": return L10n.Returns.NewCase.title
+    case "returns.newCase.create": return L10n.Returns.NewCase.create
+    case "returns.newCase.close": return L10n.Returns.NewCase.close
+    case "returns.newCase.space": return L10n.Returns.NewCase.space
+    case "returns.newCase.spaceHint": return L10n.Returns.NewCase.spaceHint
+    case "returns.newCase.personal": return L10n.Returns.NewCase.personal
+    case "returns.newCase.shared": return L10n.Returns.NewCase.shared
+    case "returns.newCase.optional": return L10n.Returns.NewCase.optional
+    case "returns.shops.title": return L10n.Returns.Shops.title
+    case "returns.shops.lead": return L10n.Returns.Shops.lead
+    case "returns.shops.accountRow": return L10n.Returns.Shops.accountRow
+    case "returns.shops.refundWithin": return L10n.Returns.Shops.refundWithin
+    case "returns.shops.dropOffWithin": return L10n.Returns.Shops.dropOffWithin
+    case "returns.shops.daysSuffix": return L10n.Returns.Shops.daysSuffix
+    case "returns.shops.usualDays": return L10n.Returns.Shops.usualDays(days: try args.int(0))
+    case "returns.shops.noDropOffLimit": return L10n.Returns.Shops.noDropOffLimit
+    case "returns.shops.hint": return L10n.Returns.Shops.hint
+    case "returns.shops.none": return L10n.Returns.Shops.none
+    case "returns.shops.noneHint": return L10n.Returns.Shops.noneHint
+    case "returns.shops.openReturns": return L10n.Returns.Shops.openReturns(count: try args.int(0))
+    case "returns.shops.save": return L10n.Returns.Shops.save
+    case "returns.shops.saved": return L10n.Returns.Shops.saved
+    case "returns.shops.loadFailed": return L10n.Returns.Shops.loadFailed
+    case "returns.shops.positions": return L10n.Returns.Shops.positions
+    case "returns.shops.positionsHint": return L10n.Returns.Shops.positionsHint
+    case "returns.shops.noPositions": return L10n.Returns.Shops.noPositions
+    case "returns.shops.noPositionsHint": return L10n.Returns.Shops.noPositionsHint
+    case "returns.shops.usedOnce": return L10n.Returns.Shops.usedOnce
+    case "returns.shops.usedTwice": return L10n.Returns.Shops.usedTwice
+    case "returns.shops.usedTimes": return L10n.Returns.Shops.usedTimes(count: try args.int(0))
+    case "returns.shops.notUsed": return L10n.Returns.Shops.notUsed
+    case "returns.shops.lastUsed": return L10n.Returns.Shops.lastUsed(when: try args.string(0))
+    case "returns.shops.printSize": return L10n.Returns.Shops.printSize(percent: try args.string(0))
+    case "returns.shops.pageA4": return L10n.Returns.Shops.pageA4
+    case "returns.shops.pageLetter": return L10n.Returns.Shops.pageLetter
+    case "returns.shops.pageA5": return L10n.Returns.Shops.pageA5
+    case "returns.shops.pageA6": return L10n.Returns.Shops.pageA6
+    case "returns.shops.pageLabel": return L10n.Returns.Shops.pageLabel
+    case "returns.shops.pageCm": return L10n.Returns.Shops.pageCm(width: try args.string(0), height: try args.string(1))
+    case "returns.shops.sideways": return L10n.Returns.Shops.sideways(page: try args.string(0))
+    case "returns.shops.delete": return L10n.Returns.Shops.delete
+    case "returns.shops.deleteTitle": return L10n.Returns.Shops.deleteTitle(name: try args.string(0))
+    case "returns.shops.deleteText": return L10n.Returns.Shops.deleteText
+    case "returns.shops.deleted": return L10n.Returns.Shops.deleted
+    case "returns.problems.titleInvalid": return L10n.Returns.Problems.titleInvalid
+    case "returns.problems.nameInvalid": return L10n.Returns.Problems.nameInvalid
+    case "returns.problems.shopNameInvalid": return L10n.Returns.Problems.shopNameInvalid
+    case "returns.problems.tooLong": return L10n.Returns.Problems.tooLong(max: try args.string(0))
+    case "returns.problems.trackingInvalid": return L10n.Returns.Problems.trackingInvalid
+    case "returns.problems.currencyInvalid": return L10n.Returns.Problems.currencyInvalid
+    case "returns.problems.amountNegative": return L10n.Returns.Problems.amountNegative
+    case "returns.problems.amountNotPositive": return L10n.Returns.Problems.amountNotPositive
+    case "returns.problems.amountTooLarge": return L10n.Returns.Problems.amountTooLarge
+    case "returns.problems.daysOutOfRange": return L10n.Returns.Problems.daysOutOfRange(min: try args.string(0), max: try args.string(1))
+    case "returns.problems.dayInFuture": return L10n.Returns.Problems.dayInFuture
+    case "returns.problems.setAndCleared": return L10n.Returns.Problems.setAndCleared
+    case "returns.problems.currencyFixed": return L10n.Returns.Problems.currencyFixed
+    case "returns.problems.ownerInvalid": return L10n.Returns.Problems.ownerInvalid
+    case "returns.problems.personalOwner": return L10n.Returns.Problems.personalOwner
+    case "returns.problems.ownerAdminOnly": return L10n.Returns.Problems.ownerAdminOnly
+    case "returns.problems.notDroppedOff": return L10n.Returns.Problems.notDroppedOff
+    case "returns.problems.notRefunded": return L10n.Returns.Problems.notRefunded
+    case "returns.problems.listRestart": return L10n.Returns.Problems.listRestart
+    case "returns.problems.receiptMissing": return L10n.Returns.Problems.receiptMissing
+    case "returns.problems.receiptOtherSpace": return L10n.Returns.Problems.receiptOtherSpace
+    case "returns.problems.receiptType": return L10n.Returns.Problems.receiptType
+    case "returns.problems.receiptInUse": return L10n.Returns.Problems.receiptInUse
+    case "returns.problems.shopExists": return L10n.Returns.Problems.shopExists
+    case "returns.problems.shopChanged": return L10n.Returns.Problems.shopChanged
+    case "returns.problems.templateNeedsShop": return L10n.Returns.Problems.templateNeedsShop
+    case "returns.problems.alreadyRefunded": return L10n.Returns.Problems.alreadyRefunded
+    case "returns.problems.alreadyDroppedOff": return L10n.Returns.Problems.alreadyDroppedOff
+    case "returns.problems.alreadyDisputed": return L10n.Returns.Problems.alreadyDisputed
+    case "returns.problems.dropOffFirst": return L10n.Returns.Problems.dropOffFirst
+    case "returns.problems.cancelled": return L10n.Returns.Problems.cancelled
+    case "returns.problems.stillOpen": return L10n.Returns.Problems.stillOpen
+    case "returns.problems.notAllowed": return L10n.Returns.Problems.notAllowed
+    case "returns.problems.notDeleted": return L10n.Returns.Problems.notDeleted
+    case "returns.problems.closed": return L10n.Returns.Problems.closed
+    case "returns.problems.noLabel": return L10n.Returns.Problems.noLabel
+    case "returns.problems.labelChanged": return L10n.Returns.Problems.labelChanged
+    case "returns.problems.printInProgress": return L10n.Returns.Problems.printInProgress
+    case "returns.problems.recentlyPrinted": return L10n.Returns.Problems.recentlyPrinted
+    case "returns.problems.copies": return L10n.Returns.Problems.copies(min: try args.string(0), max: try args.string(1))
+    case "returns.problems.printKey": return L10n.Returns.Problems.printKey
+    case "returns.problems.printKeyReused": return L10n.Returns.Problems.printKeyReused
+    case "returns.problems.noPrinter": return L10n.Returns.Problems.noPrinter
+    case "returns.problems.notCancellableSent": return L10n.Returns.Problems.notCancellableSent
+    case "returns.problems.notCancellablePrinted": return L10n.Returns.Problems.notCancellablePrinted
+    case "returns.problems.notCancellableFailed": return L10n.Returns.Problems.notCancellableFailed
+    case "returns.problems.notCancellableExpired": return L10n.Returns.Problems.notCancellableExpired
+    case "returns.problems.notCancellableCancelled": return L10n.Returns.Problems.notCancellableCancelled
+    case "returns.problems.notCancellable": return L10n.Returns.Problems.notCancellable
     case "thuis.appName": return L10n.Thuis.appName
     case "thuis.opening": return L10n.Thuis.opening
     case "thuis.ok": return L10n.Thuis.ok

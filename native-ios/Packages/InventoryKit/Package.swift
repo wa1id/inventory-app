@@ -137,6 +137,7 @@ let package = Package(
                 "InventoryStrings",
                 "InventoryCore",
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
+                .product(name: "GRDB", package: "GRDB.swift"),
             ]
         ),
         // The 4x6 label frame: crop geometry (render.md), the editor's model and the label upload.
@@ -173,7 +174,7 @@ let package = Package(
         // guards on CPU time, and a measure-only report behind INVENTORY_PERF=1.
         .testTarget(name: "AppCoreTests", dependencies: ["AppCore", "ThuisAPI", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
         .testTarget(name: "FeatureInventoryTests", dependencies: ["FeatureInventory", "AppCore", "ThuisAPI", "InventoryCore", "InventoryStorage", "InventoryNetwork", "InventoryServices", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
-        .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "LabelEditor", "AppCore", "ThuisAPI", "InventoryTestSupport"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "FeatureReturnsTests", dependencies: ["FeatureReturns", "LabelEditor", "AppCore", "ThuisAPI", "InventoryStrings", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types"), .product(name: "GRDB", package: "GRDB.swift")], resources: [.copy("Fixtures")]),
         .testTarget(name: "LabelEditorTests", dependencies: ["LabelEditor", "AppCore", "ThuisAPI", "InventoryStrings", "InventoryTestSupport", .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"), .product(name: "HTTPTypes", package: "swift-http-types")], resources: [.copy("Fixtures")]),
         .testTarget(name: "InventoryPerformanceTests", dependencies: ["InventoryStorage", "InventoryAppModels", "FeatureInventory", "InventoryTestSupport", .product(name: "GRDB", package: "GRDB.swift")]),
     ],

@@ -1,0 +1,12 @@
+{
+ "type": "/problems/recently-printed",
+ "title": "Printed recently",
+ "status": 409,
+ "detail": "This label was printed less than a minute ago. Print it again?",
+ "code": "conflict",
+ "reason": "returns.recently_printed",
+ "params": {
+  "minutes": "0",
+  "status": "printed"
+ }
+}

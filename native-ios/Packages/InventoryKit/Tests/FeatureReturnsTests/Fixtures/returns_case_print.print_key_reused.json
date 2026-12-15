@@ -1,0 +1,11 @@
+{
+ "type": "/problems/invalid",
+ "title": "Invalid input",
+ "status": 422,
+ "detail": "This Idempotency-Key was used for another print",
+ "code": "invalid",
+ "reason": "returns.print_key_reused",
+ "params": {
+  "field": "Idempotency-Key"
+ }
+}

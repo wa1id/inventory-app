@@ -14647,6 +14647,5404 @@
         }
       }
     },
+    "returns.actions.cancel" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour annuleren"
+          }
+        }
+      }
+    },
+    "returns.actions.close" : {
+      "comment" : "Leaves an action's form. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren"
+          }
+        }
+      }
+    },
+    "returns.actions.dispute" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betwisten"
+          }
+        }
+      }
+    },
+    "returns.actions.dropOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped off"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgegeven"
+          }
+        }
+      }
+    },
+    "returns.actions.nothing" : {
+      "comment" : "No actions (closed for good, or the person may only look). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing more to do for this return."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor deze retour is er niets meer te doen."
+          }
+        }
+      }
+    },
+    "returns.actions.refund" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money received"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld ontvangen"
+          }
+        }
+      }
+    },
+    "returns.actions.reopen" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heropenen"
+          }
+        }
+      }
+    },
+    "returns.actions.save" : {
+      "comment" : "Saves an action's form. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaren"
+          }
+        }
+      }
+    },
+    "returns.actions.title" : {
+      "comment" : "The card's title. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened next"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er daarna gebeurde"
+          }
+        }
+      }
+    },
+    "returns.cancel.confirm" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour annuleren"
+          }
+        }
+      }
+    },
+    "returns.cancel.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The return is cancelled. You can reopen it below."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De retour is geannuleerd. Je kunt hem hieronder heropenen."
+          }
+        }
+      }
+    },
+    "returns.cancel.keep" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it open"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open laten"
+          }
+        }
+      }
+    },
+    "returns.cancel.note" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notitie (optioneel)"
+          }
+        }
+      }
+    },
+    "returns.cancel.text" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For when you keep the item after all. You can reopen it later."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je het artikel toch houdt. Je kunt de retour later heropenen."
+          }
+        }
+      }
+    },
+    "returns.cancel.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel this return?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour annuleren?"
+          }
+        }
+      }
+    },
+    "returns.carriers.bpost" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bpost"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bpost"
+          }
+        }
+      }
+    },
+    "returns.carriers.dhl" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DHL"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DHL"
+          }
+        }
+      }
+    },
+    "returns.carriers.dpd" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DPD"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DPD"
+          }
+        }
+      }
+    },
+    "returns.carriers.fedex" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FedEx"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FedEx"
+          }
+        }
+      }
+    },
+    "returns.carriers.gls" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GLS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GLS"
+          }
+        }
+      }
+    },
+    "returns.carriers.none" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not known"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bekend"
+          }
+        }
+      }
+    },
+    "returns.carriers.other" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another carrier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere vervoerder"
+          }
+        }
+      }
+    },
+    "returns.carriers.postnl" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PostNL"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PostNL"
+          }
+        }
+      }
+    },
+    "returns.carriers.ups" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UPS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UPS"
+          }
+        }
+      }
+    },
+    "returns.dateLocale" : {
+      "comment" : "The locale the returns screens write days in (\"Fri 12 Dec\"): the language of the copy. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en_GB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nl_BE"
+          }
+        }
+      }
+    },
+    "returns.days.today" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vandaag"
+          }
+        }
+      }
+    },
+    "returns.days.tomorrow" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morgen"
+          }
+        }
+      }
+    },
+    "returns.days.yesterday" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yesterday"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gisteren"
+          }
+        }
+      }
+    },
+    "returns.detail.delete" : {
+      "comment" : "\"More\" menu: delete the return. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour verwijderen"
+          }
+        }
+      }
+    },
+    "returns.detail.deleteText" : {
+      "comment" : "Under the delete question. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It goes from every list. You can undo it right after."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij verdwijnt uit elke lijst. Je kunt het meteen daarna ongedaan maken."
+          }
+        }
+      }
+    },
+    "returns.detail.deleteTitle" : {
+      "comment" : "The delete question. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this return?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour verwijderen?"
+          }
+        }
+      }
+    },
+    "returns.detail.details" : {
+      "comment" : "The details card. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens"
+          }
+        }
+      }
+    },
+    "returns.detail.edit" : {
+      "comment" : "\"More\" menu: change the details. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit details"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens wijzigen"
+          }
+        }
+      }
+    },
+    "returns.detail.expected" : {
+      "comment" : "What the shop should pay back. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected back"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwacht terug"
+          }
+        }
+      }
+    },
+    "returns.detail.gone" : {
+      "comment" : "The return was not found (deleted, or no longer shared with you). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is no longer here."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is er niet meer."
+          }
+        }
+      }
+    },
+    "returns.detail.handledBy" : {
+      "comment" : "Who handles the return, under its title. Native only (native/returns.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "handled by %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geregeld door %@"
+          }
+        }
+      }
+    },
+    "returns.detail.loadFailed" : {
+      "comment" : "The return could not be loaded and is not on the phone. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return could not be loaded."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour kon niet worden geladen."
+          }
+        }
+      }
+    },
+    "returns.detail.money" : {
+      "comment" : "The money card. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld"
+          }
+        }
+      }
+    },
+    "returns.detail.more" : {
+      "comment" : "The \"more\" menu's spoken name. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer"
+          }
+        }
+      }
+    },
+    "returns.detail.received" : {
+      "comment" : "What came back so far. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvangen"
+          }
+        }
+      }
+    },
+    "returns.detail.refundDueAfterDropOff" : {
+      "comment" : "Before the drop-off: how the due day will be counted. Native only (native/returns.ts). Arguments: days (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund is due %lld days after the return was asked for, counted once the parcel is dropped off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De terugbetaling moet er zijn %lld dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+          }
+        }
+      }
+    },
+    "returns.detail.refundDueLine" : {
+      "comment" : "When the refund is due, and how it is counted. Native only (native/returns.ts). Arguments: day (text), days (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund is due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De terugbetaling moet er zijn %1$@ (%2$lld dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+          }
+        }
+      }
+    },
+    "returns.detail.space" : {
+      "comment" : "The space a return is in. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruimte"
+          }
+        }
+      }
+    },
+    "returns.detail.stillWaiting" : {
+      "comment" : "What is still to come. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still waiting"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog te ontvangen"
+          }
+        }
+      }
+    },
+    "returns.detail.trackParcel" : {
+      "comment" : "The tracking link. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track the parcel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg het pakje"
+          }
+        }
+      }
+    },
+    "returns.dispute.confirm" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betwisten"
+          }
+        }
+      }
+    },
+    "returns.dispute.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as disputed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemarkeerd als betwist."
+          }
+        }
+      }
+    },
+    "returns.dispute.note" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notitie (optioneel)"
+          }
+        }
+      }
+    },
+    "returns.dispute.text" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the shop won’t pay, or pays too little. Reminders stop until you mark money as received."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de winkel niet of te weinig betaalt. Herinneringen stoppen tot je geld als ontvangen markeert."
+          }
+        }
+      }
+    },
+    "returns.dispute.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispute the refund"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling betwisten"
+          }
+        }
+      }
+    },
+    "returns.dropOff.day" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag"
+          }
+        }
+      }
+    },
+    "returns.dropOff.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as dropped off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemarkeerd als afgegeven."
+          }
+        }
+      }
+    },
+    "returns.dropOff.receipt" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt (optional)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgiftebewijs (optioneel)"
+          }
+        }
+      }
+    },
+    "returns.dropOff.receiptHint" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A photo or a PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een foto of een pdf."
+          }
+        }
+      }
+    },
+    "returns.dropOff.text" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day you handed the parcel in. Add a photo of the receipt if you have one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dag waarop je het pakje afgaf. Voeg een foto van het bewijs toe als je er een hebt."
+          }
+        }
+      }
+    },
+    "returns.dropOff.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped off"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgegeven"
+          }
+        }
+      }
+    },
+    "returns.due.cancelled" : {
+      "comment" : "When the return was cancelled. Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geannuleerd %@"
+          }
+        }
+      }
+    },
+    "returns.due.daysLate" : {
+      "comment" : "The refund is late. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Refund %lld day late"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Refund %lld days late"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Terugbetaling %lld dag te laat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Terugbetaling %lld dagen te laat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.due.dropOffBy" : {
+      "comment" : "The drop-off deadline (\"Drop off by Fri 12 Dec\"). Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop off by %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgeven uiterlijk %@"
+          }
+        }
+      }
+    },
+    "returns.due.dropOffPassed" : {
+      "comment" : "The drop-off deadline has passed. Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop-off day passed (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgeefdag voorbij (%@)"
+          }
+        }
+      }
+    },
+    "returns.due.refundDue" : {
+      "comment" : "The refund's due day (\"Refund due Mon 5 Jan\"). Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund due %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling uiterlijk %@"
+          }
+        }
+      }
+    },
+    "returns.due.refunded" : {
+      "comment" : "When the money came back. Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refunded %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaald %@"
+          }
+        }
+      }
+    },
+    "returns.edit.close" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren"
+          }
+        }
+      }
+    },
+    "returns.edit.discard" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggooien"
+          }
+        }
+      }
+    },
+    "returns.edit.discardTitle" : {
+      "comment" : "Leaving with changes. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je wijzigingen weggooien?"
+          }
+        }
+      }
+    },
+    "returns.edit.dropOffByFromShop" : {
+      "comment" : "Under \"Drop off by\" while it follows the shop's days. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the shop’s drop-off days: it moves when the shop or the day the return was asked for changes. Pick another day to keep one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgens de afgeefdagen van de winkel: de dag schuift mee als de winkel of de aanvraagdag verandert. Kies een andere dag om er een vast te zetten."
+          }
+        }
+      }
+    },
+    "returns.edit.expectedHint" : {
+      "comment" : "Under the amount. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like 59,95. Leave empty when you don’t know yet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoals 59,95. Laat leeg als je het nog niet weet."
+          }
+        }
+      }
+    },
+    "returns.edit.hasDropOffBy" : {
+      "comment" : "The switch that gives the return a drop-off day. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop-off deadline"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uiterste afgeefdag"
+          }
+        }
+      }
+    },
+    "returns.edit.keepEditing" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verder wijzigen"
+          }
+        }
+      }
+    },
+    "returns.edit.refundDaysHint" : {
+      "comment" : "Under \"Refund within (days)\". Native only (native/returns.ts). Arguments: days (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty to use the shop’s: %lld days after the return was asked for."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat leeg voor die van de winkel: %lld dagen na de retouraanvraag."
+          }
+        }
+      }
+    },
+    "returns.edit.save" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaren"
+          }
+        }
+      }
+    },
+    "returns.edit.saved" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard."
+          }
+        }
+      }
+    },
+    "returns.edit.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit details"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens wijzigen"
+          }
+        }
+      }
+    },
+    "returns.fields.carrier" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervoerder"
+          }
+        }
+      }
+    },
+    "returns.fields.dropOffBy" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop off by"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgeven uiterlijk"
+          }
+        }
+      }
+    },
+    "returns.fields.droppedOffOn" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped off on"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgegeven op"
+          }
+        }
+      }
+    },
+    "returns.fields.expected" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount expected back"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwacht bedrag terug"
+          }
+        }
+      }
+    },
+    "returns.fields.notes" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notities"
+          }
+        }
+      }
+    },
+    "returns.fields.order" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order number"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestelnummer"
+          }
+        }
+      }
+    },
+    "returns.fields.refundDays" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund within (days)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling binnen (dagen)"
+          }
+        }
+      }
+    },
+    "returns.fields.refundedOn" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last money received on"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst geld ontvangen op"
+          }
+        }
+      }
+    },
+    "returns.fields.requestedOn" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return asked for on"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour aangevraagd op"
+          }
+        }
+      }
+    },
+    "returns.fields.shop" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shop"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winkel"
+          }
+        }
+      }
+    },
+    "returns.fields.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam"
+          }
+        }
+      }
+    },
+    "returns.fields.tracking" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking number"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackingnummer"
+          }
+        }
+      }
+    },
+    "returns.input.amountInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type an amount like 59,95."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ een bedrag zoals 59,95."
+          }
+        }
+      }
+    },
+    "returns.input.amountZero" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type an amount above zero."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ een bedrag boven nul."
+          }
+        }
+      }
+    },
+    "returns.input.daysInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a number of days from 1 to 365."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik een aantal dagen van 1 tot 365."
+          }
+        }
+      }
+    },
+    "returns.input.titleEmpty" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the return a name."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de retour een naam."
+          }
+        }
+      }
+    },
+    "returns.label.addNew" : {
+      "comment" : "Imports another file as this return's label. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a new label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw label toevoegen"
+          }
+        }
+      }
+    },
+    "returns.label.edit" : {
+      "comment" : "Opens the crop editor for the label. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label bewerken"
+          }
+        }
+      }
+    },
+    "returns.label.none" : {
+      "comment" : "No label yet. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No label yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen label"
+          }
+        }
+      }
+    },
+    "returns.label.noneHint" : {
+      "comment" : "Under \"No label yet\". Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the label the shop sent."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg het label toe dat de winkel stuurde."
+          }
+        }
+      }
+    },
+    "returns.label.previewA11y" : {
+      "comment" : "The preview's spoken name. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label exactly as it prints"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label precies zoals het wordt afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.label.previewFailed" : {
+      "comment" : "The preview could not be loaded. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label can’t be shown right now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label kan nu niet worden getoond."
+          }
+        }
+      }
+    },
+    "returns.label.title" : {
+      "comment" : "The card's title. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        }
+      }
+    },
+    "returns.list.add" : {
+      "comment" : "The \"+\" button's spoken name. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour toevoegen"
+          }
+        }
+      }
+    },
+    "returns.list.amountUnknown" : {
+      "comment" : "A return whose amount is not known. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount not known"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedrag niet bekend"
+          }
+        }
+      }
+    },
+    "returns.list.deleted" : {
+      "comment" : "After deleting a return, with an Undo button. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The return is deleted."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De retour is verwijderd."
+          }
+        }
+      }
+    },
+    "returns.list.dropHere" : {
+      "comment" : "Over the list while a file is dragged onto it. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop the label here"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet het label hier neer"
+          }
+        }
+      }
+    },
+    "returns.list.emptyHint" : {
+      "comment" : "Under the empty title, for someone who may add returns. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a return label to Thuis or tap +."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel een retourlabel met Thuis of tik op +."
+          }
+        }
+      }
+    },
+    "returns.list.emptyHintViewer" : {
+      "comment" : "Under the empty title, for someone who may only look. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns added in your spaces show up here."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retouren in je ruimtes verschijnen hier."
+          }
+        }
+      }
+    },
+    "returns.list.emptyTitle" : {
+      "comment" : "No returns at all (filter Open or All). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No returns yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen retouren"
+          }
+        }
+      }
+    },
+    "returns.list.filter" : {
+      "comment" : "The filter's spoken name. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonen"
+          }
+        }
+      }
+    },
+    "returns.list.filters.all" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
+    "returns.list.filters.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klaar"
+          }
+        }
+      }
+    },
+    "returns.list.filters.late" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Late"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te laat"
+          }
+        }
+      }
+    },
+    "returns.list.filters.open" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "returns.list.importLabel" : {
+      "comment" : "\"+\" menu: a new return from the label the shop sent (the import flow). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import a label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label importeren"
+          }
+        }
+      }
+    },
+    "returns.list.lastUpdated" : {
+      "comment" : "Shown offline over data from the phone: when it was loaded (\"Last updated 5 minutes ago\"). Native only (native/returns.ts). Arguments: when (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bijgewerkt %@"
+          }
+        }
+      }
+    },
+    "returns.list.loadFailed" : {
+      "comment" : "The list could not be loaded and nothing is on the phone. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The returns could not be loaded."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De retouren konden niet worden geladen."
+          }
+        }
+      }
+    },
+    "returns.list.loadMoreFailed" : {
+      "comment" : "The next page could not be loaded: the button under the list. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More returns could not be loaded. Tap to try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer retouren konden niet worden geladen. Tik om opnieuw te proberen."
+          }
+        }
+      }
+    },
+    "returns.list.noDone" : {
+      "comment" : "Filter Done, nothing done. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing done yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niets klaar"
+          }
+        }
+      }
+    },
+    "returns.list.noLate" : {
+      "comment" : "Filter Late, nothing late. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is late"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets is te laat"
+          }
+        }
+      }
+    },
+    "returns.list.noLateHint" : {
+      "comment" : "Under \"Nothing is late\". Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every refund still has time."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke terugbetaling heeft nog tijd."
+          }
+        }
+      }
+    },
+    "returns.list.noOpen" : {
+      "comment" : "Filter Open with returns elsewhere. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open returns"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen open retouren"
+          }
+        }
+      }
+    },
+    "returns.list.noShop" : {
+      "comment" : "A return with no shop. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shop yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen winkel"
+          }
+        }
+      }
+    },
+    "returns.list.title" : {
+      "comment" : "The screen's title. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retouren"
+          }
+        }
+      }
+    },
+    "returns.list.undo" : {
+      "comment" : "The button that brings a deleted return back. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongedaan maken"
+          }
+        }
+      }
+    },
+    "returns.list.withoutLabel" : {
+      "comment" : "\"+\" menu: a new return typed in, without a label file. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder label"
+          }
+        }
+      }
+    },
+    "returns.newCase.close" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren"
+          }
+        }
+      }
+    },
+    "returns.newCase.create" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toevoegen"
+          }
+        }
+      }
+    },
+    "returns.newCase.optional" : {
+      "comment" : "Optional fields' hint. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel"
+          }
+        }
+      }
+    },
+    "returns.newCase.personal" : {
+      "comment" : "A personal space in the choice. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen jij"
+          }
+        }
+      }
+    },
+    "returns.newCase.shared" : {
+      "comment" : "A shared space in the choice. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeeld"
+          }
+        }
+      }
+    },
+    "returns.newCase.space" : {
+      "comment" : "Where it goes, when there is a choice. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where does this return go?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar komt deze retour?"
+          }
+        }
+      }
+    },
+    "returns.newCase.spaceHint" : {
+      "comment" : "Under the space choice. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis remembers your choice for the next return."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis onthoudt je keuze voor de volgende retour."
+          }
+        }
+      }
+    },
+    "returns.newCase.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe retour"
+          }
+        }
+      }
+    },
+    "returns.print.againPrintedTitle" : {
+      "comment" : "The \"recently printed\" question when it came out. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print again?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw afdrukken?"
+          }
+        }
+      }
+    },
+    "returns.print.againSentTitle" : {
+      "comment" : "The \"recently printed\" question when it has not come out yet. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send it again?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw versturen?"
+          }
+        }
+      }
+    },
+    "returns.print.closed" : {
+      "comment" : "Why a closed return has no Print button. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is closed, so its label isn’t printed any more."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is afgesloten, dus het label wordt niet meer afgedrukt."
+          }
+        }
+      }
+    },
+    "returns.print.computerOff" : {
+      "comment" : "The printer is not ready, under Print and after sending. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The printer’s computer is off. It will print when it’s back."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De computer van de printer staat uit. Het label wordt afgedrukt zodra hij terug is."
+          }
+        }
+      }
+    },
+    "returns.print.lastPrint" : {
+      "comment" : "The last print, on the return's screen. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last print"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste afdruk"
+          }
+        }
+      }
+    },
+    "returns.print.notSetUp" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No label printer is set up yet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog geen labelprinter ingesteld."
+          }
+        }
+      }
+    },
+    "returns.print.print" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdrukken"
+          }
+        }
+      }
+    },
+    "returns.print.printAgain" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw afdrukken"
+          }
+        }
+      }
+    },
+    "returns.print.printedJustNow" : {
+      "comment" : "It came out less than a minute ago. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label was printed less than a minute ago. Print it again?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label is minder dan een minuut geleden afgedrukt. Opnieuw afdrukken?"
+          }
+        }
+      }
+    },
+    "returns.print.printedMinutesAgo" : {
+      "comment" : "It came out some minutes ago. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This label was printed %lld minute ago. Print it again?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This label was printed %lld minutes ago. Print it again?"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dit label is %lld minuut geleden afgedrukt. Opnieuw afdrukken?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dit label is %lld minuten geleden afgedrukt. Opnieuw afdrukken?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.print.printerOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The printer is off. It will print when it’s turned on."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De printer staat uit. Het label wordt afgedrukt zodra hij aangaat."
+          }
+        }
+      }
+    },
+    "returns.print.sendAgain" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw versturen"
+          }
+        }
+      }
+    },
+    "returns.print.sent" : {
+      "comment" : "The print went to the printer. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent to the printer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar de printer gestuurd."
+          }
+        }
+      }
+    },
+    "returns.print.sentJustNow" : {
+      "comment" : "Sent less than a minute ago, not out yet. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label was sent to the printer less than a minute ago and hasn’t come out yet. Send it again?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label is minder dan een minuut geleden naar de printer gestuurd en is er nog niet uit. Opnieuw versturen?"
+          }
+        }
+      }
+    },
+    "returns.print.sentMinutesAgo" : {
+      "comment" : "Sent some minutes ago, not out yet. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This label was sent to the printer %lld minute ago and hasn’t come out yet. Send it again?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This label was sent to the printer %lld minutes ago and hasn’t come out yet. Send it again?"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dit label is %lld minuut geleden naar de printer gestuurd en is er nog niet uit. Opnieuw versturen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dit label is %lld minuten geleden naar de printer gestuurd en is er nog niet uit. Opnieuw versturen?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.print.states.cancelled" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geannuleerd"
+          }
+        }
+      }
+    },
+    "returns.print.states.expired" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn’t print: the printer was off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet afgedrukt: de printer stond uit."
+          }
+        }
+      }
+    },
+    "returns.print.states.failed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn’t print"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.print.states.printed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.print.states.queued" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the printer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op de printer"
+          }
+        }
+      }
+    },
+    "returns.print.states.sent" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.print.states.submitting" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending to the printer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt naar de printer gestuurd"
+          }
+        }
+      }
+    },
+    "returns.problems.alreadyDisputed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This refund is already disputed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze terugbetaling is al betwist."
+          }
+        }
+      }
+    },
+    "returns.problems.alreadyDroppedOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This parcel is already dropped off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit pakje is al afgegeven."
+          }
+        }
+      }
+    },
+    "returns.problems.alreadyRefunded" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is already refunded."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is al terugbetaald."
+          }
+        }
+      }
+    },
+    "returns.problems.amountNegative" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An amount can’t be below zero."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een bedrag kan niet onder nul zijn."
+          }
+        }
+      }
+    },
+    "returns.problems.amountNotPositive" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type an amount above zero."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ een bedrag boven nul."
+          }
+        }
+      }
+    },
+    "returns.problems.amountTooLarge" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That amount is too large."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat bedrag is te groot."
+          }
+        }
+      }
+    },
+    "returns.problems.cancelled" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is cancelled. Reopen it first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is geannuleerd. Heropen hem eerst."
+          }
+        }
+      }
+    },
+    "returns.problems.closed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is closed, so its label isn’t printed any more."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is afgesloten, dus het label wordt niet meer afgedrukt."
+          }
+        }
+      }
+    },
+    "returns.problems.copies" : {
+      "comment" : "Native only (native/returns.ts). Arguments: min (text), max (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print %1$@ to %2$@ copies."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druk %1$@ tot %2$@ exemplaren af."
+          }
+        }
+      }
+    },
+    "returns.problems.currencyFixed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money already came back, so the currency stays as it is."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kwam al geld terug, dus de munt blijft zoals hij is."
+          }
+        }
+      }
+    },
+    "returns.problems.currencyInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t a currency code like EUR."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is geen muntcode zoals EUR."
+          }
+        }
+      }
+    },
+    "returns.problems.dayInFuture" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That day hasn’t come yet. Pick today or an earlier day."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die dag is er nog niet. Kies vandaag of een eerdere dag."
+          }
+        }
+      }
+    },
+    "returns.problems.daysOutOfRange" : {
+      "comment" : "Native only (native/returns.ts). Arguments: min (text), max (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a number of days from %1$@ to %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik een aantal dagen van %1$@ tot %2$@."
+          }
+        }
+      }
+    },
+    "returns.problems.dropOffFirst" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop the parcel off before disputing the refund."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef het pakje eerst af voor je de terugbetaling betwist."
+          }
+        }
+      }
+    },
+    "returns.problems.labelChanged" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return has another label now. Print it again to send that one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour heeft nu een ander label. Druk opnieuw af om dat te versturen."
+          }
+        }
+      }
+    },
+    "returns.problems.listRestart" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list changed meanwhile. It is loaded again from the top."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lijst is intussen veranderd. Ze wordt opnieuw van bovenaf geladen."
+          }
+        }
+      }
+    },
+    "returns.problems.nameInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give it a name on one line."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef het een naam op één regel."
+          }
+        }
+      }
+    },
+    "returns.problems.noLabel" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a label first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg eerst een label toe."
+          }
+        }
+      }
+    },
+    "returns.problems.noPrinter" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No label printer is set up yet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog geen labelprinter ingesteld."
+          }
+        }
+      }
+    },
+    "returns.problems.notAllowed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That can’t be done with this return now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat kan nu niet met deze retour."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellable" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This print can’t be cancelled any more."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze afdruk kan niet meer worden geannuleerd."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellableCancelled" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label was already cancelled."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label was al geannuleerd."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellableExpired" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label was not printed in time and will not print."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label werd niet op tijd afgedrukt en wordt niet meer afgedrukt."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellableFailed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label didn’t print, so there is nothing to cancel."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label werd niet afgedrukt, dus er is niets te annuleren."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellablePrinted" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label already printed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label is al afgedrukt."
+          }
+        }
+      }
+    },
+    "returns.problems.notCancellableSent" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label already went to the printer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label is al naar de printer gegaan."
+          }
+        }
+      }
+    },
+    "returns.problems.notDeleted" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return isn’t deleted."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is niet verwijderd."
+          }
+        }
+      }
+    },
+    "returns.problems.notDroppedOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The parcel hasn’t been dropped off, so there is no drop-off day to change."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het pakje is nog niet afgegeven, dus er is geen afgeefdag om te wijzigen."
+          }
+        }
+      }
+    },
+    "returns.problems.notRefunded" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No money came back yet, so there is no day to change."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kwam nog geen geld terug, dus er is geen dag om te wijzigen."
+          }
+        }
+      }
+    },
+    "returns.problems.ownerAdminOnly" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the person who manages Thuis can hand a return to someone else."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen wie Thuis beheert, kan een retour aan iemand anders geven."
+          }
+        }
+      }
+    },
+    "returns.problems.ownerInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That person can’t handle returns in this space."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die persoon kan geen retouren regelen in deze ruimte."
+          }
+        }
+      }
+    },
+    "returns.problems.personalOwner" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A return in a personal space is always handled by its owner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een retour in een persoonlijke ruimte wordt altijd door de eigenaar geregeld."
+          }
+        }
+      }
+    },
+    "returns.problems.printInProgress" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label is still on its way to the printer. Try again in a moment."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label is nog onderweg naar de printer. Probeer zo meteen opnieuw."
+          }
+        }
+      }
+    },
+    "returns.problems.printKey" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The print request was incomplete. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afdrukvraag was onvolledig. Probeer opnieuw."
+          }
+        }
+      }
+    },
+    "returns.problems.printKeyReused" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The print request got mixed up with another. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afdrukvraag raakte verward met een andere. Probeer opnieuw."
+          }
+        }
+      }
+    },
+    "returns.problems.receiptInUse" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That receipt is already used. Add a new photo of it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat bewijs is al gebruikt. Voeg er een nieuwe foto van toe."
+          }
+        }
+      }
+    },
+    "returns.problems.receiptMissing" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt didn’t arrive. Add it again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs is niet aangekomen. Voeg het opnieuw toe."
+          }
+        }
+      }
+    },
+    "returns.problems.receiptOtherSpace" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt belongs to another space. Add it again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs hoort bij een andere ruimte. Voeg het opnieuw toe."
+          }
+        }
+      }
+    },
+    "returns.problems.receiptType" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A receipt must be a photo or a PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een bewijs moet een foto of een pdf zijn."
+          }
+        }
+      }
+    },
+    "returns.problems.recentlyPrinted" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This label was printed a moment ago."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit label is net afgedrukt."
+          }
+        }
+      }
+    },
+    "returns.problems.setAndCleared" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A field was both changed and emptied. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een veld werd tegelijk gewijzigd en leeggemaakt. Probeer opnieuw."
+          }
+        }
+      }
+    },
+    "returns.problems.shopChanged" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shop changed meanwhile. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De winkel is intussen veranderd. Probeer opnieuw."
+          }
+        }
+      }
+    },
+    "returns.problems.shopExists" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is already a shop with that name."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is al een winkel met die naam."
+          }
+        }
+      }
+    },
+    "returns.problems.shopNameInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the shop a name on one line."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de winkel een naam op één regel."
+          }
+        }
+      }
+    },
+    "returns.problems.stillOpen" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This return is still open."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze retour is nog open."
+          }
+        }
+      }
+    },
+    "returns.problems.templateNeedsShop" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the shop to this return first, so the position can be remembered for it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg eerst de winkel toe aan deze retour, zodat de positie ervoor kan worden onthouden."
+          }
+        }
+      }
+    },
+    "returns.problems.titleInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the return a name on one line."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de retour een naam op één regel."
+          }
+        }
+      }
+    },
+    "returns.problems.tooLong" : {
+      "comment" : "Native only (native/returns.ts). Arguments: max (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s too long: at most %@ characters."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is te lang: hoogstens %@ tekens."
+          }
+        }
+      }
+    },
+    "returns.problems.trackingInvalid" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t a tracking number. Use letters and digits only."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is geen trackingnummer. Gebruik alleen letters en cijfers."
+          }
+        }
+      }
+    },
+    "returns.receipt.add" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a receipt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewijs toevoegen"
+          }
+        }
+      }
+    },
+    "returns.receipt.added" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt is added."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs is toegevoegd."
+          }
+        }
+      }
+    },
+    "returns.receipt.camera" : {
+      "comment" : "Where the receipt comes from. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak een foto"
+          }
+        }
+      }
+    },
+    "returns.receipt.chosen" : {
+      "comment" : "A chosen receipt, before saving. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt added. It is sent when you save."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewijs toegevoegd. Het wordt verstuurd als je bewaart."
+          }
+        }
+      }
+    },
+    "returns.receipt.discard" : {
+      "comment" : "Takes a chosen receipt off the form. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the receipt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewijs weghalen"
+          }
+        }
+      }
+    },
+    "returns.receipt.files" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a file"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een bestand"
+          }
+        }
+      }
+    },
+    "returns.receipt.none" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No receipt added."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen bewijs toegevoegd."
+          }
+        }
+      }
+    },
+    "returns.receipt.open" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the receipt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewijs openen"
+          }
+        }
+      }
+    },
+    "returns.receipt.openFailed" : {
+      "comment" : "The receipt could not be opened. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt can’t be opened right now."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs kan nu niet worden geopend."
+          }
+        }
+      }
+    },
+    "returns.receipt.photoFileName" : {
+      "comment" : "The file name of a receipt photo (no extension). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgiftebewijs"
+          }
+        }
+      }
+    },
+    "returns.receipt.photos" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een foto"
+          }
+        }
+      }
+    },
+    "returns.receipt.remove" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen"
+          }
+        }
+      }
+    },
+    "returns.receipt.removeText" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt is taken off this return."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs wordt van deze retour gehaald."
+          }
+        }
+      }
+    },
+    "returns.receipt.removeTitle" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the receipt?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewijs verwijderen?"
+          }
+        }
+      }
+    },
+    "returns.receipt.removed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt is removed."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bewijs is verwijderd."
+          }
+        }
+      }
+    },
+    "returns.receipt.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop-off receipt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgiftebewijs"
+          }
+        }
+      }
+    },
+    "returns.receipt.unusable" : {
+      "comment" : "The chosen file can't be a receipt (not a photo or PDF, or too large). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file can’t be a receipt. Use a photo or a PDF of up to 20 MB."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand kan geen bewijs zijn. Gebruik een foto of een pdf van hoogstens 20 MB."
+          }
+        }
+      }
+    },
+    "returns.refund.amount" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedrag"
+          }
+        }
+      }
+    },
+    "returns.refund.day" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag"
+          }
+        }
+      }
+    },
+    "returns.refund.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The money is noted."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het geld is genoteerd."
+          }
+        }
+      }
+    },
+    "returns.refund.text" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much the shop paid back, and when. Part payments add up."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel de winkel terugbetaalde, en wanneer. Deelbetalingen worden opgeteld."
+          }
+        }
+      }
+    },
+    "returns.refund.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money received"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld ontvangen"
+          }
+        }
+      }
+    },
+    "returns.refund.waitingHint" : {
+      "comment" : "Under the amount: what is still waiting (\"€59.95 still waiting\"). Native only (native/returns.ts). Arguments: amount (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ still waiting"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nog %@ te ontvangen"
+          }
+        }
+      }
+    },
+    "returns.reopen.done" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The return is open again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De retour is weer open."
+          }
+        }
+      }
+    },
+    "returns.shops.accountRow" : {
+      "comment" : "The account row. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shops"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winkels"
+          }
+        }
+      }
+    },
+    "returns.shops.daysSuffix" : {
+      "comment" : "After a number of days. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dagen"
+          }
+        }
+      }
+    },
+    "returns.shops.delete" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen"
+          }
+        }
+      }
+    },
+    "returns.shops.deleteText" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next label from this shop opens with a suggested frame again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het volgende label van deze winkel opent weer met een voorgesteld kader."
+          }
+        }
+      }
+    },
+    "returns.shops.deleteTitle" : {
+      "comment" : "Native only (native/returns.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” verwijderen?"
+          }
+        }
+      }
+    },
+    "returns.shops.deleted" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The position is deleted."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De positie is verwijderd."
+          }
+        }
+      }
+    },
+    "returns.shops.dropOffWithin" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop off within"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgeven binnen"
+          }
+        }
+      }
+    },
+    "returns.shops.hint" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days count from the day the return was asked for. A change moves the due days of open returns too, unless a return has its own."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen tellen vanaf de dag van de retouraanvraag. Een wijziging verschuift ook de dagen van open retouren, behalve als een retour zijn eigen heeft."
+          }
+        }
+      }
+    },
+    "returns.shops.lastUsed" : {
+      "comment" : "When it was last used (\"last used 2 days ago\"). Native only (native/returns.ts). Arguments: when (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last used %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "laatst %@"
+          }
+        }
+      }
+    },
+    "returns.shops.lead" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long each shop takes to pay back, and the label positions Thuis remembers."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe lang elke winkel nodig heeft om terug te betalen, en de labelposities die Thuis onthoudt."
+          }
+        }
+      }
+    },
+    "returns.shops.loadFailed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shops could not be loaded."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De winkels konden niet worden geladen."
+          }
+        }
+      }
+    },
+    "returns.shops.noDropOffLimit" : {
+      "comment" : "An empty drop-off field. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty: no drop-off day."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg: geen afgeefdag."
+          }
+        }
+      }
+    },
+    "returns.shops.noPositions" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved positions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen bewaarde posities"
+          }
+        }
+      }
+    },
+    "returns.shops.noPositionsHint" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on “Remember this position” when you place a label."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet “Onthoud deze positie” aan als je een label plaatst."
+          }
+        }
+      }
+    },
+    "returns.shops.none" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shops yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen winkels"
+          }
+        }
+      }
+    },
+    "returns.shops.noneHint" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shop is added when a return names it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een winkel wordt toegevoegd zodra een retour hem noemt."
+          }
+        }
+      }
+    },
+    "returns.shops.notUsed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet gebruikt"
+          }
+        }
+      }
+    },
+    "returns.shops.openReturns" : {
+      "comment" : "Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open return"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open returns"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open retour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open retouren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.shops.pageA4" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A4"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A4"
+          }
+        }
+      }
+    },
+    "returns.shops.pageA5" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A5"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A5"
+          }
+        }
+      }
+    },
+    "returns.shops.pageA6" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A6"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A6"
+          }
+        }
+      }
+    },
+    "returns.shops.pageCm" : {
+      "comment" : "Native only (native/returns.ts). Arguments: width (text), height (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ cm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ cm"
+          }
+        }
+      }
+    },
+    "returns.shops.pageLabel" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 × 6 in"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 × 6 inch"
+          }
+        }
+      }
+    },
+    "returns.shops.pageLetter" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letter"
+          }
+        }
+      }
+    },
+    "returns.shops.positions" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved positions"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaarde posities"
+          }
+        }
+      }
+    },
+    "returns.shops.positionsHint" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels whose page matches open with the saved position."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels met een passende pagina openen met de bewaarde positie."
+          }
+        }
+      }
+    },
+    "returns.shops.printSize" : {
+      "comment" : "A position's print size. Native only (native/returns.ts). Arguments: percent (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print size %@ %%"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdrukgrootte %@ %%"
+          }
+        }
+      }
+    },
+    "returns.shops.refundWithin" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund within"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling binnen"
+          }
+        }
+      }
+    },
+    "returns.shops.save" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaren"
+          }
+        }
+      }
+    },
+    "returns.shops.saved" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard."
+          }
+        }
+      }
+    },
+    "returns.shops.sideways" : {
+      "comment" : "A page in landscape (\"A4, sideways\"). Native only (native/returns.ts). Arguments: page (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sideways"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, liggend"
+          }
+        }
+      }
+    },
+    "returns.shops.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shops"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winkels"
+          }
+        }
+      }
+    },
+    "returns.shops.usedOnce" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used once"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eén keer gebruikt"
+          }
+        }
+      }
+    },
+    "returns.shops.usedTimes" : {
+      "comment" : "Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used %lld times"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld keer gebruikt"
+          }
+        }
+      }
+    },
+    "returns.shops.usedTwice" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used twice"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twee keer gebruikt"
+          }
+        }
+      }
+    },
+    "returns.shops.usualDays" : {
+      "comment" : "An empty refund field. Native only (native/returns.ts). Arguments: days (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty: the usual %lld days."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg: de gewone %lld dagen."
+          }
+        }
+      }
+    },
+    "returns.status.cancelled" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geannuleerd"
+          }
+        }
+      }
+    },
+    "returns.status.disputed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disputed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betwist"
+          }
+        }
+      }
+    },
+    "returns.status.droppedOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped off"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgegeven"
+          }
+        }
+      }
+    },
+    "returns.status.imported" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not printed yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.status.partlyRefunded" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly refunded"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deels terugbetaald"
+          }
+        }
+      }
+    },
+    "returns.status.printed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printed"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.status.refundLate" : {
+      "comment" : "Next to the status when the refund is late. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund late"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling te laat"
+          }
+        }
+      }
+    },
+    "returns.status.refunded" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refunded"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaald"
+          }
+        }
+      }
+    },
+    "returns.summary.dropOffSoon" : {
+      "comment" : "Of those, how many must go within two days. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of them must go within two days."
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Daarvan moet er %lld binnen twee dagen weg."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Daarvan moeten er %lld binnen twee dagen weg."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.firstDropOff" : {
+      "comment" : "The earliest drop-off day (\"The first by tomorrow.\"). Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first by %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het eerste uiterlijk %@."
+          }
+        }
+      }
+    },
+    "returns.summary.fromReturns" : {
+      "comment" : "Under the amount: how many returns it comes from. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "from %lld return"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "from %lld returns"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "van %lld retour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "van %lld retouren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.fromReturnsAndNoAmount" : {
+      "comment" : "Under the amount when some returns have an amount and some do not. Native only (native/returns.ts). Arguments: count (count), without (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$#@count@ · %2$#@without@ no amount yet"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg return"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg returns"
+                    }
+                  }
+                }
+              }
+            },
+            "without" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg more has"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg more have"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "van %1$#@count@ · nog %2$#@without@ geen bedrag"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retouren"
+                    }
+                  }
+                }
+              }
+            },
+            "without" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg heeft"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg hebben"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.lateMoney" : {
+      "comment" : "How much of the money is late, and on how many returns. Native only (native/returns.ts). Arguments: amount (text), count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of it is late, on %2$#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg return"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg returns"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ daarvan is te laat, bij %2$#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retouren"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.noAmountYet" : {
+      "comment" : "Under the amount when no open return has an amount. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld return has no amount yet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld returns have no amount yet"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld retour heeft nog geen bedrag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld retouren hebben nog geen bedrag"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.nothingWaiting" : {
+      "comment" : "No open returns. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is waiting."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er staat niets open."
+          }
+        }
+      }
+    },
+    "returns.summary.openReturns" : {
+      "comment" : "The Home card when nothing has an amount yet. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open return"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open returns"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open retour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open retouren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.show" : {
+      "comment" : "The Home card's button to the tab. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show returns"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retouren tonen"
+          }
+        }
+      }
+    },
+    "returns.summary.title" : {
+      "comment" : "The card's title. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money waiting"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld dat nog moet komen"
+          }
+        }
+      }
+    },
+    "returns.summary.toDropOff" : {
+      "comment" : "Parcels still to take to the post. Native only (native/returns.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parcel to drop off."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parcels to drop off."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pakje om af te geven."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pakjes om af te geven."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "returns.summary.waitingIn" : {
+      "comment" : "The Home card's line: \"€84.50 waiting in 3 returns\". Native only (native/returns.ts). Arguments: amount (text), count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ waiting in %2$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg return"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg returns"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ staat open bij %2$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retour"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg retouren"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "returns.tabTitle" : {
       "comment" : "The Returns tab's title when the server has not sent one. Native only (native/returns.ts).",
       "extractionState" : "manual",
@@ -14661,6 +20059,402 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retouren"
+          }
+        }
+      }
+    },
+    "returns.timeline.cancelled" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled the return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour geannuleerd"
+          }
+        }
+      }
+    },
+    "returns.timeline.created" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added the return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour toegevoegd"
+          }
+        }
+      }
+    },
+    "returns.timeline.cropChanged" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved the frame"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kader verplaatst"
+          }
+        }
+      }
+    },
+    "returns.timeline.disputed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disputed the refund"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terugbetaling betwist"
+          }
+        }
+      }
+    },
+    "returns.timeline.droppedOff" : {
+      "comment" : "Native only (native/returns.ts). Arguments: day (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropped off the parcel (%@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakje afgegeven (%@)"
+          }
+        }
+      }
+    },
+    "returns.timeline.edited" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed the details"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens gewijzigd"
+          }
+        }
+      }
+    },
+    "returns.timeline.imported" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded the label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label geüpload"
+          }
+        }
+      }
+    },
+    "returns.timeline.labelAdded" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added a new label"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw label toegevoegd"
+          }
+        }
+      }
+    },
+    "returns.timeline.partlyRefunded" : {
+      "comment" : "Native only (native/returns.ts). Arguments: amount (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ontvangen"
+          }
+        }
+      }
+    },
+    "returns.timeline.printFailed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label didn’t print"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label werd niet afgedrukt"
+          }
+        }
+      }
+    },
+    "returns.timeline.printRequested" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent the label to the printer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label naar de printer gestuurd"
+          }
+        }
+      }
+    },
+    "returns.timeline.printed" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The label came out of the printer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het label kwam uit de printer"
+          }
+        }
+      }
+    },
+    "returns.timeline.refunded" : {
+      "comment" : "Native only (native/returns.ts). Arguments: amount (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received %@: all of it"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ontvangen: alles"
+          }
+        }
+      }
+    },
+    "returns.timeline.reminder" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent a reminder"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnering gestuurd"
+          }
+        }
+      }
+    },
+    "returns.timeline.reminderDropOff" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminded: drop off by tomorrow"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnerd: morgen afgeven"
+          }
+        }
+      }
+    },
+    "returns.timeline.reminderRefundDue" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminded: the refund is due tomorrow"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnerd: de terugbetaling moet er morgen zijn"
+          }
+        }
+      }
+    },
+    "returns.timeline.reminderRefundLate" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminded: the refund is late"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnerd: de terugbetaling is te laat"
+          }
+        }
+      }
+    },
+    "returns.timeline.reopened" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopened the return"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour heropend"
+          }
+        }
+      }
+    },
+    "returns.timeline.showMore" : {
+      "comment" : "More history than one page. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer tonen"
+          }
+        }
+      }
+    },
+    "returns.timeline.someone" : {
+      "comment" : "Who did it: a person Thuis no longer knows. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iemand"
+          }
+        }
+      }
+    },
+    "returns.timeline.system" : {
+      "comment" : "Who did it: Thuis itself (reminders, the printer). Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thuis"
+          }
+        }
+      }
+    },
+    "returns.timeline.title" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er gebeurde"
           }
         }
       }

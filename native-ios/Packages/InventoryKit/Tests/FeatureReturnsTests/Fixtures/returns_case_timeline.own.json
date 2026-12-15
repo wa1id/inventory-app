@@ -1,0 +1,157 @@
+{
+ "items": [
+  {
+   "id": "01a276fd-6a18-7ef2-8356-c7cca529ec81",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "created",
+   "occurred_at": "2026-12-14T23:57:28.981008Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": null,
+   "to_status": "imported",
+   "amount_cents": null,
+   "currency": null,
+   "date": null,
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-7750-7211-8ffb-3109bbd0030d",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "edited",
+   "occurred_at": "2026-12-14T23:57:32.363068Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": null,
+   "to_status": null,
+   "amount_cents": null,
+   "currency": null,
+   "date": null,
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-875b-7253-a486-902aecdedadc",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "dropped_off",
+   "occurred_at": "2026-12-14T23:57:36.469533Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "imported",
+   "to_status": "dropped_off",
+   "amount_cents": null,
+   "currency": null,
+   "date": "2026-12-15",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-bdc4-7875-b1c8-8b99d95b37d7",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "partly_refunded",
+   "occurred_at": "2026-12-14T23:57:50.403102Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "dropped_off",
+   "to_status": "partly_refunded",
+   "amount_cents": 2000,
+   "currency": "EUR",
+   "date": "2026-12-15",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-bdd8-7480-b79e-e4f84e3110ca",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "disputed",
+   "occurred_at": "2026-12-14T23:57:50.422442Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "partly_refunded",
+   "to_status": "disputed",
+   "amount_cents": null,
+   "currency": null,
+   "date": "2026-12-15",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": "Only 20 euros came back"
+  },
+  {
+   "id": "01a276fd-bdeb-739b-9b72-6c47f48bfe4c",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "refunded",
+   "occurred_at": "2026-12-14T23:57:50.442052Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "disputed",
+   "to_status": "refunded",
+   "amount_cents": 2995,
+   "currency": "EUR",
+   "date": "2026-12-15",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-bdfd-721b-a6d5-0c099d81c9c2",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "reopened",
+   "occurred_at": "2026-12-14T23:57:50.460182Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "refunded",
+   "to_status": "partly_refunded",
+   "amount_cents": null,
+   "currency": null,
+   "date": null,
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  },
+  {
+   "id": "01a276fd-be34-78b2-a1a0-d1fd9f6b5abc",
+   "case_id": "01a276fd-6a18-7648-839d-29c2b61c1bba",
+   "kind": "refunded",
+   "occurred_at": "2026-12-14T23:57:50.515618Z",
+   "actor_id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "actor": {
+    "id": "01a2763c-3a5b-725d-93e2-391636f6160b",
+    "display_name": "Dev Returns"
+   },
+   "from_status": "partly_refunded",
+   "to_status": "refunded",
+   "amount_cents": 1,
+   "currency": "EUR",
+   "date": "2026-12-15",
+   "print_job_id": null,
+   "reminder_kind": null,
+   "note": null
+  }
+ ],
+ "next_after": null
+}

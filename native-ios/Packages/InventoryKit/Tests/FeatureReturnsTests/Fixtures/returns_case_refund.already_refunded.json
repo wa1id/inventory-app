@@ -1,0 +1,9 @@
+{
+ "type": "/problems/conflict",
+ "title": "Conflict",
+ "status": 409,
+ "detail": "This return is already refunded.",
+ "code": "conflict",
+ "reason": "returns.already_refunded",
+ "params": {}
+}

@@ -1,0 +1,9 @@
+{
+ "type": "/problems/not-found",
+ "title": "Not found",
+ "status": 404,
+ "detail": "print not found",
+ "code": "not_found",
+ "reason": null,
+ "params": {}
+}

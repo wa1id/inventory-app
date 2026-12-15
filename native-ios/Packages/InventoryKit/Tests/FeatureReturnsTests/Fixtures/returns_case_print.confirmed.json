@@ -1,0 +1,25 @@
+{
+ "print": {
+  "id": "01a276fe-1d35-7d1b-9333-b5f4a8cc2e93",
+  "case_id": "01a276fd-e490-7946-82eb-9ceba73714c9",
+  "label_id": "01a276fd-e492-7de5-89d1-51ac0553c869",
+  "print_job_id": "01a276fe-1d5b-7f41-a192-61f84536ce1f",
+  "status": "queued",
+  "copies": 1,
+  "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
+  "created_at": "2026-12-14T23:58:14.835522Z",
+  "updated_at": "2026-12-14T23:58:14.878903Z"
+ },
+ "printer": {
+  "ready": true,
+  "state": "ready",
+  "printer": {
+   "id": "01a2763d-acd2-7798-ae66-2f4f04b335e8",
+   "name": "Dev printer",
+   "model": "gk420d",
+   "last_seen_at": "2026-12-14T23:58:03.187840Z",
+   "queue_state": "idle"
+  }
+ },
+ "replayed": false
+}

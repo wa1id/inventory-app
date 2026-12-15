@@ -1,0 +1,11 @@
+{
+ "type": "/problems/invalid",
+ "title": "Invalid input",
+ "status": 422,
+ "detail": "after is not where a page of this list ended; load the first page again",
+ "code": "invalid",
+ "reason": "returns.list_restart",
+ "params": {
+  "field": "after"
+ }
+}
