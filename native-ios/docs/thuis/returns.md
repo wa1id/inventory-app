@@ -117,3 +117,50 @@ buttons, event refresh, `open(notification:)` for a printing kind through `retur
 every reason has a text (`reasons.txt` equality, in the skeleton). App-hosted: the store against a
 replaying transport. UI: print, mark dropped off (with label editor merged: import a label).
 Screenshots: list, case, summary, print confirm, shops; light, dark, Dutch.
+
+## Decisions (where the contract was silent)
+
+Taken while building build 19; each in the spirit of the sections above.
+
+- **Days are the household's.** Every `format: date` day is a Europe/Brussels calendar day
+  (`ReturnsDay`): "today", "tomorrow", "3 days late" and the date pickers count Brussels days on
+  any phone, as the server and the console do. A day the person leaves untouched (drop-off,
+  money received) is not sent, so the server's today applies.
+- **Words.** Days are written in the copy's language (`returns.dateLocale`: en_GB, nl_BE: "Fri
+  18 Dec", another year adds " 2027"); money in the phone's region with the case's currency.
+  Totals in several currencies are joined with " + ". The due words are the console's
+  `due_words`; a drop-off within two days is the warning tone.
+- **One summary for one space.** `returns_summary_get` takes only `scope`; with one space chosen
+  in the switcher the card shows that space's entry of `spaces[]` (its money and late lines) and
+  leaves out the drop-off line, which the server counts for the household only.
+- **Reprint.** The app never decides that a label was printed recently: the server's 409
+  `returns.recently_printed` is the question. Its sentence comes from `params.minutes` and
+  `params.status`; without them, the plain "This label was printed a moment ago" text.
+- **Cache.** `returns_cases` keeps each case's JSON, its label and its timeline
+  (`timeline_json`); a copy is replaced only by a newer or equal `version`. `returns_lists`
+  keeps every page shown, so offline shows what was seen, with "Last updated …".
+- **Delete with Undo.** Delete asks first, closes the case and offers Undo on the list (pinned
+  above it) until dismissed or the space changes. Undo is `returns_case_restore` with `If-Match`
+  of the deleted row's version, which is the version the delete answered plus one.
+- **Rights.** A 403 refreshes `/me` (the person's spaces or role changed) and shows the
+  server's words. Viewers see no "+", no Edit or Delete, no receipt or label buttons: the same
+  rule as the actions, `actions` empty.
+- **Where a typed-in return goes.** `NewThingSpace.resolve`; when the switcher names no single
+  space and several are writable, the form shows them (personal first) starting at the
+  remembered one, and remembers the choice under label editor's `LabelSpaceMemory` key, so
+  "Import a label" and "Without a label" share it.
+- **Notices.** The answer to an action (and the list's Undo) is pinned above the list, never a
+  row: a row scrolled away is neither seen nor read by VoiceOver. A refusal keeps the sheet open
+  with what was typed; a 412 or 404 closes it and the case shows the latest.
+- **Shops** are an Account row ("Shops") and a link from a case's shop. Days are typed per shop
+  and saved with Save (sent fields only, emptied ones in `clear`); a saved position is deleted
+  from a swipe, the context menu or VoiceOver's actions, after a question.
+- **Drop target.** A PDF or picture dropped on the list is copied out of the drag's temporary
+  file and opened in label editor's import, as "Import a label" with that file.
+- **Demo mode** answers the list, summary, the six seeded returns with their timelines, shops and
+  positions from recorded answers mapped to the demo person's spaces, and changes cases in
+  memory for the actions. Debug launch arguments for screenshots and UI tests:
+  `-returnsCase <id>`, `-returnsShow shops|ask-again|drop-off|refund|edit|new|import`.
+- **Print again in the import flow.** Label editor's preview step answered "no" when its alert
+  closed, before the "Print" button's task ran, so "Print again?" never printed; the alert's
+  binding no longer answers (its buttons do).
