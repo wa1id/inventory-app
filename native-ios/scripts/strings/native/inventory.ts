@@ -139,7 +139,9 @@ export const strings = {
         containerHasLabel: 'The container already has a label',
       },
       photosMissing: (count: number) =>
-        `${plural(count, 'photo isn’t', 'photos aren’t')} on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.`,
+        count === 1
+          ? '1 photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over.'
+          : `${count} photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.`,
       done: 'Done',
     },
   },

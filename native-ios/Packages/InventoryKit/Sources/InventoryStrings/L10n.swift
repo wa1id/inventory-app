@@ -3237,7 +3237,7 @@ public enum L10n {
             /// Native only (native/inventory.ts).
             /// "{count} photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
             public static func photosMissing(count: Int) -> String {
-                L10nRuntime.plural("inventory.importOffer.photosMissing", one: "%lld photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", other: "%lld photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", count)
+                L10nRuntime.plural("inventory.importOffer.photosMissing", one: "%lld photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over.", other: "%lld photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", count)
             }
 
             /// Native only (native/inventory.ts).

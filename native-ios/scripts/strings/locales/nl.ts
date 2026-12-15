@@ -1393,7 +1393,9 @@ export const strings = {
         containerHasLabel: 'De opbergplek heeft al een label',
       },
       photosMissing: (count: number) =>
-        `${n(count, 'foto staat', 'foto’s staan')} niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten.`,
+        count === 1
+          ? '1 foto staat niet op deze telefoon. Misschien zit die in je oude back-up: vraag wie Thuis beheert om hem over te zetten.'
+          : `${count} foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten.`,
       done: 'Klaar',
     },
   },

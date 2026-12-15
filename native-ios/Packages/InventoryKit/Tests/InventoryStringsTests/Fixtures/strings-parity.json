@@ -51389,7 +51389,7 @@
        "int": 1
       }
      ],
-     "expected": "1 photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+     "expected": "1 photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over."
     },
     {
      "args": [

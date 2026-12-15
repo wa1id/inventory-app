@@ -8012,7 +8012,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld photo isn’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+                  "value" : "%lld photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over."
                 }
               },
               "other" : {
@@ -8030,7 +8030,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld foto staat niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+                  "value" : "%lld foto staat niet op deze telefoon. Misschien zit die in je oude back-up: vraag wie Thuis beheert om hem over te zetten."
                 }
               },
               "other" : {
