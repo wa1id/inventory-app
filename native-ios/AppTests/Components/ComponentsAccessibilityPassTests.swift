@@ -282,6 +282,42 @@ struct ComponentsContrastTests {
         #expect(Self.hex(UIColor(DesignColor.signalWash), dark: true) == "#3A231C")
     }
 
+    @Test("the readable secondary keeps 4.5:1 on the page, the cells and plain backgrounds", arguments: [false, true])
+    func readableSecondary(dark: Bool) {
+        let secondary = Self.hex(UIColor(DesignColor.readableSecondary), dark: dark)
+        #expect(secondary == (dark ? "#AEAEB2" : "#5E5E63"))
+        for surface: UIColor in [.systemBackground, .systemGroupedBackground, .secondarySystemGroupedBackground] {
+            let background = Self.hex(surface, dark: dark)
+            let ratio = HexColor.contrast(secondary, background)
+            #expect(ratio >= 4.5, "\(secondary) on \(background): \(ratio)")
+        }
+    }
+
+    /// The QR label screen's words where the stock colours fell under AA: the hint and the
+    /// problems header on the grouped page (the stock secondary grey is 3.3:1 there in light
+    /// mode), Remove on its cell (the system red is 3.5:1 on white), Replace in the accent.
+    @Test("the QR label screen's hint, header and rows keep 4.5:1 where they sit", arguments: [false, true])
+    func qrLabelScreen(dark: Bool) {
+        let page = Self.hex(.systemGroupedBackground, dark: dark)
+        let cell = Self.hex(.secondarySystemGroupedBackground, dark: dark)
+        let accent = Self.hex(UIColor(named: "AccentColor") ?? .label, dark: dark)
+        let words: [(String, String, String)] = [
+            ("hint", Self.hex(UIColor(QrLabelColors.hint), dark: dark), page),
+            ("header", Self.hex(UIColor(QrLabelColors.header), dark: dark), page),
+            ("Remove", Self.hex(UIColor(QrLabelColors.remove), dark: dark), cell),
+            ("Replace", accent, cell),
+        ]
+        for (name, ink, surface) in words {
+            let ratio = HexColor.contrast(ink, surface)
+            #expect(ratio >= 4.5, "\(name): \(ink) on \(surface): \(ratio)")
+        }
+        if !dark {
+            // What the screen drew before, which the audit failed.
+            let systemRed = Self.hex(.systemRed, dark: false)
+            #expect(HexColor.contrast(systemRed, cell) < 4.5)
+        }
+    }
+
     @Test("tape ink on tape yellow, and search matches, read in both schemes", arguments: [false, true])
     func brand(dark: Bool) {
         let tape = Self.hex(UIColor(named: "Tape") ?? .yellow, dark: dark)

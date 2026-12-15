@@ -64,6 +64,18 @@ struct QrLabelScreen: View {
 
 extension QrLabelModel: ShellFocusDriven {}
 
+/// The QR label screen's own colours, each at WCAG AA in both schemes (ComponentsContrastTests).
+/// The hint and the problems header sit on the grouped page, where the stock secondary grey
+/// measures 3.3:1 in light mode; Remove sits on a cell, where the system red measures 3.5:1.
+enum QrLabelColors {
+    /// "Print this and stick it on the container." on the page.
+    static let hint = DesignColor.readableSecondary
+    /// "If the sticker is lost or damaged", the problems section's header, on the page.
+    static let header = DesignColor.readableSecondary
+    /// "Remove label…" on its cell.
+    static let remove = DesignColor.signal
+}
+
 /// The QR label screen once its model exists, in RN's render order (07 §3.9).
 private struct QrLabelContent: View {
     let model: QrLabelModel
@@ -147,7 +159,7 @@ private struct QrLabelContent: View {
                     QrLabelCard(token: token, name: container.name, shortCode: container.shortCode)
                     Text(L10n.Qr.hint)
                         .textRole(.meta)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(QrLabelColors.hint)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 420)
                         .fixedSize(horizontal: false, vertical: true)
@@ -163,11 +175,12 @@ private struct QrLabelContent: View {
                 QrLabelProblemRow(label: L10n.Qr.replace, isBusy: model.busy == .replace, isDisabled: busy, identifier: "qr-replace") {
                     Task { await model.replace() }
                 }
-                QrLabelProblemRow(label: L10n.Qr.remove, role: .destructive, isBusy: model.busy == .remove, isDisabled: busy, identifier: "qr-remove") {
+                QrLabelProblemRow(label: L10n.Qr.remove, role: .destructive, ink: QrLabelColors.remove, isBusy: model.busy == .remove, isDisabled: busy, identifier: "qr-remove") {
                     Task { await model.remove() }
                 }
             } header: {
                 Text(L10n.Qr.problems)
+                    .foregroundStyle(QrLabelColors.header)
                     .accessibilityAddTraits(.isHeader)
             }
         }
@@ -176,10 +189,12 @@ private struct QrLabelContent: View {
 }
 
 /// "Replace label…" or "Remove label…": a row button, a spinner while its own change runs, and
-/// disabled while any change runs.
+/// disabled while any change runs. `ink` replaces the role's colour (the system red fails AA on a
+/// cell); it fades while the row is disabled, as the stock colours do.
 private struct QrLabelProblemRow: View {
     let label: String
     var role: ButtonRole?
+    var ink: Color?
     let isBusy: Bool
     let isDisabled: Bool
     let identifier: String
@@ -188,8 +203,7 @@ private struct QrLabelProblemRow: View {
     var body: some View {
         Button(role: role, action: action) {
             HStack(spacing: 12) {
-                Text(label)
-                    .textRole(.name)
+                text
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isBusy {
                     ProgressView()
@@ -202,6 +216,17 @@ private struct QrLabelProblemRow: View {
         .accessibilityLabel(label)
         .accessibilityValue(isBusy ? L10n.A11y.loading : "")
         .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder private var text: some View {
+        if let ink {
+            Text(label)
+                .textRole(.name)
+                .foregroundStyle(ink.opacity(isDisabled ? 0.4 : 1))
+        } else {
+            Text(label)
+                .textRole(.name)
+        }
     }
 }
 

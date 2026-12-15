@@ -28,6 +28,15 @@ enum DesignColor {
             ? UIColor(red: 0xFF / 255, green: 0x95 / 255, blue: 0x73 / 255, alpha: 1)
             : UIColor(red: 0xB3 / 255, green: 0x36 / 255, blue: 0x1A / 255, alpha: 1)
     })
+    /// Secondary words that must read on the grouped page: `#5E5E63` light, `#AEAEB2` dark. The
+    /// stock secondary label is 60 % grey, which measures 3.3:1 on the light grouped page and
+    /// fails WCAG AA for text there; these keep at least 4.5:1 on the page, the cells and plain
+    /// backgrounds in both schemes (5.8:1 on the light page, 9.5:1 on the dark one).
+    static let readableSecondary = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xAE / 255, green: 0xAE / 255, blue: 0xB2 / 255, alpha: 1)
+            : UIColor(red: 0x5E / 255, green: 0x5E / 255, blue: 0x63 / 255, alpha: 1)
+    })
     /// The warning banner's wash (RN `signalWash`): `#FBECE7` light, `#3A231C` dark, opaque so
     /// the measured contrast holds over any surface.
     static let signalWash = Color(uiColor: UIColor { traits in
