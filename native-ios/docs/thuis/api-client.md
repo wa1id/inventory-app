@@ -48,24 +48,28 @@ areas before the merge.
 
 `prepare.mjs` changes the server's document in exactly these ways (each is in its header):
 
-1. Drops operations the app never calls: the browser pages (`identity_auth_login`,
-   `identity_auth_callback`, `identity_invite_open`, `identity_invite_confirm`,
-   `identity_login_link_*`, `identity_auth_logout_form`, `identity_auth_csrf`), the print agent's
-   and `thuis-backup`'s routes (`printing_agent_*`, `platform_system_backup_report`), and the
-   console's own tools (`events_jobs_*`, `platform_audit_list`, `system_health_get`,
-   `system_readiness_get`). The app opens `/auth/login` and `/invite/{code}` by URL.
+1. Drops every operation the server marks with `x-thuis-audience` (browser, agent, console,
+   probe: the sign-in and invite pages, the print agent's and `thuis-backup`'s routes, the
+   console's own tools, the health probes; backend request 4, done), plus any id in its
+   `DROPPED` list (empty today). The app opens `/auth/login` and `/invite/{code}` by URL.
 2. Drops component schemas nothing kept refers to.
-3. Adds `ReturnsCaseFilter` and `ReturnsCaseSort`, which the server refers to without publishing
-   (backend request 2); it warns while it does so and notes when the server publishes them.
+3. Adds a schema the server refers to without publishing it, from its `MISSING_SCHEMAS` list; it
+   warns while it does so and notes when the server publishes it. Empty today: the server
+   publishes `ReturnsCaseFilter` and `ReturnsCaseSort` (backend request 2, done).
 4. Rewrites a nullable reference (`"x": {"oneOf": [{"$ref"}, {"type": "null"}]}`, required) as a
    plain optional reference. Generator 1.14 skips the `null` branch and with it the whole
    property (`ReturnsCase.shop`, `InventoryContainerDetail.qr` would vanish). Optional decodes
    `null` and a missing key alike. In a request body nil is left out, which the server reads as
    "not given": to **clear** a field, use the body's `clear: [...]` list, never a nil.
 
-Result today: 146 operations, 189 schemas, from the binary built at 2026-12-14 20:02 (main
-`acb728b` plus the returns paging and printing changes then uncommitted; `thuis.source`). It has
-`returns_label_page_suggestion` and `ReturnsLabel.at_shop_position`.
+`thuis.source` names the backend commit: the last commit that touched `backend/` for a binary
+built in a git checkout, or the `COMMIT` file above an exported copy's `backend/` (the shared dev
+server's, dev-loop.md), marked "(exported)".
+
+Result today: 146 operations, 189 schemas, from the shared dev server's binary built at
+2026-12-15 05:30 from backend `173828c` (`thuis.source`). It has `Me.account_url` (Account's
+Passkeys row, sign-in.md) and `space_id` on `returns_summary_get` (returns.md, "One summary for
+one space").
 
 ## Making requests
 

@@ -42378,7 +42378,8 @@ public enum Operations {
             }
         }
     }
-    /// Money waiting, per currency and per space.
+    /// Money waiting, per currency and per space; with `space_id`, of that
+    /// space only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
@@ -42387,16 +42388,29 @@ public enum Operations {
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/api/v1/returns/summary/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// `mine`, `shared` or `all`.
+                /// `mine`, `shared` or `all` (default: your personal space and the
+                /// shared ones).
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/summary/GET/query/scope`.
                 public var scope: Components.Schemas.SpaceScope?
+                /// Only this space (within `scope`): every figure then describes it
+                /// alone. A space outside the scope, one you cannot see or one that
+                /// does not exist counts nothing (all zeros), as `GET /cases` answers
+                /// an empty page for it.
+                ///
+                /// - Remark: Generated from `#/paths/api/v1/returns/summary/GET/query/space_id`.
+                public var spaceId: Swift.String?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - scope: `mine`, `shared` or `all`.
-                public init(scope: Components.Schemas.SpaceScope? = nil) {
+                ///   - scope: `mine`, `shared` or `all` (default: your personal space and the
+                ///   - spaceId: Only this space (within `scope`): every figure then describes it
+                public init(
+                    scope: Components.Schemas.SpaceScope? = nil,
+                    spaceId: Swift.String? = nil
+                ) {
                     self.scope = scope
+                    self.spaceId = spaceId
                 }
             }
             public var query: Operations.ReturnsSummaryGet.Input.Query
@@ -42574,6 +42588,57 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/v1/returns/summary/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/v1/returns/summary/GET/responses/422/content/application\/problem+json`.
+                    case applicationProblemJson(Components.Schemas.Problem)
+                    /// The associated value of the enum case if `self` is `.applicationProblemJson`.
+                    ///
+                    /// - Throws: An error if `self` is not `.applicationProblemJson`.
+                    /// - SeeAlso: `.applicationProblemJson`.
+                    public var applicationProblemJson: Components.Schemas.Problem {
+                        get throws {
+                            switch self {
+                            case let .applicationProblemJson(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ReturnsSummaryGet.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ReturnsSummaryGet.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// A `scope` or `space_id` that is not one
+            ///
+            /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.ReturnsSummaryGet.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.ReturnsSummaryGet.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
                             response: self
                         )
                     }

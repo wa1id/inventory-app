@@ -3052,6 +3052,13 @@
       "Me": {
         "description": "The `GET /api/v1/me` response.",
         "properties": {
+          "account_url": {
+            "description": "The identity provider's account page, where the person adds or\nremoves passkeys (Pocket ID's `<issuer>/settings/account`, the same\npage newcomers get as `passkey_setup_url` at sign-in). Open it in a\nbrowser session (ASWebAuthenticationSession). `null` when the\nserver does not sign in through Pocket ID.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "modules": {
             "description": "Modules to show, in tab order.",
             "items": {
@@ -18581,12 +18588,22 @@
         "operationId": "returns_summary_get",
         "parameters": [
           {
-            "description": "`mine`, `shared` or `all`.",
+            "description": "`mine`, `shared` or `all` (default: your personal space and the\nshared ones).",
             "in": "query",
             "name": "scope",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/SpaceScope"
+            }
+          },
+          {
+            "description": "Only this space (within `scope`): every figure then describes it\nalone. A space outside the scope, one you cannot see or one that\ndoes not exist counts nothing (all zeros), as `GET /cases` answers\nan empty page for it.",
+            "in": "query",
+            "name": "space_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
@@ -18620,6 +18637,16 @@
               }
             },
             "description": "No returns.read"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "A `scope` or `space_id` that is not one"
           }
         },
         "security": [
@@ -18630,7 +18657,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Money waiting, per currency and per space.",
+        "summary": "Money waiting, per currency and per space; with `space_id`, of that\nspace only.",
         "tags": [
           "returns"
         ]

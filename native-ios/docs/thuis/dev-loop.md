@@ -7,7 +7,7 @@ four builders as part of its first work; the others use it.
 
 ## 0. Running now (set up by the orchestrator; use it, do not rebuild or reseed it)
 
-- **Server**: `http://localhost:18180` on this Linux machine, from backend `329d1f6` exported to
+- **Server**: `http://localhost:18180` on this Linux machine, from backend `173828c` exported to
   `~/thuis-dev/src` (started by `~/thuis-dev/serve.sh`, log `~/thuis-dev/serve.log`), database
   `thuis_dev_ios`, pdfium on. `curl -s localhost:18180/readyz`.
 - **Tunnel**: `macbook-pro-2:18180 -> 127.0.0.1:18180`, already running: the simulator reaches the

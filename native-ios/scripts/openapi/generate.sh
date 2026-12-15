@@ -35,8 +35,16 @@ case "${1:-}" in
     repo="$(git -C "$(dirname "$bin")" rev-parse --show-toplevel 2>/dev/null || true)"
     commit="unknown"
     if [ -n "$repo" ]; then
-      commit="$(git -C "$repo" rev-parse --short HEAD)"
+      commit="$(git -C "$repo" log -1 --format=%h -- backend)"
       if [ -n "$(git -C "$repo" status --porcelain -- backend 2>/dev/null)" ]; then commit="$commit + uncommitted backend changes"; fi
+    else
+      # An exported copy (the shared dev server's, dev-loop.md) names its commit in a COMMIT file
+      # above its backend/ folder.
+      dir="$(cd "$(dirname "$bin")" && pwd)"
+      while [ "$dir" != "/" ]; do
+        if [ -f "$dir/COMMIT" ]; then commit="$(head -c 40 "$dir/COMMIT" | tr -d '[:space:]') (exported)"; break; fi
+        dir="$(dirname "$dir")"
+      done
     fi
     source_note="thuis binary $bin, built $(date -r "$bin" '+%Y-%m-%d %H:%M %z'), backend at $commit"
     ;;

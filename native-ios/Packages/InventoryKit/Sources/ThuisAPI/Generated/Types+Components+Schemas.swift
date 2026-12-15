@@ -4386,6 +4386,14 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/Me`.
         public struct Me: Codable, Hashable, Sendable {
+            /// The identity provider's account page, where the person adds or
+            /// removes passkeys (Pocket ID's `<issuer>/settings/account`, the same
+            /// page newcomers get as `passkey_setup_url` at sign-in). Open it in a
+            /// browser session (ASWebAuthenticationSession). `null` when the
+            /// server does not sign in through Pocket ID.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Me/account_url`.
+            public var accountUrl: Swift.String?
             /// Modules to show, in tab order.
             ///
             /// - Remark: Generated from `#/components/schemas/Me/modules`.
@@ -4413,6 +4421,7 @@ extension Components {
             /// Creates a new `Me`.
             ///
             /// - Parameters:
+            ///   - accountUrl: The identity provider's account page, where the person adds or
             ///   - modules: Modules to show, in tab order.
             ///   - permissions: Effective permissions (for the admin: every registered permission).
             ///   - scopes: Values `?scope=` accepts for them; `all` only for the admin.
@@ -4420,6 +4429,7 @@ extension Components {
             ///   - spaces: Spaces they are a current member of, personal space first.
             ///   - user: The person.
             public init(
+                accountUrl: Swift.String? = nil,
                 modules: [Components.Schemas.ClientEntry],
                 permissions: [Swift.String],
                 scopes: [Components.Schemas.SpaceScope],
@@ -4427,6 +4437,7 @@ extension Components {
                 spaces: [Components.Schemas.MeSpace],
                 user: Components.Schemas.MeUser
             ) {
+                self.accountUrl = accountUrl
                 self.modules = modules
                 self.permissions = permissions
                 self.scopes = scopes
@@ -4435,6 +4446,7 @@ extension Components {
                 self.user = user
             }
             public enum CodingKeys: String, CodingKey {
+                case accountUrl = "account_url"
                 case modules
                 case permissions
                 case scopes

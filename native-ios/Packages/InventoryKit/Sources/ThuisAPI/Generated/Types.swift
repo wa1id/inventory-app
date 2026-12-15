@@ -648,7 +648,8 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /api/v1/returns/shops/{shop_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/shops/{shop_id}/delete(returns_shop_delete)`.
     func returnsShopDelete(_ input: Operations.ReturnsShopDelete.Input) async throws -> Operations.ReturnsShopDelete.Output
-    /// Money waiting, per currency and per space.
+    /// Money waiting, per currency and per space; with `space_id`, of that
+    /// space only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
@@ -2384,7 +2385,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Money waiting, per currency and per space.
+    /// Money waiting, per currency and per space; with `space_id`, of that
+    /// space only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
