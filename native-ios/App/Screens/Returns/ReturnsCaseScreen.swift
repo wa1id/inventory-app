@@ -346,6 +346,13 @@ struct ReturnsCaseScreen: View {
     @ViewBuilder
     private func detailsSection(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
         Section(L10n.Returns.Detail.details) {
+            if let shop = c.shop {
+                NavigationLink(value: ReturnsRoute.shops) {
+                    LabeledContent(L10n.Returns.Fields.shop, value: shop.name)
+                }
+                .accessibilityHint(L10n.Returns.Shops.title)
+                .accessibilityIdentifier("returns-case-shop")
+            }
             if let order = c.orderRef { LabeledContent(L10n.Returns.Fields.order, value: order).textSelection(.enabled) }
             if let tracking = c.trackingNumber {
                 LabeledContent(L10n.Returns.Fields.tracking, value: tracking).textSelection(.enabled)

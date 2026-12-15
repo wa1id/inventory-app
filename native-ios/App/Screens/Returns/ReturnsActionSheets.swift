@@ -133,6 +133,8 @@ struct ReturnsDropOffSheet: View {
     let value: ReturnsCase
     let done: (ReturnsActionOutcome) -> Void
     @State private var day = ReturnsDay.today()
+    /// The day the picker opened on; the day is sent only when it differs.
+    @State private var shownToday = ReturnsDay.today()
     @State private var upload: LabelUpload?
     @State private var problem: String?
     @State private var saving = false
@@ -179,7 +181,8 @@ struct ReturnsDropOffSheet: View {
     private func save() async {
         saving = true
         defer { saving = false }
-        let outcome = await feature.actions.dropOff(value, day: day, receipt: upload)
+        // Sent only when changed: untouched, the server's Brussels today applies (returns.md).
+        let outcome = await feature.actions.dropOff(value, day: day == shownToday ? nil : day, receipt: upload)
         finish(outcome, problem: &problem, done: done)
     }
 }
@@ -191,6 +194,8 @@ struct ReturnsRefundSheet: View {
     let done: (ReturnsActionOutcome) -> Void
     @State private var amount = ""
     @State private var day = ReturnsDay.today()
+    /// The day the picker opened on; the day is sent only when it differs.
+    @State private var shownToday = ReturnsDay.today()
     @State private var problem: String?
     @State private var amountError: String?
     @State private var saving = false
@@ -263,7 +268,7 @@ struct ReturnsRefundSheet: View {
         amountError = nil
         saving = true
         defer { saving = false }
-        let outcome = await feature.actions.refund(value, amountCents: cents, day: day)
+        let outcome = await feature.actions.refund(value, amountCents: cents, day: day == shownToday ? nil : day)
         finish(outcome, problem: &problem, done: done)
     }
 }
