@@ -289,6 +289,12 @@ struct ErrorClassTests {
 
 @Suite("describeError parity (Fixtures/errors.json)")
 struct DescribeErrorParityTests {
+    /// errors.ts copy the native app renamed on purpose (docs/thuis/inventory.md, "Locations"):
+    /// the fixture keeps build 18's text, the native app shows the new key's.
+    static let renamed = [
+        "This space is not in the household any more": "This location is not in the household any more",
+    ]
+
     struct Cause: Decodable {
         let type: String
         let status: Int?
@@ -350,8 +356,9 @@ struct DescribeErrorParityTests {
                     let expected = entry.described[contextIndex][subjectIndex]
                     let actual = describeError(cause, context: context, subject: subject)
                     #expect(actual.kind.rawValue == expected.kind, "\(label) \(context) \(subject)")
-                    #expect(actual.title == file.texts[expected.title], "\(label) \(context) \(subject)")
-                    #expect(actual.body == file.texts[expected.body], "\(label) \(context) \(subject)")
+                    let title = file.texts[expected.title], body = file.texts[expected.body]
+                    #expect(actual.title == Self.renamed[title, default: title], "\(label) \(context) \(subject)")
+                    #expect(actual.body == Self.renamed[body, default: body], "\(label) \(context) \(subject)")
                 }
             }
             #expect(describeError(cause).kind.rawValue == entry.defaults, "\(label)")

@@ -153,7 +153,7 @@ final class ThuisContainer: SessionLifecycle {
             // It could not be erased (no space left): this person never sees the last one's data;
             // they run on an empty cache in memory until the next launch.
             guard let fresh = try? ThuisCache.inMemory(schemas: entries.flatMap(\.schemas)) else { return }
-            try? await fresh.adopt(userID: session.userID)
+            _ = try? await fresh.adopt(userID: session.userID)
             cache = fresh
             self.cache = fresh
             cacheUnavailable = true
