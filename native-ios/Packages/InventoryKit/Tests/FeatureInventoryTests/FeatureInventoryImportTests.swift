@@ -89,6 +89,35 @@ import ThuisAPI
         #expect(Set(items) == Set(snapshot.dump.items.map(\.id)))
         #expect(items.count == snapshot.dump.items.count)
     }
+
+    /// The server counts build 18's drop zone (a place and a box on every phone) as `unchanged`:
+    /// a first import must not say "2 things were already in Thuis" because of it.
+    @Test func theReportLeavesBuild18sDropZoneOutOfAlreadyInThuis() async throws {
+        let snapshot = try await LegacyInventorySnapshot.read(file: try legacyFile("legacy-v7"))
+        let bundle = try #require(InventoryImportBundles.make(from: snapshot.dump, spaceID: F.house).first)
+        func tally(created: Int64 = 0, unchanged: Int64 = 0, updated: Int64 = 0) -> Components.Schemas.InventoryImportTally {
+            .init(created: created, restored: 0, skipped: 0, unchanged: unchanged, updated: updated)
+        }
+        func report(places: Components.Schemas.InventoryImportTally, containers: Components.Schemas.InventoryImportTally,
+                    items: Components.Schemas.InventoryImportTally) -> Components.Schemas.InventoryImportReport {
+            .init(
+                counts: .init(containers: containers, itemTags: tally(), items: items, photos: tally(), places: places,
+                              qrBindings: tally(), tags: tally()),
+                photosAwaitingContent: [], shortCodesChanged: [], skipped: [], spaceId: F.house
+            )
+        }
+        // A first import: the person's 2 places, 3 boxes and 5 items are new, the zone is "unchanged".
+        var first = InventoryImportSummary()
+        first.add(report(places: tally(created: 2, unchanged: 1), containers: tally(created: 3, unchanged: 1),
+                         items: tally(created: 5)), names: [:], sent: bundle)
+        #expect(first.created == .init(places: 2, containers: 3, items: 5))
+        #expect(first.unchanged == .init())
+        // Again (Try again, or a paired phone after import-household): only their own rows count.
+        var again = InventoryImportSummary()
+        again.add(report(places: tally(unchanged: 3), containers: tally(unchanged: 4), items: tally(unchanged: 5)),
+                  names: [:], sent: bundle)
+        #expect(again.unchanged == .init(places: 2, containers: 3, items: 5))
+    }
 }
 
 /// Photo suggestions through the server (inventory.md, "Photo suggestions").

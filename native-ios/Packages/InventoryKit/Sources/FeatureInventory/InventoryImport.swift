@@ -260,13 +260,18 @@ public struct InventoryImportSummary: Sendable, Hashable {
 
     public init() {}
 
-    mutating func add(_ report: Components.Schemas.InventoryImportReport, names: [String: String]) {
+    mutating func add(_ report: Components.Schemas.InventoryImportReport, names: [String: String],
+                      sent bundle: Components.Schemas.InventoryImportBundle) {
         let counts = report.counts
         created.places += Int(counts.places.created + counts.places.restored)
         created.containers += Int(counts.containers.created + counts.containers.restored)
         created.items += Int(counts.items.created + counts.items.restored)
-        unchanged.places += Int(counts.places.unchanged)
-        unchanged.containers += Int(counts.containers.unchanged)
+        // Every build 18 phone has a drop zone; the server maps it onto the space's own and counts
+        // it `unchanged`. It is not the person's to add, so "already in Thuis" leaves it out.
+        let zonePlaces = (bundle.places ?? []).count(where: { $0.kind == .system || $0.id == DropZone.spaceId })
+        let zoneContainers = (bundle.containers ?? []).count(where: { $0.kind == .system || $0.id == DropZone.containerId })
+        unchanged.places += max(0, Int(counts.places.unchanged) - zonePlaces)
+        unchanged.containers += max(0, Int(counts.containers.unchanged) - zoneContainers)
         unchanged.items += Int(counts.items.unchanged)
         updated.places += Int(counts.places.updated)
         updated.containers += Int(counts.containers.updated)
@@ -324,7 +329,7 @@ public actor InventoryImporter {
         var awaiting: [String] = []
         for bundle in InventoryImportBundles.make(from: snapshot.dump, spaceID: spaceID) {
             let report = try await client.inventoryImportCreate(body: .json(bundle)).value { try $0.ok.body.json }
-            summary.add(report, names: names)
+            summary.add(report, names: names, sent: bundle)
             awaiting += report.photosAwaitingContent
         }
         progress.bundlesSent += 1
