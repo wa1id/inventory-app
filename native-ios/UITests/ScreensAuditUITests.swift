@@ -550,8 +550,10 @@ final class ScreensAuditUITests: XCTestCase {
 
     func testReview() throws {
         // The rows land a few seconds after the screen (the demo saves the set first); the audit
-        // waits for the last named one, then for its fade in.
-        try audit("review", Self.area("capture", "reviewNamed"), ready: "Wood glue", settle: 2, largest: [
+        // waits for the title that counts all three, then for their fade in. Not for the last
+        // row: at AX5 on the iPhone SE it lies below the first screen, where the list never
+        // builds it.
+        try audit("review", Self.area("capture", "reviewNamed"), ready: "3 saved to the drop zone", settle: 2, largest: [
             Self.underBottomBar("Tape measure"),
         ])
     }
