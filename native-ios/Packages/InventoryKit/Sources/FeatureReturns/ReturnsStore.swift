@@ -77,6 +77,11 @@ public final class ReturnsStore {
     @ObservationIgnored var onScreen: [String: Int] = [:]
 
     @ObservationIgnored private var listGeneration = 0
+    /// How many pages the shown list holds: a refresh loads that many again, so the rows further
+    /// down and the place in the list stay when an event or an action refreshes it.
+    @ObservationIgnored private(set) var pagesShown = 1
+    /// The most pages a refresh loads again (500 returns); a longer list is cut back to that.
+    nonisolated static let maxRefreshPages = 10
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var started = false
 
@@ -123,6 +128,7 @@ public final class ReturnsStore {
             listKeyLoaded = key
             listSelection = selection
             nextAfter = nil
+            pagesShown = 1
             loadMoreFailure = nil
             let cachedList = await cache.list(key)
             let cachedRows = await cache.cases(ids: cachedList?.ids ?? [])
@@ -140,30 +146,33 @@ public final class ReturnsStore {
 
     @ObservationIgnored private var listKeyLoaded: String?
 
-    /// Loads the first page and the summary again (pull to refresh, events, after an action).
+    /// Loads the list and the summary again (pull to refresh, events, after an action): the first
+    /// page and as many after it as were shown (``pagesShown``), so a refresh keeps the rows
+    /// further down, the place in the list and the phone's copy of every page shown.
     public func refresh() async {
         let selection = account.selection
         let filter = self.filter
         listGeneration += 1
         let generation = listGeneration
         if listIDs.isEmpty { listState = .loading }
-        async let pageResult = loadPage(filter: filter, selection: selection, after: nil)
+        async let pagesResult = loadPages(filter: filter, selection: selection, count: min(pagesShown, Self.maxRefreshPages))
         async let summaryResult = loadSummary(selection: selection)
-        let (page, newSummary) = await (pageResult, summaryResult)
+        let (pages, newSummary) = await (pagesResult, summaryResult)
         guard generation == listGeneration else { return }
         let now = clock()
-        switch page {
-        case .success(let page):
-            let merged = Self.merge([], page.items)
-            for c in merged { keep(c) }
-            listIDs = merged.map(\.id)
-            nextAfter = page.nextAfter
+        switch pages {
+        case .success(let pages):
+            for c in pages.items { keep(c) }
+            listIDs = pages.items.map(\.id)
+            nextAfter = pages.nextAfter
+            pagesShown = pages.count
             listState = .loaded
             listUpdatedAt = now
             listIsCached = false
-            loadMoreFailure = nil
-            await cache.storeCases(merged, at: now)
-            await cache.storeList(ReturnsCacheStore.listKey(filter, selection), ids: listIDs, nextAfter: page.nextAfter, at: now)
+            // A later page that failed: the rows so far are fresh; scrolling on retries it.
+            loadMoreFailure = pages.laterFailure
+            await cache.storeCases(pages.items, at: now)
+            await cache.storeList(ReturnsCacheStore.listKey(filter, selection), ids: listIDs, nextAfter: pages.nextAfter, at: now)
         case .failure(let failure):
             listState = .failed(failure)
             listIsCached = listUpdatedAt != nil
@@ -207,6 +216,7 @@ public final class ReturnsStore {
             for c in page.items { keep(c) }
             listIDs = merged.map(\.id)
             nextAfter = page.nextAfter
+            pagesShown += 1
             loadMoreFailure = nil
             let now = clock()
             await cache.storeCases(page.items, at: now)
@@ -242,6 +252,37 @@ public final class ReturnsStore {
 
     private func loadPage(filter: ReturnsFilter, selection: SpaceSelection, after: String?) async -> Result<ReturnsPage, ReturnsFailure> {
         do { return .success(try await api.list(filter: filter, selection: selection, after: after)) } catch { return .failure(error) }
+    }
+
+    /// The first `count` pages of a list, joined (newest copy by id).
+    struct Pages: Sendable {
+        var items: [ReturnsCase]
+        var nextAfter: String?
+        /// How many pages came.
+        var count: Int
+        /// A page after the first that failed; the pages before it stand.
+        var laterFailure: ReturnsFailure?
+    }
+
+    /// Loads the first page, then follows `next_after` until `count` pages came or the list
+    /// ends. Fails only when the first page does.
+    private func loadPages(filter: ReturnsFilter, selection: SpaceSelection, count: Int) async -> Result<Pages, ReturnsFailure> {
+        var pages = Pages(items: [], nextAfter: nil, count: 0)
+        var after: String?
+        repeat {
+            switch await loadPage(filter: filter, selection: selection, after: after) {
+            case .success(let page):
+                pages.items = Self.merge(pages.items, page.items)
+                pages.nextAfter = page.nextAfter
+                pages.count += 1
+                after = page.nextAfter
+            case .failure(let failure):
+                guard pages.count > 0 else { return .failure(failure) }
+                pages.laterFailure = failure
+                return .success(pages)
+            }
+        } while after != nil && pages.count < max(1, count)
+        return .success(pages)
     }
 
     private func loadSummary(selection: SpaceSelection) async -> Result<ReturnsSummary, ReturnsFailure> {

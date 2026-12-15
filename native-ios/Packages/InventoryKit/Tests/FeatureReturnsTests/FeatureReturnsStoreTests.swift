@@ -51,6 +51,61 @@ struct FeatureReturnsStoreTests {
         #expect(store.loadMoreFailure == nil)
     }
 
+    @Test("an event or an action refreshes every page shown, not only the first")
+    func refreshKeepsThePagesShown() async throws {
+        let cache = try ThuisCache.inMemory(schemas: [ReturnsCacheSchema.self])
+        let transport = FeatureReturnsReplayTransport()
+        let page1 = try FeatureReturnsAnswer.fixture("returns_case_list.due_open_page1")
+        let page2 = try FeatureReturnsAnswer.fixture("returns_case_list.due_open_page2")
+        transport.answer("returns_case_list", with: page1, page2, page1, page2)
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.ok"))
+        let (store, _, _) = try FeatureReturnsFixtures.store(transport, cache: cache)
+        await store.load()
+        await store.loadMore()
+        let shown = ["Winter coat", "Phone case", "Headphones", "Zalando"]
+        #expect(store.rows.map(\.title) == shown)
+
+        // Someone else changed a return (or this phone did): the list follows, rows 3 and 4 stay.
+        store.changed()
+        await store.settle()
+        let lists = transport.sent("returns_case_list")
+        #expect(lists.count == 4)
+        #expect(!lists[2].query.contains("after="))
+        #expect(lists[3].query.contains("after=due.1.9845.01a2763b-29a0-7bf1-9a38-88bca0d94772"))
+        #expect(store.rows.map(\.title) == shown)
+        #expect(store.nextAfter == nil)
+        #expect(store.loadMoreFailure == nil)
+
+        // The phone's copy still holds every page shown.
+        let offline = FeatureReturnsReplayTransport()
+        offline.answer("returns_case_list", with: .offline)
+        offline.answer("returns_summary_get", with: .offline)
+        let (later, _, _) = try FeatureReturnsFixtures.store(offline, cache: cache)
+        await later.load()
+        #expect(later.rows.map(\.title) == shown)
+    }
+
+    @Test("a later page that fails on refresh keeps the fresh first page and offers to load on")
+    func refreshWithALaterPageFailing() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer(
+            "returns_case_list",
+            with: try .fixture("returns_case_list.due_open_page1"),
+            try .fixture("returns_case_list.due_open_page2"),
+            try .fixture("returns_case_list.due_open_page1"),
+            .offline
+        )
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.ok"))
+        let (store, _, _) = try FeatureReturnsFixtures.store(transport)
+        await store.load()
+        await store.loadMore()
+        await store.refresh()
+        #expect(store.rows.map(\.title) == ["Winter coat", "Phone case"])
+        #expect(store.listState == .loaded)
+        #expect(store.nextAfter != nil)
+        #expect(store.loadMoreFailure == .offline)
+    }
+
     @Test("a case seen twice keeps its newest copy, at the newer page's place")
     func newestCopyWins() throws {
         let page1 = try FeatureReturnsFixtures.decode(Components.Schemas.ReturnsCasePage.self, "returns_case_list.due_open_page1").items

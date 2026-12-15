@@ -154,6 +154,11 @@ Taken while building build 19; each in the spirit of the sections above.
 - **Events.** A `returns.*` or `printing.job_updated` event refreshes, once per burst (500 ms),
   what has been read: the list when the tab was opened, otherwise Home's summary when only the
   card was read, and the cases on screen or opened. Nothing is fetched that nobody showed.
+- **A refresh keeps the pages shown.** An event, an action or pull to refresh loads the first
+  page and follows `next_after` for as many pages as were shown (at most 10), so the rows
+  further down and the place in the list stay, and `returns_lists` keeps every page. A later
+  page that fails leaves the fresh pages before it and the "load more" retry. A filter or space
+  change starts at one page again.
 - **Delete with Undo.** Delete asks first, closes the case and offers Undo on the list (pinned
   above it) until dismissed or the space changes. Undo is `returns_case_restore` with `If-Match`
   of the deleted row's version, which is the version the delete answered plus one.
