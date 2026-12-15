@@ -157,8 +157,9 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
 
     // MARK: - Media gallery
 
-    /// The sticker-link title over the scanner (page 7) at AX5.
-    private static let stickerTitlePill = AuditException(.contrast, AuditException.Match(description: "Contrast failed", element: "camera-pill"), because: """
+    /// The sticker-link title over the scanner (page 7) at AX5: the camera pill whose words are
+    /// "Scan the sticker for …", and no other pill.
+    private static let stickerTitlePill = AuditException(.contrast, AuditException.Match(description: "Contrast failed", element: "camera-pill", labelPrefix: "Scan the sticker for "), because: """
         At its AX1 cap the sticker-link title ("Scan the sticker for Tool chest") takes two \
         lines, and the audit measures the capsule's whole frame, whose rounded-off corners show \
         the gallery's stand-in scene (white at the top) behind the pill. On the iPhone SE, where \
