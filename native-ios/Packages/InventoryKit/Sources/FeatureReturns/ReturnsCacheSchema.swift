@@ -8,7 +8,7 @@ import ThuisAPI
 /// the only copy of anything: every row can be loaded again.
 ///
 /// - `returns_cases`: each case seen in a list or opened, with its label and timeline once opened.
-/// - `returns_summary`: the money summary per selection.
+/// - `returns_summary`: the money summary per selection (one space's own since `returns.2`).
 /// - `returns_lists`: the last loaded first page of each list (filter and selection): the ids in
 ///   order and `next_after`.
 public enum ReturnsCacheSchema: CacheSchema {
@@ -36,6 +36,12 @@ public enum ReturnsCacheSchema: CacheSchema {
                 t.column("next_after", .text)
                 t.column("fetched_at", .datetime).notNull()
             }
+        }
+        // A summary kept for one space held the figures of every space the person sees (the
+        // server took no `space_id` then); now it is that space's own. Drop the old copies so
+        // offline never shows other spaces' money under one space.
+        migrator.registerMigration("returns.2-summary-of-one-space") { db in
+            try db.execute(sql: "DELETE FROM returns_summary WHERE selection LIKE 'space:%'")
         }
     }
 

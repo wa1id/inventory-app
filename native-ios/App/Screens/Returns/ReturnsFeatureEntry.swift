@@ -78,7 +78,7 @@ struct ReturnsHomeCard: View {
 
     var body: some View {
         let store = feature.store
-        let words = store.summary.map { ReturnsFormat().summary($0, spaceID: feature.dependencies.account.selection.spaceID) }
+        let words = store.summary.map { ReturnsFormat().summary($0) }
         Button {
             container?.router.selectedTab = .module(.returns)
         } label: {

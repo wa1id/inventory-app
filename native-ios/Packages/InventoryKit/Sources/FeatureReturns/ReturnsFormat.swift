@@ -304,21 +304,14 @@ public struct ReturnsFormat: Sendable {
 
     // MARK: Summary
 
-    /// The summary's lines (the console's money card): the household's, or one space's when
-    /// `spaceID` is set (its own totals; the drop-off counts are the household's, so left out).
-    public func summary(_ summary: ReturnsSummary, spaceID: String? = nil) -> ReturnsSummaryWords {
+    /// The summary's lines (the console's money card), from its top-level figures: the
+    /// selection's, since the store asks for one space's summary when one space is chosen.
+    public func summary(_ summary: ReturnsSummary) -> ReturnsSummaryWords {
         typealias T = L10n.Returns.Summary
-        var totals = summary.totals
-        var open = Int(summary.openCases)
-        var overdue = Int(summary.overdueCases)
-        var without = Int(summary.casesWithoutAmount)
-        if let spaceID {
-            let space = summary.spaces.first { $0.spaceId == spaceID }
-            totals = space?.totals ?? []
-            open = Int(space?.openCases ?? 0)
-            overdue = Int(space?.overdueCases ?? 0)
-            without = Int(space?.casesWithoutAmount ?? 0)
-        }
+        let totals = summary.totals
+        let open = Int(summary.openCases)
+        let overdue = Int(summary.overdueCases)
+        let without = Int(summary.casesWithoutAmount)
         let withAmount = max(open - without, 0)
         let waiting = totals.filter { $0.waitingCents > 0 }
         let late = totals.filter { $0.overdueCents > 0 }
@@ -337,7 +330,7 @@ public struct ReturnsFormat: Sendable {
             ? T.lateMoney(amount: amounts(late.map { ($0.overdueCents, $0.currency) }), count: overdue)
             : nil
         var dropOff: String?
-        if spaceID == nil, summary.toDropOff > 0 {
+        if summary.toDropOff > 0 {
             var parts = [T.toDropOff(count: Int(summary.toDropOff))]
             if summary.dropOffSoon > 0 { parts.append(T.dropOffSoon(count: Int(summary.dropOffSoon))) }
             if let first = ReturnsDay(summary.nextDropOffBy) { parts.append(T.firstDropOff(day: day(first))) }

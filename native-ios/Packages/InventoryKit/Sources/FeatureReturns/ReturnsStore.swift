@@ -59,8 +59,13 @@ public final class ReturnsStore {
 
     // MARK: The summary
 
-    public private(set) var summary: ReturnsSummary?
-    public private(set) var summaryUpdatedAt: Date?
+    /// The money summary of the current selection: with one space chosen, that space's own
+    /// (returns.md, "One summary for one space"). Nil until one is loaded for this selection,
+    /// so a card never shows another selection's figures while the switcher changes.
+    public var summary: ReturnsSummary? { shownSummary?.matches(account.selection)?.value }
+    /// When ``summary`` was loaded from the server.
+    public var summaryUpdatedAt: Date? { shownSummary?.matches(account.selection)?.fetchedAt }
+    private var shownSummary: SelectedSummary?
 
     // MARK: Opened cases
 
@@ -128,8 +133,7 @@ public final class ReturnsStore {
             listUpdatedAt = cachedList?.fetchedAt
             listIsCached = cachedList != nil
             listState = cachedList == nil ? .loading : .loaded
-            summary = cachedSummary?.0
-            summaryUpdatedAt = cachedSummary?.1
+            shownSummary = cachedSummary.map { SelectedSummary(selection: selection, value: $0.0, fetchedAt: $0.1) }
         }
         await refresh()
     }
@@ -165,24 +169,24 @@ public final class ReturnsStore {
             listIsCached = listUpdatedAt != nil
         }
         if case .success(let fresh) = newSummary {
-            summary = fresh
-            summaryUpdatedAt = now
+            shownSummary = SelectedSummary(selection: selection, value: fresh, fetchedAt: now)
             await cache.storeSummary(ReturnsCacheStore.selectionKey(selection), fresh, at: now)
         }
     }
 
-    /// The summary alone (Home's card): the phone's copy at once, then the server's.
+    /// The summary alone (Home's card): the phone's copy at once, then the server's. An answer
+    /// for a selection the switcher has left is kept in the cache only.
     public func loadSummary() async {
         let selection = account.selection
         let key = ReturnsCacheStore.selectionKey(selection)
-        if summary == nil, let (cached, at) = await cache.summary(key) {
-            summary = cached
-            summaryUpdatedAt = at
+        if summary == nil, let (cached, at) = await cache.summary(key), account.selection == selection {
+            shownSummary = SelectedSummary(selection: selection, value: cached, fetchedAt: at)
         }
         if case .success(let fresh) = await loadSummary(selection: selection) {
-            summary = fresh
-            summaryUpdatedAt = clock()
-            await cache.storeSummary(key, fresh, at: clock())
+            let now = clock()
+            await cache.storeSummary(key, fresh, at: now)
+            guard account.selection == selection else { return }
+            shownSummary = SelectedSummary(selection: selection, value: fresh, fetchedAt: now)
         }
     }
 
@@ -388,10 +392,20 @@ public final class ReturnsStore {
         listIsCached = false
         listSelection = nil
         listKeyLoaded = nil
-        summary = nil
-        summaryUpdatedAt = nil
+        shownSummary = nil
         details = [:]
         detailStates = [:]
         gone = []
+    }
+}
+
+/// A summary with the selection it was asked for.
+private struct SelectedSummary: Sendable {
+    var selection: SpaceSelection
+    var value: ReturnsSummary
+    var fetchedAt: Date
+
+    func matches(_ current: SpaceSelection) -> SelectedSummary? {
+        selection == current ? self : nil
     }
 }

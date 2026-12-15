@@ -68,7 +68,7 @@ struct ReturnsListScreen: View {
             List {
                 if let summary = store.summary {
                     Section {
-                        ReturnsSummaryCard(words: format.summary(summary, spaceID: account.selection.spaceID))
+                        ReturnsSummaryCard(words: format.summary(summary))
                     }
                 }
                 Section {

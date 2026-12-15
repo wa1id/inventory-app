@@ -1,6 +1,7 @@
 import AppCore
 import Foundation
 @testable import FeatureReturns
+import GRDB
 import Testing
 import ThuisAPI
 
@@ -201,5 +202,132 @@ struct FeatureReturnsStoreTests {
         await store.settle()
         #expect(transport.sent("returns_summary_get").count == 2)
         #expect(transport.sent("returns_case_list").isEmpty)
+    }
+}
+
+/// One space chosen in the switcher: the summary is that space's own, asked with `space_id`
+/// (returns.md, "One summary for one space"). Recorded for Dev Returns on the dev server at the
+/// same moment: `returns_summary_get.my_spaces` (no `space_id`), `.space_house`,
+/// `.space_personal` and `.space_outside_scope` (Garage, where Dev Returns is not a member).
+@MainActor
+@Suite("Returns summary for one space")
+struct FeatureReturnsSummaryOfOneSpaceTests {
+    private let format = ReturnsFormat(
+        moneyLocale: Locale(identifier: "en_IE"),
+        dateLocale: Locale(identifier: "en_GB"),
+        now: ReturnsDay(year: 2026, month: 12, day: 14).date
+    )
+
+    @Test("My spaces asks without space_id; one space asks with its id and no scope")
+    func asksWithSpaceID() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.my_spaces"), try .fixture("returns_summary_get.space_house"))
+        let (store, _, account) = try FeatureReturnsFixtures.store(transport)
+
+        await store.loadSummary()
+        account.selection = .space(id: FeatureReturnsFixtures.house)
+        await store.loadSummary()
+
+        let sent = transport.sent("returns_summary_get")
+        #expect(sent.count == 2)
+        #expect(!sent[0].query.contains("space_id="))
+        #expect(sent[1].query == "space_id=\(FeatureReturnsFixtures.house)")
+        #expect(store.summary?.openCases == 4)
+    }
+
+    @Test("one space's figures, drop-off line included, as the server counts them")
+    func houseWords() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.space_house"))
+        let (store, _, account) = try FeatureReturnsFixtures.store(transport)
+        account.selection = .space(id: FeatureReturnsFixtures.house)
+        await store.loadSummary()
+
+        let words = format.summary(try #require(store.summary))
+        #expect(words.headline == "€168.95 waiting in 2 returns")
+        #expect(words.from == "from 2 returns · 2 more have no amount yet")
+        #expect(words.late == "€89.95 of it is late, on 1 return.")
+        #expect(words.dropOff == "2 parcels to drop off. 1 of them must go within two days. The first by tomorrow.")
+    }
+
+    @Test("the personal space's own money and parcels, never the other spaces' figures")
+    func personalWords() throws {
+        let mine = try FeatureReturnsFixtures.decode(ReturnsSummary.self, "returns_summary_get.my_spaces")
+        let personal = try FeatureReturnsFixtures.decode(ReturnsSummary.self, "returns_summary_get.space_personal")
+        #expect(mine.openCases == 16)
+        #expect(personal.openCases == 12)
+
+        let words = format.summary(personal)
+        #expect(words.headline == "€19.99 waiting in 1 return")
+        #expect(words.from == "from 1 return · 11 more have no amount yet")
+        #expect(words.late == nil)
+        #expect(words.dropOff == "7 parcels to drop off.")
+    }
+
+    @Test("a space outside the scope counts nothing: nothing is waiting")
+    func outsideScope() throws {
+        let summary = try FeatureReturnsFixtures.decode(ReturnsSummary.self, "returns_summary_get.space_outside_scope")
+        let words = format.summary(summary)
+        #expect(words.isEmpty)
+        #expect(words.headline == "Nothing is waiting.")
+        #expect(words.dropOff == nil)
+    }
+
+    @Test("switching space shows nothing of the other selection; each selection's copy comes back from the phone")
+    func switching() async throws {
+        let cache = try ThuisCache.inMemory(schemas: [ReturnsCacheSchema.self])
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.my_spaces"), try .fixture("returns_summary_get.space_house"), .offline)
+        let (store, _, account) = try FeatureReturnsFixtures.store(transport, cache: cache)
+
+        await store.loadSummary()
+        #expect(store.summary?.openCases == 16)
+        account.selection = .space(id: FeatureReturnsFixtures.house)
+        #expect(store.summary == nil)
+        await store.loadSummary()
+        #expect(store.summary?.openCases == 4)
+
+        // Offline from here: each selection shows the copy kept for it.
+        account.selection = .mySpaces
+        #expect(store.summary == nil)
+        await store.loadSummary()
+        #expect(store.summary?.openCases == 16)
+        account.selection = .space(id: FeatureReturnsFixtures.house)
+        await store.loadSummary()
+        #expect(store.summary?.openCases == 4)
+        account.selection = .space(id: FeatureReturnsFixtures.personalSpace)
+        await store.loadSummary()
+        #expect(store.summary == nil)
+    }
+
+    @Test("the list screen loads one space's summary with its list")
+    func listAndSummary() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_case_list", with: try .fixture("returns_case_list.due_open_page1"))
+        transport.answer("returns_summary_get", with: try .fixture("returns_summary_get.space_house"))
+        let (store, _, account) = try FeatureReturnsFixtures.store(transport)
+        account.selection = .space(id: FeatureReturnsFixtures.house)
+
+        await store.load()
+        #expect(transport.sent("returns_summary_get").first?.query == "space_id=\(FeatureReturnsFixtures.house)")
+        #expect(store.summary?.toDropOff == 2)
+        #expect(store.summary?.spaces.map(\.spaceId) == [FeatureReturnsFixtures.house])
+    }
+
+    @Test("an older build's summary kept for one space is dropped; My spaces' and All's stay")
+    func oldCopiesDropped() throws {
+        let queue = try DatabaseQueue()
+        var migrator = DatabaseMigrator()
+        ReturnsCacheSchema.registerMigrations(in: &migrator)
+        try migrator.migrate(queue, upTo: "returns.1-tables")
+        let json = try FeatureReturnsFixtures.data("returns_summary_get.my_spaces")
+        try queue.write { db in
+            for key in ["mine", "all", "space:\(FeatureReturnsFixtures.house)"] {
+                try db.execute(sql: "INSERT INTO returns_summary (selection, summary_json, fetched_at) VALUES (?, ?, ?)", arguments: [key, json, Date()])
+            }
+        }
+        try migrator.migrate(queue)
+        let kept = try queue.read { db in try String.fetchAll(db, sql: "SELECT selection FROM returns_summary ORDER BY selection") }
+        #expect(kept == ["all", "mine"])
     }
 }

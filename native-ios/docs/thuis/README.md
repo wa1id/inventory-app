@@ -286,6 +286,9 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
    the person has a passkey; the app does without it (Account never nags "Add a passkey").
 6. Later: an "Open in the Thuis app" link on the invite page (`thuis://invite/<code>`), and for
    push nothing new beyond the existing `PUT /sessions/current/push`.
+7. **`space_id` on `GET /api/v1/returns/summary`**, as on the case list, so the money card of one
+   chosen space can show that space's own figures, drop-off ones included. **Done** (backend
+   `173828c`): returns asks with it (returns.md, "One summary for one space").
 
 ## Requests between areas
 

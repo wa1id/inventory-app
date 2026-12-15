@@ -75,9 +75,11 @@ public struct ReturnsAPI: Sendable {
         }
     }
 
+    /// The money waiting for the selection: with one space chosen, that space's own figures
+    /// (`space_id`, drop-off ones included; backend returns.md, "Money waiting").
     public func summary(selection: SpaceSelection) async throws(ReturnsFailure) -> ReturnsSummary {
         try await call {
-            try await client.returnsSummaryGet(query: .init(scope: selection.listScope)).value { try $0.ok.body.json }
+            try await client.returnsSummaryGet(query: .init(scope: selection.listScope, spaceId: selection.spaceID)).value { try $0.ok.body.json }
         }
     }
 

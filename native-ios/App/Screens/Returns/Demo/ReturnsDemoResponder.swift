@@ -30,7 +30,7 @@ struct ReturnsDemoResponder: DemoResponder {
         let id = Self.caseID(in: path)
         switch operationID {
         case "returns_summary_get":
-            return DemoTransport.fixture("returns-summary").map { DemoTransport.json($0) }
+            return DemoTransport.fixture("returns-summary").map { DemoTransport.json(Self.summary($0, spaceID: query["space_id"])) }
         case "returns_case_list":
             return await state.list(filter: query["status"] ?? "open", after: query["after"]).map { DemoTransport.json($0) }
         case "returns_case_get":
@@ -63,6 +63,19 @@ struct ReturnsDemoResponder: DemoResponder {
         default:
             return nil
         }
+    }
+
+    /// The recorded summary; with `space_id`, that space's (the server's `?space_id=`). Every
+    /// recorded open return is in the one space the recording lists, so its figures are the
+    /// recorded ones; any other space counts nothing, as the server answers for it.
+    static func summary(_ recorded: Data, spaceID: String?) -> Data {
+        guard let spaceID else { return recorded }
+        let spaces = dictionary(recorded)["spaces"] as? [[String: Any]] ?? []
+        if spaces.count == 1, spaces[0]["space_id"] as? String == spaceID { return recorded }
+        return data([
+            "totals": [Any](), "open_cases": 0, "overdue_cases": 0, "to_drop_off": 0, "drop_off_soon": 0,
+            "next_drop_off_by": NSNull(), "cases_without_amount": 0, "spaces": [Any](),
+        ])
     }
 
     static func query(_ path: String) -> [String: String] {

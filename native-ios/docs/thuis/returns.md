@@ -30,7 +30,8 @@ FeatureReturns is linked by the share extension (for `ReturnsPrinter`): keep it 
 ## Screens
 
 - **Returns tab**: the money summary on top ("€84.50 waiting in 3 returns", overdue first, next
-  drop-off date; from `returns_summary_get`, per currency), then the case list in the server's
+  drop-off date; from `returns_summary_get`, per currency, for the switcher's choice: with one
+  space chosen, that space's own, below), then the case list in the server's
   `due` order with the console's filters (Open, Late, Done, All). Each row: title, shop, status
   in words, the next date ("Drop off by Fri 12 Dec", "Refund due Mon 5 Jan", "12 days late"),
   amount. Pull to refresh. Empty: "No returns yet. Share a return label to Thuis or tap +."
@@ -110,6 +111,8 @@ and addresses, amounts).
 ## Tests
 
 Unit (recorded fixtures): list paging, `list_restart` and newest-copy-by-id, summary decoding,
+one space's summary (`space_id` sent, its own figures and drop-off line, zeros outside the
+scope, switching never shows another choice's figures, old one-space copies dropped),
 actions send `If-Match` and map 412, edit sends only changed fields (`drop_off_by` untouched is
 not sent), date defaults not sent, a receipt is uploaded fresh per use, print key per tap, the
 confirm flow with a new key, `print_in_progress` retries the same key, `actions` drive the
@@ -130,15 +133,24 @@ Taken while building build 19; each in the spirit of the sections above.
   18 Dec", another year adds " 2027"); money in the phone's region with the case's currency.
   Totals in several currencies are joined with " + ". The due words are the console's
   `due_words`; a drop-off within two days is the warning tone.
-- **One summary for one space.** `returns_summary_get` takes only `scope`; with one space chosen
-  in the switcher the card shows that space's entry of `spaces[]` (its money and late lines) and
-  leaves out the drop-off line, which the server counts for the household only.
+- **One summary for one space.** With one space chosen in the switcher, the money card (the
+  tab's and Home's) asks `returns_summary_get` with `space_id` (and no `scope`, as the list
+  does) and shows that answer's top-level figures, the drop-off line included: the server counts
+  them for that space alone (backend returns.md, "Money waiting"; backend request 7). My spaces
+  and All ask without `space_id`. The app never works figures out from `spaces[]`. A space the
+  person cannot see answers zeros, "Nothing is waiting." The store keeps each summary with the
+  selection it was asked for and shows it only under that selection, so switching never shows
+  another choice's figures (the phone's copy for the new choice comes at once, then the
+  server's); an answer for a choice the switcher has left only goes to the cache.
 - **Reprint.** The app never decides that a label was printed recently: the server's 409
   `returns.recently_printed` is the question. Its sentence comes from `params.minutes` and
   `params.status`; without them, the plain "This label was printed a moment ago" text.
 - **Cache.** `returns_cases` keeps each case's JSON, its label and its timeline
   (`timeline_json`); a copy is replaced only by a newer or equal `version`. `returns_lists`
   keeps every page shown, so offline shows what was seen, with "Last updated …".
+  `returns_summary` keeps one summary per choice (`mine`, `all`, `space:<id>`); migration
+  `returns.2-summary-of-one-space` drops the one-space copies an earlier build kept, which held
+  every space's figures.
 - **Events.** A `returns.*` or `printing.job_updated` event refreshes, once per burst (500 ms),
   what has been read: the list when the tab was opened, otherwise Home's summary when only the
   card was read, and the cases on screen or opened. Nothing is fetched that nobody showed.
@@ -162,8 +174,10 @@ Taken while building build 19; each in the spirit of the sections above.
   file and opened in label editor's import, as "Import a label" with that file.
 - **Demo mode** answers the list, summary, the six seeded returns with their timelines, shops and
   positions from recorded answers mapped to the demo person's spaces, and changes cases in
-  memory for the actions. Debug launch arguments for screenshots and UI tests:
-  `-returnsCase <id>`, `-returnsShow shops|ask-again|drop-off|refund|edit|new|import`.
+  memory for the actions. The summary with `space_id` is the recording for Home (where every
+  recorded open return is) and zeros for any other space. Debug launch arguments for
+  screenshots and UI tests: `-returnsCase <id>`,
+  `-returnsShow shops|ask-again|drop-off|refund|edit|new|import`.
 - **Print again in the import flow.** Label editor's preview step answered "no" when its alert
   closed, before the "Print" button's task ran, so "Print again?" never printed; the alert's
   binding no longer answers (its buttons do).
