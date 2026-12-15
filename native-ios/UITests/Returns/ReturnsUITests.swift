@@ -58,6 +58,22 @@ final class ReturnsUITests: XCTestCase {
         XCTAssertTrue(element("returns-action-drop-off").waitForExistence(timeout: 10), "the case's actions are its buttons")
     }
 
+    func testDemoAccountOpensShops() throws {
+        app.launchArguments = ["-demo", "YES", "-AppleLanguages", "(en)"]
+        app.launch()
+        XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 30))
+        XCTAssertTrue(element("returns-home-card").waitForExistence(timeout: 20), "Home shows the returns card")
+        app.buttons.matching(identifier: "account-button").firstMatch.tap()
+        let account = element("account")
+        XCTAssertTrue(account.waitForExistence(timeout: 10))
+        let shops = element("account-returns-shops")
+        for _ in 0..<5 where !(shops.exists && shops.isHittable) { account.swipeUp() }
+        XCTAssertTrue(shops.waitForExistence(timeout: 5), "Account lists returns' Shops")
+        shops.tap()
+        XCTAssertTrue(element("screen-returns-shops").waitForExistence(timeout: 20))
+        attachScreenshot("shops from Account")
+    }
+
     func testDemoPrint() throws {
         app.launchArguments = ["-demo", "YES", "-thuisTab", "returns", "-returnsCase", zalando, "-AppleLanguages", "(en)"]
         app.launch()
