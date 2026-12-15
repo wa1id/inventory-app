@@ -43,10 +43,13 @@ struct SignInScreen: View {
                     Button {
                         Task { await container.signIn.start() }
                     } label: {
+                        // The tint is ink: near black in light mode, near white in dark mode,
+                        // so the words take the page colour (as the UI kit's primary button).
                         HStack(spacing: 8) {
-                            if session.isSigningIn { ProgressView().tint(.white) }
+                            if session.isSigningIn { ProgressView().tint(Color(.systemBackground)) }
                             Text(session.isSigningIn ? L10n.Thuis.SignIn.signingIn : L10n.Thuis.SignIn.button)
                         }
+                        .foregroundStyle(Color(.systemBackground))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                     }
@@ -140,7 +143,10 @@ struct PasskeyPrompt: View {
                     dismiss()
                     Task { await signIn.openPasskeys(url) }
                 } label: {
-                    Text(L10n.Thuis.Passkey.continue).frame(maxWidth: .infinity).padding(.vertical, 6)
+                    Text(L10n.Thuis.Passkey.continue)
+                        .foregroundStyle(Color(.systemBackground))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
