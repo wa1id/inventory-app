@@ -206,8 +206,8 @@ struct LabelEditorControls: View {
 /// The editor's colours.
 enum LabelEditorColor {
     /// A warning in words ("Smaller than actual size. The barcode may not scan."): a dark orange
-    /// that reads at 4.5:1 on the light background (the system orange is about 2.2:1 on white),
-    /// a light one on the dark background. Returns' warning words use the same two.
+    /// that reads at over 4.5:1 on the light backgrounds (5.8:1 on white; the system orange is
+    /// about 2.2:1), a light one on the dark background. Returns' warning words use the same two.
     static let warning = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 1.0, green: 0.74, blue: 0.33, alpha: 1)

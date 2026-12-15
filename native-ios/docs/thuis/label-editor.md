@@ -223,8 +223,8 @@ step; light, dark, Dutch.
   answer to `/me` (a server restarting, 502, 403): that answer's words from the problem texts,
   with Try again (`LabelShare.stop`). The copy of the shared file goes when the extension closes.
 - **Warning colour**: the print size and its scale warnings are drawn in a dark orange in light
-  mode (`LabelEditorColor.warning`, 4.5:1 on white; the system orange is about 2.2:1) and a light
-  one in dark mode, as returns' warning words.
+  mode (`LabelEditorColor.warning`, 5.8:1 on white, over 5:1 on the grouped background; the
+  system orange is about 2.2:1) and a light one in dark mode, as returns' warning words.
 - **Debug gallery** `-gallery labelImport -galleryPage n` (0 sources, 1 PDF, 2 picture, 3 two
   pages uploaded before, 4 preview, 5 space question, 6 unusable file, 7 printed): against the
   demo answers, or the dev server with `-thuisOrigin` and `-thuisDevSession` (each PDF page then
