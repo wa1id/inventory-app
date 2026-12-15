@@ -830,7 +830,9 @@ Area notes the foundation already depends on:
     ID account (once per invite) and a one-time code, sends them to
     `<issuer>/lc/<code>?redirect=<authorize URL>`, and after sign-in to
     `<issuer>/settings/account` to add a passkey (the app gets it as
-    `passkey_setup_url`). The account must be the one that signs in
+    `passkey_setup_url`; every signed-in person finds the same page as
+    `account_url` on `GET /api/v1/me` whenever OIDC is configured, `null`
+    otherwise: `Identity::account_url`). The account must be the one that signs in
     (`wrong_account` otherwise). **The first browser to get a code owns
     the invite**: in a browser, `GET /invite/<code>` for such an invite
     only shows a Continue page (a link preview makes nothing), and its

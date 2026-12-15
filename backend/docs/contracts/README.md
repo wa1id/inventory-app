@@ -132,6 +132,24 @@ other module changes. No other builder edits `crates/kernel` or
   `receipt` link made here to a plain upload is not a receipt: returns
   shows only a linked file it owns.
 
+## Kernel changes the iPhone app asked for
+
+* **The identity provider's account page on `/me`** (identity, `me_get`).
+  `Me` gains `account_url: string|null`: Pocket ID's account page,
+  `<issuer>/settings/account` (`pocket_id::passkey_setup_url`, through
+  `Identity::account_url`), where a person adds or removes passkeys. It
+  is set for every signed-in person, on every session kind, whenever the
+  server signs in through OIDC (`THUIS_OIDC_ISSUER` and the client
+  settings), and `null` when it does not. It is the same page newcomers
+  get once as `passkey_setup_url` in the `POST /api/v1/auth/token`
+  answer, so Account can always offer "Passkeys" (opened in
+  ASWebAuthenticationSession). `/me` says nothing about whether the
+  person has a passkey. Test: `me_names_the_account_page_when_pocket_id_signs_in`
+  (`crates/api/tests/identity.rs`).
+* **Money waiting for one space** (returns, `returns_summary_get`):
+  `?space_id=`, as on `GET /returns/cases`; see returns.md, "Money
+  waiting".
+
 ## Event types (SSE and subscriptions)
 
 Every event is emitted with `events::emit` inside the writing transaction,

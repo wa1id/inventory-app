@@ -5,8 +5,10 @@ use std::collections::BTreeSet;
 use std::time::Duration;
 
 use axum::http::{Method, StatusCode};
-use serde_json::json;
+use serde_json::{Value, json};
+use thuis_testkit::TestApp;
 use thuis_testkit::areas::events::SseReader;
+use uuid::Uuid;
 
 use crate::common::*;
 
@@ -267,6 +269,182 @@ async fn money_waiting_per_currency_and_space() {
     // The viewer sees Home only.
     let viewer = app.get_as(&api("/summary"), &h.viewer_token).await.value();
     assert_eq!(viewer["open_cases"], 2);
+}
+
+/// `GET /summary` with this query, as `token`: 200 and its body.
+async fn summary_of(app: &TestApp, token: &str, query: &str) -> Value {
+    let response = app.get_as(&api(&format!("/summary{query}")), token).await;
+    assert_eq!(response.status, StatusCode::OK, "{}", response.text());
+    response.value()
+}
+
+/// `?space_id=`: every figure describes that one space. A space outside the
+/// caller's scope (not theirs to see, not in the `scope` asked for, or
+/// unknown) counts nothing, as the case list shows nothing for it.
+#[tokio::test]
+async fn money_waiting_of_one_space() {
+    let h = household().await;
+    let app = &h.app;
+    // Home: a refund that is late, and a case without an amount.
+    let late = created(
+        app,
+        &h.editor_token,
+        h.home,
+        json!({ "expected_amount_cents": 2500, "requested_on": "2026-11-01" }),
+    )
+    .await;
+    act(
+        app,
+        &h.editor_token,
+        Method::POST,
+        &format!("/cases/{}/drop-off", case_id(&late)),
+        1,
+        Some(json!({ "dropped_off_on": "2026-11-02" })),
+    )
+    .await;
+    created(app, &h.editor_token, h.home, json!({})).await;
+    // Bob's own space: two to drop off, one of them soon.
+    created(
+        app,
+        &h.editor_token,
+        h.editor.personal_space,
+        json!({ "expected_amount_cents": 1000, "currency": "USD", "drop_off_by": "2026-12-14" }),
+    )
+    .await;
+    created(
+        app,
+        &h.editor_token,
+        h.editor.personal_space,
+        json!({ "expected_amount_cents": 4000, "drop_off_by": "2026-12-30" }),
+    )
+    .await;
+
+    let both = summary_of(app, &h.editor_token, "").await;
+    assert_eq!(both["open_cases"], 4);
+    assert_eq!(both["spaces"].as_array().unwrap().len(), 2);
+
+    let home = summary_of(app, &h.editor_token, &format!("?space_id={}", h.home)).await;
+    assert_eq!(
+        home,
+        json!({
+            "totals": [{ "currency": "EUR", "waiting_cents": 2500, "overdue_cents": 2500 }],
+            "open_cases": 2,
+            "overdue_cases": 1,
+            "to_drop_off": 1,
+            "drop_off_soon": 0,
+            "next_drop_off_by": null,
+            "cases_without_amount": 1,
+            "spaces": [{
+                "space_id": h.home,
+                "kind": "shared",
+                "totals": [{ "currency": "EUR", "waiting_cents": 2500, "overdue_cents": 2500 }],
+                "open_cases": 2,
+                "overdue_cases": 1,
+                "cases_without_amount": 1,
+            }],
+        })
+    );
+    let mine = summary_of(
+        app,
+        &h.editor_token,
+        &format!("?space_id={}", h.editor.personal_space),
+    )
+    .await;
+    assert_eq!(
+        mine,
+        json!({
+            "totals": [
+                { "currency": "EUR", "waiting_cents": 4000, "overdue_cents": 0 },
+                { "currency": "USD", "waiting_cents": 1000, "overdue_cents": 0 },
+            ],
+            "open_cases": 2,
+            "overdue_cases": 0,
+            "to_drop_off": 2,
+            "drop_off_soon": 1,
+            "next_drop_off_by": "2026-12-14",
+            "cases_without_amount": 0,
+            "spaces": [{
+                "space_id": h.editor.personal_space,
+                "kind": "personal",
+                "totals": [
+                    { "currency": "EUR", "waiting_cents": 4000, "overdue_cents": 0 },
+                    { "currency": "USD", "waiting_cents": 1000, "overdue_cents": 0 },
+                ],
+                "open_cases": 2,
+                "overdue_cases": 0,
+                "cases_without_amount": 0,
+            }],
+        })
+    );
+    // The viewer, in Home too, gets the same figures for it.
+    let viewer = summary_of(app, &h.viewer_token, &format!("?space_id={}", h.home)).await;
+    assert_eq!(viewer, home);
+
+    // Outside the scope: zeros, and an empty page from the case list.
+    let nothing = json!({
+        "totals": [],
+        "open_cases": 0,
+        "overdue_cases": 0,
+        "to_drop_off": 0,
+        "drop_off_soon": 0,
+        "next_drop_off_by": null,
+        "cases_without_amount": 0,
+        "spaces": [],
+    });
+    let unknown = Uuid::now_v7();
+    for (who, token, query) in [
+        // Not a member of Home.
+        (
+            "outsider",
+            &h.outsider_token,
+            format!("space_id={}", h.home),
+        ),
+        // Someone else's personal space.
+        (
+            "viewer",
+            &h.viewer_token,
+            format!("space_id={}", h.editor.personal_space),
+        ),
+        // Their own space, but not in the scope asked for.
+        (
+            "editor",
+            &h.editor_token,
+            format!("scope=shared&space_id={}", h.editor.personal_space),
+        ),
+        // The admin's default scope leaves out other people's spaces.
+        (
+            "admin",
+            &h.admin_token,
+            format!("space_id={}", h.editor.personal_space),
+        ),
+        // No such space.
+        ("editor", &h.editor_token, format!("space_id={unknown}")),
+    ] {
+        let summary = summary_of(app, token, &format!("?{query}")).await;
+        assert_eq!(summary, nothing, "{who} ?{query}");
+        let list = app.get_as(&api(&format!("/cases?{query}")), token).await;
+        assert_eq!(
+            list.status,
+            StatusCode::OK,
+            "{who} ?{query}: {}",
+            list.text()
+        );
+        assert_eq!(list.value()["items"], json!([]), "{who} ?{query}");
+    }
+    // With `scope=all` the admin sees that space.
+    let admin = summary_of(
+        app,
+        &h.admin_token,
+        &format!("?scope=all&space_id={}", h.editor.personal_space),
+    )
+    .await;
+    assert_eq!(admin, mine);
+
+    // Not an id: 422, as for the list.
+    for path in ["/summary?space_id=home", "/cases?space_id=home"] {
+        let bad = app.get_as(&api(path), &h.editor_token).await;
+        assert_problem(&bad, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+    }
 }
 
 #[tokio::test]

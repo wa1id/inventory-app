@@ -20,7 +20,7 @@ use crate::cases::list_cases;
 use crate::labels::{LabelUpload, SharedRenderer, import_case};
 use crate::model::{
     CaseListQuery, ReturnsCase, ReturnsCaseFilter, ReturnsCaseSort, ReturnsMoney, ReturnsStatus,
-    ReturnsSummary,
+    ReturnsSummary, SummaryQuery,
 };
 use crate::rules;
 use crate::summary::summary;
@@ -133,9 +133,17 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
         .filter(|id| house.space(*id).is_some());
 
     let (db, actor, now) = (cx.db(), cx.actor(), cx.now());
-    let money = summary(db, actor, now, Some(SpaceScope::All))
-        .await
-        .map_err(plain)?;
+    let money = summary(
+        db,
+        actor,
+        now,
+        SummaryQuery {
+            scope: Some(SpaceScope::All),
+            space_id: None,
+        },
+    )
+    .await
+    .map_err(plain)?;
     // Every page in `sort=due` order (as `all_pages`, with the list's own
     // cursor).
     let mut cases = Vec::new();

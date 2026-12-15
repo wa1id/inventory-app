@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT c.space_id, s.kind AS space_kind, c.status, c.currency, c.expected_amount_cents,\n               c.refunded_amount_cents, c.dropped_off_on IS NOT NULL AS \"dropped_off!\",\n               c.drop_off_by, c.refund_due_on\n        FROM returns.cases c\n        JOIN core.spaces s ON s.id = c.space_id AND s.deleted_at IS NULL\n        WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)\n          AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')\n        ",
+  "query": "\n        SELECT c.space_id, s.kind AS space_kind, c.status, c.currency, c.expected_amount_cents,\n               c.refunded_amount_cents, c.dropped_off_on IS NOT NULL AS \"dropped_off!\",\n               c.drop_off_by, c.refund_due_on\n        FROM returns.cases c\n        JOIN core.spaces s ON s.id = c.space_id AND s.deleted_at IS NULL\n        WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)\n          AND ($2::uuid IS NULL OR c.space_id = $2)\n          AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')\n        ",
   "describe": {
     "columns": [
       {
@@ -100,7 +100,8 @@
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "Text",
+        "Uuid"
       ]
     },
     "nullable": [
@@ -115,5 +116,5 @@
       true
     ]
   },
-  "hash": "f7a258062740756b824a55004cd349687135893a4290bcf4aefff069efb6cce2"
+  "hash": "af7577726c45902ca9832fe3fee33d70b2e43a189260376bde090a85bdd2638c"
 }

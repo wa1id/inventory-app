@@ -134,12 +134,14 @@ pub fn summarize(cases: &[OpenCase], today: NaiveDate) -> ReturnsSummary {
     }
 }
 
-/// Money waiting over the open cases in scope (`returns.read`).
+/// Money waiting over the open cases in scope, or in one space of it
+/// (`returns.read`; row-level security decides which spaces, as for the
+/// case list).
 pub async fn summary(
     db: &ScopedDb,
     actor: &Actor,
     now: DateTime<Utc>,
-    scope: Option<SpaceScope>,
+    query: SummaryQuery,
 ) -> Result<ReturnsSummary> {
     actor.require_permission(READ)?;
     let mut tx = db.begin().await?;
@@ -151,9 +153,11 @@ pub async fn summary(
         FROM returns.cases c
         JOIN core.spaces s ON s.id = c.space_id AND s.deleted_at IS NULL
         WHERE c.deleted_at IS NULL AND core.space_in_scope(c.space_id, $1)
+          AND ($2::uuid IS NULL OR c.space_id = $2)
           AND c.status IN ('imported', 'printed', 'dropped_off', 'partly_refunded', 'disputed')
         "#,
-        SpaceScope::as_sql(scope),
+        SpaceScope::as_sql(query.scope),
+        query.space_id,
     )
     .fetch_all(&mut *tx)
     .await?;
@@ -177,7 +181,8 @@ pub async fn summary(
     Ok(summarize(&cases, rules::today(now)))
 }
 
-/// Money waiting, per currency and per space.
+/// Money waiting, per currency and per space; with `space_id`, of that
+/// space only.
 #[utoipa::path(get, path = "/summary", tag = "returns", operation_id = "returns_summary_get",
     security(("bearer" = []), ("session_cookie" = [])),
     params(SummaryQuery),
@@ -185,6 +190,7 @@ pub async fn summary(
         (status = 200, description = "The summary", body = ReturnsSummary),
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No returns.read", body = Problem, content_type = "application/problem+json"),
+        (status = 422, description = "A `scope` or `space_id` that is not one", body = Problem, content_type = "application/problem+json"),
     ))]
 pub async fn summary_get(
     axum::extract::State(state): axum::extract::State<AppState>,
@@ -193,7 +199,7 @@ pub async fn summary_get(
     Query(query): Query<SummaryQuery>,
 ) -> ApiResult<Json<ReturnsSummary>> {
     Ok(Json(
-        summary(&db, &actor, state.clock().now(), query.scope).await?,
+        summary(&db, &actor, state.clock().now(), query).await?,
     ))
 }
 

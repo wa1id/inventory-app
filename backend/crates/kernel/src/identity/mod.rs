@@ -125,6 +125,15 @@ impl Identity {
         self.oidc.is_some()
     }
 
+    /// The identity provider's account page, where a person adds or removes
+    /// their passkeys (`<issuer>/settings/account`, the page newcomers get as
+    /// `passkey_setup_url`). `None` when sign-in with Pocket ID is off.
+    pub fn account_url(&self) -> Option<String> {
+        self.oidc
+            .as_ref()
+            .map(|oidc| pocket_id::passkey_setup_url(oidc.issuer()))
+    }
+
     /// Whether invites create the newcomer's Pocket ID account.
     pub fn creates_pocket_id_accounts(&self) -> bool {
         self.pocket_id.is_some()

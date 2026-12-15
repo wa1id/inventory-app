@@ -270,7 +270,7 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | GET | `/admin/sign-in` | the console's sign-in page: one button to `/auth/login` that comes back to the page asked for (without Pocket ID: how to get a login link instead) |
 | POST | `/admin/sign-out` | ends this browser's console session (`_csrf` form field) and goes to the sign-in page; a session that already ended just clears the cookie |
 | GET | `/admin/assets/{file}` | the console's CSS, scripts (`console.js`, the returns frame editor `label-editor.js`) and vendored htmx (hashed names, cached for a year) |
-| GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values |
+| GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values, and `account_url`, the identity provider's account page where passkeys are added and removed (Pocket ID's `<issuer>/settings/account`; `null` without `THUIS_OIDC_ISSUER`) |
 | GET | `/auth/login` | start signing in with Pocket ID (web console; `client=app` + PKCE for the iPhone app) |
 | GET | `/auth/callback` | finish signing in: cookie session (web) or a one-time code for the app |
 | GET, POST | `/invite/{code}` | open an invite (the QR code's URL): sign in carrying it. A newcomer's invite with Pocket ID's admin API on first shows a Continue page in a browser (the POST makes their account and one-time code, for this browser only; another browser gets 409) |
@@ -348,7 +348,7 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | PATCH, DELETE | `/api/v1/returns/templates/{id}` | rename or move to another shop; delete |
 | GET, POST | `/api/v1/returns/shops` | shops and their refund and drop-off days; add one |
 | PATCH, DELETE | `/api/v1/returns/shops/{id}` | change (open cases follow new refund days); delete |
-| GET | `/api/v1/returns/summary` | money waiting per currency and space, what to drop off, what is overdue (the home card) |
+| GET | `/api/v1/returns/summary` | money waiting per currency and space, what to drop off, what is overdue (the home card); `?scope`, and `space_id` for one space of it (all zeros for a space outside it, as the case list shows none) |
 
 Authentication uses `Authorization: Bearer <token>` for app and agent
 sessions, and the `__Host-thuis_session` cookie for web-console sessions

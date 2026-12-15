@@ -1433,8 +1433,14 @@ pub struct PrintFindQuery {
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct SummaryQuery {
-    /// `mine`, `shared` or `all`.
+    /// `mine`, `shared` or `all` (default: your personal space and the
+    /// shared ones).
     pub scope: Option<SpaceScope>,
+    /// Only this space (within `scope`): every figure then describes it
+    /// alone. A space outside the scope, one you cannot see or one that
+    /// does not exist counts nothing (all zeros), as `GET /cases` answers
+    /// an empty page for it.
+    pub space_id: Option<Uuid>,
 }
 
 /// A rotation from its degrees, or 422.

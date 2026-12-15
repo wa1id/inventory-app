@@ -341,6 +341,17 @@ ReturnsSummary {
 for cases with an expected amount; `overdue_cents` the same for overdue
 cases.
 
+`?space_id=` counts only that space's open cases, within the scope,
+exactly as `GET /cases` filters on it: every figure (`totals`, `open_cases`, `overdue_cases`,
+`to_drop_off`, `drop_off_soon`, `next_drop_off_by`,
+`cases_without_amount`) then describes that space alone, and `spaces`
+holds at most that one entry. A space outside the scope (one the caller
+cannot see, one not in the `scope` asked for, such as another person's
+personal space for the admin without `scope=all`, or one that does not
+exist) is not an error: the list answers an empty page and the summary
+all zeros (`totals: []`, `next_drop_off_by: null`, `spaces: []`). A
+`space_id` that is not a UUID is 422, as for the list.
+
 ## Schemas
 
 ```text
@@ -456,7 +467,7 @@ inventory.md "API rules".
 | POST | `/shops` | `returns_shop_create` | write | `ReturnsShopCreate {space_id, name, refund_days?, drop_off_days?}` | 201 `ReturnsShop` |
 | PATCH | `/shops/{shop_id}` | `returns_shop_update` | write, If-Match | `ReturnsShopUpdate {name?, refund_days?, drop_off_days?, clear?: ["refund_days" \| "drop_off_days"]}` | 200 `ReturnsShop` |
 | DELETE | `/shops/{shop_id}` | `returns_shop_delete` | write, If-Match | | 204 (cases keep their link) |
-| GET | `/summary` | `returns_summary_get` | read | `?scope` | 200 `ReturnsSummary` |
+| GET | `/summary` | `returns_summary_get` | read | `?scope&space_id` (one space of the scope; outside it all zeros, as `/cases` answers an empty page) | 200 `ReturnsSummary` |
 
 ```text
 ReturnsCaseCreate { space_id, title, shop_name?, order_ref?, tracking_number?, carrier?,

@@ -600,6 +600,57 @@ async fn app_parameters_are_checked_before_anything_else() {
     }
 }
 
+/// Account's "Passkeys": `/me` names the identity provider's account page
+/// for everyone when sign-in goes through Pocket ID (not only for newcomers,
+/// who get it as `passkey_setup_url`), and `null` when it does not.
+#[tokio::test]
+async fn me_names_the_account_page_when_pocket_id_signs_in() {
+    let oidc = MockOidc::start().await;
+    let app = app_with(oidc.env()).await;
+    let account = format!("{}/settings/account", oidc.issuer);
+
+    // Someone who signed in through the app long ago (no passkey offer).
+    let sam = app.db.user("Sam").await;
+    app.db.bind_subject(sam.id, "sub-sam").await;
+    oidc.sign_in_as("sub-sam");
+    let mut browser = Browser::new(&app, &oidc);
+    let (verifier, challenge) = pkce_pair();
+    let to = app_redirect(&mut browser, &challenge, "st").await;
+    let swapped = swap(&app, &query_param(&to, "code").unwrap(), &verifier)
+        .await
+        .value();
+    assert!(swapped["passkey_setup_url"].is_null());
+    let me = app
+        .get_as("/api/v1/me", swapped["token"].as_str().unwrap())
+        .await;
+    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
+    assert_eq!(me.value()["account_url"], account);
+
+    // The admin's console session (cookie) and someone not linked to Pocket
+    // ID yet: the same page.
+    let walid = app.db.admin("Walid").await;
+    let web = app.db.session_of_kind(walid.id, SessionKind::Web).await;
+    let me = app.get_with_cookie("/api/v1/me", &web).await;
+    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
+    assert_eq!(me.value()["account_url"], account);
+    let kim = app.db.user("Kim").await;
+    let me = app
+        .get_as("/api/v1/me", &app.db.session(kim.id).await)
+        .await;
+    assert_eq!(me.value()["account_url"], account);
+
+    // Without OIDC settings: present, and null.
+    let plain = TestApp::new().await;
+    let kim = plain.db.user("Kim").await;
+    let me = plain
+        .get_as("/api/v1/me", &plain.db.session(kim.id).await)
+        .await;
+    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
+    let me = me.value();
+    assert!(me.as_object().unwrap().contains_key("account_url"), "{me}");
+    assert!(me["account_url"].is_null(), "{me}");
+}
+
 // ---------------------------------------------------------------------------
 // Invites
 // ---------------------------------------------------------------------------
