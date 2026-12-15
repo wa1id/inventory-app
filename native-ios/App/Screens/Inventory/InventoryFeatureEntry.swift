@@ -175,7 +175,9 @@ struct InventoryHomeCard: View {
                                     .foregroundStyle(.primary)
                                     .lineLimit(2)
                             }
-                            Text(verbatim: row.containerName ?? row.spaceName)
+                            // The app's own name for the drop zone, whatever the server stores
+                            // (inventory.md): "Wachtrij" in Dutch, as in the tab.
+                            Text(verbatim: PlaceRowText.isDropZone(row) ? L10n.Where.dropZone : row.containerName ?? row.spaceName)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
