@@ -139,6 +139,9 @@ Taken while building build 19; each in the spirit of the sections above.
 - **Cache.** `returns_cases` keeps each case's JSON, its label and its timeline
   (`timeline_json`); a copy is replaced only by a newer or equal `version`. `returns_lists`
   keeps every page shown, so offline shows what was seen, with "Last updated …".
+- **Events.** A `returns.*` or `printing.job_updated` event refreshes, once per burst (500 ms),
+  what has been read: the list when the tab was opened, otherwise Home's summary when only the
+  card was read, and the cases on screen or opened. Nothing is fetched that nobody showed.
 - **Delete with Undo.** Delete asks first, closes the case and offers Undo on the list (pinned
   above it) until dismissed or the space changes. Undo is `returns_case_restore` with `If-Match`
   of the deleted row's version, which is the version the delete answered plus one.
