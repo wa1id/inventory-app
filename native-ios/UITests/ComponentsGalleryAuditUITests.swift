@@ -74,6 +74,15 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
         unlabelled cells are the system keyboard's suggestion bar.
         """)
 
+    /// The no-match page's row at AX5 on the iPhone SE, under the search bar.
+    private static let noMatchRowUnderSearchBar = AuditException(.contrast, AuditException.Match(description: "Contrast failed", element: "New container in Attic…", elementType: .staticText), because: """
+        At AX5 on the iPhone SE the no-match page's one row runs on under the bottom search \
+        bar on the first screen, as Screens' place picker does (testAddPlace): in the audit's \
+        own screenshot its last line, behind the bar's glass, measures 1.25:1, the two above \
+        it 17–21:1. The page holds still under the audit, and the audit reports the row in \
+        some runs and not in others. It passes on the iPhone 17 Pro and at the default size.
+        """)
+
     // MARK: - Components gallery
 
     private static let emojiLine = """
@@ -216,10 +225,11 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
 
     // MARK: - Foundation gallery (PlacePickerHost)
 
-    private func foundationExceptions(page: Int) -> [AuditException] {
+    private func foundationExceptions(page: Int, largest: Bool = false) -> [AuditException] {
         switch page {
         case 4: [Self.keyboardBar]
         case 5: [Self.busyPicker]
+        case 7 where largest: [Self.noMatchRowUnderSearchBar]
         default: []
         }
     }
@@ -232,7 +242,7 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
 
     func testFoundationGalleryAtTheLargestSize() throws {
         for page in 0...7 {
-            try audit("foundation\(page)", gallery("foundation", page: page), largest: true, except: foundationExceptions(page: page))
+            try audit("foundation\(page)", gallery("foundation", page: page), largest: true, except: foundationExceptions(page: page, largest: true))
         }
     }
 }
