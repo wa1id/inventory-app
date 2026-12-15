@@ -7664,13 +7664,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Added %lld box"
+                  "value" : "Added %lld container"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Added %lld boxes"
+                  "value" : "Added %lld containers"
                 }
               }
             }
@@ -8090,13 +8090,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld box got a new label code because their codes were taken."
+                  "value" : "%lld container got a new label code because their codes were taken."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld boxes got new label codes because their codes were taken."
+                  "value" : "%lld containers got new label codes because their codes were taken."
                 }
               }
             }
@@ -8129,7 +8129,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The box already has a label"
+            "value" : "The container already has a label"
           }
         },
         "nl" : {
@@ -8201,7 +8201,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its location or box is missing"
+            "value" : "Its location or container is missing"
           }
         },
         "nl" : {
@@ -8219,7 +8219,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its label is used by another box"
+            "value" : "Its label is used by another container"
           }
         },
         "nl" : {

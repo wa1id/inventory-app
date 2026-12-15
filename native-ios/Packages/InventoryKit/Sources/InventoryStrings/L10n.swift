@@ -3173,9 +3173,9 @@ public enum L10n {
             }
 
             /// Native only (native/inventory.ts).
-            /// "Added {count} boxes"
+            /// "Added {count} containers"
             public static func addedContainers(count: Int) -> String {
-                L10nRuntime.plural("inventory.importOffer.addedContainers", one: "Added %lld box", other: "Added %lld boxes", count)
+                L10nRuntime.plural("inventory.importOffer.addedContainers", one: "Added %lld container", other: "Added %lld containers", count)
             }
 
             /// Native only (native/inventory.ts).
@@ -3191,9 +3191,9 @@ public enum L10n {
             }
 
             /// Native only (native/inventory.ts).
-            /// "{count} boxes got new label codes because their codes were taken."
+            /// "{count} containers got new label codes because their codes were taken."
             public static func shortCodes(count: Int) -> String {
-                L10nRuntime.plural("inventory.importOffer.shortCodes", one: "%lld box got a new label code because their codes were taken.", other: "%lld boxes got new label codes because their codes were taken.", count)
+                L10nRuntime.plural("inventory.importOffer.shortCodes", one: "%lld container got a new label code because their codes were taken.", other: "%lld containers got new label codes because their codes were taken.", count)
             }
 
             /// Native only (native/inventory.ts).
@@ -3218,20 +3218,20 @@ public enum L10n {
                 public static var deleted: String { L10nRuntime.text("inventory.importOffer.skipped.deleted", "Deleted in Thuis since") }
 
                 /// Native only (native/inventory.ts).
-                /// "Its location or box is missing"
-                public static var parentMissing: String { L10nRuntime.text("inventory.importOffer.skipped.parentMissing", "Its location or box is missing") }
+                /// "Its location or container is missing"
+                public static var parentMissing: String { L10nRuntime.text("inventory.importOffer.skipped.parentMissing", "Its location or container is missing") }
 
                 /// Native only (native/inventory.ts).
                 /// "Not valid"
                 public static var invalid: String { L10nRuntime.text("inventory.importOffer.skipped.invalid", "Not valid") }
 
                 /// Native only (native/inventory.ts).
-                /// "Its label is used by another box"
-                public static var tokenInUse: String { L10nRuntime.text("inventory.importOffer.skipped.tokenInUse", "Its label is used by another box") }
+                /// "Its label is used by another container"
+                public static var tokenInUse: String { L10nRuntime.text("inventory.importOffer.skipped.tokenInUse", "Its label is used by another container") }
 
                 /// Native only (native/inventory.ts).
-                /// "The box already has a label"
-                public static var containerHasLabel: String { L10nRuntime.text("inventory.importOffer.skipped.containerHasLabel", "The box already has a label") }
+                /// "The container already has a label"
+                public static var containerHasLabel: String { L10nRuntime.text("inventory.importOffer.skipped.containerHasLabel", "The container already has a label") }
             }
 
             /// Native only (native/inventory.ts).
