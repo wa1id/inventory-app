@@ -61,8 +61,12 @@ final class ReturnsUITests: XCTestCase {
     func testDemoAccountOpensShops() throws {
         app.launchArguments = ["-demo", "YES", "-AppleLanguages", "(en)"]
         app.launch()
-        XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 30))
-        XCTAssertTrue(element("returns-home-card").waitForExistence(timeout: 20), "Home shows the returns card")
+        let home = element("thuis-home")
+        XCTAssertTrue(home.waitForExistence(timeout: 30))
+        // Home's cards sit in a lazy list: the returns card can start below the fold.
+        let card = element("returns-home-card")
+        for _ in 0..<3 where !card.waitForExistence(timeout: 5) { home.swipeUp() }
+        XCTAssertTrue(card.exists, "Home shows the returns card")
         app.buttons.matching(identifier: "account-button").firstMatch.tap()
         let account = element("account")
         XCTAssertTrue(account.waitForExistence(timeout: 10))
