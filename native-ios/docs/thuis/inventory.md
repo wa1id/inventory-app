@@ -99,7 +99,12 @@ live composition root provides once signed in, and keeps the protocol so screens
   target for a container.
 - **Rights**: every write button checks `me.mayWrite("inventory.write", in: row.space_id)`; a
   viewer or a house-sitter sees the same screens without Add, Edit, Move, Delete, labels and
-  Quick Snap; Quick Snap's accessory is hidden when no space is writable.
+  Quick Snap; Quick Snap's accessory is hidden when no space is writable. Build 18's screens ask
+  `AppContainer.mayWrite(inSpace:)` (the item's, box's or location's Thuis space) and
+  `mayWriteAnywhere`: the item screen drops Replace photo, Edit details, Move, the stepper and
+  Delete (an item only on this phone keeps Delete); the box screen its Add here, camera, Edit,
+  label and steppers; the location screen New container and Edit; Locations its New location;
+  Home its Quick Snap, quantity chips and empty-state Add.
 
 ## Refusals
 

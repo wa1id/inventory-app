@@ -20,7 +20,7 @@ must be changed in those files in the same commit as the code.
 | Usage strings | camera and photo library mention Voorraad | as the catalog row above |
 | ATS | `{NSAllowsArbitraryLoads: false}`; Debug-only local networking | unchanged, and the same in the extension (Debug-only `NSAllowsLocalNetworking`) |
 | Config keys | `INVRecognitionURL` (Vercel), `INVSyncURL` (Worker), `INVHouseholdOrigin`, keys forced empty | removed; `THUISOrigin` = `https://thuis.wystudio.be` in Release (and ignored by Release code anyway) |
-| Secrets | `archive-and-upload.sh` refuses without the recognition and sync keys | no app keys any more: drop that check and `Secrets.xcconfig`'s keys (the file may stay, empty) |
+| Secrets | `archive-and-upload.sh` refuses without the recognition and sync keys | no app keys any more: drop that check and `Secrets.xcconfig`'s keys (the file may stay, empty). **Before emptying it, keep the sync key (`EXPO_PUBLIC_SYNC_KEY`, the Worker's `SYNC_SHARED_SECRET`) in the password manager**: cut-over step 5 sends it with `--app-key-file` until the Worker is retired |
 | Privacy manifest (app) | APIs CA92.1, E174.1, C617.1; data types PhotosorVideos, OtherUserContent, UserID, DeviceID | same APIs (re-check: Keychain and file timestamps only); data types per the user's answer: **Name** (display name), **PurchaseHistory** (return orders and amounts), and, for what return labels carry, **Name** and **PhysicalAddress**, all linked, none for tracking; DeviceID stays (the session's device name and push later). App Store privacy label to match |
 | Privacy manifest (extension) | - | `ShareExtension/PrivacyInfo.xcprivacy` (in the skeleton): CA92.1, C617.1, OtherUserContent linked; gains the same data types as the app's after the user's answer. check-release asserts it is in the appex |
 | Quick Snap Home Screen shortcut | present | unchanged (opens the Inventory tab through `handleQuickAction`) |
@@ -37,7 +37,11 @@ code still shows in Account and sign-in works.
 
 ## Signing (core's first task)
 
-Today `archive-and-upload.sh` archives **unsigned** (`CODE_SIGNING_ALLOWED=NO`: over SSH the
+Done: `archive-and-upload.sh` archives without signing, then signs the archived app and
+extension ad hoc with `codesign` and their entitlements files (`adhoc`, the default; step 3
+below), and the export check asserts both bundles' Keychain groups. What follows is why.
+
+Build 18's `archive-and-upload.sh` archived **unsigned** (`CODE_SIGNING_ALLOWED=NO`: over SSH the
 Mac's login keychain is locked) and only the export signs, with the cloud-managed Apple
 Distribution certificate through the API key. With no signature in the archive, the export takes
 the entitlements from the provisioning profile, not from `Inventory.entitlements`; the script's
@@ -75,30 +79,50 @@ The archive needs a distribution profile for both bundle ids.
 Data keeps arriving in the old places until every phone runs build 19, and some data can only
 reach Thuis through the admin. In this order:
 
+0. **Make Home first.** In the console (Spaces), create the shared space **Home** (the imports'
+   `--space home` and the paired phones' import offer look for that name), and give every person
+   who adds or changes things a preset with `inventory.write` (People, presets). Then step 1's
+   invites carry Home as **editor** for each of them (a viewer, a house-sitter say, as viewer).
+   Someone invited before Home existed is added to it in Spaces > Home > Members. Without Home,
+   step 2 stops with "error listing the shared spaces", and a paired phone's import offer has no
+   space to add to.
 1. **Invite everyone first.** Every TestFlight tester gets a Thuis invite (console) and signs in
    to the web console once, before build 19 is uploaded: TestFlight may update a phone on its own,
    and build 19 shows only the sign-in screen until the person is signed in. Their old data is
    safe meanwhile (nothing on the phone changes).
 2. **Household import, first pass.** `thuis admin inventory import-household --space home` on the
    NAS (backend inventory.md, "(a)"), photos from the household's R2 (`--photos-dir` filled with
-   rclone, or `--photos-worker`). Check the counts in the console.
+   rclone, or `--photos-worker <origin> --photos-secret-file <file>`). Run it with `--dry-run`
+   first and read the report. Check the counts in the console.
 3. **Upload build 19** (the checks below pass).
 4. **Household import, second pass**, after the last phone shows build 19 (the console's
-   Sessions list shows each phone's app sessions): the same command again. It is idempotent and
-   the later `updated_at` wins, so writes made on build 18 phones after the first pass arrive
-   now. Then switch the household server off.
-5. **Old backups.** For each person whose Account shows "Your old backup code" (and for every
-   import report that listed photos only in the old backup): `thuis admin inventory
-   import-r2-backup` into **the same space their phone imported into**, reading the code from a
-   file or stdin. It fills photos that arrived without bytes by id. Keep the Cloudflare Worker
-   running until this is done for everyone, then retire it.
+   Sessions list shows each phone's app sessions). First bring the photos up to date: run rclone
+   into `--photos-dir` again (photos taken on build 18 after the first pass are not in it), or
+   use `--photos-worker`. Then the same command again, `--dry-run` first. It is idempotent and the
+   later `updated_at` wins, so **additions and edits** made on build 18 phones after the first
+   pass arrive now. **Deletions do not**: build 18 and the household server delete rows outright,
+   and the import only adds or updates the rows it is given, so an item, box or room deleted on a
+   build 18 phone after the first pass is still in Home. Ask the household what they deleted in
+   that window (or compare the dry run's report with the first pass) and delete those again in
+   Thuis. Then switch the household server off.
+5. **Old backups.** Only for photos the import offer could not find on the phone (its report
+   says "isn't on this phone … in your old backup") or a phone that was lost: `thuis admin
+   inventory import-r2-backup --space <the space their phone imported into> --worker <origin>
+   --app-key-file <file holding the Worker's SYNC_SHARED_SECRET> [--code-file <file>]` (the
+   recovery code from the file or stdin). This is **not** a photo filler: it imports every row of
+   the person's last snapshot, so any id that is not in Thuis (an item they deleted after that
+   backup, a household row deleted since) comes back. Always run it with `--dry-run` first, read
+   the report, and run it for real only when what it would add is wanted; delete in Thuis what
+   came back that should not have. Keep the Cloudflare Worker running (and the sync key, see
+   Secrets) until this is done for everyone, then retire it. A photos-only mode, which fills
+   `photos_awaiting_content` by id and adds no rows, is a backend request.
 6. **App Store Connect**: rename the app record from Voorraad to Thuis (App Information > Name,
    in App Store Connect; TestFlight shows that name). The user does this; the build's own name
    comes from the plist and catalog.
 
 ## Before upload
 
-1. The cut-over steps 1-2 are done.
+1. The cut-over steps 0-2 are done.
 2. The client was regenerated from the server that runs at `thuis.wystudio.be` (or the commit it
    runs), `prepare.mjs --check` and `reasons.mjs --check` pass (api-client.md); any reason
    without a text is listed in the release notes (it shows the English `detail` in English and

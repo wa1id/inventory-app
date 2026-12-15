@@ -47,8 +47,13 @@ deletes the copy afterwards.
 4. Then each photo in `photos_awaiting_content` whose file is on the phone:
    `PUT /photos/{id}/content` (full picture, at most 10 MiB) and `PUT /photos/{id}/thumbnail`
    (320 px, at most 1 MiB), both idempotent; the progress survives the app being closed (a list
-   in the person's `localDataDirectory`, resumed at the next launch). Photos whose row says
-   `r2:` or whose file is missing are not uploaded and are counted for the report.
+   in the person's `localDataDirectory`). The run asks iOS for background time, so a short lock
+   does not stop it; a run that was cut off anyway (the app killed in the background) is resumed
+   at the next launch: the sheet opens on its own and adds to the same space again, sending only
+   what is still missing. Photos whose row says `r2:` or whose file is missing are not uploaded
+   and are counted for the report. A photo the server refuses, or whose file is empty or over
+   10 MiB, is left out and counted ("couldn't be added: … damaged or too large"); it never stops
+   the photos after it, and Try again does not send it again.
 5. Show the report in plain words: "Added 214 items, 31 boxes and 9 places. 3 boxes got new label
    codes because their codes were taken." (`short_codes_changed`, each listed with its new code);
    rows not added, grouped by reason in words (`elsewhere`: "already in another space",
@@ -59,6 +64,10 @@ deletes the copy afterwards.
 6. The import is idempotent: if anything fails half-way, "Try again" re-sends the same bundles
    and uploads only what is still missing. The done flag is set only after the photos are done
    (missing ones excepted).
+7. A legacy database that cannot be read (locked, damaged) is not "nothing to add": the sheet
+   says it could not be read, that nothing was changed, and offers Try again (the Account row
+   stays). When no space can be chosen (a paired phone without write access to Home, a viewer
+   everywhere), the sheet says why instead of a disabled Add.
 
 ## Which space
 

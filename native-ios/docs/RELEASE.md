@@ -113,6 +113,12 @@ Source: `App/Resources/Info.plist`. It goes through the C preprocessor (`INFOPLI
 
 ## 5. Entitlements (02 §9.5)
 
+**Superseded in build 19.** `App/Resources/Inventory.entitlements` now lists the Keychain groups
+`[4BQ3BX3UHK.com.wystudio.inventory, 4BQ3BX3UHK.com.wystudio.thuis.shared]` (own group first) and
+ThuisShare's lists the shared one; still no associated domains, app groups, push, iCloud or
+data-protection override. docs/thuis/release.md ("Keychain", "Signing") is the evidence. Build
+18's text:
+
 `App/Resources/Inventory.entitlements` is `<dict/>`, as RN's was. So there are no associated domains, app groups, keychain groups, push, iCloud or data-protection override. Every file keeps the default class `NSFileProtectionCompleteUntilFirstUserAuthentication`, and adoption waits for protected data (`AppBoot`, `BootGateTests` "nothing reads preferences, the keychain or the database before protected data is available"). Status: **done**. The archive check (§13) confirms what signing adds.
 
 ## 6. URL schemes and deep links (02 §9.6)
@@ -167,6 +173,10 @@ There is no lazy native-module loading, no Caches-then-move photo encoding, no `
 
 ## 12. App keys (`Config/Secrets.xcconfig`)
 
+**Superseded in build 19:** no app keys. Nothing reads `Secrets.xcconfig` and
+`archive-and-upload.sh` no longer refuses without them (docs/thuis/release.md, "Secrets"; keep the
+sync key safe until the cut-over's step 5 is done). Build 18's text:
+
 `native-ios/scripts/release/write-secrets.sh` writes the file on this Linux machine from the EAS production environment:
 
 ```sh
@@ -181,6 +191,11 @@ native-ios/scripts/release/write-secrets.sh            # needs `eas login`; runs
 `scripts/mac.sh` (and so both release scripts) rsyncs `native-ios/`, `Config/Secrets.xcconfig` included, to this checkout's folder on the Mac. `mac.sh clean` deletes that folder.
 
 ## 13. Archive and upload
+
+**Superseded in build 19** in two steps below: step 1 no longer checks app keys, and step 3's
+unsigned archive is now signed ad hoc with each bundle's entitlements file before the export,
+whose check asserts both bundles' Keychain groups (docs/thuis/release.md, "Signing"; the script's
+header). Build 18's text:
 
 `native-ios/scripts/release/archive-and-upload.sh` (`--preflight` checks only; `--archive-only` stops before the upload):
 
@@ -261,22 +276,42 @@ Consistency with RN (**owner**): RN only reached TestFlight, which needs no priv
 
 ## 17. Device-only checks (before inviting external testers)
 
-Build 18's list. In build 19 checks 2 and 9 change: there is no pairing, backup or Vercel
-recognition any more, so check 2 is that the import offer reads a phone paired by RN as paired
-(it goes to Home), and check 9 is a suggestion through the Thuis server.
+Build 19's list (docs/thuis/release.md, "Before upload", step 4 adds the Thuis flows). Build 18's
+list is in git history; its checks for the local inventory, pairing, backup, Vercel recognition,
+the protected-data boot gate and 0.2.0 (16) no longer apply.
 
-1. **Upgrade in place on a phone with RN 0.1.0 (15) and real data:** the inventory, photos, onboarding flag, recent places and categories, the dismissed notice and the last backup time are all there, with no onboarding again.
-2. **Keychain adoption:** a phone paired by RN is still paired, and its backup still runs under the same recovery code (shown by Show recovery code). This proves the access group derivation and the expo-coordinate reads.
-3. **Locked-launch safety:** after a reboot, before the first unlock, a prewarmed launch must not look unpaired or reset onboarding (02 §8 step 0).
-4. **Rollback:** the RN TestFlight build installed over native still reads everything native wrote (02 §8 invariants).
-5. **QR labels:** the system Camera opens a printed RN label `inventory://c/<token>` in the native app (cold and warm).
-6. **Save Image** from the label share sheet writes to Photos, with the photo-library prompt and no crash (D-10).
-7. **Camera:** the permission prompt shows the RN usage string; capture and Quick Snap work on a real camera (the simulator has none). Tap to focus works, and Quick Snap bursts do not exhaust memory.
+1. **Upgrade in place from build 18 (0.2.0, 18) with real data:** the app is now called Thuis and
+   shows the sign-in screen. After signing in, the Inventory tab shows the household's Thuis data
+   and the import offer, once, with the right counts of this phone's places, boxes, items and
+   photos; a phone that was paired adds to Home, any other picks a space. "Add to Thuis" finishes
+   with a report; locking the phone during the photo uploads does not stop it, and an import cut
+   off by quitting the app goes on at the next launch. Build 18's database is never changed
+   (Account > "Add this phone's inventory" stays until it is done).
+2. **Keychain adoption:** build 18's Keychain items (the recovery code shown in Account, the
+   household session) are still readable after the update and after a Thuis sign-in and
+   sign-out; the session is in the shared group (the share extension sees it).
+3. **Locked launch:** after a reboot, before the first unlock, opening the app from a label or the
+   quick action neither signs the person out nor shows another person's data; after the unlock
+   the session is there.
+4. **Rollback:** not possible from build 19 (TestFlight installs build 18 over it, which still
+   reads its own untouched database, but nothing made in Thuis).
+5. **QR labels:** the system Camera opens a printed label `inventory://c/<token>` in the
+   Inventory tab (cold and warm), signed in; signed out it waits for the sign-in.
+6. **Save Image** from the label share sheet writes to Photos, with the photo-library prompt.
+7. **Camera:** the permission prompt shows Thuis's usage string ("Thuis uses the camera so you
+   can photograph items and return labels, and scan QR labels.", Dutch on a Dutch phone); the
+   screen before it says item photos are kept in Thuis for the people in the space; capture and
+   Quick Snap work on a real camera. Tap to focus works, and Quick Snap bursts do not exhaust
+   memory. The invite scanner's camera screen speaks of the invite's QR code.
 8. **The Quick Snap Home Screen quick action** opens the camera, cold and warm.
-9. **Recognition and backup with the production keys** (from `Secrets.xcconfig`): a suggestion arrives, and a backup and restore round-trips.
-10. **iPad:** all four orientations, multitasking and Stage Manager windows, and the capture preview rotating correctly (U4).
-11. **App icon and launch:** the icon renders on the Home Screen and in Settings, in the light, dark and tinted appearances, and the launch shows no white or black flash in either appearance.
-12. **TestFlight processing:** the build passes App Store Connect validation (no ITMS-91053 missing-reason warning, no missing-icon or capability error) and shows as 0.2.0 (16).
+9. **Photo suggestions through the Thuis server:** a Quick Snap gets a name.
+10. **iPad:** all four orientations, multitasking and Stage Manager windows, and the capture
+    preview rotating correctly (U4); platform `ipados` in the console's Sessions.
+11. **App icon and launch:** the icon renders on the Home Screen and in Settings, in the light,
+    dark and tinted appearances, and the launch shows no white or black flash in either
+    appearance; the Home Screen name is Thuis.
+12. **TestFlight processing:** the build passes App Store Connect validation (no ITMS-91053
+    missing-reason warning, no missing-icon or capability error) and shows as 0.3.0 (19).
 
 ## 18. What remains for the App Store after TestFlight (owner)
 

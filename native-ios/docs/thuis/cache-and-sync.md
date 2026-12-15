@@ -8,14 +8,22 @@ is kept elsewhere, and nothing that drops the cache touches it.
 ## The cache file
 
 One SQLite file through GRDB 7.11.1: `Library/Application Support/Thuis/cache.sqlite`, excluded
-from backup (`isExcludedFromBackup`), `NSFileProtectionCompleteUntilFirstUserAuthentication`.
+from backup (`isExcludedFromBackup`), `NSFileProtectionCompleteUntilFirstUserAuthentication`. Its
+WAL files (`-wal`, `-shm`), which hold recent pages, get the same two attributes each time the
+cache opens. A cache file written by a newer build (a migration this build does not know) is
+deleted and made again. API answers are never cached anywhere else: the client's URLSession has
+no URL cache (`ThuisClientFactory.liveSession()`).
 `ThuisCache` (core) opens it with `CoreCacheSchema` first and then each area's `CacheSchema`, in a
 fixed order (inventory, returns). Migration ids are `<area>.<n>-<what>`; tables are prefixed with
 the area (`inventory_items`, `returns_cases`). An area may drop and recreate its own tables in a
 migration instead of migrating them (its cursor goes with them, so the next sync is a full one).
 
 Core's table `core_owner` records whose data the cache holds (user id) and the last `/me`. When a
-different person signs in, core calls `ThuisCache.eraseAll()` before anything else. The legacy
+different person signs in, or the cache has no owner (sign-out erased it, and a late answer of
+the last session may have written rows since), core calls `ThuisCache.eraseAll()` before anything
+else. If that erase fails, the person runs on an empty cache in memory until the next launch,
+never on the last person's rows. Sign-out also removes the downloaded inventory photos, the
+camera's captures (`Library/Caches/Thuis/capture`) and the receipts opened in Returns. The legacy
 database (`Documents/SQLite/inventory.db`) is not the cache and is never written by build 19
 (migration.md).
 
@@ -24,8 +32,11 @@ database (`Documents/SQLite/inventory.db`) is not the cache and is never written
 `ThuisDependencies.localDataDirectory` is `Library/Application Support/Thuis/local/<user id>/`:
 one folder per person, **included** in the device backup, never excluded or purged, and never
 touched by `eraseAll`, a sync `reset`, a 403, sign-out, another person signing in or any cache
-migration. Build 19 keeps one thing there: inventory's drafts (below). A folder of a person who
-is not signed in is left alone; its drafts are sent when that person signs in again.
+migration. Build 19 keeps two things there: inventory's drafts (below) and the import's progress
+(`import-progress.json`, migration.md). A folder of a person who is not signed in is left alone;
+its drafts are sent when that person signs in again. If the folder cannot be made (a full
+phone), there is no draft store: Add and Quick Snap say "There's no room on this phone to keep new
+items" rather than keep them in a temporary folder iOS may empty or another person may open.
 
 ## Inventory tables (owner: inventory)
 
@@ -126,8 +137,19 @@ it, in the person's `localDataDirectory` (above). A draft has a client UUID, its
 `IdempotencyKey`, the target `space_id` and `container_id` (or the space's drop zone), the
 fields, its photo files (full and thumbnail), `first_attempt_at`, and a state: `waiting`,
 `sending`, `check` (the person must look) or `refused` (with the problem's text). Drafts appear in
-their container's list and in the Drop zone marked "Waiting for internet"; the Inventory tab
-shows a count.
+their container's list and in the Drop zone with their state under the place ("Waiting for
+internet", "Sending…", "This item may have been added already.", "Not added"); the Inventory
+tab shows a count. The item's screen says the same, with the refusal's words, and offers **Send
+anyway** for `check` (a new key, so the server makes a new item) and **Try again** for `refused`
+(the same key), beside Delete. Another photo for a draft replaces the draft's own copy (its files
+are never handed to the photo code's delete). A draft whose photo file has gone is sent without
+it. A sent draft's id keeps leading to the server's item (`InventoryDraftStore.serverID(for:)`),
+so a screen still holding it reads and edits the item rather than calling it gone.
+
+**When.** `sendAll` runs at launch and on each foreground, when the network comes back
+(`ThuisAccount.isOnline` turning true, which also syncs), and a new or edited draft is sent at
+once. Sign-out stops the sender and the sync engine: nothing more is sent or written for that
+session.
 
 **Sending a draft.** Strictly one at a time, in the order made; a draft is not sent while the
 one before it is unsettled. For each:
@@ -149,8 +171,12 @@ one before it is unsettled. For each:
    - Photo: after a lost response, `inventory_photo_list` of the item; a photo whose `sha256`
      equals the draft photo's bytes is the one: go on. None: send it again. The thumbnail PUT is
      idempotent.
-3. A refusal (422, 403, 404 on the container or space) marks the draft `refused` with the
-   reason's text; it stays until the person edits (another container or space) or deletes it.
+3. A refusal about the draft itself (400, 403, 404, 409, 410, 413, 415, 422) marks the draft
+   `refused` with the reason's text; it stays until the person edits (another container or
+   space), sends it again or deletes it. `inventory.key_reused` and `key_invalid` mark it
+   `check`. Anything else (offline, 401, 408, 429, 5xx) leaves every draft `waiting` with the
+   same keys. An Add made online that the server refuses is not saved as a draft: the form says
+   why.
 4. A draft is deleted from the store only after its item and photo are confirmed on the server
    and the cache holds the item.
 
