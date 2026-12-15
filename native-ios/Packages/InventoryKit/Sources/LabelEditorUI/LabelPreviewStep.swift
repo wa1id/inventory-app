@@ -152,9 +152,12 @@ struct LabelPreviewStep: View {
     }
 
     private var askingAgain: Binding<Bool> {
+        // The alert sets this false before its button's action runs, and "Print" starts a task
+        // that runs later still: answering "no" here turned every "Print" into a cancel. The
+        // buttons answer (an alert has no other way to close).
         Binding(
             get: { if case .asking = flow.printing { true } else { false } },
-            set: { if !$0, case .asking = flow.printing { flow.dontPrintAgain() } }
+            set: { _ in }
         )
     }
 
