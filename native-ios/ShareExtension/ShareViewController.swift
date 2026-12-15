@@ -6,10 +6,13 @@ import UIKit
 /// the stored session, `/me`, then the same import flow as the app (position and print without
 /// leaving Mail); Done or Cancel closes the extension.
 final class ShareViewController: UIViewController {
+    private var model: ShareModel?
+
     override func viewDidLoad() {
         super.viewDidLoad()
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
         let model = ShareModel(attachments: items.flatMap { $0.attachments ?? [] })
+        self.model = model
         let host = UIHostingController(rootView: ShareRootView(model: model) { [weak self] in self?.close() })
         addChild(host)
         host.view.translatesAutoresizingMaskIntoConstraints = false
@@ -24,6 +27,7 @@ final class ShareViewController: UIViewController {
     }
 
     private func close() {
+        model?.finish()
         extensionContext?.completeRequest(returningItems: nil)
     }
 }

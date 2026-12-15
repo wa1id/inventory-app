@@ -131,7 +131,10 @@ returns to the case.
   `UIHostingController`, with `ReturnsPrinter` from FeatureReturns, so the person positions **and
   prints** without leaving Mail; Done closes the extension. It holds no cache.
 - Memory: extensions are limited (about 120 MB): never decode a whole PDF page at full size;
-  use the server's previews; convert HEIC with ImageIO thumbnails at most 4096 px.
+  use the server's previews; convert HEIC with ImageIO thumbnails at most 4096 px. The shared
+  file is taken as a file (`loadFileRepresentation`, copied into the extension's temporary
+  folder), never as bytes: the import reads it as it reads a file from Files (a file over 80 MB
+  refused from its size, the rest mapped, a PDF over 20 MB refused before upload).
 - `APPLICATION_EXTENSION_API_ONLY = YES`: nothing in LabelEditor, LabelEditorUI, FeatureReturns,
   AppCore or ThuisAPI may use `UIApplication.shared` or other extension-unsafe API.
 
@@ -216,7 +219,9 @@ step; light, dark, Dutch.
 - **Share extension**: the session must be production's (Debug: or a development origin), else
   "Open Thuis to sign in."; a 401 at `/me` or later: "Open Thuis to sign in again.", the Keychain
   item is never touched; not exactly one PDF or picture: "Share one PDF or one picture of a
-  return label."; offline: core's "Needs internet" with Try again.
+  return label."; offline (no answer at all): core's "Needs internet" with Try again; any other
+  answer to `/me` (a server restarting, 502, 403): that answer's words from the problem texts,
+  with Try again (`LabelShare.stop`). The copy of the shared file goes when the extension closes.
 - **Warning colour**: the print size and its scale warnings are drawn in a dark orange in light
   mode (`LabelEditorColor.warning`, 4.5:1 on white; the system orange is about 2.2:1) and a light
   one in dark mode, as returns' warning words.

@@ -7,9 +7,10 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// What the share extension does before the import flow (label-editor.md, "Share extension"):
-/// reads the one shared PDF or picture, reads the session the app stored in the shared Keychain
-/// group (never writing it), checks that it belongs to this build's server, and asks `/me` for
-/// the spaces and rights. It holds no cache.
+/// takes the one shared PDF or picture as a file (never its bytes in memory: an extension has
+/// about 120 MB), reads the session the app stored in the shared Keychain group (never writing
+/// it), checks that it belongs to this build's server, and asks `/me` for the spaces and rights.
+/// It holds no cache.
 @MainActor
 @Observable
 final class ShareModel {
@@ -21,8 +22,10 @@ final class ShareModel {
         case signInAgain
         /// Not exactly one PDF or picture.
         case oneFile
-        /// `/me` did not answer: offline.
+        /// `/me` did not answer at all: offline.
         case offline
+        /// Thuis answered `/me` with a refusal (restarting, 502, 403, ...): its words, and Try again.
+        case refused(String)
         case importing
     }
 
@@ -30,7 +33,8 @@ final class ShareModel {
     private(set) var flow: LabelImportFlowModel?
     @ObservationIgnored private let attachments: [NSItemProvider]
     @ObservationIgnored private let store: any SessionStore
-    @ObservationIgnored private var file: (data: Data, name: String)?
+    /// The shared file, copied into the extension's own folder.
+    @ObservationIgnored private var file: URL?
 
     init(attachments: [NSItemProvider], store: any SessionStore = KeychainSessionStore.extensionReader()) {
         self.attachments = attachments
@@ -43,11 +47,11 @@ final class ShareModel {
     func start() async {
         state = .loading
         if file == nil {
-            guard let loaded = await Self.loadFile(attachments) else {
+            guard let copied = await LabelShare.copyFile(from: attachments) else {
                 state = .oneFile
                 return
             }
-            file = loaded
+            file = copied
         }
         guard let session = try? store.load(), Self.accepts(origin: session.origin) else {
             state = .signIn
@@ -56,25 +60,33 @@ final class ShareModel {
         let config = ThuisConfig(origin: session.origin, deviceName: UIDevice.current.name, language: Self.language)
         let token = ShareSessionToken(token: session.token) { [weak self] in self?.sessionEnded() }
         let client = ThuisClientFactory.make(config: config, session: token, appVersion: Self.appVersion)
+        let texts = ProblemTexts.thuis(language: Self.language)
         let me: Components.Schemas.Me
         do {
             me = try await client.meGet().value { try $0.ok.body.json }
-        } catch let problem as ThuisProblem {
-            state = problem.code == .unauthenticated ? .signInAgain : .offline
-            return
         } catch {
-            state = .offline
+            switch LabelShare.stop(for: error, texts: texts) {
+            case .signInAgain: state = .signInAgain
+            case .offline: state = .offline
+            case .refused(let text): state = .refused(text)
+            }
             return
         }
         guard let file else { return }
-        let texts = ProblemTexts.thuis(language: Self.language)
         let context = LabelEditorContext(client: client, problemTexts: texts, account: LabelImportAccount(me: me, client: client))
         flow = LabelImportFlowModel(
-            start: .data(file.data, fileName: file.name),
+            start: .file(file, isInboxCopy: false),
             context: context,
             printer: ShareExtensionPrinter.make(client: client, texts: texts, language: Self.language)
         )
         state = .importing
+    }
+
+    /// The extension closes: its copy of the shared file goes.
+    func finish() {
+        flow = nil
+        file = nil
+        LabelShare.discard()
     }
 
     /// A 401 at any point: the flow stops and says so; the stored session stays (the app decides).
@@ -97,30 +109,6 @@ final class ShareModel {
     static var appVersion: String {
         let info = Bundle.main.infoDictionary
         return "\(info?["CFBundleShortVersionString"] as? String ?? "0") (\(info?["CFBundleVersion"] as? String ?? "0"))"
-    }
-
-    /// The one PDF or picture shared, with its name.
-    static func loadFile(_ attachments: [NSItemProvider]) async -> (data: Data, name: String)? {
-        let usable = attachments.compactMap { provider in type(of: provider).map { (provider, $0) } }
-        guard usable.count == 1, let (provider, type) = usable.first else { return nil }
-        guard let data = await data(from: provider, type: type), !data.isEmpty else { return nil }
-        var name = provider.suggestedName ?? "label"
-        if (name as NSString).pathExtension.isEmpty, let ext = type.preferredFilenameExtension { name += ".\(ext)" }
-        return (data, name)
-    }
-
-    /// The provider's PDF, else its first picture type.
-    static func type(of provider: NSItemProvider) -> UTType? {
-        let types = provider.registeredContentTypes
-        return types.first { $0.conforms(to: .pdf) } ?? types.first { $0.conforms(to: .image) }
-    }
-
-    static func data(from provider: NSItemProvider, type: UTType) async -> Data? {
-        await withCheckedContinuation { continuation in
-            _ = provider.loadDataRepresentation(for: type) { data, _ in
-                continuation.resume(returning: data)
-            }
-        }
     }
 }
 

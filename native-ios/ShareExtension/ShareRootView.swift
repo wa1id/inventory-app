@@ -28,6 +28,9 @@ struct ShareRootView: View {
                     message(L10n.LabelEditor.Share.oneFile, systemImage: "doc.badge.ellipsis")
                 case .offline:
                     message(L10n.Thuis.needsInternet, systemImage: "wifi.exclamationmark", retry: true)
+                case .refused(let text):
+                    // Thuis answered (it may be restarting): its words, not "Needs internet".
+                    message(text, systemImage: "exclamationmark.triangle", retry: true)
                 }
             }
             .toolbar {
