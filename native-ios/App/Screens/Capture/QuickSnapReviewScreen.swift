@@ -231,11 +231,16 @@ private struct QuickSnapReviewHead: View {
     }
 }
 
-/// Keeps the iOS edge swipe on the review, whose back button is hidden (RN set only
+/// Keeps the iOS swipe back on the review, whose back button is hidden (RN set only
 /// `headerBackVisible: false`, so the swipe worked; SwiftUI turns it off with the button, 05 Q13).
 ///
-/// While the review is in front it answers the navigation controller's pop gesture itself, and
-/// hands it back to the controller's own delegate as soon as the review is covered or leaves.
+/// The system's swipe back is two recognizers: the edge swipe, which takes only a drag that
+/// starts on the screen's very edge (on the iPhone SE, closer than 4 pt), and iOS 26's content
+/// swipe, which takes one that starts a little further in. A screen with a back button has both;
+/// with the edge swipe alone, a swipe that starts where a thumb lands left the review in place.
+/// While the review is in front it answers both itself: it lets them begin, and keeps the
+/// controller's own rules for which touches they receive and which gestures they wait for. It
+/// hands them back to the controller's own delegates as soon as the review is covered or leaves.
 struct QuickSnapReviewSwipeBack: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller {
         Controller()
@@ -243,21 +248,33 @@ struct QuickSnapReviewSwipeBack: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: Controller, context: Context) {}
 
+    struct WeakDelegate {
+        weak var value: (any UIGestureRecognizerDelegate)?
+    }
+
     final class Controller: UIViewController, UIGestureRecognizerDelegate {
         private weak var navigation: UINavigationController?
-        private weak var previousDelegate: (any UIGestureRecognizerDelegate)?
+        /// The controller's own delegates of the recognizers answered here, by recognizer.
+        private var previousDelegates: [ObjectIdentifier: WeakDelegate] = [:]
         private var isAnswering = false
+
+        /// The edge swipe and iOS 26's content swipe, which together make the system's swipe back.
+        private func recognizers(of navigation: UINavigationController) -> [UIGestureRecognizer] {
+            [navigation.interactivePopGestureRecognizer, navigation.interactiveContentPopGestureRecognizer].compactMap { $0 }
+        }
 
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
-            guard let navigation = navigationController, let pop = navigation.interactivePopGestureRecognizer else { return }
+            guard let navigation = navigationController else { return }
             self.navigation = navigation
             if !isAnswering {
-                previousDelegate = pop.delegate
-                pop.delegate = self
+                for recognizer in recognizers(of: navigation) {
+                    previousDelegates[ObjectIdentifier(recognizer)] = WeakDelegate(value: recognizer.delegate)
+                    recognizer.delegate = self
+                }
                 isAnswering = true
             }
-            pop.isEnabled = true
+            for recognizer in recognizers(of: navigation) { recognizer.isEnabled = true }
         }
 
         override func viewWillDisappear(_ animated: Bool) {
@@ -268,20 +285,43 @@ struct QuickSnapReviewSwipeBack: UIViewControllerRepresentable {
         private func handBack() {
             guard isAnswering else { return }
             isAnswering = false
-            if let pop = navigation?.interactivePopGestureRecognizer, pop.delegate === self {
-                pop.delegate = previousDelegate
+            for recognizer in navigation.map(recognizers(of:)) ?? [] where recognizer.delegate === self {
+                recognizer.delegate = previous(of: recognizer)
             }
+            previousDelegates = [:]
+        }
+
+        private func previous(of recognizer: UIGestureRecognizer) -> (any UIGestureRecognizerDelegate)? {
+            previousDelegates[ObjectIdentifier(recognizer)]?.value
         }
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
             (navigation?.viewControllers.count ?? 0) > 1
         }
 
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            previous(of: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldReceive: touch) ?? true
+        }
+
         func gestureRecognizer(
             _ gestureRecognizer: UIGestureRecognizer,
             shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
         ) -> Bool {
-            false
+            previous(of: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldRecognizeSimultaneouslyWith: otherGestureRecognizer) ?? false
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            previous(of: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldRequireFailureOf: otherGestureRecognizer) ?? false
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            previous(of: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldBeRequiredToFailBy: otherGestureRecognizer) ?? false
         }
     }
 }
