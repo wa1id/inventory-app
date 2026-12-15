@@ -20,15 +20,17 @@ struct ReturnsShopsScreen: View {
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                 }
-                if let notice {
-                    Section {
-                        BannerView(tone: notice.warning ? .warning : .info, message: notice.text, onDismiss: { self.notice = nil }, chrome: .row, identifier: "returns-shops-notice")
-                    }
-                }
                 content(format: format)
             }
             .accessibilityIdentifier("screen-returns-shops")
             .refreshable { await model.load() }
+            .pinnedNotice {
+                if let notice {
+                    BannerView(tone: notice.warning ? .warning : .info, message: notice.text, onDismiss: { self.notice = nil }, identifier: "returns-shops-notice")
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                }
+            }
         }
         .navigationTitle(L10n.Returns.Shops.title)
         .task { await model.load() }

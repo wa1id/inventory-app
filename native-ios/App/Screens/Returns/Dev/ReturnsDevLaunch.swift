@@ -4,8 +4,10 @@ import FeatureReturns
 import Foundation
 import InventoryStrings
 
-/// `-returnsCase <id>` opens that return; `-returnsShow shops|ask-again|drop-off|refund|edit|new`
-/// opens the shops screen, the print question, a sheet over the return, or the new return.
+/// `-returnsCase <id>` opens that return; `-returnsShow shops|ask-again|drop-off|refund|edit|new|import`
+/// opens the shops screen, the print question, a sheet over the return, the new return, or the
+/// import of the bundled A4 return label as if it was dropped on the list (UI tests: no file
+/// picker to drive).
 @MainActor
 enum ReturnsDevLaunch {
     private static var tabApplied = false
@@ -26,6 +28,16 @@ enum ReturnsDevLaunch {
     static func showsNewCase() -> Bool {
         show == "new"
     }
+
+    /// The bundled A4 return label, copied as a dropped file is, for `-returnsShow import`.
+    static func importFile() -> URL? {
+        guard show == "import", !importApplied else { return nil }
+        importApplied = true
+        guard let source = Bundle.main.url(forResource: "labelimport-return-label-a4", withExtension: "pdf") else { return nil }
+        return try? ReturnsDroppedFile.copy(source).url
+    }
+
+    private static var importApplied = false
 
     /// What the return's screen shows over itself at launch, once.
     static func caseSheet() -> ReturnsCaseSheet? {

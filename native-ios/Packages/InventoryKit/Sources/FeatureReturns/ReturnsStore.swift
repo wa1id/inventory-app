@@ -204,7 +204,10 @@ public final class ReturnsStore {
             listIDs = merged.map(\.id)
             nextAfter = page.nextAfter
             loadMoreFailure = nil
-            await cache.storeCases(page.items, at: clock())
+            let now = clock()
+            await cache.storeCases(page.items, at: now)
+            // The phone's copy holds every page shown, so offline shows what was seen.
+            await cache.storeList(ReturnsCacheStore.listKey(filter, selection), ids: listIDs, nextAfter: page.nextAfter, at: listUpdatedAt ?? now)
         case .failure(let failure) where failure.reason == "returns.list_restart":
             nextAfter = nil
             await refresh()

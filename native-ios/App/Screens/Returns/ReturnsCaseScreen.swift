@@ -145,11 +145,6 @@ struct ReturnsCaseScreen: View {
     private func content(_ view: ReturnsCaseView, format: ReturnsFormat) -> some View {
         let c = view.value
         List {
-            if let notice {
-                Section {
-                    BannerView(tone: notice.warning ? .warning : .info, message: notice.text, onDismiss: { self.notice = nil }, chrome: .row, identifier: "returns-case-notice")
-                }
-            }
             header(c, format: format)
             labelSection(view, format: format)
             actionsSection(c)
@@ -160,6 +155,14 @@ struct ReturnsCaseScreen: View {
         }
         .accessibilityIdentifier("screen-returns-case")
         .refreshable { await store.refreshCase(caseID) }
+        // Pinned above the list: the answer to an action is seen wherever the list is scrolled.
+        .pinnedNotice {
+            if let notice {
+                BannerView(tone: notice.warning ? .warning : .info, message: notice.text, onDismiss: { self.notice = nil }, identifier: "returns-case-notice")
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+            }
+        }
     }
 
     private func header(_ c: ReturnsCase, format: ReturnsFormat) -> some View {

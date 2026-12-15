@@ -66,25 +66,6 @@ struct ReturnsListScreen: View {
         let format = ReturnsFormat()
         ScreenFrame(.tabRoot) {
             List {
-                if let deleted = feature.navigation.lastDeleted {
-                    Section {
-                        BannerView(
-                            tone: .info,
-                            message: L10n.Returns.List.deleted,
-                            primary: BannerAction(label: L10n.Returns.List.undo, isLoading: restoring, identifier: "returns-undo") {
-                                Task { await restore(deleted) }
-                            },
-                            onDismiss: { feature.navigation.lastDeleted = nil },
-                            chrome: .row,
-                            identifier: "returns-deleted"
-                        )
-                    }
-                }
-                if let notice {
-                    Section {
-                        BannerView(tone: .warning, message: notice, onDismiss: { self.notice = nil }, chrome: .row, identifier: "returns-notice")
-                    }
-                }
                 if let summary = store.summary {
                     Section {
                         ReturnsSummaryCard(words: format.summary(summary, spaceID: account.selection.spaceID))
@@ -115,6 +96,25 @@ struct ReturnsListScreen: View {
             .listSectionSpacing(.compact)
             .accessibilityIdentifier("screen-returns")
             .refreshable { await store.refresh() }
+            .pinnedNotice {
+                if let deleted = feature.navigation.lastDeleted {
+                    BannerView(
+                        tone: .info,
+                        message: L10n.Returns.List.deleted,
+                        primary: BannerAction(label: L10n.Returns.List.undo, isLoading: restoring, identifier: "returns-undo") {
+                            Task { await restore(deleted) }
+                        },
+                        onDismiss: { feature.navigation.lastDeleted = nil },
+                        identifier: "returns-deleted"
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                } else if let notice {
+                    BannerView(tone: .warning, message: notice, onDismiss: { self.notice = nil }, identifier: "returns-notice")
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                }
+            }
             .overlay {
                 if dropTargeted {
                     ReturnsDropOverlay()
@@ -159,7 +159,10 @@ struct ReturnsListScreen: View {
             }
         }
         #if DEBUG
-        .task { if ReturnsDevLaunch.showsNewCase() { addsWithoutLabel = true } }
+        .task {
+            if ReturnsDevLaunch.showsNewCase() { addsWithoutLabel = true }
+            if let file = ReturnsDevLaunch.importFile() { importRequest = ReturnsImportRequest(start: .file(file)) }
+        }
         #endif
         .sheet(isPresented: $addsWithoutLabel) {
             ReturnsNewCaseScreen(feature: feature) { caseID in
