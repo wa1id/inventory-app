@@ -78,7 +78,11 @@ final class ThuisCoreUITests: XCTestCase {
         XCTAssertTrue(element("sessions").waitForExistence(timeout: 10))
         attachScreenshot("sessions")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(element("account-sign-out").waitForExistence(timeout: 10))
+        // The areas' sections (returns' Shops) can put Sign out below the fold of a lazy list.
+        let signOut = element("account-sign-out")
+        XCTAssertTrue(element("account").waitForExistence(timeout: 10))
+        for _ in 0..<4 where !signOut.exists { element("account").swipeUp() }
+        XCTAssertTrue(signOut.waitForExistence(timeout: 10))
         element("account-close").tap()
         XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 10))
     }
