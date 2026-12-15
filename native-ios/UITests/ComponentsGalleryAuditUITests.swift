@@ -157,6 +157,15 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
 
     // MARK: - Media gallery
 
+    /// The sticker-link title over the scanner (page 7) at AX5.
+    private static let stickerTitlePill = AuditException(.contrast, AuditException.Match(description: "Contrast failed", element: "camera-pill"), because: """
+        At its AX1 cap the sticker-link title ("Scan the sticker for Tool chest") takes two \
+        lines, and the audit measures the capsule's whole frame, whose rounded-off corners show \
+        the gallery's stand-in scene (white at the top) behind the pill. On the iPhone SE, where \
+        the pill sits nearer that top, it fails; on the iPhone 17 Pro the same pill passes. The \
+        words are white on the pill's dark glass, about 15:1, on both (element screenshots).
+        """)
+
     private func mediaExceptions(page: Int, largest: Bool = false) -> [AuditException] {
         switch page {
         case 5 where largest, 6 where largest, 7 where largest:
@@ -171,7 +180,7 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
                     (white at the top), and the panel's soft scroll edge beside its buttons. At \
                     the default size the same notices and buttons pass, on RN's darker chip glass.
                     """)
-            }
+            } + (page == 7 ? [Self.stickerTitlePill] : [])
         case 10:
             [
                 AuditException(.dynamicType, AuditException.Match(description: "Dynamic Type font sizes are partially unsupported", element: "Into the drop zone"), because: """
