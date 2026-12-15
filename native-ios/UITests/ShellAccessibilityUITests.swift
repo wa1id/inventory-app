@@ -1,8 +1,8 @@
 import XCTest
 
 /// Xcode's accessibility audit over the shell's own chrome (08 §9): the tab items (the bottom bar
-/// on an iPhone; the top bar and the sidebar on an iPad), the connection banner and the
-/// removed-phone layer. Run it on both: `scripts/mac.sh uitest` and `DEVICE=ipad`. Screen content
+/// on an iPhone; the top bar and the sidebar on an iPad) and the connection banner (build 18's
+/// removed-phone layer went with the household, inventory.md). Run it on both: `scripts/mac.sh uitest` and `DEVICE=ipad`. Screen content
 /// under the chrome belongs to the screens' own audits; where it shows here, its exceptions say
 /// so.
 @MainActor
@@ -77,16 +77,6 @@ final class ShellAccessibilityUITests: XCTestCase {
                        because: "TRACK shared: the camera's title pill (CameraChrome) keeps its size over the picture; the screens' audits own it"),
     ]
 
-    func testTheRemovedPhoneLayerPassesTheAudit() throws {
-        launch(["-demoHousehold", "revoked"])
-        XCTAssertTrue(screen("revoked").waitForExistence(timeout: 15))
-        sleep(1)
-        try audit("revoked", except: [
-            AuditException(.contrast, element: ShellAuditCopy.revokedBody,
-                           because: "the stock secondary label colour (RN's muted body), which the audit finds nearly passing"),
-        ])
-    }
-
     /// Spaces of a household whose home server does not answer: the banner over the list's
     /// error state.
     func testTheConnectionBannerPassesTheAudit() throws {
@@ -109,7 +99,6 @@ final class ShellAccessibilityUITests: XCTestCase {
 private enum ShellAuditCopy {
     static let reconnecting = "Reconnecting to the home server… What you see may be a few minutes old."
     static let tryAgain = "Try again"
-    static let revokedBody = "It may have been removed on another phone. Join again to see the household inventory."
     static let offlineErrorBody = "Check the internet connection, then try again. Nothing on this phone was lost."
     static let cameraFailed = "The camera did not start. Close and try again, or type the code instead."
     static let typeACode = "Type a code instead"

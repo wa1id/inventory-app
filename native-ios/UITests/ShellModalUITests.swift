@@ -2,8 +2,8 @@ import XCTest
 
 /// The modal stack and the overlay window on a real tab bar and real sheets (06 §3, D-8): a
 /// sheet replaced by a cover and back, a cover's root replaced in place, re-taps, a toast that
-/// lets touches through outside its card, and the removed-phone layer over an open sheet. The
-/// app runs in its DEBUG demo mode (sample inventory in memory, nothing on the device touched).
+/// lets touches through outside its card (build 18's removed-phone layer went with the
+/// household, inventory.md). The app runs in its DEBUG demo mode (sample inventory in memory, nothing on the device touched).
 @MainActor
 final class ShellModalUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -127,18 +127,5 @@ final class ShellModalUITests: XCTestCase {
         // The card's own buttons are the overlay's.
         app.buttons["toast-action"].tap()
         XCTAssertTrue(waitForAbsence(screen("toast")))
-    }
-
-    func testTheRemovedPhoneLayerCoversAnOpenSheetAndLeavesWithTheLocalButton() throws {
-        launch(["-demoHousehold", "revoked", "-demoOpen", "add"])
-        XCTAssertTrue(screen("revoked").waitForExistence(timeout: 15))
-        XCTAssertTrue(waitForAbsence(screen("screen-add")))
-        attachScreenshot("revoked-layer")
-
-        app.buttons["revoked-local"].tap()
-
-        XCTAssertTrue(waitForAbsence(screen("revoked")))
-        XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.shellTab("tab-home").isHittable)
     }
 }
