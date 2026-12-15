@@ -137,6 +137,14 @@ final class ScreensAuditUITests: XCTestCase {
             The Add sheet's own Cancel is a stock toolbar button: the navigation bar caps its \
             items and shows the Large Content Viewer, as every system bar does.
             """),
+        AuditException(.dynamicType, Match(description: partly, element: "space-switcher"), because: """
+            The Thuis toolbar's space switcher is a navigation bar item: the bar caps its items \
+            and the switcher shows the Large Content Viewer, as every system bar item does.
+            """),
+        AuditException(.dynamicType, Match(description: partly, element: "account-button"), because: """
+            The Thuis toolbar's initials are a navigation bar item, capped at 1.6 times their \
+            size, with the Large Content Viewer naming the person at accessibility sizes.
+            """),
         AuditException(.dynamicType, Match(description: partly, labelPrefix: "Reconnecting to the home server"), because: """
             The connection banner is pinned above the content and stops at AX1 (RN banner text \
             maxScale 2.0, 08 §6; UI-KIT §2 ConnectionBanner).

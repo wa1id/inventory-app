@@ -144,6 +144,12 @@ struct SpaceSwitcherMenu: View {
         }
         .accessibilityLabel(L10n.Thuis.Spaces.switcher)
         .accessibilityValue(L10n.Thuis.Spaces.showing(name: title))
+        // A bar item stops growing at the bar's cap: at accessibility sizes a long press shows
+        // it large, as the system's own bar items do.
+        .accessibilityShowsLargeContentViewer {
+            Image(systemName: "square.stack")
+            Text(title)
+        }
         .accessibilityIdentifier("space-switcher")
         .disabled(me == nil)
     }
@@ -162,6 +168,12 @@ struct AccountButton: View {
             Initials(name: name, size: 30)
         }
         .accessibilityLabel(L10n.Thuis.Account.button(name: name))
+        // The initials stop at 1.6 times their size in the bar; the Large Content Viewer shows
+        // the name at accessibility sizes.
+        .accessibilityShowsLargeContentViewer {
+            Image(systemName: "person.crop.circle")
+            Text(name)
+        }
         .accessibilityIdentifier("account-button")
     }
 }
