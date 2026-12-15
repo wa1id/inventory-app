@@ -213,9 +213,9 @@ Where this contract was silent, inventory decided as follows.
 
 ## Requests to core
 
-- **Done in core's file, please review:** `ThuisHeadersMiddleware` (AppCore/API/ThuisClientFactory.swift)
-  decodes `If-Match`/`If-None-Match` after the generated client percent-encodes them; the server
-  refused `%221%22` with 422 "If-Match must be a quoted version".
+- `If-Match`/`If-None-Match` go out quoted since core's `ThuisHeadersMiddleware` fix (the generated
+  client percent-encodes header values and the server refused `%221%22` with 422); inventory's
+  repository tests check the header as sent.
 - Core's `ThuisContainer.activityChanged`, `InventoryApp`'s `LegacyShellLaunch` branches and the
   overlay window's removed-phone layer were removed with `LegacyInventoryTab` (core's note).
 
