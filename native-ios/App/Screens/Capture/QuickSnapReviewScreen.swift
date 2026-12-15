@@ -238,9 +238,10 @@ private struct QuickSnapReviewHead: View {
 /// starts on the screen's very edge (on the iPhone SE, closer than 4 pt), and iOS 26's content
 /// swipe, which takes one that starts a little further in. A screen with a back button has both;
 /// with the edge swipe alone, a swipe that starts where a thumb lands left the review in place.
-/// While the review is in front it answers both itself: it lets them begin, and keeps the
-/// controller's own rules for which touches they receive and which gestures they wait for. It
-/// hands them back to the controller's own delegates as soon as the review is covered or leaves.
+/// While the review is in front it answers both itself: it lets them begin while there is a screen
+/// to go back to and no transition is running, and keeps the controller's own rules for which
+/// touches they receive and which gestures they wait for. It hands them back to the controller's
+/// own delegates as soon as the review is covered or leaves.
 struct QuickSnapReviewSwipeBack: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller {
         Controller()
@@ -295,8 +296,14 @@ struct QuickSnapReviewSwipeBack: UIViewControllerRepresentable {
             previousDelegates[ObjectIdentifier(recognizer)]?.value
         }
 
+        /// Whether a swipe the recognizer took may go back: there is a screen to go back to and no
+        /// transition is running. Which way the drag goes is the recognizers' own rule: they ask
+        /// only once a drag heads towards the back edge (a drag up, down or away from it near the
+        /// edge never reaches here and still scrolls the list or pulls it to refresh), and by
+        /// then a pan's translation is back to zero, so it cannot be read here.
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-            (navigation?.viewControllers.count ?? 0) > 1
+            guard let navigation else { return false }
+            return navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil
         }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
