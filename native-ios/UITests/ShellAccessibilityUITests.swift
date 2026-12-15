@@ -36,7 +36,7 @@ final class ShellAccessibilityUITests: XCTestCase {
     /// iPad's top tab bar and sidebar are stock UIKit, whose titles keep a fixed size, and XCTest
     /// resolves no element for them (no identifier, label or frame), so they are let through by
     /// that alone. On an iPhone the bottom tab bar raises nothing.
-    private func audit(_ name: String, except exceptions: [AuditException]) throws {
+    private func audit(_ name: String, except exceptions: [AuditException] = []) throws {
         let isPad = app.shellIsPad
         try app.performAccessibilityAudit(for: .all) { issue in
             if isPad, issue.element == nil, issue.auditType == .dynamicType { return true }
@@ -53,37 +53,25 @@ final class ShellAccessibilityUITests: XCTestCase {
         }
     }
 
-    /// The Scan tab: the camera's permission screen under the tab items, with no list. Once the
-    /// simulator has granted the camera (an earlier test can leave it so), the screen shows the
-    /// camera's failure panel instead, which the screens' own audits cover.
+    /// The Scan tab: the camera's permission screen under the tab items, with no list. The
+    /// camera permission is reset first, so the test never depends on what an earlier one left:
+    /// once the simulator has granted the camera (XCUITest's interruption handler can tap Allow
+    /// on the system prompt), the Scan tab shows the camera's failure panel instead, since the
+    /// simulator has no camera. That panel belongs to the camera, whose own audits cover it (the
+    /// media gallery's real-failure page), not to the shell.
     func testTheTabItemsPassTheAudit() throws {
+        app.resetAuthorizationStatus(for: .camera)
         launch(["-demoTab", "scan"])
         XCTAssertTrue(screen("screen-scan").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["camera-allow"].waitForExistence(timeout: 5), "the Scan tab shows the camera's permission screen")
         sleep(2)
-        try audit("tabs", except: Self.scanContent)
+        try audit("tabs")
         guard app.shellIsPad else { return }
         // The sidebar, open in landscape, with Thuis's tabs; the sections in their bar beside it.
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(app.cells.matching(identifier: "tab-thuis-inventory").firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.shellTab("tab-scan").waitForExistence(timeout: 5))
         sleep(2)
-        try audit("sidebar", except: Self.scanContent)
+        try audit("sidebar")
     }
-
-    /// The Scan screen's camera chrome under the tab items when the simulator's camera does not
-    /// start: not the shell's.
-    private static let scanContent = [
-        AuditException(.contrast, element: ShellAuditCopy.cameraFailed,
-                       because: "TRACK shared: Scan's camera panel (CameraPanel) when the simulator's camera does not start; the screens' audits own it"),
-        AuditException(.contrast, element: ShellAuditCopy.typeACode,
-                       because: "TRACK shared: the camera panel's secondary button over the camera; the screens' audits own it"),
-        AuditException(.dynamicType, element: "camera-pill",
-                       because: "TRACK shared: the camera's title pill (CameraChrome) keeps its size over the picture; the screens' audits own it"),
-    ]
-}
-
-/// The copy these audits name, as the app shows it (strings.ts).
-private enum ShellAuditCopy {
-    static let cameraFailed = "The camera did not start. Close and try again, or type the code instead."
-    static let typeACode = "Type a code instead"
 }
