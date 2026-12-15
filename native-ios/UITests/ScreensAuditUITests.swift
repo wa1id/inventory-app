@@ -437,6 +437,13 @@ final class ScreensAuditUITests: XCTestCase {
     func testLabelUnlinked() throws {
         try audit("labelUnlinked", ["-demoRoute", "label"], ready: "screen-label", settle: 2, bottomChrome: .tabBar, largest: [
             Self.pinnedNoticeScrolls("This label is not linked to a container yet."),
+            AuditException(.contrast, Match(description: "Contrast failed", labelPattern: AuditException.componentsShortCodePattern, elementType: .staticText), because: """
+                The first row's code tape at AX5 on the iPhone 17 Pro ("BAG-5WTD" at 84,673, just \
+                above the fade over the Inventory sections): ink on the yellow tape, 12.1:1 in the \
+                audit's own element screenshot. In six runs of this test the screenshots were the \
+                same pixel for pixel, and the audit reported the tape in three of them, so it is \
+                the audit's reading that varies, not what is drawn.
+                """),
         ])
     }
 
