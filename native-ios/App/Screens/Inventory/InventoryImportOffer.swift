@@ -278,9 +278,12 @@ struct InventoryImportOfferSheet: View {
     @ViewBuilder
     private func report(_ summary: InventoryImportSummary) -> some View {
         Section {
-            Text(L10n.Inventory.ImportOffer.addedItems(count: summary.created.items))
-            Text(L10n.Inventory.ImportOffer.addedContainers(count: summary.created.containers))
-            Text(L10n.Inventory.ImportOffer.addedPlaces(count: summary.created.places))
+            // Only what was added: "Added 0 items" three times says nothing on a second run.
+            if summary.created.items > 0 { Text(L10n.Inventory.ImportOffer.addedItems(count: summary.created.items)) }
+            if summary.created.containers > 0 {
+                Text(L10n.Inventory.ImportOffer.addedContainers(count: summary.created.containers))
+            }
+            if summary.created.places > 0 { Text(L10n.Inventory.ImportOffer.addedPlaces(count: summary.created.places)) }
             let unchanged = summary.unchanged.items + summary.unchanged.containers + summary.unchanged.places
                 + summary.updated.items + summary.updated.containers + summary.updated.places
             if unchanged > 0 {
