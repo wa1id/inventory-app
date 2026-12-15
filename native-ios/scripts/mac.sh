@@ -61,7 +61,7 @@ sync_up() {
 
 # Print errors, warnings from our own sources, and the result lines.
 summarize() {
-  grep -E "error:|warning: .*/(App|AppTests|Packages/InventoryKit/(Sources|Tests))/|✘|✔ Test run|Test run with|Executed [0-9]+ test|\*\* (BUILD|TEST) (SUCCEEDED|FAILED)|Testing failed|failed \(|recorded an issue|Fatal error|error: fatalError" \
+  grep -E "error:|warning: .*/(App|AppTests|Packages/InventoryKit/(Sources|Tests))/|✘|✔ Test run|Test run with|Executed [0-9]+ test|\*\* (BUILD|TEST|TEST BUILD) (SUCCEEDED|FAILED)|Testing failed|failed \(|recorded an issue|Fatal error|error: fatalError|^\[(apptest|uitest)\] no simulator" \
     | grep -v "^ld: warning" | awk '!seen[$0]++' | head -200 || true
 }
 
@@ -134,7 +134,10 @@ case "$cmd" in
     sync_up
     # Hosted tests use the keychain, which the simulator only grants to a signed app (-34018
     # otherwise), so sign ad hoc here; these later settings override CODE_SIGNING_ALLOWED=NO.
-    run_logged apptest "$ensure_sim && $(xcbuild_app test 'id=$udid' "CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual $*")"
+    # Without a simulator destination (exit 70, see `run`) the tests are only compiled, and the
+    # command still fails with 70: nothing ran.
+    sign="CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual"
+    run_logged apptest "$ensure_sim && { $(xcbuild_app test 'id=$udid' "$sign $*") || { code=\$?; [ \$code -eq 70 ] || exit \$code; echo '[apptest] no simulator destination: compiling the tests for any iOS Simulator; none of them runs'; $(xcbuild_app build-for-testing 'generic/platform=iOS Simulator' "$sign $*"); exit 70; }; }"
     ;;
   uitest)
     sync_up
@@ -145,7 +148,10 @@ case "$cmd" in
     while IFS= read -r name; do
       [ -n "$name" ] && test_env+="TEST_RUNNER_$name=$(printf '%q' "${!name}") "
     done < <(compgen -e | grep '^THUIS_DEV_' || true)
-    run_logged uitest "$ensure_sim && $generate && ${test_env}xcodebuild -project Inventory.xcodeproj -scheme InventoryUITests -configuration Debug -destination \"id=\$udid\" -derivedDataPath ~/$REMOTE_ROOT/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual $* test"
+    # Without a simulator destination (exit 70, see `run`) the tests are only compiled, and the
+    # command still fails with 70: nothing ran.
+    ui="xcodebuild -project Inventory.xcodeproj -scheme InventoryUITests -configuration Debug -derivedDataPath ~/$REMOTE_ROOT/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual"
+    run_logged uitest "$ensure_sim && $generate && { ${test_env}$ui -destination \"id=\$udid\" $* test || { code=\$?; [ \$code -eq 70 ] || exit \$code; echo '[uitest] no simulator destination: compiling the UI tests for any iOS Simulator; none of them runs'; $ui -destination 'generic/platform=iOS Simulator' build-for-testing; exit 70; }; }"
     ;;
   run)
     out="${1:-$LOG_DIR/screenshot.png}"
