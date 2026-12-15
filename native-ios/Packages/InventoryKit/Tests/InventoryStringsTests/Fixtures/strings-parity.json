@@ -319,6 +319,7 @@
   "forms.tagsLabel",
   "forms.tagsPlaceholder",
   "home.dropZone.body",
+  "home.dropZone.bodyOne",
   "home.dropZone.quickSnap",
   "home.dropZone.sort",
   "home.dropZone.title",
@@ -402,6 +403,7 @@
   "inventory.importOffer.photosMissing",
   "inventory.importOffer.places",
   "inventory.importOffer.reportTitle",
+  "inventory.importOffer.screenTitle",
   "inventory.importOffer.shortCodes",
   "inventory.importOffer.skipped.containerHasLabel",
   "inventory.importOffer.skipped.deleted",
@@ -444,6 +446,7 @@
   "inventory.refused.tooManyPhotos",
   "inventory.sections.addHint",
   "inventory.sections.label",
+  "inventory.sections.overview",
   "inventory.settingsRow",
   "inventory.sync.failed",
   "inventory.sync.updated",
@@ -22931,6 +22934,16 @@
     {
      "args": [],
      "expected": "Quick Snap"
+    }
+   ]
+  },
+  {
+   "path": "home.dropZone.bodyOne",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Give it a home when you have a moment."
     }
    ]
   },
@@ -49754,6 +49767,16 @@
    ]
   },
   {
+   "path": "inventory.sections.overview",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Overview"
+    }
+   ]
+  },
+  {
    "path": "inventory.sync.failed",
    "kind": "text",
    "cases": [
@@ -50045,6 +50068,16 @@
     {
      "args": [],
      "expected": "Add this phone’s inventory"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.screenTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This phone’s inventory"
     }
    ]
   },

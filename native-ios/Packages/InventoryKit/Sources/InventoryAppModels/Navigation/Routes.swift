@@ -25,10 +25,11 @@ public enum AppTab: String, Sendable, Hashable, CaseIterable {
     /// Whether the tab has a screen of its own (everything but Add).
     public var isDestination: Bool { self != .add }
 
-    /// The tab's visible label (`strings.tabs.*`).
+    /// The tab's visible label (`strings.tabs.*`). The first is Overview (`inventory.sections.overview`),
+    /// not RN's Home: in Thuis these are the inventory's sections, under Thuis's own Home tab.
     public var title: String {
         switch self {
-        case .home: L10n.Tabs.home
+        case .home: L10n.Inventory.Sections.overview
         case .spaces: L10n.Locations.tab
         case .add: L10n.Tabs.add
         case .scan: L10n.Tabs.scan

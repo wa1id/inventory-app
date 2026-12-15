@@ -233,12 +233,13 @@ struct NavigationTabBarTests {
         #expect(AppTab.dropZone.accessibilityLabel(waiting: waiting) == label)
     }
 
-    @Test("tabs keep RN's order, testIDs and the Add label")
+    @Test("tabs keep RN's order, testIDs and the Add label; the first section reads Overview")
     func tabs() {
         #expect(AppTab.allCases.map(\.accessibilityIdentifier) == ["tab-home", "tab-spaces", "tab-add", "tab-scan", "tab-drop-zone"])
         #expect(AppTab.destinations == [.home, .spaces, .scan, .dropZone])
         #expect(AppTab.add.accessibilityLabel() == "Add an item")
-        #expect(AppTab.home.accessibilityLabel(waiting: 5) == "Home")
+        #expect(AppTab.home.title == "Overview")
+        #expect(AppTab.home.accessibilityLabel(waiting: 5) == "Overview")
     }
 }
 

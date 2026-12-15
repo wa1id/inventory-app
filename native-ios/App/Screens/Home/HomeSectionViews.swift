@@ -167,9 +167,9 @@ struct HomeDropZoneCard: View {
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: L10n.Home.DropZone.title(count: count))
+            Text(verbatim: HomeDropZoneCardText.title(count: count))
                 .textRole(.section, header: true)
-            Text(verbatim: L10n.Home.DropZone.body)
+            Text(verbatim: HomeDropZoneCardText.body(count: count))
                 .textRole(.meta)
                 .foregroundStyle(.secondary)
         }

@@ -194,9 +194,13 @@ struct InventoryImportOfferSheet: View {
         .accessibilityIdentifier("inventory-import-offer")
     }
 
-    private var title: String {
-        if case .done = model.phase { return L10n.Inventory.ImportOffer.reportTitle }
-        return L10n.Inventory.ImportOffer.accountRow
+    private var title: String { Self.title(for: model.phase) }
+
+    /// The navigation title: the report's once done, otherwise the sheet's short title, which fits
+    /// beside Not now on an iPhone SE in Dutch too (the Account row's longer wording did not).
+    static func title(for phase: InventoryImportOfferModel.Phase) -> String {
+        if case .done = phase { return L10n.Inventory.ImportOffer.reportTitle }
+        return L10n.Inventory.ImportOffer.screenTitle
     }
 
     private var isAdding: Bool {

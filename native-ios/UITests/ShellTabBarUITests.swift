@@ -65,7 +65,7 @@ final class ShellTabBarUITests: XCTestCase {
 
         app.buttons["capture-close"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))
-        XCTAssertTrue(tab("tab-home", label: "Home").isSelected)
+        XCTAssertTrue(tab("tab-home", label: "Overview").isSelected)
     }
 
     func testAHeldLongPressStillOpensOnlyQuickSnap() throws {
@@ -93,6 +93,8 @@ final class ShellTabBarUITests: XCTestCase {
         let dropZone = app.shellTab("tab-drop-zone")
         print("tab labels: add=\(app.shellTab("tab-add").label) dropZone=\(dropZone.label)|value=\(String(describing: dropZone.value))")
         XCTAssertEqual(app.shellTab("tab-add").label, "Add an item")
+        // The first section is the inventory's overview, never a second "Home" under Thuis's.
+        XCTAssertEqual(app.shellTab("tab-home").label, "Overview")
         // RN's label carries the count ("Drop zone, 4 waiting"); the bar adds no second count.
         XCTAssertEqual(dropZone.label, "Drop zone, 4 waiting")
     }

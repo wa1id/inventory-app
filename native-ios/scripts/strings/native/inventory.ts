@@ -71,6 +71,11 @@ export const strings = {
     sections: {
       label: 'Inventory sections',
       addHint: 'Touch and hold for Quick Snap.',
+      /**
+       * The first section, the inventory's overview (build 18's Home tab). Not
+       * "Home": Thuis's own Home tab sits in the tab bar right under it.
+       */
+      overview: 'Overview',
     },
 
     /** The sync's own line on the inventory's first screen. */
@@ -110,6 +115,8 @@ export const strings = {
       title: 'Add what’s on this phone to Thuis',
       body: 'This phone still has the inventory from before Thuis. Add it so everyone in your household can find it.',
       accountRow: 'Add this phone’s inventory',
+      /** The sheet's navigation title: short enough for an iPhone SE beside Not now. */
+      screenTitle: 'This phone’s inventory',
       places: 'Locations',
       containers: 'Containers',
       items: 'Items',

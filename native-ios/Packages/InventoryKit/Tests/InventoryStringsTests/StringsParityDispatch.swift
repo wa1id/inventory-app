@@ -198,6 +198,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "home.dropZone.body": return L10n.Home.DropZone.body
     case "home.dropZone.sort": return L10n.Home.DropZone.sort
     case "home.dropZone.quickSnap": return L10n.Home.DropZone.quickSnap
+    case "home.dropZone.bodyOne": return L10n.Home.DropZone.bodyOne
     case "home.recent": return L10n.Home.recent
     case "home.waitingForServer": return L10n.Home.waitingForServer
     case "home.recentMoreA11y": return L10n.Home.recentMoreA11y
@@ -710,6 +711,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.where.offline": return L10n.Inventory.Where.offline
     case "inventory.sections.label": return L10n.Inventory.Sections.label
     case "inventory.sections.addHint": return L10n.Inventory.Sections.addHint
+    case "inventory.sections.overview": return L10n.Inventory.Sections.overview
     case "inventory.sync.failed": return L10n.Inventory.Sync.failed
     case "inventory.sync.updated": return L10n.Inventory.Sync.updated
     case "inventory.moveSpace.action": return L10n.Inventory.MoveSpace.action
@@ -726,6 +728,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.importOffer.title": return L10n.Inventory.ImportOffer.title
     case "inventory.importOffer.body": return L10n.Inventory.ImportOffer.body
     case "inventory.importOffer.accountRow": return L10n.Inventory.ImportOffer.accountRow
+    case "inventory.importOffer.screenTitle": return L10n.Inventory.ImportOffer.screenTitle
     case "inventory.importOffer.places": return L10n.Inventory.ImportOffer.places
     case "inventory.importOffer.containers": return L10n.Inventory.ImportOffer.containers
     case "inventory.importOffer.items": return L10n.Inventory.ImportOffer.items

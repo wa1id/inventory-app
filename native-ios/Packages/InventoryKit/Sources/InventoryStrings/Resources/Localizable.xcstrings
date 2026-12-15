@@ -5946,6 +5946,24 @@
         }
       }
     },
+    "home.dropZone.bodyOne" : {
+      "comment" : "Under the drop-zone card's count when one item waits. strings.ts `home.dropZone.body` (\"Give them a home…\") is the line for more than one; HomeDropZoneCardText chooses between the two by the count. Native only (native/home.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give it a home when you have a moment."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef het een plek als je even tijd hebt."
+          }
+        }
+      }
+    },
     "home.dropZone.quickSnap" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7864,6 +7882,24 @@
         }
       }
     },
+    "inventory.importOffer.screenTitle" : {
+      "comment" : "The sheet's navigation title: short enough for an iPhone SE beside Not now. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone’s inventory"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorraad van deze telefoon"
+          }
+        }
+      }
+    },
     "inventory.importOffer.shortCodes" : {
       "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
       "extractionState" : "manual",
@@ -8664,6 +8700,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onderdelen van de voorraad"
+          }
+        }
+      }
+    },
+    "inventory.sections.overview" : {
+      "comment" : "The first section, the inventory's overview (build 18's Home tab). Not \"Home\": Thuis's own Home tab sits in the tab bar right under it. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overview"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }

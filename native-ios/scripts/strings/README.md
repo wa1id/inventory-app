@@ -74,27 +74,27 @@ the catalog while RN still reads `strings.ts`; `docs/RELEASE.md` §14 explains e
 
 ## Native-only copy (`native/<area>.ts`)
 
-Copy for states only the native app has (a keychain that cannot be read, the
-Restore offer, anything RN never showed) never goes into `strings.ts`. Each
+Copy for states only the native app has (a corrected search, the import offer,
+anything RN never showed) never goes into `strings.ts`. Each
 screen area writes it in its own file, named after the area: `home.ts`,
 `account.ts`, `labels.ts`, `places.ts`, `item.ts`, `add.ts` or `capture.ts`.
 A file is shaped like `strings.ts`, may import `plural` and `sentenceList`
 from `@/i18n/format`, and is merged into the same tree at its own paths:
 
 ```ts
-// native/account.ts
+// native/home.ts
 export const strings = {
-  backup: {
-    unreadable: {
+  home: {
+    dropZone: {
       /** Doc comments become the catalog comment and the Swift doc. */
-      title: 'Backup cannot be checked right now',
+      bodyOne: 'Give it a home when you have a moment.',
     },
   },
 };
-// → catalog key backup.unreadable.title, L10n.Backup.Unreadable.title
+// → catalog key home.dropZone.bodyOne, L10n.Home.DropZone.bodyOne
 ```
 
-- Its groups join the `strings.ts` groups of the same path (`backup` above),
+- Its groups join the `strings.ts` groups of the same path (`home.dropZone` above),
   so the copy sits next to the screen's other strings in `L10n`.
 - Everything else must be new: the script **fails** on a key that already
   exists in `strings.ts` or in another native file, and on a file not named
@@ -103,7 +103,10 @@ export const strings = {
   `strings.ts`, and every entry goes into the parity fixture evaluated by the
   real TS. `PLANS` is not open to native files: instead of a boolean or zero
   branch, give each branch its own key and choose between them in Swift (the
-  script says so when it meets one).
+  script says so when it meets one). The same goes for a count that changes the
+  wording without being shown ("Give it a home" for one): a derived plural needs
+  the count in its text, so `bodyOne` above is a key of its own beside
+  `strings.ts`'s `home.dropZone.body`.
 - Each native entry's doc ends with "Native only (native/<area>.ts)."
 - Match the voice of `strings.ts`: short, plain, no jargon, sentence case,
   British spelling, typographic quotes and apostrophes (`’`, `“…”`).

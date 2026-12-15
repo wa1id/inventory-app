@@ -171,3 +171,13 @@ public struct HomeTotalLineText: Sendable, Hashable {
             : L10n.Search.total(name: total.name, count: total.quantity, places: total.places)
     }
 }
+
+/// The drop-zone card's two lines for `count` waiting items: "3 items are waiting in the drop
+/// zone", then what to do about them, said of one item as "it" and of more as "them".
+public enum HomeDropZoneCardText {
+    public static func title(count: Int) -> String { L10n.Home.DropZone.title(count: count) }
+
+    public static func body(count: Int) -> String {
+        count == 1 ? L10n.Home.DropZone.bodyOne : L10n.Home.DropZone.body
+    }
+}

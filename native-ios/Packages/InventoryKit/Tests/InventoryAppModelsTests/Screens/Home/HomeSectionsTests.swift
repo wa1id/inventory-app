@@ -123,6 +123,16 @@ struct HomeSectionsTests {
         #expect(line.accessibilityLabel == spoken)
     }
 
+    @Test("the drop-zone card says “it” of one waiting item and “them” of more", arguments: [
+        (1, "1 item is waiting in the drop zone", "Give it a home when you have a moment."),
+        (2, "2 items are waiting in the drop zone", "Give them a home when you have a moment."),
+        (14, "14 items are waiting in the drop zone", "Give them a home when you have a moment."),
+    ])
+    func dropZoneCard(count: Int, title: String, body: String) {
+        #expect(HomeDropZoneCardText.title(count: count) == title)
+        #expect(HomeDropZoneCardText.body(count: count) == body)
+    }
+
     @Test("the clear button empties the field in one step; deleting the last letter is typing", arguments: [
         ("drill", "", true),
         ("dr", "", true),

@@ -7,6 +7,16 @@
 import { plural } from '@/i18n/format';
 
 export const strings = {
+  home: {
+    dropZone: {
+      /**
+       * Under the drop-zone card's count when one item waits. strings.ts
+       * `home.dropZone.body` ("Give them a home…") is the line for more than
+       * one; HomeDropZoneCardText chooses between the two by the count.
+       */
+      bodyOne: 'Give it a home when you have a moment.',
+    },
+  },
   search: {
     /**
      * The second line of a space among the search results. The repository and

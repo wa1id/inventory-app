@@ -21552,6 +21552,16 @@
    ]
   },
   {
+   "path": "home.dropZone.bodyOne",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Geef het een plek als je even tijd hebt."
+    }
+   ]
+  },
+  {
    "path": "home.recent",
    "kind": "text",
    "cases": [
@@ -48371,6 +48381,16 @@
    ]
   },
   {
+   "path": "inventory.sections.overview",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Start"
+    }
+   ]
+  },
+  {
    "path": "inventory.sync.failed",
    "kind": "text",
    "cases": [
@@ -48662,6 +48682,16 @@
     {
      "args": [],
      "expected": "De voorraad van deze telefoon toevoegen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.screenTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Voorraad van deze telefoon"
     }
    ]
   },

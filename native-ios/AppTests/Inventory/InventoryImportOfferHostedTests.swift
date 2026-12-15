@@ -7,6 +7,7 @@ import OpenAPIRuntime
 import Synchronization
 import Testing
 import ThuisAPI
+import UIKit
 
 /// The import offer end to end in the app (docs/thuis/inventory.md, "Tests"): build 18's database
 /// (the recorded v7 fixture) read through a copy, the bundle sent to the person's space, the report,
@@ -116,6 +117,49 @@ struct InventoryImportOfferHostedTests {
         #expect(transport.sent("inventory_import_create").count == 1)
     }
 
+    /// The sheet's inline title shares the bar with Not now (Done on the report). On an iPhone SE
+    /// (375 pt) it has what is left after the two 16 pt margins, the button's capsule (its text and
+    /// 16 pt each side) and an 8 pt gap. The Account row's wording, the title before, did not fit
+    /// in Dutch.
+    @Test("the sheet's title is its short one, the report's once done, and fits an iPhone SE in English and Dutch")
+    func titlesFitAnIPhoneSE() throws {
+        #expect(InventoryImportOfferSheet.title(for: .reading) == "This phone’s inventory")
+        #expect(InventoryImportOfferSheet.title(for: .nothing) == "This phone’s inventory")
+        #expect(InventoryImportOfferSheet.title(for: .done(InventoryImportSummary())) == "Added to Thuis")
+
+        let traits = UITraitCollection(preferredContentSizeCategory: .large)
+        let headline = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits)
+        let body = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)
+        func width(_ text: String, _ font: UIFont) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: font]).width
+        }
+        func room(beside button: String) -> CGFloat {
+            375 - 16 - (width(button, body) + 32) - 8 - 16
+        }
+        let strings = try #require(Self.stringsBundle(), "the strings package's bundle is in the app")
+        for language in ["en", "nl"] {
+            let table = try #require(Bundle(url: strings.appending(path: "\(language).lproj")))
+            func text(_ key: String) throws -> String {
+                let value = table.localizedString(forKey: key, value: nil, table: nil)
+                try #require(value != key, "\(language): no \(key)")
+                return value
+            }
+            for (title, button) in [
+                ("inventory.importOffer.screenTitle", "inventory.importOffer.notNow"),
+                ("inventory.importOffer.reportTitle", "inventory.importOffer.done"),
+            ] {
+                let shown = try text(title)
+                let free = room(beside: try text(button))
+                #expect(width(shown, headline) <= free, "\(language): “\(shown)” is \(width(shown, headline)) pt, \(free) pt free")
+            }
+            if language == "nl" {
+                let before = try text("inventory.importOffer.accountRow")
+                let free = room(beside: try text("inventory.importOffer.notNow"))
+                #expect(width(before, headline) > free, "the measure would have caught “\(before)”")
+            }
+        }
+    }
+
     @Test("a location's icon from Thuis draws a symbol name as the symbol and an emoji as text")
     func locationIcons() {
         #expect(SpaceTile.symbolName("fork.knife") == "fork.knife")
@@ -146,6 +190,13 @@ struct InventoryImportOfferHostedTests {
         URL(fileURLWithPath: file)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Packages/InventoryKit/Tests/FeatureInventoryTests/Fixtures/\(name)")
+    }
+
+    /// InventoryStrings' resource bundle inside the app (its compiled catalog, one `.lproj` per
+    /// language).
+    private static func stringsBundle() -> URL? {
+        let contents = (try? FileManager.default.contentsOfDirectory(at: Bundle.main.bundleURL, includingPropertiesForKeys: nil)) ?? []
+        return contents.first { $0.pathExtension == "bundle" && $0.lastPathComponent.contains("InventoryStrings") }
     }
 
     /// Waits for the snapshot read in the background.

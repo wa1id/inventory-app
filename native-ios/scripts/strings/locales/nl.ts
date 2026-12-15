@@ -353,6 +353,7 @@ export const strings = {
       title: (count: number) =>
         count === 1 ? '1 item wacht in de wachtrij' : `${count} items wachten in de wachtrij`,
       body: 'Geef ze een plek als je even tijd hebt.',
+      bodyOne: 'Geef het een plek als je even tijd hebt.',
       sort: 'Wachtrij opbergen',
       quickSnap: 'Snelfoto',
     },
@@ -1320,6 +1321,7 @@ export const strings = {
     sections: {
       label: 'Onderdelen van de voorraad',
       addHint: 'Houd ingedrukt voor Snelfoto.',
+      overview: 'Start',
     },
     sync: {
       failed: 'De voorraad kon niet bijgewerkt worden. Je ziet wat op deze telefoon staat.',
@@ -1346,6 +1348,7 @@ export const strings = {
       title: 'Zet wat op deze telefoon staat in Thuis',
       body: 'Op deze telefoon staat nog de voorraad van vóór Thuis. Voeg die toe, zodat iedereen in je huishouden ze kan vinden.',
       accountRow: 'De voorraad van deze telefoon toevoegen',
+      screenTitle: 'Voorraad van deze telefoon',
       places: 'Locaties',
       containers: 'Opbergplekken',
       items: 'Items',

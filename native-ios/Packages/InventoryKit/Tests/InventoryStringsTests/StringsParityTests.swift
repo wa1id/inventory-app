@@ -130,6 +130,25 @@ struct StringsParityTests {
         }
     }
 
+    /// Build 19's copy fixes, in both languages: the inventory's first section is Overview in
+    /// English and stays Start in Dutch, the drop-zone card says "it" of one item, and the import
+    /// offer's navigation title is short enough for an iPhone SE.
+    @Test("the copy fixes: Overview (Start in Dutch), “it” for one waiting item, the import offer's short title")
+    func copyFixes() throws {
+        #expect(L10n.Inventory.Sections.overview == "Overview")
+        #expect(L10n.Home.DropZone.bodyOne == "Give it a home when you have a moment.")
+        #expect(L10n.Home.DropZone.body == "Give them a home when you have a moment.")
+        #expect(L10n.Inventory.ImportOffer.screenTitle == "This phone’s inventory")
+        let compiled = try CompiledCatalog.result.get()
+        let bundle = try #require(Bundle(url: compiled.directory.appendingPathComponent("nl.lproj")))
+        L10nRuntime.$override.withValue(.init(bundle: bundle, strict: true, log: nil)) {
+            #expect(L10n.Inventory.Sections.overview == "Start")
+            #expect(L10n.Home.DropZone.bodyOne == "Geef het een plek als je even tijd hebt.")
+            #expect(L10n.Home.DropZone.body == "Geef ze een plek als je even tijd hebt.")
+            #expect(L10n.Inventory.ImportOffer.screenTitle == "Voorraad van deze telefoon")
+        }
+    }
+
     /// Spec 08 §11 (a).
     @Test("every compiled key resolves to a non-empty value that is not its key")
     func compiledValuesAreReal() throws {

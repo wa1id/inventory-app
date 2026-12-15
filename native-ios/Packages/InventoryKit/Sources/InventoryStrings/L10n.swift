@@ -865,6 +865,10 @@ public enum L10n {
 
             /// "Quick Snap"
             public static var quickSnap: String { L10nRuntime.text("home.dropZone.quickSnap", "Quick Snap") }
+
+            /// Under the drop-zone card's count when one item waits. strings.ts `home.dropZone.body` ("Give them a home…") is the line for more than one; HomeDropZoneCardText chooses between the two by the count. Native only (native/home.ts).
+            /// "Give it a home when you have a moment."
+            public static var bodyOne: String { L10nRuntime.text("home.dropZone.bodyOne", "Give it a home when you have a moment.") }
         }
 
         /// "Recently added"
@@ -2982,6 +2986,10 @@ public enum L10n {
             /// Native only (native/inventory.ts).
             /// "Touch and hold for Quick Snap."
             public static var addHint: String { L10nRuntime.text("inventory.sections.addHint", "Touch and hold for Quick Snap.") }
+
+            /// The first section, the inventory's overview (build 18's Home tab). Not "Home": Thuis's own Home tab sits in the tab bar right under it. Native only (native/inventory.ts).
+            /// "Overview"
+            public static var overview: String { L10nRuntime.text("inventory.sections.overview", "Overview") }
         }
 
         /// The sync's own line on the inventory's first screen.
@@ -3063,6 +3071,10 @@ public enum L10n {
             /// Native only (native/inventory.ts).
             /// "Add this phone’s inventory"
             public static var accountRow: String { L10nRuntime.text("inventory.importOffer.accountRow", "Add this phone’s inventory") }
+
+            /// The sheet's navigation title: short enough for an iPhone SE beside Not now. Native only (native/inventory.ts).
+            /// "This phone’s inventory"
+            public static var screenTitle: String { L10nRuntime.text("inventory.importOffer.screenTitle", "This phone’s inventory") }
 
             /// Native only (native/inventory.ts).
             /// "Locations"
