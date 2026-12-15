@@ -183,9 +183,10 @@ Where this contract was silent, inventory decided as follows.
 - **Home is titled "Inventory"** (Voorraad) and its where-line says "In Thuis, with a copy on this
   phone", "Offline" or "Last updated …" from the sync state; the settings gear is gone (Account ›
   Inventory settings replaces it).
-- **The drop zone is one list.** In "All spaces" and "My spaces" the drop zones of every space
-  are shown together, each row naming its space; filing moves the item into the chosen container,
-  in whichever space that is (a move between spaces).
+- **The drop zone is one list.** In "All spaces" and "My spaces" the drop zones of every space in
+  the selection are shown together, newest first, as build 18's one drop zone was; filing moves the
+  item into the chosen container, in whichever space that is (a move between spaces). The rows do
+  not name their space yet (build 18's row has no place for it).
 - **Where new things go.** The space a person last added to, when they may still write in it,
   else their personal space (build 18 had one space; Thuis needs a default for the Add sheet and
   Quick Snap).

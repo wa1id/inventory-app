@@ -39,7 +39,7 @@ final class ShellTabBarUITests: XCTestCase {
     }
 
     func testTappingAddPresentsTheAddSheetWithoutSwitchingTabs() throws {
-        let spaces = tab("tab-spaces", label: "Spaces")
+        let spaces = tab("tab-spaces", label: "Locations")
         spaces.tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
 
@@ -52,7 +52,7 @@ final class ShellTabBarUITests: XCTestCase {
         app.buttons["add-cancel"].tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
         XCTAssertFalse(screen("screen-add").exists)
-        XCTAssertTrue(tab("tab-spaces", label: "Spaces").isSelected)
+        XCTAssertTrue(tab("tab-spaces", label: "Locations").isSelected)
     }
 
     func testLongPressOnAddOpensQuickSnap() throws {

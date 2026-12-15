@@ -131,11 +131,11 @@ final class PlacesUITests: XCTestCase {
         launch(["-demoRoute", "spaceNew"])
         XCTAssertTrue(element("screen-space-new").waitForExistence(timeout: 15))
         app.buttons["space-create-custom"].tap()
-        XCTAssertTrue(app.staticTexts["Give the space a name."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Give the location a name."].waitForExistence(timeout: 5))
         let name = app.textFields["space-name"]
         name.tap()
         name.typeText("Hallway")
-        XCTAssertFalse(app.staticTexts["Give the space a name."].exists)
+        XCTAssertFalse(app.staticTexts["Give the location a name."].exists)
         app.buttons["space-create-custom"].tap()
         XCTAssertTrue(app.navigationBars["Hallway"].waitForExistence(timeout: 10))
     }

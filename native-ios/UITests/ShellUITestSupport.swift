@@ -5,7 +5,9 @@ extension XCUIApplication {
     /// an iPhone (and an iPad in a narrow window); on an iPad, a button of the top tab bar or a
     /// cell of the sidebar, whichever shows (neither is a tab bar to XCUITest).
     func shellTab(_ identifier: String) -> XCUIElement {
-        if tabBars.firstMatch.exists { return tabBars.buttons[identifier] }
+        // In Thuis the sections are in the Inventory tab's accessory, beside core's tab bar.
+        let inTabBar = tabBars.buttons[identifier]
+        if tabBars.firstMatch.exists, inTabBar.exists { return inTabBar }
         let sidebarRow = cells.matching(identifier: identifier).firstMatch
         if sidebarRow.exists, sidebarRow.isHittable { return sidebarRow }
         return buttons.matching(identifier: identifier).firstMatch

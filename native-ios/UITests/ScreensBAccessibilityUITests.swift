@@ -53,7 +53,7 @@ final class ScreensBAccessibilityUITests: XCTestCase {
         XCTAssertTrue(element("screen-container").waitForExistence(timeout: 20))
         let crumb = app.links["container-space"]
         XCTAssertTrue(crumb.waitForExistence(timeout: 5), "the crumb is a link, not a button")
-        XCTAssertEqual(crumb.label, "In Garage. Opens the space.")
+        XCTAssertEqual(crumb.label, "In Garage. Opens the location.")
         XCTAssertTrue(element("Label code C A B, J 9 2 R").exists, "the code is spelled")
         XCTAssertEqual(app.buttons["container-qr"].label, "QR label, linked. Opens the label.")
         XCTAssertEqual(app.buttons["items-capture"].label, "Take a photo of a new item")

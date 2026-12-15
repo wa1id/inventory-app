@@ -56,7 +56,7 @@ final class IntegrationJourneyUITests: XCTestCase {
     /// Filters the place picker by typing into its own search field (Home's, "Find anything",
     /// may be under the sheet).
     private func filterPicker(_ text: String) {
-        let filter = app.searchFields.matching(NSPredicate(format: "placeholderValue == %@", "Container, space or code")).firstMatch
+        let filter = app.searchFields.matching(NSPredicate(format: "placeholderValue == %@", "Container, location or code")).firstMatch
         XCTAssertTrue(filter.waitForExistence(timeout: 5))
         filter.tap()
         filter.typeText(text)
