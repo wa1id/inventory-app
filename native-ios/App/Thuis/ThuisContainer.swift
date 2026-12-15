@@ -55,7 +55,7 @@ final class ThuisContainer: SessionLifecycle {
         self.entries = entries
         appVersion = Self.version()
         connectivity = Connectivity()
-        session = SessionModel(config: config, store: store, passkeys: PasskeyLinks(defaults: defaults))
+        session = SessionModel(config: config, store: store)
         client = ThuisClientFactory.make(
             config: config,
             session: session,

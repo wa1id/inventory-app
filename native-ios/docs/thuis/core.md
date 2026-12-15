@@ -237,8 +237,8 @@ use (two failing requests sign out once) and keeps the cache; Sign out tells the
 2 s at most (offline still signs out here) and erases the cache; `account_disabled` erases it
 too. A stored session of another origin counts as none and stays in the Keychain. A 401 while a
 scope is starting (an expired session's first `/me`) ends with sign-in, never a half-built shell.
-`passkey_setup_url` from the token answer is offered once after sign-in and kept per person for
-Account's Passkeys row.
+`passkey_setup_url` from the token answer is offered once after sign-in and not kept; Account's
+Passkeys row reads `/me`'s `account_url` instead.
 
 **Cache file.** `Library/Application Support/Thuis/cache.sqlite`, excluded from backup, opened
 once per process with core's tables first and each area's schema once (a schema listed twice is
@@ -264,10 +264,10 @@ line ("You're offline. Showing what's on this phone.") when it is in the environ
 **Account.** Sessions lists only the person's own app and browser sessions (`user_id` filter:
 the admin's list holds everyone's; print computers stay in the console), this phone first; this
 phone is signed out with Account's Sign out, not from the list. A session already gone counts as
-signed out. The Passkeys row shows only when a passkey page is known (`passkey_setup_url` at
-sign-in), since `/me` carries no passkey information (backend request below). "Join with an
-invite" while signed in asks to sign out first, counting unsent things. The version line reads
-`Thuis 0.3.0 (19)`.
+signed out. The Passkeys row shows whenever `/me` has `account_url` (`Me.accountPage`; `null` on
+a server without Pocket ID, such as the dev server, and then no row) and opens that page
+(sign-in.md, "Passkeys"). "Join with an invite" while signed in asks to sign out first, counting
+unsent things. The version line reads `Thuis 0.3.0 (19)`.
 
 **Texts.** The Home tab is "Home"/"Thuis" and Home's title "Thuis". An unknown notification kind
 shows the server's own English title and body in English and "Er is iets dat je aandacht
@@ -288,9 +288,8 @@ touch (`ComponentAnnouncer`, `ShellReadableColumn`, `PhotoViewerScreen`, `AppEnv
 `ShellEnvironment`) also fail its "no warnings in our sources" line with the Mac's current
 toolchain.
 
-**Backend requests from core** (README, "Requests to the backend"): `/me` (or the identity
-provider's discovery) could name the account page where passkeys are managed, so Account's
-Passkeys row can always show; not blocking.
+**Backend requests from core** (README, "Requests to the backend"): none open. `/me` names the
+account page where passkeys are managed (`account_url`, request 5, done in backend `173828c`).
 
 ## Tests
 
@@ -298,9 +297,10 @@ Unit (the skeleton has many of these): PKCE, URLs and callback parsing, middlewa
 path, `RowVersion`, `FieldChange`, `FileNameHeader`, `ProblemTexts` (claimed reason, unknown
 reason in en and nl, no reason), `SpaceSelection` scopes and filtering, rights and
 `NewThingSpace`, session origin rules, SSE parsing and reconnect with `ManualClock`, `MeModel`
-from recorded `/me` fixtures (admin and member), the session state machine (401, revoked event,
-`access_lost` then 401, `account_disabled`, sign-out with drafts, another person signs in erases
-the cache and keeps the drafts folder). App-hosted: `KeychainSessionStore` in the shared group
+from recorded `/me` fixtures (admin and member), the Passkeys row's page from `/me` with and
+without `account_url`, the session state machine (401, revoked event, `access_lost` then 401,
+`account_disabled`, sign-out with drafts, another person signs in erases the cache and keeps the
+drafts folder). App-hosted: `KeychainSessionStore` in the shared group
 and the build 18 Keychain items still readable; the real `ProblemTexts` registry claims every
 reason in every area's `reasons.txt` exactly once. UI: sign in with `-thuisDevSession`, switch
 space and back to My spaces.

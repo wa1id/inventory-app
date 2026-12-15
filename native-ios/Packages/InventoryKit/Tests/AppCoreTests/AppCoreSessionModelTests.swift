@@ -1,6 +1,5 @@
 import AppCore
 import Foundation
-import InventoryTestSupport
 import Testing
 import ThuisAPI
 
@@ -36,20 +35,19 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
     private func make(
         stored: ThuisSession? = nil,
         transport: AppCoreScriptedTransport = AppCoreScriptedTransport()
-    ) throws -> (SessionModel, InMemorySessionStore, AppCoreLifecycleRecorder, AppCoreScriptedTransport, TemporaryDefaults) {
+    ) -> (SessionModel, InMemorySessionStore, AppCoreLifecycleRecorder, AppCoreScriptedTransport) {
         let store = InMemorySessionStore(stored)
-        let defaults = try TemporaryDefaults(prefix: "appcore.session")
-        let model = SessionModel(config: config, store: store, passkeys: PasskeyLinks(defaults: defaults.defaults))
+        let model = SessionModel(config: config, store: store)
         let client = ThuisClientFactory.make(config: config, session: model, appVersion: "0.3.0 (19)", transport: transport)
         model.attach(client: client)
         let lifecycle = AppCoreLifecycleRecorder()
         model.lifecycle = lifecycle
-        return (model, store, lifecycle, transport, defaults)
+        return (model, store, lifecycle, transport)
     }
 
     @Test("a stored session of this origin signs in at launch without the network")
     func restoresAStoredSession() async throws {
-        let (model, _, lifecycle, transport, _) = try make(stored: session())
+        let (model, _, lifecycle, transport) = make(stored: session())
         await model.restore()
         #expect(model.state == .signedIn(session()))
         #expect(await model.currentToken() == "tok-1")
@@ -60,7 +58,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
     @Test("a session of another origin counts as none and stays in the Keychain")
     func otherOriginIsLeftInPlace() async throws {
         let other = session(origin: ThuisConfig.productionOrigin)
-        let (model, store, lifecycle, _, _) = try make(stored: other)
+        let (model, store, lifecycle, _) = make(stored: other)
         await model.restore()
         #expect(model.state == .signedOut(.none))
         #expect(try store.load() == other)
@@ -71,7 +69,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
     @Test("a 401 signs out, keeps the cache and forgets the session; a second 401 for it does nothing")
     func unauthorizedSignsOutOnce() async throws {
         let transport = AppCoreScriptedTransport(["me_get": [.problem(.unauthorized, AppCoreFixtures.problem(status: 401, code: "unauthenticated"))]])
-        let (model, store, lifecycle, _, _) = try make(stored: session(), transport: transport)
+        let (model, store, lifecycle, _) = make(stored: session(), transport: transport)
         await model.restore()
         let client = ThuisClientFactory.make(config: config, session: model, appVersion: "x", transport: transport)
         _ = try? await client.meGet()
@@ -86,7 +84,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
 
     @Test("a 401 reported for a token no longer in use is ignored")
     func staleTokenIsIgnored() async throws {
-        let (model, _, lifecycle, _, _) = try make(stored: session(token: "tok-2"))
+        let (model, _, lifecycle, _) = make(stored: session(token: "tok-2"))
         await model.restore()
         await model.sessionRejected(token: "tok-1")
         #expect(model.state == .signedIn(session(token: "tok-2")))
@@ -95,7 +93,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
 
     @Test("a 401 while starting (an expired session's first /me) leaves the app signed out")
     func unauthorizedWhileStarting() async throws {
-        let (model, _, lifecycle, _, _) = try make(stored: session())
+        let (model, _, lifecycle, _) = make(stored: session())
         lifecycle.onStart = { await model.sessionRejected(token: "tok-1") }
         await model.restore()
         #expect(model.state == .signedOut(.sessionEnded))
@@ -104,7 +102,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
     @Test("sign-out tells the server, clears the Keychain and erases the cache")
     func signOut() async throws {
         let transport = AppCoreScriptedTransport(["identity_auth_logout": [.empty(.noContent)]])
-        let (model, store, lifecycle, _, _) = try make(stored: session(), transport: transport)
+        let (model, store, lifecycle, _) = make(stored: session(), transport: transport)
         await model.restore()
         await model.signOut()
         #expect(transport.sent("identity_auth_logout").count == 1)
@@ -117,7 +115,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
     @Test("sign-out offline still signs out here")
     func signOutOffline() async throws {
         let transport = AppCoreScriptedTransport(["identity_auth_logout": [.failure]])
-        let (model, store, lifecycle, _, _) = try make(stored: session(), transport: transport)
+        let (model, store, lifecycle, _) = make(stored: session(), transport: transport)
         await model.restore()
         await model.signOut()
         #expect(model.state == .signedOut(.none))
@@ -125,7 +123,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
         #expect(lifecycle.ended.count == 1)
     }
 
-    @Test("the code is exchanged, the session stored with this origin, the passkey page kept")
+    @Test("the code is exchanged, the session stored with this origin, the passkey page offered once")
     func completeSignIn() async throws {
         let token = """
         {"token":"thuis_s_new","token_type":"Bearer","session_id":"s9","expires_at":"2027-03-14T10:00:00Z",
@@ -133,7 +131,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
          "passkey_setup_url":"http://localhost:18181/settings/account"}
         """
         let transport = AppCoreScriptedTransport(["identity_auth_token": [.ok(token)]])
-        let (model, store, lifecycle, _, _) = try make(transport: transport)
+        let (model, store, lifecycle, _) = make(transport: transport)
         await model.restore()
         let request = SignInRequest.make()
         await model.completeSignIn(code: "c0de", request: request)
@@ -144,7 +142,6 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
         #expect(model.state == .signedIn(stored))
         #expect(lifecycle.started.map(\.1) == [true])
         #expect(model.passkeySetupOffer?.absoluteString == "http://localhost:18181/settings/account")
-        #expect(model.passkeys.link(for: stored.userID) == model.passkeySetupOffer)
         model.passkeyOfferHandled()
         #expect(model.passkeySetupOffer == nil)
         let sent = try #require(transport.sent("identity_auth_token").first)
@@ -158,7 +155,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
             .failure,
             .problem(.unauthorized, AppCoreFixtures.problem(status: 401, code: "unauthenticated")),
         ]])
-        let (model, _, lifecycle, _, _) = try make(transport: transport)
+        let (model, _, lifecycle, _) = make(transport: transport)
         await model.restore()
         await model.completeSignIn(code: "c", request: .make())
         #expect(model.signInProblem == .tooManyTries)
@@ -172,7 +169,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
 
     @Test("account_disabled at sign-in erases the cache; other failures only show their text")
     func callbackFailures() async throws {
-        let (model, _, lifecycle, _, _) = try make()
+        let (model, _, lifecycle, _) = make()
         await model.restore()
         await model.signInFailed(.inviteInvalid)
         #expect(model.signInProblem == .callback(.inviteInvalid))
@@ -185,7 +182,7 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
 
     @Test("the dev session is used like a real one")
     func useStoresTheSession() async throws {
-        let (model, store, _, _, _) = try make()
+        let (model, store, _, _) = make()
         await model.restore()
         try await model.use(session(token: "dev"))
         #expect(try store.load()?.token == "dev")

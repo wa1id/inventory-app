@@ -57,11 +57,10 @@ public final class SessionModel: SessionTokenProvider {
     /// True while the code is exchanged for a session.
     public private(set) var isSigningIn = false
     /// A newcomer's passkey page, to offer once after their first sign-in (sign-in.md step 6).
+    /// Account's Passkeys row reads the same page from `/me` (`Me.accountPage`).
     public private(set) var passkeySetupOffer: URL?
 
     public let config: ThuisConfig
-    /// Where each person's passkey page is kept (Account's Passkeys row).
-    public let passkeys: PasskeyLinks
     @ObservationIgnored public weak var lifecycle: (any SessionLifecycle)?
 
     @ObservationIgnored private let store: any SessionStore
@@ -73,12 +72,10 @@ public final class SessionModel: SessionTokenProvider {
     public init(
         config: ThuisConfig,
         store: any SessionStore,
-        passkeys: PasskeyLinks,
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.config = config
         self.store = store
-        self.passkeys = passkeys
         self.clock = clock
     }
 
@@ -159,7 +156,6 @@ public final class SessionModel: SessionTokenProvider {
         // only: the person is signed in now, and signs in again at the next launch.
         try? store.save(session)
         if let link = response.passkeySetupUrl.flatMap(URL.init(string:)) {
-            passkeys.store(link, for: session.userID)
             passkeySetupOffer = link
         }
         await begin(session, signedInNow: true)
@@ -237,24 +233,4 @@ public final class SessionModel: SessionTokenProvider {
 public enum SessionModelError: Error, Sendable {
     /// The session was issued by another server than the one this build talks to.
     case otherOrigin
-}
-
-/// Each person's passkey page (`passkey_setup_url`, the identity provider's account page), kept in
-/// UserDefaults so Account's Passkeys row can open it later (sign-in.md, "Passkeys later").
-@MainActor
-public struct PasskeyLinks {
-    private let defaults: UserDefaults
-    private static let prefix = "thuis.passkeyPage."
-
-    public init(defaults: UserDefaults) {
-        self.defaults = defaults
-    }
-
-    public func store(_ url: URL, for userID: String) {
-        defaults.set(url.absoluteString, forKey: Self.prefix + userID)
-    }
-
-    public func link(for userID: String) -> URL? {
-        defaults.string(forKey: Self.prefix + userID).flatMap(URL.init(string:))
-    }
 }

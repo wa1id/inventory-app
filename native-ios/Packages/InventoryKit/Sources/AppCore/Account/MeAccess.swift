@@ -38,6 +38,18 @@ extension Components.Schemas.Me {
     }
 }
 
+extension Components.Schemas.Me {
+    /// The identity provider's account page, where they add and remove passkeys (`account_url`,
+    /// Pocket ID's `<issuer>/settings/account`): Account's Passkeys row opens it (sign-in.md,
+    /// "Passkeys"). Nil when the server signs in without Pocket ID (`null`), and for anything
+    /// that is not a web address, which a browser session cannot open.
+    public var accountPage: URL? {
+        guard let accountUrl, let url = URL(string: accountUrl), url.host() != nil,
+              let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
+        return url
+    }
+}
+
 /// Where a new thing goes (an item, a place, an imported label, a return without a label), the
 /// one rule every area uses (docs/thuis/core.md, "Where new things go").
 public enum NewThingSpace: Sendable, Hashable {

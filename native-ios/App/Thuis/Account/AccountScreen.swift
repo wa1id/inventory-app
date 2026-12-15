@@ -65,7 +65,8 @@ struct AccountScreen: View {
                     Label(L10n.Thuis.Account.sessions, systemImage: "iphone.and.arrow.forward")
                 }
                 .accessibilityIdentifier("account-sessions")
-                if let passkeys = container.session.passkeys.link(for: scope.session.userID) {
+                // Whenever /me names the identity provider's account page (sign-in.md, "Passkeys").
+                if let passkeys = me?.accountPage {
                     Button {
                         Task { await container.signIn.openPasskeys(passkeys) }
                     } label: {

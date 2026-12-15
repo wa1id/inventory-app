@@ -270,21 +270,20 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
 1. **`thuis admin app-session --user <id> [--device-name <name>]`**: mints an app session (as
    `POST /auth/token` would) and prints its token once. **Done**: the dev server's
    `~/thuis-dev/mint.sh` calls it (dev-loop.md), and core removed its stand-in script.
-2. **Publish `ReturnsCaseFilter` and `ReturnsCaseSort` in the OpenAPI components.** `GET
-   /api/v1/returns/cases` refers to them but the document does not define them; `prepare.mjs`
-   adds them from `modules/returns/src/model.rs` until then.
+2. **Publish `ReturnsCaseFilter` and `ReturnsCaseSort` in the OpenAPI components.** **Done**
+   (backend `ca4d36e`): the document defines both, and `prepare.mjs` adds nothing.
 3. **`Idempotency-Key` on `inventory_item_create` and `inventory_photo_create`** (same rules as
-   printing: per person and key, replay answers with the first result). **Needed before build
-   19 ships.** Offline drafts are the only data that exists nowhere but on the phone; with the
-   key a lost response is simply retried. Without it the app falls back to a careful check that
-   sometimes has to ask the person (cache-and-sync.md, "Sending a draft").
-4. **Agent and console operations out of the app's document**, or a tag the app can filter on
-   (today `prepare.mjs` drops a fixed list of operation ids).
-5. **A passkey flag on `/me`** (whether the person has a passkey), so Account can stop offering
-   "Add a passkey", **and the identity provider's account page** (where passkeys are managed) on
-   `/me` or a public config endpoint. The app only learns that page from `passkey_setup_url`,
-   which only newcomers get, so until then Account shows "Passkeys" only to people who signed in
-   with that offer on this phone (core.md, "Decisions"). Not blocking.
+   printing: per person and key, replay answers with the first result). **Done** (backend
+   `ca4d36e`): offline drafts send their keys, and a lost response is simply retried
+   (cache-and-sync.md, "Sending a draft").
+4. **Agent and console operations out of the app's document**, or a tag the app can filter on.
+   **Done** (backend `ca4d36e`): the server marks them with `x-thuis-audience`, and `prepare.mjs`
+   drops what is marked (api-client.md, "Regenerating").
+5. **The identity provider's account page on `/me`**. **Done** (backend `173828c`): `/me`
+   carries `account_url` (`null` without Pocket ID), so Account shows "Passkeys" to everyone
+   whenever the server signs in through Pocket ID, not only to newcomers who got
+   `passkey_setup_url` on this phone (sign-in.md, "Passkeys"). `/me` still does not say whether
+   the person has a passkey; the app does without it (Account never nags "Add a passkey").
 6. Later: an "Open in the Thuis app" link on the invite page (`thuis://invite/<code>`), and for
    push nothing new beyond the existing `PUT /sessions/current/push`.
 

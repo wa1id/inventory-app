@@ -78,6 +78,54 @@ import ThuisAPI
     }
 }
 
+/// Account's Passkeys row follows `/me`'s `account_url` (sign-in.md, "Passkeys"). Recorded:
+/// `me_get.with_account_url.json` from a server that signs in through Pocket ID (issuer
+/// `http://localhost:18181`, as dev-loop.md's flow B), `me_get.without_account_url.json` from the
+/// shared dev server, which has none (`null`); `me_get.member.json` predates the field.
+@MainActor
+@Suite struct AppCoreAccountPageTests {
+    @Test("a server that signs in through Pocket ID names the account page: Account offers Passkeys")
+    func withAccountURL() throws {
+        let me = try AppCoreFixtures.me("me_get.with_account_url")
+        #expect(me.accountUrl == "http://localhost:18181/settings/account")
+        #expect(me.accountPage == URL(string: "http://localhost:18181/settings/account"))
+    }
+
+    @Test("without Pocket ID the page is null, and a /me without the field reads the same: no Passkeys")
+    func withoutAccountURL() throws {
+        let me = try AppCoreFixtures.me("me_get.without_account_url")
+        #expect(me.accountUrl == nil)
+        #expect(me.accountPage == nil)
+        #expect(try AppCoreFixtures.text("me_get.without_account_url").contains(#""account_url": null"#))
+        #expect(try AppCoreFixtures.me("me_get.member").accountPage == nil)
+    }
+
+    @Test("a value a browser session cannot open is no page")
+    func notAWebAddress() throws {
+        var me = try AppCoreFixtures.me("me_get.with_account_url")
+        for value in ["", "settings/account", "thuis://auth/callback", "mailto:someone@example.com", "https://"] {
+            me.accountUrl = value
+            #expect(me.accountPage == nil, "\(value)")
+        }
+        me.accountUrl = "https://auth.wystudio.be/settings/account"
+        #expect(me.accountPage?.host() == "auth.wystudio.be")
+    }
+
+    @Test("the page is kept with the cached /me, so the row shows at the next launch before the network")
+    func keptInTheCache() async throws {
+        let json = try AppCoreFixtures.text("me_get.with_account_url")
+        let me = try AppCoreFixtures.me("me_get.with_account_url")
+        let cache = try ThuisCache.inMemory(schemas: [])
+        _ = try await cache.adopt(userID: me.user.id)
+        let model = MeModel(userID: me.user.id, client: AppCoreFixtures.client(AppCoreScriptedTransport(["me_get": [.ok(json)]])), cache: cache)
+        #expect(await model.refresh())
+        let next = MeModel(userID: me.user.id, client: AppCoreFixtures.client(AppCoreScriptedTransport()), cache: cache)
+        await next.loadCached()
+        #expect(next.me?.accountPage == me.accountPage)
+        #expect(next.me?.accountPage != nil)
+    }
+}
+
 @MainActor
 @Suite struct AppCoreSpaceSwitcherTests {
     @Test("the choice is kept per person; a space that left /me falls back to My spaces once")

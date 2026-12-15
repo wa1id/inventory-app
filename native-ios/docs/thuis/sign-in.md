@@ -35,16 +35,21 @@ Owner: core. Server side: `backend/CONVENTIONS.md` §10-11 (identity notes) and 
 6. If `passkey_setup_url` is set (a newcomer who has no passkey yet): show "Add a passkey so you
    can sign in again next time." with Continue and Later; Continue opens it in a second
    ASWebAuthenticationSession. Pocket ID's page never calls back, so the person leaves it with
-   Cancel/Done: treat every ending as "maybe done", without an error or a retry prompt. Keep the
-   URL (it is the identity provider's account page) per person in UserDefaults.
+   Cancel/Done: treat every ending as "maybe done", without an error or a retry prompt. The offer
+   is made once, after this sign-in; nothing of it is kept (Account reads the same page from
+   `/me`, below).
 
 The device name is `UIDevice.current.name` (on iOS 26 this is the model name unless the person has
 granted the user-assigned-name entitlement, which build 19 does not request).
 
-**Passkeys later.** `/me` says nothing about passkeys (backend request 5), so Account shows
-"Passkeys" (opening the kept URL in an ASWebAuthenticationSession, "Add or manage the passkeys you
-sign in with"), never a nagging "Add a passkey". It shows whenever a URL is kept for the person:
-the app has no other way to learn the identity provider's account page yet.
+**Passkeys.** `/me` carries `account_url`, the identity provider's account page (Pocket ID's
+`<issuer>/settings/account`, the same page as `passkey_setup_url`), for every signed-in person
+whenever the server signs in through Pocket ID, and `null` when it does not (the shared dev server
+has none). Account shows "Passkeys" ("Add or manage the passkeys you sign in with") whenever it is
+set, for everyone and on every phone, and opens it in an ASWebAuthenticationSession as the offer
+above does (every ending is "maybe done"). `Me.accountPage` reads it (only an `http`/`https`
+address with a host counts). `/me` does not say whether the person has a passkey, so Account
+never nags "Add a passkey".
 
 ## Invites
 
