@@ -352,7 +352,17 @@ final class ScreensAuditUITests: XCTestCase {
     // MARK: - Home, Spaces, Drop zone
 
     func testHome() throws {
-        try audit("home", [], ready: "drop-zone-card", settle: 2, bottomChrome: .tabBar)
+        try audit("home", [], ready: "drop-zone-card", settle: 2, bottomChrome: .tabBar, except: [
+            AuditException(.textClipped, Match(description: "Text clipped", element: "Kept on this phone", elementType: .staticText), because: """
+                The where line under the title (build 18's words, true of the demo's inventory in \
+                memory on the phone), one line in the caption role with its 0.1 pt tracking. On \
+                the iPhone SE at the default size the audit reports it clipped, yet in its own \
+                screenshot every glyph sits at least 1 pt inside the frame it names (118 × 16 \
+                pt). The same words in the same font without the tracking pass there, beside the \
+                glyph or alone, and with it a wider frame changes nothing; on the iPhone 17 Pro \
+                they pass as they are.
+                """),
+        ])
     }
 
     func testHomeSearch() throws {
