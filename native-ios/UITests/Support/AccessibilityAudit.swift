@@ -21,10 +21,12 @@ struct AuditException {
         var elementType: XCUIElement.ElementType?
         /// The element's frame starts at least this far down the window, in points.
         var minY: CGFloat?
-        /// The element's frame ends below this line, in points down the window: it runs on into
-        /// whatever starts there. The line is measured on the running app (where the soft scroll
-        /// edge effect over the bottom chrome starts), not a fixed distance from the bottom.
-        var endsBelow: CGFloat?
+        /// More than half of the element's frame lies below this line (its middle is below it),
+        /// in points down the window: text that sits mostly in whatever starts there, not text
+        /// that rests above it and only reaches into it. The line is measured on the running app
+        /// (where the soft scroll edge effect over the bottom chrome starts), not a fixed
+        /// distance from the bottom.
+        var mostlyBelow: CGFloat?
         /// The element's frame lies inside this rectangle, in window points (to within a point
         /// for rounding): text drawn inside one control, such as a bar item, whose frame is
         /// measured on the running app.
@@ -70,8 +72,8 @@ struct AuditException {
         if let minY = match.minY {
             guard let frame = issue.element?.frame, frame.minY >= minY else { return false }
         }
-        if let line = match.endsBelow {
-            guard let frame = issue.element?.frame, frame.maxY > line else { return false }
+        if let line = match.mostlyBelow {
+            guard let frame = issue.element?.frame, frame.midY > line else { return false }
         }
         if let rect = match.within {
             guard let frame = issue.element?.frame, rect.insetBy(dx: -1, dy: -1).contains(frame) else { return false }
