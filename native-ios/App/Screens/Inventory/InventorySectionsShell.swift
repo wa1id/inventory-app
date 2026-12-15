@@ -9,6 +9,8 @@ import SwiftUI
 /// and its long press opens Quick Snap, links and quick actions land as before.
 struct InventorySectionsShell: View {
     @Environment(AppContainer.self) private var app
+    /// Whether the Inventory tab shows (core's tab view keeps it while another tab is in front).
+    @State private var shown = false
 
     var body: some View {
         let router = app.router
@@ -25,6 +27,13 @@ struct InventorySectionsShell: View {
                 ShellTabStack(tab: .dropZone) { DropZoneScreen() }
             }
         }
+        // The Scan section's root draws on black (the camera): an iPad's top bar and sidebar go
+        // dark over it, so the selected tab's ink stays readable.
+        .background {
+            InventoryCameraChrome(dark: shown && router.selectedTab == .scan && router.path(.scan).isEmpty)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .modifier(ShellModalPresentation(level: 0))
         .onChange(of: router.isTabShellFocused, initial: true) { _, focused in
             dropZone.focusChanged(focused, revision: app.database.revision)
@@ -35,8 +44,14 @@ struct InventorySectionsShell: View {
         .onChange(of: app.database.revision) { _, revision in
             dropZone.revisionChanged(revision)
         }
-        .onDisappear { dropZone.focusChanged(false) }
-        .onAppear { dropZone.focusChanged(router.isTabShellFocused, revision: app.database.revision) }
+        .onDisappear {
+            shown = false
+            dropZone.focusChanged(false)
+        }
+        .onAppear {
+            shown = true
+            dropZone.focusChanged(router.isTabShellFocused, revision: app.database.revision)
+        }
     }
 }
 

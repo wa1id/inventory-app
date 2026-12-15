@@ -216,7 +216,12 @@ Where this contract was silent, inventory decided as follows.
   Quick Snap on a long press, with the same accessibility actions; the captions hide when the
   accessory is inline. Each section keeps its own navigation stack. The first section reads
   **Overview** (`inventory.sections.overview`; Dutch keeps "Start"), not build 18's "Home",
-  which would sit right above Thuis's own Home tab; its VoiceOver label follows.
+  which would sit right above Thuis's own Home tab; its VoiceOver label follows. On an iPad the
+  section bar runs along the bottom edge whichever way Thuis's tabs show: with the floating tab
+  bar at the top in portrait, beside the sidebar in landscape (or once the sidebar is opened).
+  While the Scan section shows its camera, Thuis's top bar and sidebar take the dark appearance,
+  as build 18's bar did (`InventoryCameraChrome`), so the selected tab stays readable; the
+  section bar keeps its look.
 - **Build 18's screens read the server.** `RepositoryProvider` hands the screens
   `ServerInventoryRepositories` when the feature is present; the container's own database is an
   in-memory one that exists only for the boot gate and preferences, and nothing opens or migrates

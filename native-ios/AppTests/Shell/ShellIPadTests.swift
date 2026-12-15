@@ -81,6 +81,69 @@ struct ShellIPadTests {
         await ShellTestWait.until("the top bar's own style") { !isDark() }
     }
 
+    @Test("Thuis's bar over the Scan section's camera: dark while it shows, its own style on another section or tab; the section bar keeps its look", .enabled("iPad only") { await ShellIPadTests.isPad() })
+    func thuisBarOverTheCamera() async throws {
+        let app = AppContainer.preview()
+        await app.boot.run()
+        let tabs = ShellThuisTabs()
+        let host = try ShellTestWindow(ShellThuisTabsHost(tabs: tabs).shellEnvironment(app))
+        defer { host.close() }
+        let controller = try await tabBarController(in: host)
+        #expect(controller.traitCollection.horizontalSizeClass == .regular)
+        func isDark() -> Bool {
+            let bars = InventoryCameraChromeProbe.barsAboveTheBottomEdge(in: controller)
+            return !bars.isEmpty && bars.allSatisfy { $0.overrideUserInterfaceStyle == .dark }
+        }
+        func anyDark() -> Bool {
+            ShellTabBarCoordinator.tabChromeViews(in: controller)
+                .flatMap { [$0] + $0.subviews }
+                .contains { $0.overrideUserInterfaceStyle == .dark }
+        }
+        /// The bottom accessory's group (the section bar) draws in the window's appearance.
+        func sectionBarKeepsItsLook() -> Bool {
+            let bottom = ShellTabBarCoordinator.tabChromeViews(in: controller).flatMap(\.subviews).filter {
+                $0.convert($0.bounds, to: controller.view).minY >= controller.view.bounds.midY
+            }
+            return !bottom.isEmpty && bottom.allSatisfy {
+                $0.traitCollection.userInterfaceStyle == host.window.traitCollection.userInterfaceStyle
+            }
+        }
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(!anyDark())
+
+        app.router.selectTab(.scan)
+        await ShellTestWait.until("the dark top bar over the camera") { isDark() }
+        await ShellTestWait.until("the section bar in its own look") { sectionBarKeepsItsLook() }
+        app.router.selectTab(.home)
+        await ShellTestWait.until("the bar's own style on Overview") { !anyDark() }
+
+        // Another of Thuis's tabs in front of the Scan section: the bar's own style, and dark again
+        // on coming back.
+        app.router.selectTab(.scan)
+        await ShellTestWait.until("dark again") { isDark() }
+        tabs.selected = .home
+        await ShellTestWait.until("the bar's own style on Home") { !anyDark() }
+        tabs.selected = .inventory
+        await ShellTestWait.until("dark on coming back") { isDark() }
+        #expect(sectionBarKeepsItsLook())
+    }
+
+    @Test("Thuis's bar in a narrow window keeps its look over the Scan section's camera", .enabled("iPad only") { await ShellIPadTests.isPad() })
+    func thuisBarOverTheCameraInANarrowWindow() async throws {
+        let app = AppContainer.preview()
+        await app.boot.run()
+        let host = try ShellTestWindow(
+            ShellThuisTabsHost(tabs: ShellThuisTabs()).shellEnvironment(app),
+            size: CGSize(width: 320, height: 900),
+            horizontalSizeClass: .compact
+        )
+        defer { host.close() }
+        let controller = try await tabBarController(in: host)
+        app.router.selectTab(.scan)
+        try await Task.sleep(for: .milliseconds(1500))
+        #expect(!ShellTabBarCoordinator.tabChromeViews(in: controller).contains { $0.overrideUserInterfaceStyle == .dark })
+    }
+
     @Test("the sidebar: the Add row takes the long press and the Drop zone count sits on tape", .enabled("iPad only") { await ShellIPadTests.isPad() })
     func sidebar() async throws {
         let app = AppContainer.preview()
@@ -211,6 +274,35 @@ struct ShellFrozenClock: Clock {
 
     func sleep(until deadline: Instant, tolerance: Duration?) async throws {
         try await Task.sleep(for: .seconds(3600))
+    }
+}
+
+/// The tab Thuis's shell shows in ``ShellThuisTabsHost``.
+@MainActor
+@Observable
+final class ShellThuisTabs {
+    enum Choice: Hashable { case home, inventory }
+    var selected = Choice.inventory
+}
+
+/// A tab view like Thuis's (Home and the Inventory tab, sidebar-adaptable, the section bar in the
+/// bottom accessory) around the Inventory tab's sections, as ``ThuisShell`` and
+/// ``InventoryTabRoot`` put them.
+private struct ShellThuisTabsHost: View {
+    @Bindable var tabs: ShellThuisTabs
+    @Environment(AppContainer.self) private var app
+
+    var body: some View {
+        TabView(selection: $tabs.selected) {
+            Tab("Home", systemImage: "house", value: ShellThuisTabs.Choice.home) {
+                Color.clear
+            }
+            Tab("Inventory", systemImage: "shippingbox", value: ShellThuisTabs.Choice.inventory) {
+                InventorySectionsShell()
+            }
+        }
+        .tabViewStyle(.sidebarAdaptable)
+        .tabViewBottomAccessory { InventorySectionBar(app: app, mayWrite: true) }
     }
 }
 
