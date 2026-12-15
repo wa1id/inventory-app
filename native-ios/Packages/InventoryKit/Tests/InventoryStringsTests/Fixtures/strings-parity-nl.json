@@ -59794,7 +59794,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Gegevens wijzigen"
+     "expected": "Wijzigen"
     }
    ]
   },
@@ -60132,16 +60132,6 @@
     {
      "args": [],
      "expected": "Gedeeld"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.optional",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Optioneel"
     }
    ]
   },

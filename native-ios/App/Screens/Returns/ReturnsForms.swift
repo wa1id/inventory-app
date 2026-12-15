@@ -5,19 +5,20 @@ import LabelEditor
 import SwiftUI
 import ThuisAPI
 
-/// "Edit details" (returns.md, "Edit"): every field of the return; Save sends only what changed.
+/// "Edit details" (returns.md, "Edit"): every field of the return under its own label; Save
+/// sends only what changed, against the case the sheet opened on. A refusal of one field shows
+/// under that field; the text fields take at most the console's number of characters.
 struct ReturnsEditScreen: View {
     let feature: ReturnsFeature
+    /// The case as it was when the sheet opened (``ReturnsCaseScreen``'s sheet holds it).
     let value: ReturnsCase
     let done: (ReturnsActionOutcome) -> Void
     @State private var form: ReturnsCaseForm
     @State private var problem: String?
-    @State private var fieldError: (field: Field, text: String)?
+    @State private var fieldError: (field: ReturnsFormField, text: String)?
     @State private var saving = false
     @State private var confirmsDiscard = false
     private let format = ReturnsFormat()
-
-    enum Field { case title, amount, days }
 
     init(feature: ReturnsFeature, value: ReturnsCase, done: @escaping (ReturnsActionOutcome) -> Void) {
         self.feature = feature
@@ -27,38 +28,27 @@ struct ReturnsEditScreen: View {
     }
 
     var body: some View {
-        let changed = form.hasChanges(against: value, format: format)
+        let changed = form.hasChanges(format: format)
         NavigationStack {
             Form {
                 Section {
-                    TextField(L10n.Returns.Fields.title, text: $form.title)
-                        .accessibilityIdentifier("returns-edit-title")
-                    error(.title)
-                    TextField(L10n.Returns.Fields.shop, text: $form.shopName)
+                    textField(.title, L10n.Returns.Fields.title, $form.title, required: true, identifier: "returns-edit-title")
+                    textField(.shop, L10n.Returns.Fields.shop, $form.shopName, identifier: "returns-edit-shop")
                         .textContentType(.organizationName)
-                        .accessibilityIdentifier("returns-edit-shop")
-                } header: {
-                    Text(L10n.Returns.Fields.title)
                 }
                 Section {
-                    LabeledContent(L10n.Returns.Fields.expected) {
-                        TextField(L10n.Returns.Fields.expected, text: $form.expectedAmount, prompt: Text(verbatim: "0,00"))
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("returns-edit-amount")
-                    }
-                    error(.amount)
-                } footer: {
-                    Text(L10n.Returns.Edit.expectedHint)
+                    textField(
+                        .expectedAmount, L10n.Returns.Fields.expected, $form.expectedAmount,
+                        placeholder: "0,00", hint: L10n.Returns.Edit.expectedHint,
+                        input: LabeledFieldInput(keyboard: .decimalPad), identifier: "returns-edit-amount"
+                    )
                 }
                 Section {
-                    TextField(L10n.Returns.Fields.order, text: $form.orderRef)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("returns-edit-order")
-                    TextField(L10n.Returns.Fields.tracking, text: $form.trackingNumber)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.characters)
-                        .accessibilityIdentifier("returns-edit-tracking")
+                    textField(.orderRef, L10n.Returns.Fields.order, $form.orderRef, input: LabeledFieldInput(disablesAutocorrection: true), identifier: "returns-edit-order")
+                    textField(
+                        .trackingNumber, L10n.Returns.Fields.tracking, $form.trackingNumber,
+                        input: LabeledFieldInput(capitalization: .characters, disablesAutocorrection: true), identifier: "returns-edit-tracking"
+                    )
                     Picker(L10n.Returns.Fields.carrier, selection: $form.carrier) {
                         Text(format.carrier(nil)).tag(Components.Schemas.ReturnsCarrier?.none)
                         ForEach(Components.Schemas.ReturnsCarrier.allCases, id: \.self) { carrier in
@@ -66,21 +56,21 @@ struct ReturnsEditScreen: View {
                         }
                     }
                     .accessibilityIdentifier("returns-edit-carrier")
+                    message(.carrier)
                 }
                 Section {
                     ReturnsDayPicker(title: L10n.Returns.Fields.requestedOn, day: $form.requestedOn, upTo: nil, identifier: "returns-edit-requested")
+                    message(.requestedOn)
                     Toggle(L10n.Returns.Edit.hasDropOffBy, isOn: $form.hasDropOffBy)
                         .accessibilityIdentifier("returns-edit-has-drop-off-by")
                     if form.hasDropOffBy {
                         ReturnsDayPicker(title: L10n.Returns.Fields.dropOffBy, day: $form.dropOffBy, upTo: nil, identifier: "returns-edit-drop-off-by")
                     }
-                    LabeledContent(L10n.Returns.Fields.refundDays) {
-                        TextField(L10n.Returns.Fields.refundDays, text: $form.refundDays, prompt: Text(verbatim: "\(value.refundDays)"))
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("returns-edit-refund-days")
-                    }
-                    error(.days)
+                    message(.dropOffBy)
+                    textField(
+                        .refundDays, L10n.Returns.Fields.refundDays, $form.refundDays,
+                        placeholder: "\(value.refundDays)", input: LabeledFieldInput(keyboard: .numberPad), identifier: "returns-edit-refund-days"
+                    )
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         if !value.dropOffBySet, value.dropOffBy != nil {
@@ -97,6 +87,7 @@ struct ReturnsEditScreen: View {
                                 day: Binding(get: { dropped }, set: { form.droppedOffOn = $0 }),
                                 identifier: "returns-edit-dropped-off"
                             )
+                            message(.droppedOffOn)
                         }
                         if let refunded = form.refundedOn {
                             ReturnsDayPicker(
@@ -104,13 +95,12 @@ struct ReturnsEditScreen: View {
                                 day: Binding(get: { refunded }, set: { form.refundedOn = $0 }),
                                 identifier: "returns-edit-refunded"
                             )
+                            message(.refundedOn)
                         }
                     }
                 }
-                Section(L10n.Returns.Fields.notes) {
-                    TextField(L10n.Returns.Fields.notes, text: $form.notes, axis: .vertical)
-                        .lineLimit(3...10)
-                        .accessibilityIdentifier("returns-edit-notes")
+                Section {
+                    textField(.notes, L10n.Returns.Fields.notes, $form.notes, multiline: true, identifier: "returns-edit-notes")
                 }
                 if let problem { ReturnsSheetProblem(text: problem) }
             }
@@ -141,86 +131,128 @@ struct ReturnsEditScreen: View {
         .interactiveDismissDisabled(changed || saving)
     }
 
+    /// A text field of the form: its label above, its error under it, its length limit.
+    private func textField(
+        _ field: ReturnsFormField,
+        _ label: String,
+        _ text: Binding<String>,
+        placeholder: String? = nil,
+        hint: String? = nil,
+        required: Bool = false,
+        multiline: Bool = false,
+        input: LabeledFieldInput = LabeledFieldInput(),
+        identifier: String
+    ) -> some View {
+        ReturnsFormTextField(field: field, label: label, text: text, placeholder: placeholder, error: fieldError?.field == field ? fieldError?.text : nil, hint: hint, required: required, multiline: multiline, input: input, identifier: identifier)
+    }
+
+    /// The error of a field that is not typed (a day, the carrier), under it.
     @ViewBuilder
-    private func error(_ field: Field) -> some View {
+    private func message(_ field: ReturnsFormField) -> some View {
         if let fieldError, fieldError.field == field {
-            Text(fieldError.text)
-                .font(.footnote)
-                .foregroundStyle(DesignColor.signal)
+            FieldMessage(text: fieldError.text)
                 .accessibilityIdentifier("returns-edit-error")
         }
     }
 
     private func save() async {
+        fieldError = nil
+        problem = nil
         do throws(ReturnsInputError) {
-            _ = try form.body(against: value)
+            _ = try form.body()
         } catch {
-            let field: Field = switch error {
-            case .titleEmpty: .title
-            case .amountInvalid, .amountZero: .amount
-            case .daysInvalid: .days
-            }
-            fieldError = (field, error.text)
-            AccessibilityNotification.Announcement(error.text).post()
+            show(error.field, error.text)
             return
         }
-        fieldError = nil
         saving = true
         defer { saving = false }
-        let outcome = await feature.actions.update(value, form: form)
-        if case .refused(let message) = outcome {
-            problem = message
-        } else {
-            done(outcome)
+        let outcome = await feature.actions.update(form)
+        switch outcome {
+        case .invalid(let field, let message): show(field, message)
+        case .refused(let message): problem = message
+        case .done, .changed, .gone: done(outcome)
         }
+    }
+
+    private func show(_ field: ReturnsFormField, _ text: String) {
+        fieldError = (field, text)
+        // A text field says its own error; a day or the carrier is said here.
+        if !ReturnsFormTextField.typed.contains(field) { AccessibilityNotification.Announcement(text).post() }
+    }
+}
+
+/// A text field of a returns form (`LabeledTextField`): the label above, the error under it in
+/// place of the hint, and at most the field's number of characters (``ReturnsFormField/maxLength``).
+struct ReturnsFormTextField: View {
+    /// The fields the forms show as text fields (they say their own errors).
+    static let typed: Set<ReturnsFormField> = [.title, .shop, .orderRef, .trackingNumber, .expectedAmount, .refundDays, .notes]
+
+    let field: ReturnsFormField
+    let label: String
+    @Binding var text: String
+    var placeholder: String?
+    var error: String?
+    var hint: String?
+    var required = false
+    var optional = false
+    var multiline = false
+    var input = LabeledFieldInput()
+    let identifier: String
+
+    var body: some View {
+        LabeledTextField(
+            label: label, text: $text, placeholder: placeholder, error: error, hint: hint, isRequired: required,
+            isOptional: optional, isMultiline: multiline, input: Self.limited(input, field), identifier: identifier
+        )
+    }
+
+    /// `input` with the field's length limit.
+    static func limited(_ input: LabeledFieldInput, _ field: ReturnsFormField) -> LabeledFieldInput {
+        var input = input
+        input.maxLength = field.maxLength
+        return input
     }
 }
 
 /// "+" > "Without a label": a return typed in, in the space core's rule gives (asked once,
-/// then remembered with label editor's key).
+/// then remembered with label editor's key). Each field under its own label; a refusal of one
+/// field shows under it.
 struct ReturnsNewCaseScreen: View {
+    enum Focus: Hashable { case title }
+
     let feature: ReturnsFeature
     let finished: (String?) -> Void
     @State private var form = ReturnsNewCaseForm()
     @State private var spaceID: String?
     @State private var choices: [String] = []
     @State private var problem: String?
-    @State private var titleError: String?
-    @State private var amountError: String?
+    @State private var fieldError: (field: ReturnsFormField, text: String)?
     @State private var saving = false
-    @FocusState private var titleFocused: Bool
+    @FocusState private var focus: Focus?
 
     var body: some View {
         let me = feature.dependencies.account.me
         NavigationStack {
             Form {
                 Section {
-                    TextField(L10n.Returns.Fields.title, text: $form.title)
-                        .focused($titleFocused)
-                        .accessibilityIdentifier("returns-new-title")
-                    if let titleError {
-                        Text(titleError).font(.footnote).foregroundStyle(DesignColor.signal)
-                    }
-                    TextField(L10n.Returns.Fields.shop, text: $form.shopName, prompt: Text(L10n.Returns.NewCase.optional))
-                        .accessibilityIdentifier("returns-new-shop")
-                } header: {
-                    Text(L10n.Returns.Fields.title)
+                    LabeledTextField(
+                        label: L10n.Returns.Fields.title, text: $form.title, error: errorText(.title), isRequired: true,
+                        input: ReturnsFormTextField.limited(LabeledFieldInput(), .title), identifier: "returns-new-title",
+                        focus: $focus, field: .title
+                    )
+                    ReturnsFormTextField(field: .shop, label: L10n.Returns.Fields.shop, text: $form.shopName, error: errorText(.shop), optional: true, identifier: "returns-new-shop")
+                        .textContentType(.organizationName)
                 }
                 Section {
-                    TextField(L10n.Returns.Fields.order, text: $form.orderRef, prompt: Text(L10n.Returns.NewCase.optional))
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("returns-new-order")
-                    LabeledContent(L10n.Returns.Fields.expected) {
-                        TextField(L10n.Returns.Fields.expected, text: $form.expectedAmount, prompt: Text(verbatim: "0,00"))
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("returns-new-amount")
-                    }
-                    if let amountError {
-                        Text(amountError).font(.footnote).foregroundStyle(DesignColor.signal)
-                    }
-                } footer: {
-                    Text(L10n.Returns.Edit.expectedHint)
+                    ReturnsFormTextField(
+                        field: .orderRef, label: L10n.Returns.Fields.order, text: $form.orderRef, error: errorText(.orderRef), optional: true,
+                        input: LabeledFieldInput(disablesAutocorrection: true), identifier: "returns-new-order"
+                    )
+                    ReturnsFormTextField(
+                        field: .expectedAmount, label: L10n.Returns.Fields.expected, text: $form.expectedAmount, placeholder: "0,00",
+                        error: errorText(.expectedAmount), hint: L10n.Returns.Edit.expectedHint, optional: true,
+                        input: LabeledFieldInput(keyboard: .decimalPad), identifier: "returns-new-amount"
+                    )
                 }
                 if choices.count > 1, let me {
                     Section {
@@ -243,10 +275,8 @@ struct ReturnsNewCaseScreen: View {
                         Text(L10n.Returns.NewCase.spaceHint)
                     }
                 }
-                Section(L10n.Returns.Fields.notes) {
-                    TextField(L10n.Returns.Fields.notes, text: $form.notes, prompt: Text(L10n.Returns.NewCase.optional), axis: .vertical)
-                        .lineLimit(2...6)
-                        .accessibilityIdentifier("returns-new-notes")
+                Section {
+                    ReturnsFormTextField(field: .notes, label: L10n.Returns.Fields.notes, text: $form.notes, error: errorText(.notes), optional: true, multiline: true, identifier: "returns-new-notes")
                 }
                 if let problem { ReturnsSheetProblem(text: problem) }
             }
@@ -270,7 +300,7 @@ struct ReturnsNewCaseScreen: View {
             }
             .onAppear {
                 resolveSpace()
-                titleFocused = true
+                focus = .title
             }
         }
         .interactiveDismissDisabled(saving || form != ReturnsNewCaseForm())
@@ -300,15 +330,19 @@ struct ReturnsNewCaseScreen: View {
         }
     }
 
+    /// The error to show under `field`.
+    private func errorText(_ field: ReturnsFormField) -> String? {
+        fieldError?.field == field ? fieldError?.text : nil
+    }
+
     private func create() async {
         guard let spaceID else { return }
-        titleError = nil
-        amountError = nil
+        fieldError = nil
+        problem = nil
         do throws(ReturnsInputError) {
             _ = try form.body(spaceID: spaceID)
         } catch {
-            if error == .titleEmpty { titleError = error.text } else { amountError = error.text }
-            AccessibilityNotification.Announcement(error.text).post()
+            fieldError = (error.field, error.text)
             return
         }
         saving = true
@@ -319,8 +353,14 @@ struct ReturnsNewCaseScreen: View {
                 LabelSpaceMemory(defaults: .standard).remember(spaceID, userID: me.user.id)
             }
             finished(caseID)
-        case .refused(let message):
+        case .invalid(let field, let message) where Self.fields.contains(field):
+            // The field says it (its error is announced).
+            fieldError = (field, message)
+        case .invalid(_, let message), .refused(let message):
             problem = message
         }
     }
+
+    /// The fields this form shows.
+    static let fields: Set<ReturnsFormField> = [.title, .shop, .orderRef, .expectedAmount, .notes]
 }

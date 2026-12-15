@@ -54,11 +54,39 @@ struct FeatureReturnsActionsTests {
         var form = ReturnsCaseForm(stale, format: ReturnsFormat())
         form.title = "Stale"
 
-        let outcome = await actions.update(stale, form: form)
+        let outcome = await actions.update(form)
         #expect(outcome == .changed(message: "This changed on another device. Here is the latest."))
         #expect(transport.sent("returns_case_update").count == 1)
         #expect(store.value(stale.id)?.version == 2)
         #expect(store.value(stale.id)?.title == "Blue desk lamp")
+    }
+
+    @Test("Edit saves against the case it opened on: a change made meanwhile is a 412, not overwritten")
+    func editSavesAgainstTheCaseItOpenedOn() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_case_update", with: try .fixture("returns_case_update.precondition_failed", status: .preconditionFailed))
+        transport.answer("returns_case_get", with: try .fixture("returns_case_update.ok"))
+        transport.answer("returns_case_timeline", with: try .fixture("returns_case_timeline.own"))
+        let (store, actions, _) = try FeatureReturnsFixtures.store(transport)
+        let opened = try FeatureReturnsFixtures.detail("returns_case_create.created")
+        store.apply(opened)
+        #expect(opened._case.trackingNumber == nil)
+        var form = ReturnsCaseForm(opened._case, format: ReturnsFormat())
+        form.notes = "Keep the box"
+
+        // While the sheet is open, another phone adds a tracking number and an event brings it.
+        var newer = opened
+        newer._case.version += 1
+        newer._case.trackingNumber = "3SABCD1234567"
+        store.apply(newer)
+        #expect(store.value(opened._case.id)?.version == 2)
+
+        let outcome = await actions.update(form)
+        let sent = try #require(transport.sent("returns_case_update").first)
+        #expect(sent.header("If-Match") == "\"1\"")
+        #expect(sent.json["notes"] as? String == "Keep the box")
+        #expect(sent.json["clear"] == nil, "the tracking number the form never showed is not cleared")
+        #expect(outcome == .changed(message: "This changed on another device. Here is the latest."))
     }
 
     @Test("saving an untouched Edit form sends {}")
@@ -69,11 +97,11 @@ struct FeatureReturnsActionsTests {
         for fixture in ["returns_case_update.ok", "returns_case_get.seed_phone_case", "returns_case_get.seed_headphones", "returns_case_get.seed_winter_coat"] {
             let c = try FeatureReturnsFixtures.detail(fixture)._case
             let form = ReturnsCaseForm(c, format: ReturnsFormat())
-            let body = try form.body(against: c)
+            let body = try form.body()
             #expect(body == Components.Schemas.ReturnsCaseUpdate(), "\(fixture)")
         }
         let c = try ownCase()
-        _ = await actions.update(c, form: ReturnsCaseForm(c, format: ReturnsFormat()))
+        _ = await actions.update(ReturnsCaseForm(c, format: ReturnsFormat()))
         let sent = try #require(transport.sent("returns_case_update").first)
         #expect(sent.body != nil)
         #expect(sent.json.isEmpty)
@@ -86,25 +114,66 @@ struct FeatureReturnsActionsTests {
         var form = ReturnsCaseForm(phone, format: ReturnsFormat())
         form.title = "Phone case, blue"
         form.orderRef = "  "
-        var body = try form.body(against: phone)
+        var body = try form.body()
         #expect(body.title == "Phone case, blue")
         #expect(body.dropOffBy == nil)
         #expect(body.clear == (phone.orderRef == nil ? nil : [.orderRef]))
 
         form.dropOffBy = try #require(ReturnsDay("2026-12-20"))
-        body = try form.body(against: phone)
+        body = try form.body()
         #expect(body.dropOffBy == "2026-12-20")
 
         form.hasDropOffBy = false
-        body = try form.body(against: phone)
+        body = try form.body()
         #expect(body.dropOffBy == nil)
         #expect(body.clear?.contains(.dropOffBy) == true)
 
         var amount = ReturnsCaseForm(phone, format: ReturnsFormat())
         amount.expectedAmount = "19,99"
-        #expect(try amount.body(against: phone).expectedAmountCents == 1999)
+        #expect(try amount.body().expectedAmountCents == 1999)
         amount.expectedAmount = "abc"
-        #expect(throws: ReturnsInputError.amountInvalid) { try amount.body(against: phone) }
+        #expect(throws: ReturnsInputError.amountInvalid) { try amount.body() }
+    }
+
+    @Test("a refused field is named, so Edit and \"Without a label\" show the words under it")
+    func refusedFieldIsNamed() async throws {
+        func tooLong(_ field: String, max: Int) throws -> FeatureReturnsAnswer {
+            let problem: [String: Any] = [
+                "type": "about:blank", "title": "Invalid", "status": 422, "code": "invalid",
+                "detail": "\(field) must be at most \(max) characters", "reason": "returns.too_long",
+                "params": ["field": field, "max": "\(max)"],
+            ]
+            return .json(try JSONSerialization.data(withJSONObject: problem), status: .unprocessableContent)
+        }
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("returns_case_update", with: try tooLong("order_ref", max: 80))
+        transport.answer("returns_case_create", with: try tooLong("notes", max: 2000))
+        let (_, actions, _) = try FeatureReturnsFixtures.store(transport)
+
+        var form = ReturnsCaseForm(try ownCase(), format: ReturnsFormat())
+        form.orderRef = String(repeating: "7", count: 81)
+        #expect(await actions.update(form) == .invalid(field: .orderRef, message: "That’s too long: at most 80 characters."))
+        var newCase = ReturnsNewCaseForm()
+        newCase.title = "Blue lamp"
+        newCase.notes = "Box"
+        #expect(await actions.create(newCase, spaceID: FeatureReturnsFixtures.personalSpace) == .invalid(field: .notes, message: "That’s too long: at most 2000 characters."))
+
+        // Each name the server gives a form field, and the console's limits.
+        let names: [String: ReturnsFormField] = [
+            "title": .title, "shop_name": .shop, "shop": .shop, "order_ref": .orderRef, "tracking_number": .trackingNumber,
+            "carrier": .carrier, "expected_amount_cents": .expectedAmount, "requested_on": .requestedOn, "drop_off_by": .dropOffBy,
+            "refund_days": .refundDays, "dropped_off_on": .droppedOffOn, "refunded_on": .refundedOn, "notes": .notes,
+        ]
+        for (name, field) in names { #expect(ReturnsFormField(server: name) == field, "\(name)") }
+        #expect(Set(names.values) == Set(ReturnsFormField.allCases))
+        #expect(ReturnsFormField(server: "receipt_file_id") == nil)
+        #expect(ReturnsFormField.title.maxLength == 120)
+        #expect(ReturnsFormField.shop.maxLength == 80)
+        #expect(ReturnsFormField.orderRef.maxLength == 80)
+        #expect(ReturnsFormField.trackingNumber.maxLength == 60)
+        #expect(ReturnsFormField.notes.maxLength == 2000)
+        #expect(ReturnsFormField.orderRef.limited(String(repeating: "7", count: 95)).count == 80)
+        #expect(ReturnsFormField.carrier.limited("bpost") == "bpost")
     }
 
     @Test("drop-off and refund days are not sent when left at today")
@@ -200,7 +269,7 @@ struct FeatureReturnsActionsTests {
         transport.answer("returns_case_create", with: try .fixture("returns_case_create.created", status: .created))
         let (store, actions, _) = try FeatureReturnsFixtures.store(transport)
         var form = ReturnsNewCaseForm()
-        #expect(await actions.create(form, spaceID: FeatureReturnsFixtures.personalSpace) == .refused(message: "Give the return a name."))
+        #expect(await actions.create(form, spaceID: FeatureReturnsFixtures.personalSpace) == .invalid(field: .title, message: "Give the return a name."))
         form.title = " Blue lamp "
         form.shopName = "Fnac"
         form.expectedAmount = "49,95"

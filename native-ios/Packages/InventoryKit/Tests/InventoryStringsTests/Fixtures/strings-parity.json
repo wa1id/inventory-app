@@ -887,7 +887,6 @@
   "returns.list.withoutLabel",
   "returns.newCase.close",
   "returns.newCase.create",
-  "returns.newCase.optional",
   "returns.newCase.personal",
   "returns.newCase.shared",
   "returns.newCase.space",
@@ -61518,16 +61517,6 @@
     {
      "args": [],
      "expected": "Shared"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.optional",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Optional"
     }
    ]
   },

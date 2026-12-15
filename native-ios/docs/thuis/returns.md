@@ -172,6 +172,17 @@ Taken while building build 19; each in the spirit of the sections above.
 - **Notices.** The answer to an action (and the list's Undo) is pinned above the list, never a
   row: a row scrolled away is neither seen nor read by VoiceOver. A refusal keeps the sheet open
   with what was typed; a 412 or 404 closes it and the case shows the latest.
+- **A sheet keeps the case it opened on.** Edit, Dropped off, Money received, Dispute and
+  Cancel hold the copy of the case the person opened them on (`ReturnsOpenSheet`; the Edit form
+  also in `ReturnsCaseForm.opened`): their form, the prefilled amount and `If-Match` come from
+  it, never from a newer copy an event brings while the sheet is open. A change made meanwhile
+  on another phone is then the 412 above, not overwritten by the sheet's older values (a
+  tracking number cleared, a drop-off day pinned, a refund counted twice).
+- **Field refusals.** Edit and "Without a label" show each field under its own label (the UI
+  kit's labelled field). A 422 that names one of their fields in `params.field`
+  (`ReturnsFormField`: `shop_name` and `shop` are the shop) shows its words under that field;
+  other refusals stay one line at the bottom. The text fields take at most the console's
+  characters: name 120, shop 80, order number 80, tracking number 60, notes 2000.
 - **Shops** are an Account row ("Shops") and a link from a case's shop. Days are typed per shop
   and saved with Save (sent fields only, emptied ones in `clear`); a saved position is deleted
   from a swipe, the context menu or VoiceOver's actions, after a question.

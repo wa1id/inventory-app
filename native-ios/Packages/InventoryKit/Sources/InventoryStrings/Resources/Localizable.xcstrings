@@ -15818,7 +15818,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gegevens wijzigen"
+            "value" : "Wijzigen"
           }
         }
       }
@@ -16701,24 +16701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toevoegen"
-          }
-        }
-      }
-    },
-    "returns.newCase.optional" : {
-      "comment" : "Optional fields' hint. Native only (native/returns.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optioneel"
           }
         }
       }

@@ -4682,10 +4682,6 @@ public enum L10n {
             /// A shared space in the choice. Native only (native/returns.ts).
             /// "Shared"
             public static var shared: String { L10nRuntime.text("returns.newCase.shared", "Shared") }
-
-            /// Optional fields' hint. Native only (native/returns.ts).
-            /// "Optional"
-            public static var optional: String { L10nRuntime.text("returns.newCase.optional", "Optional") }
         }
 
         /// Shops and their saved label positions (Account > Shops).

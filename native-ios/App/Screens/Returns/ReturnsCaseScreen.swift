@@ -13,6 +13,16 @@ enum ReturnsCaseSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
+/// A sheet over a case with the copy of the case it opened on (returns.md, "Notices"). The
+/// sheet's form, its prefilled amount and the `If-Match` it sends come from that copy, never from
+/// a newer one an event brings while it is open: a change made meanwhile on another phone is then
+/// a 412 ("This changed on another device. Here is the latest."), not overwritten.
+struct ReturnsOpenSheet: Identifiable {
+    let kind: ReturnsCaseSheet
+    let opened: ReturnsCase
+    var id: String { kind.id }
+}
+
 /// One return (returns.md, "Case"): everything in it, its label with Print, the actions exactly
 /// as `ReturnsCase.actions` lists them, the money, the receipt and what happened.
 struct ReturnsCaseScreen: View {
@@ -20,7 +30,7 @@ struct ReturnsCaseScreen: View {
     let caseID: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @State private var sheet: ReturnsCaseSheet?
+    @State private var sheet: ReturnsOpenSheet?
     @State private var notice: (text: String, warning: Bool)?
     @State private var busy: String?
     @State private var confirmsDelete = false
@@ -69,7 +79,7 @@ struct ReturnsCaseScreen: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button {
-                            sheet = .edit
+                            open(.edit, c)
                         } label: {
                             Label(L10n.Returns.Detail.edit, systemImage: "pencil")
                         }
@@ -97,9 +107,7 @@ struct ReturnsCaseScreen: View {
         }
         .onDisappear { store.caseScreen(caseID, visible: false) }
         .sheet(item: $sheet) { sheet in
-            if let c = store.value(caseID) {
-                sheetView(sheet, c)
-            }
+            sheetView(sheet.kind, sheet.opened)
         }
         .confirmationDialog(L10n.Returns.Detail.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button(L10n.Returns.Detail.delete, role: .destructive) { Task { await delete() } }
@@ -133,7 +141,7 @@ struct ReturnsCaseScreen: View {
         #if DEBUG
         .task(id: view != nil) {
             guard view != nil else { return }
-            if let sheet = ReturnsDevLaunch.caseSheet() { self.sheet = sheet }
+            if let c = view?.value, let kind = ReturnsDevLaunch.caseSheet() { open(kind, c) }
             if let (question, detail) = ReturnsDevLaunch.askAgain() { askAgain = (question, detail) }
         }
         #endif
@@ -246,13 +254,13 @@ struct ReturnsCaseScreen: View {
                 }
                 if mayWrite {
                     Button {
-                        sheet = .editLabel
+                        open(.editLabel, c)
                     } label: {
                         Label(L10n.Returns.Label.edit, systemImage: "crop")
                     }
                     .accessibilityIdentifier("returns-label-edit")
                     Button {
-                        sheet = .addLabel
+                        open(.addLabel, c)
                     } label: {
                         Label(L10n.Returns.Label.addNew, systemImage: "doc.badge.plus")
                     }
@@ -269,7 +277,7 @@ struct ReturnsCaseScreen: View {
                 .accessibilityElement(children: .combine)
                 if mayWrite {
                     Button {
-                        sheet = .addLabel
+                        open(.addLabel, c)
                     } label: {
                         Label(L10n.Returns.Label.addNew, systemImage: "doc.badge.plus")
                     }
@@ -298,16 +306,16 @@ struct ReturnsCaseScreen: View {
     private func actionButton(_ action: Components.Schemas.ReturnsAction, _ c: ReturnsCase) -> some View {
         switch action {
         case .dropOff:
-            Button { sheet = .dropOff } label: { Label(L10n.Returns.Actions.dropOff, systemImage: "shippingbox") }
+            Button { open(.dropOff, c) } label: { Label(L10n.Returns.Actions.dropOff, systemImage: "shippingbox") }
                 .accessibilityIdentifier("returns-action-drop-off")
         case .refund:
-            Button { sheet = .refund } label: { Label(L10n.Returns.Actions.refund, systemImage: "eurosign.circle") }
+            Button { open(.refund, c) } label: { Label(L10n.Returns.Actions.refund, systemImage: "eurosign.circle") }
                 .accessibilityIdentifier("returns-action-refund")
         case .dispute:
-            Button { sheet = .dispute } label: { Label(L10n.Returns.Actions.dispute, systemImage: "exclamationmark.bubble") }
+            Button { open(.dispute, c) } label: { Label(L10n.Returns.Actions.dispute, systemImage: "exclamationmark.bubble") }
                 .accessibilityIdentifier("returns-action-dispute")
         case .cancel:
-            Button(role: .destructive) { sheet = .cancel } label: { Label(L10n.Returns.Actions.cancel, systemImage: "xmark.circle") }
+            Button(role: .destructive) { open(.cancel, c) } label: { Label(L10n.Returns.Actions.cancel, systemImage: "xmark.circle") }
                 .accessibilityIdentifier("returns-action-cancel")
         case .reopen:
             LoadingButton(label: L10n.Returns.Actions.reopen, glyph: .refresh, variant: .secondary, isLoading: busy == "reopen", identifier: "returns-action-reopen") {
@@ -468,6 +476,11 @@ struct ReturnsCaseScreen: View {
 
     // MARK: Doing things
 
+    /// Opens a sheet on `c`, the copy of the case the person sees now.
+    private func open(_ kind: ReturnsCaseSheet, _ c: ReturnsCase) {
+        sheet = ReturnsOpenSheet(kind: kind, opened: c)
+    }
+
     func print(again: Bool) async {
         printing = true
         defer { printing = false }
@@ -490,7 +503,7 @@ struct ReturnsCaseScreen: View {
         switch outcome {
         case .done(let message):
             notice = message.isEmpty ? nil : (message, false)
-        case .refused(let message), .changed(let message), .gone(let message):
+        case .refused(let message), .changed(let message), .gone(let message), .invalid(_, let message):
             notice = (message, true)
         }
     }

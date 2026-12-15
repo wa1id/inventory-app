@@ -6,6 +6,10 @@ import ThuisAPI
 /// PATCH body that holds only what they changed. Above all `drop_off_by`: sent only when changed,
 /// because a sent value pins the deadline (`drop_off_by_set`) and stops it following the shop.
 public struct ReturnsCaseForm: Sendable, Equatable {
+    /// The case as it was when the form opened. Save compares against it and sends its version
+    /// (`If-Match`), never a newer copy an event brought meanwhile: a change made on another phone
+    /// is then a 412 ("This changed on another device"), not overwritten by the form's old values.
+    public let opened: ReturnsCase
     public var title: String
     public var shopName: String
     public var orderRef: String
@@ -27,6 +31,7 @@ public struct ReturnsCaseForm: Sendable, Equatable {
 
     /// The form for `c`, as it is now.
     public init(_ c: ReturnsCase, format: ReturnsFormat) {
+        opened = c
         title = c.title
         shopName = c.shop?.name ?? ""
         orderRef = c.orderRef ?? ""
@@ -43,9 +48,10 @@ public struct ReturnsCaseForm: Sendable, Equatable {
         notes = c.notes ?? ""
     }
 
-    /// The PATCH body against `original` (the case the form was opened for): only the fields
-    /// the person changed, the ones they emptied in `clear`. An untouched form is `{}`.
-    public func body(against original: ReturnsCase) throws(ReturnsInputError) -> Components.Schemas.ReturnsCaseUpdate {
+    /// The PATCH body against ``opened``: only the fields the person changed, the ones they
+    /// emptied in `clear`. An untouched form is `{}`.
+    public func body() throws(ReturnsInputError) -> Components.Schemas.ReturnsCaseUpdate {
+        let original = opened
         var body = Components.Schemas.ReturnsCaseUpdate()
         var clear: [Components.Schemas.ReturnsCaseField] = []
 
@@ -102,9 +108,9 @@ public struct ReturnsCaseForm: Sendable, Equatable {
         return body
     }
 
-    /// Whether the form differs from `original` (asks before discarding).
-    public func hasChanges(against original: ReturnsCase, format: ReturnsFormat) -> Bool {
-        self != ReturnsCaseForm(original, format: format)
+    /// Whether the form differs from the case it opened on (asks before discarding).
+    public func hasChanges(format: ReturnsFormat) -> Bool {
+        self != ReturnsCaseForm(opened, format: format)
     }
 
     static func trimmed(_ text: String) -> String? {
@@ -135,5 +141,68 @@ public struct ReturnsNewCaseForm: Sendable, Equatable {
             spaceId: spaceID,
             title: title
         )
+    }
+}
+
+/// A field of the Edit and "Without a label" forms. A refusal names its field in `params.field`
+/// (backend returns.md, "Problems"), so the form shows the words under that field; the text
+/// fields take at most the console's number of characters.
+public enum ReturnsFormField: Sendable, Hashable, CaseIterable {
+    case title, shop, orderRef, trackingNumber, carrier, expectedAmount
+    case requestedOn, dropOffBy, refundDays, droppedOffOn, refundedOn, notes
+
+    /// The field a refusal names: the request's field (`shop_name`) or its `clear` name (`shop`).
+    public init?(server name: String) {
+        switch name {
+        case "title": self = .title
+        case "shop_name", "shop": self = .shop
+        case "order_ref": self = .orderRef
+        case "tracking_number": self = .trackingNumber
+        case "carrier": self = .carrier
+        case "expected_amount_cents": self = .expectedAmount
+        case "requested_on": self = .requestedOn
+        case "drop_off_by": self = .dropOffBy
+        case "refund_days": self = .refundDays
+        case "dropped_off_on": self = .droppedOffOn
+        case "refunded_on": self = .refundedOn
+        case "notes": self = .notes
+        default: return nil
+        }
+    }
+
+    /// The field of a refusal that names one of the form's fields.
+    public init?(_ problem: ThuisProblem) {
+        guard let name = problem.params["field"] else { return nil }
+        self.init(server: name)
+    }
+
+    /// The most characters the field takes (the console's `maxlength`, the server's limits);
+    /// nil for a field that is not typed text.
+    public var maxLength: Int? {
+        switch self {
+        case .title: 120
+        case .shop, .orderRef: 80
+        // The server keeps 40 letters and digits; spaces typed between them go.
+        case .trackingNumber: 60
+        case .notes: 2000
+        default: nil
+        }
+    }
+
+    /// `text` cut to ``maxLength`` (what a field takes as it is typed or pasted).
+    public func limited(_ text: String) -> String {
+        guard let maxLength, text.count > maxLength else { return text }
+        return String(text.prefix(maxLength))
+    }
+}
+
+extension ReturnsInputError {
+    /// The form field the check is about.
+    public var field: ReturnsFormField {
+        switch self {
+        case .titleEmpty: .title
+        case .amountInvalid, .amountZero: .expectedAmount
+        case .daysInvalid: .refundDays
+        }
     }
 }

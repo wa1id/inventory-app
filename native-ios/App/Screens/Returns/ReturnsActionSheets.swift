@@ -120,8 +120,8 @@ struct ReturnsSheetProblem: View {
 /// input; anything else closes it and the case shows the words.
 @MainActor
 private func finish(_ outcome: ReturnsActionOutcome, problem: inout String?, done: (ReturnsActionOutcome) -> Void) {
-    if case .refused(let message) = outcome {
-        problem = message
+    if outcome.isRefusal {
+        problem = outcome.message
     } else {
         done(outcome)
     }

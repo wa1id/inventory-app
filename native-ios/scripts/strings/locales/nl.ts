@@ -1653,7 +1653,7 @@ export const strings = {
     },
 
     edit: {
-      title: 'Gegevens wijzigen',
+      title: 'Wijzigen',
       save: 'Bewaren',
       close: 'Annuleren',
       saved: 'Bewaard.',
@@ -1681,7 +1681,6 @@ export const strings = {
       spaceHint: 'Thuis onthoudt je keuze voor de volgende retour.',
       personal: 'Alleen jij',
       shared: 'Gedeeld',
-      optional: 'Optioneel',
     },
 
     shops: {

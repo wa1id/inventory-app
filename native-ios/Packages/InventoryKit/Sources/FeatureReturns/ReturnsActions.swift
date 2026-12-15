@@ -10,6 +10,9 @@ public enum ReturnsActionOutcome: Sendable, Equatable {
     case done(message: String)
     /// The server refused, or the phone is offline: say why; nothing changed.
     case refused(message: String)
+    /// The server refused one field of a form (`params.field`): a form shows the words under
+    /// that field, anything else as a refusal; nothing changed.
+    case invalid(field: ReturnsFormField, message: String)
     /// 412: someone changed the case first. The store now holds the latest; the person looks and
     /// does it again ("This changed on another device. Here is the latest.").
     case changed(message: String)
@@ -18,12 +21,20 @@ public enum ReturnsActionOutcome: Sendable, Equatable {
 
     public var message: String {
         switch self {
-        case .done(let m), .refused(let m), .changed(let m), .gone(let m): m
+        case .done(let m), .refused(let m), .changed(let m), .gone(let m), .invalid(_, let m): m
         }
     }
 
     public var succeeded: Bool {
         if case .done = self { true } else { false }
+    }
+
+    /// The server or the phone said no and nothing changed: a sheet stays open with what was typed.
+    public var isRefusal: Bool {
+        switch self {
+        case .refused, .invalid: true
+        case .done, .changed, .gone: false
+        }
     }
 }
 
@@ -31,6 +42,8 @@ public enum ReturnsActionOutcome: Sendable, Equatable {
 public enum ReturnsCreateOutcome: Sendable, Equatable {
     case created(caseID: String)
     case refused(message: String)
+    /// The server refused one field of the form (`params.field`).
+    case invalid(field: ReturnsFormField, message: String)
 }
 
 /// What a person does to a case (returns.md, "Screens"): each call sends `If-Match` with the
@@ -86,11 +99,13 @@ public final class ReturnsActions {
         }
     }
 
-    /// Saves the Edit form: only the changed fields (an untouched form sends `{}`).
-    public func update(_ c: ReturnsCase, form: ReturnsCaseForm) async -> ReturnsActionOutcome {
+    /// Saves the Edit form: only the changed fields (an untouched form sends `{}`), against the
+    /// case the form opened on and with its version, so a change made meanwhile is a 412.
+    public func update(_ form: ReturnsCaseForm) async -> ReturnsActionOutcome {
+        let c = form.opened
         let body: Components.Schemas.ReturnsCaseUpdate
-        do { body = try form.body(against: c) } catch { return .refused(message: error.text) }
-        return await run(c, done: L10n.Returns.Edit.saved) { api in
+        do { body = try form.body() } catch { return .invalid(field: error.field, message: error.text) }
+        return await run(c, done: L10n.Returns.Edit.saved, formFields: true) { api in
             try await api.update(caseID: c.id, version: c.version, body)
         }
     }
@@ -140,7 +155,7 @@ public final class ReturnsActions {
     /// A new return without a label, in `spaceID`.
     public func create(_ form: ReturnsNewCaseForm, spaceID: String) async -> ReturnsCreateOutcome {
         let body: Components.Schemas.ReturnsCaseCreate
-        do { body = try form.body(spaceID: spaceID) } catch { return .refused(message: error.text) }
+        do { body = try form.body(spaceID: spaceID) } catch { return .invalid(field: error.field, message: error.text) }
         guard account.isOnline else { return .refused(message: L10n.Thuis.needsInternet) }
         do {
             let detail = try await api.create(body)
@@ -148,13 +163,15 @@ public final class ReturnsActions {
             store.changed()
             return .created(caseID: detail._case.id)
         } catch {
+            if let field = Self.formField(error) { return .invalid(field: field, message: error.text(texts)) }
             return .refused(message: error.text(texts))
         }
     }
 
     /// Runs one change of `c`: refuses offline at once, applies the answer, and on 412 or 404
-    /// loads the latest so the screen shows it.
-    private func run(_ c: ReturnsCase, done: String, _ request: (ReturnsAPI) async throws -> ReturnsCaseDetail) async -> ReturnsActionOutcome {
+    /// loads the latest so the screen shows it. With `formFields`, a refusal of one of the Edit
+    /// form's fields says which (``ReturnsActionOutcome/invalid(field:message:)``).
+    private func run(_ c: ReturnsCase, done: String, formFields: Bool = false, _ request: (ReturnsAPI) async throws -> ReturnsCaseDetail) async -> ReturnsActionOutcome {
         guard account.isOnline else { return .refused(message: L10n.Thuis.needsInternet) }
         do {
             let detail = try await request(api)
@@ -162,13 +179,13 @@ public final class ReturnsActions {
             store.changed(caseIDs: [c.id])
             return .done(message: done)
         } catch let failure as ReturnsFailure {
-            return await failed(failure, caseID: c.id)
+            return await failed(failure, caseID: c.id, formFields: formFields)
         } catch {
-            return await failed(ReturnsAPI.failure(for: error), caseID: c.id)
+            return await failed(ReturnsAPI.failure(for: error), caseID: c.id, formFields: formFields)
         }
     }
 
-    private func failed(_ failure: ReturnsFailure, caseID: String) async -> ReturnsActionOutcome {
+    private func failed(_ failure: ReturnsFailure, caseID: String, formFields: Bool = false) async -> ReturnsActionOutcome {
         if failure.isPreconditionFailed {
             await store.refreshCase(caseID)
             return .changed(message: failure.text(texts))
@@ -178,6 +195,13 @@ public final class ReturnsActions {
             return .gone(message: L10n.Returns.Detail.gone)
         }
         if failure.status == 403 { Task { await account.refreshMe() } }
+        if formFields, let field = Self.formField(failure) { return .invalid(field: field, message: failure.text(texts)) }
         return .refused(message: failure.text(texts))
+    }
+
+    /// The form field a 422 names in `params.field`, when the forms have it.
+    nonisolated static func formField(_ failure: ReturnsFailure) -> ReturnsFormField? {
+        guard let problem = failure.problem, problem.status == 422 else { return nil }
+        return ReturnsFormField(problem)
     }
 }

@@ -425,8 +425,6 @@ export const strings = {
       personal: 'Only you',
       /** A shared space in the choice. */
       shared: 'Shared',
-      /** Optional fields' hint. */
-      optional: 'Optional',
     },
 
     /** Shops and their saved label positions (Account > Shops). */

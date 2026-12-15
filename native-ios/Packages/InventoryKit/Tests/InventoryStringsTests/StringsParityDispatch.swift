@@ -1080,7 +1080,6 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "returns.newCase.spaceHint": return L10n.Returns.NewCase.spaceHint
     case "returns.newCase.personal": return L10n.Returns.NewCase.personal
     case "returns.newCase.shared": return L10n.Returns.NewCase.shared
-    case "returns.newCase.optional": return L10n.Returns.NewCase.optional
     case "returns.shops.title": return L10n.Returns.Shops.title
     case "returns.shops.lead": return L10n.Returns.Shops.lead
     case "returns.shops.accountRow": return L10n.Returns.Shops.accountRow
