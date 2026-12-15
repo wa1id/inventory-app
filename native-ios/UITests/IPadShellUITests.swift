@@ -1,10 +1,13 @@
 import XCTest
 
-/// The shell on an iPad (DECISIONS U4, U5): Add in the top tab bar and in the sidebar (a tap opens
-/// the Add sheet and keeps the tab, a long press opens Quick Snap), the badge's label, the Home
-/// Screen quick action, and every main screen in portrait and landscape. Runs only on an iPad
-/// simulator (`DEVICE=ipad scripts/mac.sh uitest`); deep links on an iPad are
-/// `ShellDeepLinkUITests` run there.
+/// The Thuis shell on an iPad (iOS 26): Thuis's tabs in the floating bar at the top in portrait and
+/// in the sidebar (shown by default in landscape, opened with the bar's button in portrait), and
+/// the Inventory tab's sections (build 18's tabs, docs/thuis/inventory.md, "One tab, build 18's
+/// sections in its accessory") in the section bar along the bottom, beside the sidebar when it
+/// shows. Add there opens the Add sheet and keeps the section, a long press opens Quick Snap, with
+/// the sidebar open too; the badge's label, the Home Screen quick action, and every main screen in
+/// portrait and landscape. Runs only on an iPad simulator (`DEVICE=ipad scripts/mac.sh uitest`);
+/// deep links on an iPad are `ShellDeepLinkUITests` run there.
 @MainActor
 final class IPadShellUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -38,25 +41,31 @@ final class IPadShellUITests: XCTestCase {
         add(attachment)
     }
 
-    /// The top bar's button that shows or hides the sidebar.
+    /// The button that shows or hides the sidebar (`ToggleSideBar` in the top bar, `ToggleSidebar`
+    /// at the top of the sidebar).
     private var sidebarToggle: XCUIElement {
         app.buttons.matching(NSPredicate(format: "identifier ==[c] 'ToggleSidebar'")).firstMatch
     }
 
-    /// A sidebar row by RN's testID.
+    /// A row of the sidebar: one of Thuis's tabs (`tab-thuis-home`, `tab-thuis-inventory`, …).
     private func sidebarRow(_ identifier: String) -> XCUIElement {
         app.cells.matching(identifier: identifier).firstMatch
+    }
+
+    /// An Inventory section in the section bar along the bottom (`tab-home` … `tab-drop-zone`).
+    private func section(_ identifier: String) -> XCUIElement {
+        app.buttons.matching(identifier: identifier).firstMatch
     }
 
     private func showSidebar() {
         XCTAssertTrue(sidebarToggle.waitForExistence(timeout: 5))
         sidebarToggle.tap()
-        XCTAssertTrue(sidebarRow("tab-add").waitForExistence(timeout: 5))
-        // The rows settle, and the badge gets its tape (within a second of a rebuild).
+        XCTAssertTrue(sidebarRow("tab-thuis-inventory").waitForExistence(timeout: 5))
+        // The rows settle.
         sleep(2)
     }
 
-    // MARK: The top tab bar
+    // MARK: Add and the badge in the section bar
 
     func testTappingAddInTheTopBarOpensTheAddSheetAndKeepsTheTab() throws {
         launch()
@@ -100,23 +109,26 @@ final class IPadShellUITests: XCTestCase {
 
     // MARK: The sidebar
 
-    func testTheSidebarsAddRowOpensTheAddSheetAndAHoldOpensQuickSnap() throws {
+    /// The sidebar lists Thuis's tabs; the Inventory tab's sections stay in their bar beside it,
+    /// where Add opens the Add sheet and a hold opens Quick Snap.
+    func testWithTheSidebarOpenAddOpensTheAddSheetAndAHoldOpensQuickSnap() throws {
         launch()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
         showSidebar()
-        XCTAssertEqual(sidebarRow("tab-drop-zone").label, "Drop zone, 4 waiting")
+        XCTAssertTrue(sidebarRow("tab-thuis-inventory").isSelected)
+        XCTAssertEqual(section("tab-drop-zone").label, "Drop zone, 4 waiting")
         attachScreenshot("ipad-sidebar")
 
-        sidebarRow("tab-add").tap()
+        section("tab-add").tap()
         XCTAssertTrue(screen("screen-add").waitForExistence(timeout: 5))
         XCTAssertFalse(screen("screen-capture").exists)
         app.buttons["add-cancel"].tap()
         XCTAssertTrue(shellWaitForAbsence(screen("screen-add")))
         XCTAssertTrue(screen("screen-home").exists)
 
-        // The sidebar may have closed over Home; the long press works on its row the same way.
-        if !sidebarRow("tab-add").isHittable { showSidebar() }
-        sidebarRow("tab-add").press(forDuration: 1.2)
+        // The sidebar may have closed over Home; the long press works on Add the same way.
+        if !sidebarRow("tab-thuis-inventory").isHittable { showSidebar() }
+        section("tab-add").press(forDuration: 1.2)
         XCTAssertTrue(screen("screen-capture").waitForExistence(timeout: 5))
         XCTAssertFalse(screen("screen-add").exists)
         app.buttons["capture-close"].tap()
@@ -124,22 +136,34 @@ final class IPadShellUITests: XCTestCase {
         XCTAssertTrue(screen("screen-home").exists)
     }
 
+    /// Landscape: the sidebar switches Thuis's tabs, the section bar beside it the sections, and
+    /// Add presents over the section it leaves alone.
     func testTheSidebarInLandscapeSwitchesTabsAndAddStillPresents() throws {
         launch()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 15))
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)
         // Landscape shows the sidebar by default.
-        if !sidebarRow("tab-spaces").exists { showSidebar() }
-        sidebarRow("tab-spaces").tap()
+        if !sidebarRow("tab-thuis-inventory").exists { showSidebar() }
+        XCTAssertTrue(sidebarRow("tab-thuis-inventory").isSelected)
+        section("tab-spaces").tap()
         XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
-        sidebarRow("tab-add").tap()
+        section("tab-add").tap()
         XCTAssertTrue(screen("screen-add").waitForExistence(timeout: 5))
         attachScreenshot("ipad-landscape-add")
         app.buttons["add-cancel"].tap()
         XCTAssertTrue(shellWaitForAbsence(screen("screen-add")))
         XCTAssertTrue(screen("screen-spaces").exists)
-        XCTAssertTrue(sidebarRow("tab-spaces").isSelected)
+        XCTAssertTrue(section("tab-spaces").isSelected)
+
+        // Thuis's Home from the sidebar, then back to the Inventory tab on the section it left.
+        sidebarRow("tab-thuis-home").tap()
+        XCTAssertTrue(screen("thuis-home").waitForExistence(timeout: 5))
+        XCTAssertTrue(shellWaitForAbsence(section("tab-spaces")), "the sections belong to the Inventory tab")
+        sidebarRow("tab-thuis-inventory").tap()
+        XCTAssertTrue(screen("screen-spaces").waitForExistence(timeout: 5))
+        XCTAssertTrue(section("tab-spaces").isSelected)
+        attachScreenshot("ipad-landscape-back-on-locations")
     }
 
     // MARK: Quick action

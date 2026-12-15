@@ -1,8 +1,10 @@
 import XCTest
 
-/// Xcode's accessibility audit over the shell's own chrome (08 §9): the tab items (the bottom bar
-/// on an iPhone; the top bar and the sidebar on an iPad). Build 18's connection banner and
-/// removed-phone layer went with the household (inventory.md). Run it on both:
+/// Xcode's accessibility audit over the shell's own chrome (08 §9): Thuis's tab items and the
+/// Inventory tab's section bar (the bottom bar with the section bar above it on an iPhone; on an
+/// iPad the floating bar at the top in portrait, the sidebar in landscape, and the section bar
+/// along the bottom). Build 18's connection banner and removed-phone layer went with the
+/// household (inventory.md). Run it on both:
 /// `scripts/mac.sh uitest` and `DEVICE=ipad`. Screen content
 /// under the chrome belongs to the screens' own audits; where it shows here, its exceptions say
 /// so.
@@ -60,9 +62,10 @@ final class ShellAccessibilityUITests: XCTestCase {
         sleep(2)
         try audit("tabs", except: Self.scanContent)
         guard app.shellIsPad else { return }
-        // The sidebar, open in landscape.
+        // The sidebar, open in landscape, with Thuis's tabs; the sections in their bar beside it.
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.cells.matching(identifier: "tab-scan").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.cells.matching(identifier: "tab-thuis-inventory").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.shellTab("tab-scan").waitForExistence(timeout: 5))
         sleep(2)
         try audit("sidebar", except: Self.scanContent)
     }

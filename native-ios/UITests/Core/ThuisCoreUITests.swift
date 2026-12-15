@@ -42,7 +42,7 @@ final class ThuisCoreUITests: XCTestCase {
 
         let switcher = app.buttons.matching(identifier: "space-switcher").firstMatch
         XCTAssertTrue(switcher.waitForExistence(timeout: 30), "the shell did not appear after the dev sign-in")
-        XCTAssertTrue(app.tabBars.buttons["Home"].exists)
+        XCTAssertTrue(app.thuisTab("Home").exists)
         let before = switcher.value as? String ?? ""
 
         switcher.tap()
@@ -71,7 +71,7 @@ final class ThuisCoreUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 30))
-        XCTAssertTrue(app.tabBars.buttons["Inventory"].exists, "the Inventory tab from /me is missing")
+        XCTAssertTrue(app.thuisTab("Inventory").exists, "the Inventory tab from /me is missing")
         app.buttons.matching(identifier: "account-button").firstMatch.tap()
         XCTAssertTrue(element("account").waitForExistence(timeout: 10))
         element("account-sessions").tap()

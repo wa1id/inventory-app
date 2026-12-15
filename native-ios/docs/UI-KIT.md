@@ -340,8 +340,10 @@ stores and seams: `toasts: app.toasts`, `confirm: app.platform.confirm`,
   - `mac.sh apptest`: hosted SwiftUI and UIKit tests. `AppTests/Shell/ShellHostingSupport.swift`
     and `AppTests/Components/ComponentsHost.swift` host a view in a window.
   - `mac.sh uitest`: XCUITest in `UITests/`, launched with `-demo YES`. Find elements by the
-    RN testIDs kept as accessibility identifiers. Find a tab with `app.shellTab("tab-spaces")`
-    (`UITests/ShellUITestSupport.swift`): on an iPad the tabs are not in `app.tabBars` (§7.1).
+    RN testIDs kept as accessibility identifiers. Find an Inventory section with
+    `app.shellTab("tab-spaces")` and one of Thuis's tabs with `app.thuisTab("Inventory")`
+    (`UITests/ShellUITestSupport.swift`): on an iPad Thuis's tabs are not in `app.tabBars` but
+    buttons of the floating bar at the top or rows of the sidebar (§7.1).
   - `DEVICE=ipad` (iPad Pro 13") or `DEVICE=se` (iPhone SE, 375 pt) runs `apptest`, `uitest`,
     `run`, `launch` and `openurl` on a second simulator. `ShellTestWindow(view, size:,
     horizontalSizeClass:)` hosts a view in a window of any size and size class (a Split View

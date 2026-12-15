@@ -112,8 +112,9 @@ final class HomeUITests: XCTestCase {
         launch()
         let chips = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'qty-chip-'"))
         XCTAssertTrue(chips.firstMatch.waitForExistence(timeout: 5))
-        // The lowest chip above the tab bar: its stepper opens below the fold.
-        let barTop = app.tabBars.firstMatch.frame.minY
+        // The lowest chip above the bottom bar (an iPhone's tab bar, an iPad's section bar): its
+        // stepper opens below the fold.
+        let barTop = app.shellBottomBarTop
         let lowest = chips.allElementsBoundByIndex
             .filter { $0.isHittable && $0.frame.maxY < barTop - 8 }
             .max { $0.frame.maxY < $1.frame.maxY }
