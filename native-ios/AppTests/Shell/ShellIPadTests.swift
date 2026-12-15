@@ -35,6 +35,32 @@ struct ShellIPadTests {
         }
     }
 
+    /// Whether a part of the tab bar controller's chrome is set to the dark appearance: the chrome
+    /// views and the parts one level in (the chrome is one container holding the top bar, the
+    /// sidebar and the bottom accessory's group, and ``InventoryCameraChromeProbe`` sets the parts).
+    private func anyChromeDark(in controller: UITabBarController) -> Bool {
+        ShellTabBarCoordinator.tabChromeViews(in: controller)
+            .flatMap { [$0] + $0.subviews }
+            .contains { $0.overrideUserInterfaceStyle == .dark }
+    }
+
+    /// The on-screen items titled `title` in the tab bar controller's chrome.
+    private func chromeItems(_ title: String, in controller: UITabBarController) -> [UIView] {
+        ShellTabBarCoordinator.tabChromeViews(in: controller)
+            .flatMap { ShellTabBarCoordinator.itemViews(titled: title, in: $0) }
+            .filter(ShellTabBarCoordinator.isShowing)
+    }
+
+    /// Whether the part of the chrome holding `item` (the bar it sits in, or the container around
+    /// the bars) is set to the dark appearance, whichever part that is. The item's own appearance
+    /// does not tell: the floating bar's glass gives its items the dark appearance over a dark
+    /// backdrop by itself, the bar left in its own style.
+    private func isSetDark(_ item: UIView, in controller: UITabBarController) -> Bool {
+        ShellTabBarCoordinator.tabChromeViews(in: controller)
+            .flatMap { [$0] + $0.subviews }
+            .contains { item.isDescendant(of: $0) && $0.overrideUserInterfaceStyle == .dark }
+    }
+
     private func isTape(_ label: UILabel) -> Bool {
         guard label.textColor == ShellTabBarCoordinator.tapeInk, let badge = label.superview else { return false }
         return badge.backgroundColor == ShellTabBarCoordinator.tape
@@ -90,15 +116,15 @@ struct ShellIPadTests {
         defer { host.close() }
         let controller = try await tabBarController(in: host)
         #expect(controller.traitCollection.horizontalSizeClass == .regular)
+        /// The bars above the bottom edge are set dark, and so is the bar holding the selected
+        /// tab's item ("Inventory", the one that vanished), found by its title, not its place.
         func isDark() -> Bool {
             let bars = InventoryCameraChromeProbe.barsAboveTheBottomEdge(in: controller)
+            let items = chromeItems("Inventory", in: controller)
             return !bars.isEmpty && bars.allSatisfy { $0.overrideUserInterfaceStyle == .dark }
+                && !items.isEmpty && items.allSatisfy { isSetDark($0, in: controller) }
         }
-        func anyDark() -> Bool {
-            ShellTabBarCoordinator.tabChromeViews(in: controller)
-                .flatMap { [$0] + $0.subviews }
-                .contains { $0.overrideUserInterfaceStyle == .dark }
-        }
+        func anyDark() -> Bool { anyChromeDark(in: controller) }
         /// The bottom accessory's group (the section bar) draws in the window's appearance.
         func sectionBarKeepsItsLook() -> Bool {
             let bottom = ShellTabBarCoordinator.tabChromeViews(in: controller).flatMap(\.subviews).filter {
@@ -139,9 +165,21 @@ struct ShellIPadTests {
         )
         defer { host.close() }
         let controller = try await tabBarController(in: host)
+        #expect(controller.traitCollection.horizontalSizeClass == .compact)
         app.router.selectTab(.scan)
+        // The probe is asked for the dark chrome (the Scan root shows in the Inventory tab); in a
+        // compact width no part of the chrome takes it, the bar along the bottom included.
+        await ShellTestWait.until("the probe asked for the dark chrome") {
+            host.window.shellDescendants.contains { ($0 as? InventoryCameraChromeProbe)?.dark == true }
+        }
+        // Nothing to wait for (the chrome must stay as it is): the probe applies its style at once
+        // and again for a second after a change, so this checks after that second.
         try await Task.sleep(for: .milliseconds(1500))
-        #expect(!ShellTabBarCoordinator.tabChromeViews(in: controller).contains { $0.overrideUserInterfaceStyle == .dark })
+        #expect(!anyChromeDark(in: controller))
+        #expect(InventoryCameraChromeProbe.barsAboveTheBottomEdge(in: controller).allSatisfy { $0.overrideUserInterfaceStyle != .dark })
+        let items = chromeItems("Inventory", in: controller)
+        #expect(!items.isEmpty)
+        #expect(!items.contains { isSetDark($0, in: controller) })
     }
 
     @Test("the sidebar: the Add row takes the long press and the Drop zone count sits on tape", .enabled("iPad only") { await ShellIPadTests.isPad() })
