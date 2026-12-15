@@ -79,8 +79,11 @@ final class ComponentsGalleryAuditUITests: XCTestCase {
         At AX5 on the iPhone SE the no-match page's one row runs on under the bottom search \
         bar on the first screen, as Screens' place picker does (testAddPlace): in the audit's \
         own screenshot its last line, behind the bar's glass, measures 1.25:1, the two above \
-        it 17–21:1. The page holds still under the audit, and the audit reports the row in \
-        some runs and not in others. It passes on the iPhone 17 Pro and at the default size.
+        it 17–21:1. The row rests there before and after the audit's text-size round trip \
+        (while it runs, the audit takes the size down and back up to AX5, and the page \
+        reflows through the smaller sizes, where the row clears the bar). The audit reports \
+        the row in some runs and not in others, probably depending on when in that round trip \
+        it samples it. It passes on the iPhone 17 Pro and at the default size.
         """)
 
     // MARK: - Components gallery
