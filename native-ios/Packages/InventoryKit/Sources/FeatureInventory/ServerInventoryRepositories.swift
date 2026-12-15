@@ -305,14 +305,22 @@ public struct ServerItemsRepository: ItemsRepository {
         return cached + drafts.count
     }
 
+    /// The id the server knows the item by: a screen may still hold a draft's id after the draft
+    /// was sent (and even after it left the store).
+    func serverID(_ id: String) -> String {
+        server.drafts?.serverID(for: id) ?? id
+    }
+
     public func getById(_ id: String) async throws -> ItemWithContext? {
-        if let row = try await server.read({ db, visibility in try InventoryCacheReads.item(id, visibility: visibility, in: db) }) {
+        let serverID = serverID(id)
+        if let row = try await server.read({ db, visibility in try InventoryCacheReads.item(serverID, visibility: visibility, in: db) }) {
             return row
         }
         return try await draftRows { draft, _ in draft.id == id }.first
     }
 
     public func getPhotos(_ itemId: String) async throws -> [ItemPhoto] {
+        let itemId = serverID(itemId)
         let photos = try await server.read { db, _ in try InventoryCacheReads.photos(itemId, in: db) }
         if !photos.isEmpty { return photos }
         // An item whose photo is still on its way shows the draft's copy.
@@ -409,7 +417,7 @@ public struct ServerItemsRepository: ItemsRepository {
         let quantity = draft.quantity ?? 1
         guard quantity >= 0 else { throw InventoryError.invalidQuantity }
         if let name = draft.name, name.jsTrimmed().isEmpty { throw InventoryError.nameRequired }
-        guard let store = server.drafts, let sender = server.sender else { throw InventoryOffline() }
+        guard let store = server.drafts, let sender = server.sender else { throw InventoryDraftsUnavailable() }
         let spaceID: String
         let containerID: String?
         if draft.containerId == DropZone.containerId {
@@ -429,7 +437,16 @@ public struct ServerItemsRepository: ItemsRepository {
         input.name = draft.name?.jsTrimmed()
         let saved = try store.add(spaceID: spaceID, containerID: containerID, input: input, now: server.now())
         await server.hooks.changed()
-        if let detail = await sender.send(saved.id) {
+        let sent = await sender.send(saved.id)
+        if sent == nil, let refused = try store.draft(saved.id), refused.state == .refused {
+            // The server judged it (no write access any more, a bad field): the person is still on
+            // the form, so they hear it there, and nothing waits on this phone.
+            let problem = await sender.refusal(of: saved.id) ?? ThuisProblem(status: 422, code: .invalid)
+            try store.remove(saved.id)
+            await server.hooks.changed()
+            throw InventoryRefusal(problem: problem, text: refused.refusal ?? server.hooks.text(problem))
+        }
+        if let detail = sent {
             var item = Item(
                 id: detail.id,
                 containerId: containerID ?? DropZone.containerId,
@@ -453,6 +470,17 @@ public struct ServerItemsRepository: ItemsRepository {
         if let name = input.name, name.jsTrimmed().isEmpty { throw InventoryError.nameRequired }
         if let store = server.drafts, var draft = try store.draft(id), draft.itemID == nil {
             return try await updateDraft(&draft, input, store: store)
+        }
+        let id = serverID(id)
+        var input = input
+        // The item is on the server but its photo is still on this phone: another photo replaces
+        // the one waiting (the sender sends the new one), never the draft's files under it.
+        if input.photo.isSpecified, let store = server.drafts, let pending = try store.pendingPhoto(ofItem: id), pending.photoID == nil {
+            let photo: ItemPhotoInput? = if case .set(let value) = input.photo { value } else { nil }
+            if try store.replacePhoto(of: pending.id, with: photo) != nil {
+                input.photo = .unchanged
+                sendSoon(pending.id)
+            }
         }
         guard let current = try await getById(id), let cached = try await server.cachedRow("inventory_items", id: id) else {
             return nil
@@ -494,6 +522,10 @@ public struct ServerItemsRepository: ItemsRepository {
                 version = Int64(detail.version)
             }
             try await replacePhoto(input.photo, itemID: id)
+            if input.photo.isSpecified {
+                // A draft's thumbnail still waiting belongs to the photo that was just deleted.
+                try? server.drafts?.forgetThumbnail(ofItem: id)
+            }
         } catch let problem as ThuisProblem {
             if problem.code == .notFound {
                 try await server.markDeleted("inventory_items", id: id)
@@ -607,6 +639,18 @@ public struct ServerItemsRepository: ItemsRepository {
         draft.category = input.category.applied(to: draft.category)
         draft.notes = input.notes.applied(to: draft.notes)
         if let tags = input.tags { draft.tags = Self.uniqueTags(tags) }
+        if input.photo.isSpecified {
+            // Another photo (or none): copied into the store, the draft's old files go with it.
+            let photo: ItemPhotoInput? = if case .set(let value) = input.photo { value } else { nil }
+            if let replaced = try store.replacePhoto(of: draft.id, with: photo) {
+                draft.photoFile = replaced.photoFile
+                draft.thumbFile = replaced.thumbFile
+                draft.photoWidth = replaced.photoWidth
+                draft.photoHeight = replaced.photoHeight
+                draft.photoBytes = replaced.photoBytes
+                draft.photoKey = replaced.photoKey
+            }
+        }
         if let target = input.containerId {
             if target == DropZone.containerId {
                 draft.containerID = nil
@@ -621,11 +665,29 @@ public struct ServerItemsRepository: ItemsRepository {
         }
         try store.save(draft)
         await server.hooks.changed()
-        if let sender = server.sender {
-            let id = draft.id
-            Task { _ = await sender.send(id) }
-        }
+        sendSoon(draft.id)
         return try await getById(draft.id)?.item
+    }
+
+    /// The item is gone from the server: a draft whose photo was still to follow goes with it.
+    private func forgetDraft(ofItem itemID: String) throws {
+        guard let store = server.drafts else { return }
+        for draft in try store.all() where draft.itemID == itemID { try store.remove(draft.id) }
+    }
+
+    /// Sends the drafts in the background (the screen does not wait for the server).
+    private func sendSoon(_ id: String) {
+        guard let sender = server.sender else { return }
+        Task { _ = await sender.send(id) }
+    }
+
+    /// "Send anyway" for a draft the person checked, "Try again" for a refused one: it waits to be
+    /// sent again (Send anyway with a new key, so the server makes a new item) and goes now.
+    public func retryDraft(_ id: String) async throws {
+        guard let store = server.drafts, let draft = try store.draft(id), draft.itemID == nil else { return }
+        try store.retry(id, newKey: draft.state == .check)
+        await server.hooks.changed()
+        sendSoon(id)
     }
 
     public func delete(_ id: String) async throws -> DeletionResult {
@@ -634,6 +696,7 @@ public struct ServerItemsRepository: ItemsRepository {
             await server.hooks.changed()
             return DeletionResult(deleted: true, orphanedPhotoUris: [])
         }
+        let id = serverID(id)
         guard let row = try await server.cachedRow("inventory_items", id: id) else { return .notDeleted }
         do {
             try await server.call {
@@ -643,6 +706,7 @@ public struct ServerItemsRepository: ItemsRepository {
             }
         } catch let problem as ThuisProblem {
             if problem.code == .notFound {
+                try forgetDraft(ofItem: id)
                 try await server.markDeleted("inventory_items", id: id)
                 await server.wrote()
                 return .notDeleted
@@ -650,6 +714,7 @@ public struct ServerItemsRepository: ItemsRepository {
             try await refetch(id)
             throw ConflictError(updatedAt: nil)
         }
+        try forgetDraft(ofItem: id)
         try await server.markDeleted("inventory_items", id: id)
         await server.wrote()
         return DeletionResult(deleted: true, orphanedPhotoUris: [])

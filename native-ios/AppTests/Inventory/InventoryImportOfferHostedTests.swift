@@ -2,6 +2,8 @@ import AppCore
 import FeatureInventory
 import Foundation
 import HTTPTypes
+import InventoryAppModels
+import InventoryStorage
 @testable import Inventory
 import OpenAPIRuntime
 import Synchronization
@@ -158,6 +160,136 @@ struct InventoryImportOfferHostedTests {
                 #expect(width(before, headline) > free, "the measure would have caught “\(before)”")
             }
         }
+    }
+
+    /// migration.md step 4 (DATA-6): an import cut off by a lock or a kill goes on at the next
+    /// launch, to the same space, without the person finding the Account row.
+    @Test("a cut-off import goes on by itself at the next launch")
+    func cutOffImportGoesOn() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "import-offer-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let database = folder.appending(path: "inventory.db")
+        let local = folder.appending(path: "local", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: Self.fixture("legacy-v7.db"), to: database)
+        // What the last launch left: the run had started for the personal space.
+        let progress = local.appending(path: "import-progress.json")
+        try Data(#"{"spaceID":"\#(Self.personal)","bundlesSent":0,"awaiting":[],"uploaded":[],"refused":[]}"#.utf8).write(to: progress)
+
+        let transport = ImportReplayTransport([
+            "inventory_import_create": Self.report,
+            "inventory_sync_pull": try String(contentsOf: Self.fixture("inventory_sync_pull.empty.json"), encoding: .utf8),
+        ])
+        let me = try ThuisJSON.decoder.decode(Components.Schemas.Me.self, from: Data(contentsOf: Self.fixture("me_get.inventory.json")))
+        let config = ThuisConfig(origin: URL(string: "http://localhost:18180") ?? ThuisConfig.productionOrigin, deviceName: "Test", language: "en")
+        let dependencies = ThuisDependencies(
+            config: config,
+            client: ThuisClientFactory.make(config: config, session: ImportFixedToken(), appVersion: "test", transport: transport),
+            cache: try ThuisCache.inMemory(schemas: [InventoryCacheSchema.self]),
+            problemTexts: ProblemTexts.thuis(language: "en"),
+            account: ImportHostedAccount(me: me),
+            localDataDirectory: local
+        )
+        let suite = "thuis.hostedTest.import.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // The automatic offer was made at an earlier launch.
+        defaults.set(true, forKey: InventoryImportOfferModel.offeredKey)
+        let model = InventoryImportOfferModel(feature: InventoryFeature.make(dependencies), dependencies: dependencies, file: database, defaults: defaults)
+
+        await model.offerOnce()
+        #expect(model.isPresented)
+        #expect(model.target == Self.personal)
+        for _ in 0..<250 {
+            if case .done = model.phase { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard case .done = model.phase else {
+            Issue.record("not resumed: \(model.phase)")
+            return
+        }
+        #expect(transport.sent("inventory_import_create").count == 1)
+        #expect(!FileManager.default.fileExists(atPath: progress.path))
+        #expect(!model.isOpen)
+    }
+
+    /// UI-7: build 18's database that cannot be read is not "Nothing added yet".
+    @Test("an unreadable database says so and can be read again; no space to add to says why")
+    func unreadableAndNoSpace() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "import-offer-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let database = folder.appending(path: "inventory.db")
+        try Data("not a database".utf8).write(to: database)
+        var me = try ThuisJSON.decoder.decode(Components.Schemas.Me.self, from: Data(contentsOf: Self.fixture("me_get.inventory.json")))
+        me.spaces = me.spaces.map { entry in
+            var entry = entry
+            entry.role = .viewer
+            return entry
+        }
+        let config = ThuisConfig(origin: URL(string: "http://localhost:18180") ?? ThuisConfig.productionOrigin, deviceName: "Test", language: "en")
+        let dependencies = ThuisDependencies(
+            config: config,
+            client: ThuisClientFactory.make(config: config, session: ImportFixedToken(), appVersion: "test", transport: ImportReplayTransport([:])),
+            cache: try ThuisCache.inMemory(schemas: [InventoryCacheSchema.self]),
+            problemTexts: ProblemTexts.thuis(language: "en"),
+            account: ImportHostedAccount(me: me),
+            localDataDirectory: folder.appending(path: "local", directoryHint: .isDirectory)
+        )
+        let suite = "thuis.hostedTest.import.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = InventoryImportOfferModel(feature: InventoryFeature.make(dependencies), dependencies: dependencies, file: database, defaults: defaults)
+
+        func unreadable() async throws -> Bool {
+            for _ in 0..<250 {
+                if case .unreadable = model.phase { return true }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            return false
+        }
+        model.prepare()
+        #expect(try await unreadable())
+        model.retryRead()
+        #expect(try await unreadable())
+        // A viewer everywhere: no space in the picker, so the sheet says why Add is off.
+        #expect(model.pickerChoices.isEmpty)
+        #expect(model.target == nil)
+    }
+
+    /// A viewer of a space sees it and none of the controls that would change it (inventory.md,
+    /// "Rights"; UI-1): the screens ask the container, which asks `/me`.
+    @Test("the screens' rights follow /me: an editor may change a space, a viewer may not")
+    func rightsFollowTheRole() throws {
+        let house = "01a2763b-239f-783e-9c1e-7cb948e57582"
+        var me = try ThuisJSON.decoder.decode(Components.Schemas.Me.self, from: Data(contentsOf: Self.fixture("me_get.inventory.json")))
+        let config = ThuisConfig(origin: URL(string: "http://localhost:18180") ?? ThuisConfig.productionOrigin, deviceName: "Test", language: "en")
+        let account = ImportHostedAccount(me: me)
+        let dependencies = ThuisDependencies(
+            config: config,
+            client: ThuisClientFactory.make(config: config, session: ImportFixedToken(), appVersion: "test", transport: ImportReplayTransport([:])),
+            cache: try ThuisCache.inMemory(schemas: [InventoryCacheSchema.self]),
+            problemTexts: ProblemTexts.thuis(language: "en"),
+            account: account,
+            localDataDirectory: nil
+        )
+        let app = AppContainer.thuis(feature: InventoryFeature.make(dependencies), platform: .silent(), preferences: InMemoryPreferences())
+        #expect(app.mayWrite(inSpace: Self.personal))
+        #expect(app.mayWrite(inSpace: house), "an editor of House")
+        #expect(app.mayWriteAnywhere)
+        #expect(!app.mayWrite(inSpace: nil))
+
+        me.spaces = me.spaces.map { entry in
+            var entry = entry
+            entry.role = .viewer
+            return entry
+        }
+        account.me = me
+        #expect(!app.mayWrite(inSpace: Self.personal))
+        #expect(!app.mayWrite(inSpace: house))
+        #expect(!app.mayWriteAnywhere)
+        // Build 18's screens without the feature (demos, package tests) keep every control.
+        #expect(AppContainer.test(resolver: PhotoPathResolver(documents: FileManager.default.temporaryDirectory)).mayWrite(inSpace: nil))
     }
 
     @Test("a location's icon from Thuis draws a symbol name as the symbol and an emoji as text")

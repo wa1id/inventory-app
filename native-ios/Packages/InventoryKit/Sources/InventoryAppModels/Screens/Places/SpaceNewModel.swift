@@ -47,7 +47,7 @@ public final class SpaceNewModel {
 
         /// "Garage. Creates the space straight away." or "Garage. Already added."
         public var accessibilityLabel: String {
-            isTaken ? L10n.SpaceForm.presetAddedA11y(name: preset.name) : L10n.SpaceForm.presetA11y(name: preset.name)
+            isTaken ? L10n.SpaceForm.presetAddedA11y(name: preset.name) : L10n.Locations.presetA11y(name: preset.name)
         }
 
         /// RN testID `space-preset-<name lower-cased>`.

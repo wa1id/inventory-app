@@ -578,7 +578,7 @@ struct CaptureModelPermissionCopyTests {
         let model = harness.model()
         #expect(model.permission.screen == .rationale)
         let local = model.permissionCopy()
-        #expect(local.body == "Photos of items stay in this app, not in your photo library.")
+        #expect(local.body == "Photos of items are kept in Thuis for the people in this space, not in your photo library.")
         #expect(local.alternatives == [.choosePhoto, .typeItem])
 
         let request = harness.model(request: true).permissionCopy()

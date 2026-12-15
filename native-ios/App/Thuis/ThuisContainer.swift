@@ -98,7 +98,7 @@ final class ThuisContainer: SessionLifecycle {
         return ThuisContainer(
             config: config,
             store: KeychainSessionStore(),
-            transport: URLSessionTransport(),
+            transport: ThuisClientFactory.liveTransport(),
             files: try? ThuisFiles.live(),
             defaults: .standard,
             isDemo: false
@@ -144,16 +144,25 @@ final class ThuisContainer: SessionLifecycle {
     func sessionStarted(_ session: ThuisSession, signedInNow: Bool) async {
         scope?.stop()
         scope = nil
-        guard let cache else { return }
-        // Another person's cache goes before anything of this person is shown or stored.
-        _ = try? await cache.adopt(userID: session.userID)
-        let localData = (try? files?.localDataDirectory(for: session.userID))
-            ?? FileManager.default.temporaryDirectory.appending(path: "thuis-local", directoryHint: .isDirectory)
+        guard var cache else { return }
+        // Another person's cache (or one nobody owns, which a late request of the last person may
+        // have written into) goes before anything of this person is shown or stored.
+        do {
+            try await cache.adopt(userID: session.userID)
+        } catch {
+            // It could not be erased (no space left): this person never sees the last one's data;
+            // they run on an empty cache in memory until the next launch.
+            guard let fresh = try? ThuisCache.inMemory(schemas: entries.flatMap(\.schemas)) else { return }
+            try? await fresh.adopt(userID: session.userID)
+            cache = fresh
+            self.cache = fresh
+            cacheUnavailable = true
+        }
         let scope = SignedInScope(
             session: session,
             container: self,
             cache: cache,
-            localDataDirectory: localData,
+            localDataDirectory: localDataDirectory(for: session.userID),
             defaults: defaults,
             entries: entries
         )
@@ -168,7 +177,36 @@ final class ThuisContainer: SessionLifecycle {
     func sessionEnded(_ reason: SignedOutReason, eraseCache: Bool) async {
         scope?.stop()
         scope = nil
-        if eraseCache { try? await cache?.eraseAll() }
+        // Nothing the last person had open comes back for whoever signs in next.
+        router.sessionEnded()
+        if eraseCache {
+            try? await cache?.eraseAll()
+            eraseFiles()
+        }
+    }
+
+    /// The person's folder for what exists only on this phone (inventory's drafts). Nil when it
+    /// cannot be made: drafts are then not kept at all rather than put where iOS purges them or
+    /// another person would find them (a shared temporary folder). Demo mode has no files and
+    /// keeps its drafts in a temporary folder; it has no real data.
+    private func localDataDirectory(for userID: String) -> URL? {
+        guard let files else {
+            return isDemo ? FileManager.default.temporaryDirectory.appending(path: "thuis-demo-local", directoryHint: .isDirectory) : nil
+        }
+        return try? files.localDataDirectory(for: userID)
+    }
+
+    /// What this phone kept of the person beside the cache, which sign-out removes too (Privacy:
+    /// "The copy is removed when you sign out"): each area's files (downloaded photos), the
+    /// receipts opened in Returns, and anything the system's URL cache kept from before the
+    /// client stopped using one.
+    private func eraseFiles() {
+        for entry in entries { entry.eraseFiles?() }
+        let tmp = FileManager.default.temporaryDirectory
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: tmp.path)) ?? [] where name.hasPrefix("returns-receipt-") {
+            try? FileManager.default.removeItem(at: tmp.appending(path: name, directoryHint: .isDirectory))
+        }
+        URLCache.shared.removeAllCachedResponses()
     }
 
     func unsentCount() -> Int {
@@ -218,7 +256,7 @@ final class SignedInScope {
         session: ThuisSession,
         container: ThuisContainer,
         cache: ThuisCache,
-        localDataDirectory: URL,
+        localDataDirectory: URL?,
         defaults: UserDefaults,
         entries: [ThuisFeatureEntry]
     ) {

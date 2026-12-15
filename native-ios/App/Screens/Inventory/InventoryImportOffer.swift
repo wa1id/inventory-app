@@ -5,6 +5,7 @@ import InventoryStorage
 import InventoryStrings
 import SwiftUI
 import ThuisAPI
+import UIKit
 
 /// The import offer (docs/thuis/migration.md): what build 18 kept on this phone, added to a Thuis
 /// space. The legacy database is only read, through a migrated copy; the import is idempotent, so
@@ -19,6 +20,15 @@ final class InventoryImportOfferModel {
         case failed(LegacyInventorySnapshot)
         case done(InventoryImportSummary)
         case nothing
+        /// Build 18's database could not be read (locked, damaged): nothing was changed, and the
+        /// person may try again (never "Nothing added yet", which reads as "it is all gone").
+        case unreadable
+    }
+
+    /// What reading the copy gave.
+    private enum ReadOutcome: Sendable {
+        case read(LegacyInventorySnapshot)
+        case failed
     }
 
     private(set) var phase: Phase = .reading
@@ -34,7 +44,11 @@ final class InventoryImportOfferModel {
     private let importer: InventoryImporter
     private let file: URL?
     private let defaults: UserDefaults
-    private var snapshotTask: Task<LegacyInventorySnapshot?, Never>?
+    private var snapshotTask: Task<ReadOutcome, Never>?
+    /// A cut-off import goes on by itself once the copy is read.
+    private var addsWhenReady = false
+    /// A cut-off import is resumed once per launch, not each time the Home card appears.
+    private static var resumedThisLaunch = false
 
     /// Set once the phone offered the import on its own (it is never offered to a second person
     /// without them choosing it in Account).
@@ -68,11 +82,28 @@ final class InventoryImportOfferModel {
     }
     #endif
 
-    /// After the first sign-in on this phone: the offer, once.
+    /// After the first sign-in on this phone: the offer, once. An import that was cut off (a
+    /// lock, a kill, the network) goes on at the next launch instead (migration.md, step 4).
     func offerOnce() async {
+        if isOpen, !Self.resumedThisLaunch, importer.wasCutOff() {
+            Self.resumedThisLaunch = true
+            resume()
+            return
+        }
         guard isOpen, !defaults.bool(forKey: Self.offeredKey) else { return }
         defaults.set(true, forKey: Self.offeredKey)
         prepare()
+        isPresented = true
+    }
+
+    /// The sheet again, adding to the space the cut-off run went to, by itself once the copy is
+    /// read: the bundles go again (idempotent) and only the photos still missing are sent.
+    func resume() {
+        prepare()
+        if let space = importer.cutOffSpace(), targetIsFixed ? space == target : pickerChoices.contains(where: { $0.id == space }) {
+            target = space
+        }
+        addsWhenReady = true
         isPresented = true
     }
 
@@ -82,20 +113,41 @@ final class InventoryImportOfferModel {
         guard snapshotTask == nil, let file else { return }
         phase = .reading
         snapshotTask = Task.detached(priority: .userInitiated) {
-            try? await LegacyInventorySnapshot.read(file: file)
+            do {
+                return .read(try await LegacyInventorySnapshot.read(file: file))
+            } catch {
+                return .failed
+            }
         }
         Task {
-            let snapshot = await snapshotTask?.value
-            if let snapshot, !snapshot.isEmpty {
+            let outcome = await snapshotTask?.value ?? .failed
+            switch outcome {
+            case .read(let snapshot) where !snapshot.isEmpty:
                 phase = .ready(snapshot)
-            } else {
+                if addsWhenReady {
+                    addsWhenReady = false
+                    await add()
+                }
+            case .read:
                 phase = .nothing
                 // Read, and nothing of the person's in it: no offer to keep in Account.
-                if snapshot != nil { isOpen = false }
+                isOpen = false
+                snapshotTask = nil
+            case .failed:
+                // Not read: the offer stays (Account keeps it too) and can be tried again.
+                phase = .unreadable
+                addsWhenReady = false
                 snapshotTask = nil
             }
         }
         target = defaultTarget()
+    }
+
+    /// "Try again" after the copy could not be read.
+    func retryRead() {
+        guard case .unreadable = phase else { return }
+        snapshotTask = nil
+        prepare()
     }
 
     func dismissed() {
@@ -149,6 +201,11 @@ final class InventoryImportOfferModel {
         default: return
         }
         phase = .adding(snapshot)
+        // A short lock or a switch to another app does not cut the run off; what iOS stops is
+        // resumed at the next launch.
+        let background = ImportBackgroundTask()
+        background.begin()
+        defer { background.end() }
         do {
             let summary = try await importer.run(snapshot, spaceID: target)
             phase = .done(summary)
@@ -157,6 +214,24 @@ final class InventoryImportOfferModel {
         } catch {
             phase = .failed(snapshot)
         }
+    }
+}
+
+/// The time iOS gives a run that goes on in the background.
+@MainActor
+private final class ImportBackgroundTask {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    func begin() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "thuis.inventory.import") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 
@@ -180,6 +255,12 @@ struct InventoryImportOfferSheet: View {
                     Section { ProgressView().frame(maxWidth: .infinity) }
                 case .nothing:
                     Section { Text(L10n.Inventory.HomeCard.empty) }
+                case .unreadable:
+                    Section {
+                        Text(L10n.Inventory.ImportOffer.unreadable)
+                        Button(L10n.Inventory.ImportOffer.tryAgain) { model.retryRead() }
+                            .accessibilityIdentifier("inventory-import-read-again")
+                    }
                 case .ready(let snapshot), .adding(let snapshot), .failed(let snapshot):
                     offer(snapshot)
                 case .done(let summary):
@@ -242,6 +323,11 @@ struct InventoryImportOfferSheet: View {
             if model.targetIsFixed, let home = model.homeSpace {
                 LabeledContent(L10n.Inventory.ImportOffer.space, value: home.name)
                 Text(L10n.Inventory.ImportOffer.pairedHome).font(.footnote).foregroundStyle(.secondary)
+            } else if model.pickerChoices.isEmpty {
+                // Why Add cannot be pressed: no space this person may add to.
+                Text(L10n.Inventory.ImportOffer.noSpace)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("inventory-import-no-space")
             } else {
                 Picker(L10n.Inventory.ImportOffer.space, selection: $model.target) {
                     ForEach(model.pickerChoices) { choice in
@@ -317,9 +403,14 @@ struct InventoryImportOfferSheet: View {
                 }
             }
         }
-        if summary.photosMissing > 0 {
+        if summary.photosMissing > 0 || summary.photosRefused > 0 {
             Section {
-                Text(L10n.Inventory.ImportOffer.photosMissing(count: summary.photosMissing))
+                if summary.photosMissing > 0 {
+                    Text(L10n.Inventory.ImportOffer.photosMissing(count: summary.photosMissing))
+                }
+                if summary.photosRefused > 0 {
+                    Text(L10n.Inventory.ImportOffer.photosRefused(count: summary.photosRefused))
+                }
             }
         }
     }

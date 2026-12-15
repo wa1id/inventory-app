@@ -28,6 +28,10 @@ public final class ThuisCache: Sendable {
         var migrator = DatabaseMigrator()
         CoreCacheSchema.registerMigrations(in: &migrator)
         for schema in areas { schema.registerMigrations(in: &migrator) }
+        // A file a newer build migrated has migrations this build does not know; GRDB would open
+        // it as current. Refuse it, so the caller makes the file again (ThuisFiles.openCache).
+        let migrations = migrator
+        if try writer.read({ db in try migrations.hasBeenSuperseded(db) }) { throw ThuisCacheError.newerBuild }
         try migrator.migrate(writer)
         self.schemas = areas
     }
@@ -47,6 +51,11 @@ public final class ThuisCache: Sendable {
             try CoreCacheSchema.erase(db)
         }
     }
+}
+
+public enum ThuisCacheError: Error, Sendable {
+    /// The file was migrated by a newer build of the app.
+    case newerBuild
 }
 
 /// Core's tables: who the cache belongs to, and the last `/me`.

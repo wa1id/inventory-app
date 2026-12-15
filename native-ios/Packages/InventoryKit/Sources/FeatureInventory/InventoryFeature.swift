@@ -42,8 +42,11 @@ public final class InventoryFeature: ThuisFeature {
 
     private var debounce: Task<Void, Never>?
     private var observing = false
+    /// The session ended (sign-out, a 401): this feature sends and syncs nothing more.
+    private var stopped = false
     private var lastScope: Components.Schemas.SpaceScope??
     private var lastVisibility: InventoryVisibility?
+    private var lastOnline: Bool?
     private var rememberedKey: String { "thuis.inventory.\(dependencies.account.userID).space" }
 
     public static func make(_ dependencies: ThuisDependencies) -> InventoryFeature {
@@ -63,7 +66,7 @@ public final class InventoryFeature: ThuisFeature {
         photoFiles = files
         let uploader = InventoryPhotoUploader(client: client, files: files)
         recognition = InventoryRecognitionClient(client: client, language: dependencies.config.language)
-        let store = drafts ?? (try? InventoryDraftStore(directory: dependencies.localDataDirectory))
+        let store = drafts ?? dependencies.localDataDirectory.flatMap { try? InventoryDraftStore(directory: $0) }
         self.drafts = store
 
         // The hooks reach back to this feature on the main actor; it outlives every caller.
@@ -137,18 +140,31 @@ public final class InventoryFeature: ThuisFeature {
     // MARK: ThuisFeature
 
     public func start() async {
+        guard !stopped else { return }
         observeAccount()
         await sync(.launch)
+        // A 401 on the sync ended the session: nothing goes out under it any more.
+        guard !stopped else { return }
         await sender?.sendAll()
     }
 
+    /// The session ended: the debounce, the sync engine and the draft sender stop for good (a new
+    /// feature is made at the next sign-in). Drafts stay in the person's folder.
     public func stop() {
+        stopped = true
         debounce?.cancel()
         debounce = nil
+        let engine = engine
+        let sender = sender
+        Task {
+            await engine.stop()
+            await sender?.stop()
+        }
     }
 
     /// Runs a sync now and records how it went (pull to refresh awaits it).
     public func sync(_ trigger: InventorySyncTrigger) async {
+        guard !stopped else { return }
         do {
             try await engine.sync(trigger)
             lastSynced = Date()
@@ -202,16 +218,28 @@ public final class InventoryFeature: ThuisFeature {
     }
 
     private func track() {
+        guard !stopped else { return }
         let account = dependencies.account
-        let visibility = withObservationTracking {
-            InventoryVisibility(me: account.me, selection: account.selection)
+        let (visibility, online) = withObservationTracking {
+            (InventoryVisibility(me: account.me, selection: account.selection), account.isOnline)
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in self?.track() }
         }
         let scope = account.selection.inventorySyncScope
+        let wasOnline = lastOnline
         defer {
             lastVisibility = visibility
             lastScope = .some(scope)
+            lastOnline = online
+        }
+        // Online again (a path came back, or a request got an answer after failing): the drafts
+        // made meanwhile go now, and the cache catches up (cache-and-sync.md, "Drafts").
+        if wasOnline == false, online {
+            Task {
+                await sync(.reconnect)
+                guard !stopped else { return }
+                await sender?.sendAll()
+            }
         }
         guard let previous = lastVisibility else { return }
         if previous != visibility { onChange() }

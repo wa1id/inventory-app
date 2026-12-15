@@ -705,6 +705,14 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.drafts.check": return L10n.Inventory.Drafts.check
     case "inventory.drafts.refused": return L10n.Inventory.Drafts.refused
     case "inventory.drafts.count": return L10n.Inventory.Drafts.count(count: try args.int(0))
+    case "inventory.drafts.checkHint": return L10n.Inventory.Drafts.checkHint
+    case "inventory.drafts.refusedHint": return L10n.Inventory.Drafts.refusedHint
+    case "inventory.drafts.sendAnyway": return L10n.Inventory.Drafts.sendAnyway
+    case "inventory.drafts.tryAgain": return L10n.Inventory.Drafts.tryAgain
+    case "inventory.drafts.unavailable": return L10n.Inventory.Drafts.unavailable
+    case "inventory.camera.captureBody": return L10n.Inventory.Camera.captureBody
+    case "inventory.camera.offBodySettings": return L10n.Inventory.Camera.offBodySettings
+    case "inventory.camera.didNotStart": return L10n.Inventory.Camera.didNotStart
     case "inventory.into.label": return L10n.Inventory.Into.label(space: try args.string(0))
     case "inventory.into.title": return L10n.Inventory.Into.title
     case "inventory.where.thuis": return L10n.Inventory.Where.thuis
@@ -755,6 +763,9 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "inventory.importOffer.skipped.tokenInUse": return L10n.Inventory.ImportOffer.Skipped.tokenInUse
     case "inventory.importOffer.skipped.containerHasLabel": return L10n.Inventory.ImportOffer.Skipped.containerHasLabel
     case "inventory.importOffer.photosMissing": return L10n.Inventory.ImportOffer.photosMissing(count: try args.int(0))
+    case "inventory.importOffer.photosRefused": return L10n.Inventory.ImportOffer.photosRefused(count: try args.int(0))
+    case "inventory.importOffer.unreadable": return L10n.Inventory.ImportOffer.unreadable
+    case "inventory.importOffer.noSpace": return L10n.Inventory.ImportOffer.noSpace
     case "inventory.importOffer.done": return L10n.Inventory.ImportOffer.done
     case "labelEditor.title": return L10n.LabelEditor.title
     case "labelEditor.sources.lead": return L10n.LabelEditor.Sources.lead
@@ -853,6 +864,10 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "locations.searchPlaces": return L10n.Locations.searchPlaces
     case "locations.searchNoneBody": return L10n.Locations.searchNoneBody
     case "locations.elsewhereHint": return L10n.Locations.elsewhereHint
+    case "locations.goTo": return L10n.Locations.goTo
+    case "locations.noContainersBody": return L10n.Locations.noContainersBody
+    case "locations.gone": return L10n.Locations.gone
+    case "locations.presetA11y": return L10n.Locations.presetA11y(name: try args.string(0))
     case "locations.start.title": return L10n.Locations.Start.title
     case "locations.start.body": return L10n.Locations.Start.body
     case "locations.start.action": return L10n.Locations.Start.action
@@ -935,6 +950,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "returns.detail.received": return L10n.Returns.Detail.received
     case "returns.detail.stillWaiting": return L10n.Returns.Detail.stillWaiting
     case "returns.detail.refundDueLine": return L10n.Returns.Detail.refundDueLine(day: try args.string(0), days: try args.int(1))
+    case "returns.detail.refundWasDueLine": return L10n.Returns.Detail.refundWasDueLine(day: try args.string(0), days: try args.int(1))
     case "returns.detail.refundDueAfterDropOff": return L10n.Returns.Detail.refundDueAfterDropOff(days: try args.int(0))
     case "returns.fields.title": return L10n.Returns.Fields.title
     case "returns.fields.shop": return L10n.Returns.Fields.shop
@@ -1187,6 +1203,7 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "thuis.signIn.failed.signInFailed": return L10n.Thuis.SignIn.Failed.signInFailed
     case "thuis.signIn.failed.temporarilyUnavailable": return L10n.Thuis.SignIn.Failed.temporarilyUnavailable
     case "thuis.invite.scanTitle": return L10n.Thuis.Invite.scanTitle
+    case "thuis.invite.cameraBody": return L10n.Thuis.Invite.cameraBody
     case "thuis.invite.notAnInvite": return L10n.Thuis.Invite.notAnInvite
     case "thuis.invite.switchTitle": return L10n.Thuis.Invite.switchTitle
     case "thuis.invite.switchBody": return L10n.Thuis.Invite.switchBody(name: try args.string(0))

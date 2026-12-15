@@ -115,6 +115,14 @@ public struct ReturnsFormat: Sendable {
         }
     }
 
+    /// The case screen's line under the money: "due" today or later, "was due" once the day has
+    /// passed (the refund is late).
+    public func refundDueLine(_ due: ReturnsDay, days: Int) -> String {
+        today.days(to: due) < 0
+            ? L10n.Returns.Detail.refundWasDueLine(day: day(due), days: days)
+            : L10n.Returns.Detail.refundDueLine(day: day(due), days: days)
+    }
+
     /// "Fri 12 Dec", or "Fri 12 Dec 2025" in another year; never relative.
     public func longDay(_ day: ReturnsDay) -> String {
         let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: dateLocale, calendar: ReturnsDay.calendar, timeZone: ReturnsDay.timeZone)

@@ -20,6 +20,12 @@ enum InventoryFeatureEntry {
             let host = InventoryTabHost(feature: feature, app: app, dependencies: dependencies)
             return ThuisFeatureParts(feature: feature, views: InventoryFeatureViews(host: host))
         }
+        // Downloaded photos are the person's household's pictures, and the captures are theirs:
+        // both go at sign-out.
+        entry.eraseFiles = {
+            try? FileManager.default.removeItem(at: InventoryPhotoFiles.defaultDirectory)
+            try? FileManager.default.removeItem(at: AppContainer.thuisCaptureRoot)
+        }
         #if DEBUG
         entry.demoResponder = InventoryDemoResponder()
         #endif
@@ -56,6 +62,20 @@ final class InventoryTabHost {
 
     /// The screens' container: Thuis mode, in demo mode with onboarding done unless asked for.
     static func makeContainer(feature: InventoryFeature) -> AppContainer {
+        let app = makeScreensContainer(feature: feature)
+        // A capture is needed only until its item has its own copy or the server has it: what is
+        // a day old belongs to nothing (an Add sheet keeps its photo for half an hour). Only
+        // Thuis's own capture folder, never a demo's.
+        let photos = app.imageStore
+        if app.photoPathResolver.documents == AppContainer.thuisCaptureRoot {
+            Task.detached(priority: .utility) {
+                photos.deletePhotos(writtenBefore: Date(timeIntervalSinceNow: -24 * 3600))
+            }
+        }
+        return app
+    }
+
+    private static func makeScreensContainer(feature: InventoryFeature) -> AppContainer {
         let platform = ShellPlatform.live()
         #if DEBUG
         // `-demo YES -legacyShell YES` (build 18's UI tests): the Inventory tab runs build 18's

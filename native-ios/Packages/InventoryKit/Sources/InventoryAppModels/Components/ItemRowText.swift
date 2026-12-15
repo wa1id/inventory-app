@@ -125,7 +125,30 @@ public enum ItemRowText {
     /// The row as one sentence: "Drill. In Garage, Tool chest, label C A B, J 9 2 R. Quantity 3."
     /// (RN `rowLabel`).
     public static func accessibilityLabel(_ item: ItemWithContext, quantity: Int) -> String {
-        L10n.Rows.itemA11y(name: displayName(item.name), where: whereSpoken(item), quantity: quantitySpoken(quantity))
+        let label = L10n.Rows.itemA11y(name: displayName(item.name), where: whereSpoken(item), quantity: quantitySpoken(quantity))
+        guard let draft = draftLine(item.draft) else { return label }
+        return "\(label), \(draft)"
+    }
+
+    /// What a row says of an item that is only on this phone so far (cache-and-sync.md,
+    /// "Drafts"): "Waiting for internet", "Sending…", "This item may have been added already."
+    /// or "Not added"; nil for an item the server has.
+    public static func draftLine(_ status: ItemDraftStatus?) -> String? {
+        switch status {
+        case nil: nil
+        case .waiting: L10n.Inventory.Drafts.waiting
+        case .sending: L10n.Inventory.Drafts.sending
+        case .check: L10n.Inventory.Drafts.check
+        case .refused: L10n.Inventory.Drafts.refused
+        }
+    }
+
+    /// Whether the draft waits for the person (drawn in the signal colour), not for the network.
+    public static func draftNeedsLook(_ status: ItemDraftStatus?) -> Bool {
+        switch status {
+        case .check, .refused: true
+        case nil, .waiting, .sending: false
+        }
     }
 
     /// "Opens the item."

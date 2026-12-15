@@ -200,6 +200,57 @@ import ThuisAPI
         #expect(throws: ThuisFilesError.self) { try files.localDataDirectory(for: "../x") }
     }
 
+    @Test("a cache nobody owns is erased before the next person uses it (a late write after sign-out)")
+    func adoptErasesAnOwnerlessCache() async throws {
+        let cache = try ThuisCache.inMemory(schemas: [ProbeCacheSchema.self])
+        let first = "01a2763b-2312-7906-9a56-ada759d7a19f"
+        let second = "01a2763b-2312-7906-9a56-ada759d7a19e"
+        try await cache.adopt(userID: first)
+        // Sign-out erases; a page of the first person's sync lands afterwards.
+        try await cache.eraseAll()
+        try await cache.writer.write { db in try db.execute(sql: "INSERT INTO probe_rows (x) VALUES ('first')") }
+        #expect(try await cache.owner() == nil)
+        #expect(try await cache.adopt(userID: second) == false)
+        #expect(try await cache.writer.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM probe_rows") } == 0)
+        // The same person again keeps what is theirs.
+        try await cache.writer.write { db in try db.execute(sql: "INSERT INTO probe_rows (x) VALUES ('second')") }
+        try await cache.adopt(userID: second)
+        #expect(try await cache.writer.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM probe_rows") } == 1)
+    }
+
+    @Test("a file a newer build migrated is made again")
+    func newerBuildsFileIsMadeAgain() async throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let files = ThuisFiles(root: root)
+        let first = "01a2763b-2312-7906-9a56-ada759d7a19f"
+        do {
+            let cache = try files.openCache(schemas: [ProbeCacheSchema.self])
+            try await cache.adopt(userID: first)
+            try await cache.writer.write { db in
+                try db.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('probe.2-from-a-newer-build')")
+            }
+        }
+        let reopened = try files.openCache(schemas: [ProbeCacheSchema.self])
+        #expect(try await reopened.owner() == nil)
+        let known = try await reopened.writer.read { db in try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations") }
+        #expect(!known.contains("probe.2-from-a-newer-build"))
+    }
+
+    @Test("SQLite's -wal and -shm beside the cache are excluded from backup too")
+    func walAndShmLeaveTheBackup() async throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let files = ThuisFiles(root: root)
+        let cache = try files.openCache(schemas: [ProbeCacheSchema.self])
+        try await cache.adopt(userID: "01a2763b-2312-7906-9a56-ada759d7a19f")
+        for suffix in ["-wal", "-shm"] {
+            let url = URL(fileURLWithPath: files.cacheURL.path + suffix)
+            #expect(FileManager.default.fileExists(atPath: url.path))
+            #expect(try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        }
+    }
+
     @Test("core's schema listed again changes nothing")
     func coreSchemaOnce() throws {
         _ = try ThuisCache.inMemory(schemas: [CoreCacheSchema.self, CoreCacheSchema.self])
@@ -326,5 +377,20 @@ private final class AppCoreFakeKeychain: KeychainSessionBackend, @unchecked Send
         #expect(try store.load() == session)
         let reader = KeychainSessionStore(backend: keychain, readsAnyGroup: false)
         #expect(throws: (any Error).self) { try reader.save(session) }
+    }
+}
+
+/// An area with one table, to see what erasing and adopting do to an area's rows.
+private enum ProbeCacheSchema: CacheSchema {
+    static let area = "probe"
+
+    static func registerMigrations(in migrator: inout DatabaseMigrator) {
+        migrator.registerMigration("probe.1-rows") { db in
+            try db.execute(sql: "CREATE TABLE probe_rows (x TEXT)")
+        }
+    }
+
+    static func erase(_ db: Database) throws {
+        try db.execute(sql: "DELETE FROM probe_rows")
     }
 }

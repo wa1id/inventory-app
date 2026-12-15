@@ -338,7 +338,7 @@ struct ReturnsCaseScreen: View {
             }
             if c.status != .refunded, c.status != .cancelled {
                 if let due = ReturnsDay(c.refundDueOn) {
-                    Text(L10n.Returns.Detail.refundDueLine(day: format.day(due), days: Int(c.refundDays)))
+                    Text(format.refundDueLine(due, days: Int(c.refundDays)))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {

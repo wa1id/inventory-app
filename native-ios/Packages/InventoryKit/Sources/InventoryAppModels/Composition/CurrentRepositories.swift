@@ -136,6 +136,10 @@ public struct CurrentItemsRepository: ItemsRepository {
         try await resolve().items.create(draft)
     }
 
+    public func retryDraft(_ id: String) async throws {
+        try await resolve().items.retryDraft(id)
+    }
+
     public func update(_ id: String, _ input: UpdateItemInput) async throws -> Item? {
         try await resolve().items.update(id, input)
     }

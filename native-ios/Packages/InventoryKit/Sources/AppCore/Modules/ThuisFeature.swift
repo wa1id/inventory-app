@@ -76,9 +76,11 @@ public struct ThuisDependencies {
     public let account: any ThuisAccount
     /// A folder for data that exists only on this phone and must survive any cache erase
     /// (`Library/Application Support/Thuis/local/<user id>/`; inventory keeps its drafts there).
-    public let localDataDirectory: URL
+    /// Nil when the folder could not be made: nothing that exists only on this phone can be kept
+    /// then (inventory refuses new items instead of losing them).
+    public let localDataDirectory: URL?
 
-    public init(config: ThuisConfig, client: Client, cache: ThuisCache, problemTexts: ProblemTexts, account: any ThuisAccount, localDataDirectory: URL) {
+    public init(config: ThuisConfig, client: Client, cache: ThuisCache, problemTexts: ProblemTexts, account: any ThuisAccount, localDataDirectory: URL?) {
         self.config = config
         self.client = client
         self.cache = cache

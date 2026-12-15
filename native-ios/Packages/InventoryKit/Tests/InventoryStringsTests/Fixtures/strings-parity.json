@@ -376,10 +376,18 @@
   "household.server",
   "household.thisPhone",
   "household.thisPhoneIs",
+  "inventory.camera.captureBody",
+  "inventory.camera.didNotStart",
+  "inventory.camera.offBodySettings",
   "inventory.drafts.check",
+  "inventory.drafts.checkHint",
   "inventory.drafts.count",
   "inventory.drafts.refused",
+  "inventory.drafts.refusedHint",
+  "inventory.drafts.sendAnyway",
   "inventory.drafts.sending",
+  "inventory.drafts.tryAgain",
+  "inventory.drafts.unavailable",
   "inventory.drafts.waiting",
   "inventory.homeCard.empty",
   "inventory.homeCard.showAll",
@@ -396,11 +404,13 @@
   "inventory.importOffer.failed",
   "inventory.importOffer.items",
   "inventory.importOffer.newCode",
+  "inventory.importOffer.noSpace",
   "inventory.importOffer.notAdded",
   "inventory.importOffer.notNow",
   "inventory.importOffer.pairedHome",
   "inventory.importOffer.photos",
   "inventory.importOffer.photosMissing",
+  "inventory.importOffer.photosRefused",
   "inventory.importOffer.places",
   "inventory.importOffer.reportTitle",
   "inventory.importOffer.screenTitle",
@@ -415,6 +425,7 @@
   "inventory.importOffer.title",
   "inventory.importOffer.tryAgain",
   "inventory.importOffer.unchanged",
+  "inventory.importOffer.unreadable",
   "inventory.into.label",
   "inventory.into.title",
   "inventory.moveSpace.action",
@@ -614,12 +625,16 @@
   "locations.form.newTitle",
   "locations.form.previewLabel",
   "locations.form.previewNew",
+  "locations.goTo",
+  "locations.gone",
   "locations.label",
   "locations.newLocation",
+  "locations.noContainersBody",
   "locations.opens",
   "locations.pickerFilter",
   "locations.pickerNoneAction",
   "locations.pickerNoneBody",
+  "locations.presetA11y",
   "locations.searchNoneBody",
   "locations.searchPlaces",
   "locations.start.action",
@@ -807,6 +822,7 @@
   "returns.detail.received",
   "returns.detail.refundDueAfterDropOff",
   "returns.detail.refundDueLine",
+  "returns.detail.refundWasDueLine",
   "returns.detail.space",
   "returns.detail.stillWaiting",
   "returns.detail.trackParcel",
@@ -1269,6 +1285,7 @@
   "thuis.home.title",
   "thuis.home.unread",
   "thuis.home.unreadCount",
+  "thuis.invite.cameraBody",
   "thuis.invite.notAnInvite",
   "thuis.invite.scanTitle",
   "thuis.invite.switchBody",
@@ -49571,6 +49588,86 @@
    ]
   },
   {
+   "path": "inventory.drafts.checkHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "If it’s in the list already, delete this one. If not, send it anyway."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.refusedHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Move it to another container, try again, or delete it."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.sendAnyway",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Send anyway"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.tryAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Try again"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.unavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "There’s no room on this phone to keep new items. Free up some space, then open Thuis again."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.captureBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Photos of items are kept in Thuis for the people in this space, not in your photo library."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.offBodySettings",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Turn it on in Settings."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.didNotStart",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The camera did not start. Close and try again."
+    }
+   ]
+  },
+  {
    "path": "inventory.into.label",
    "kind": "function",
    "params": [
@@ -51402,6 +51499,163 @@
       }
      ],
      "expected": "9007199254740991 photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.photosRefused",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 photo couldn’t be added: its file on this phone is damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 photos couldn’t be added: their files on this phone are damaged or too large."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 photos couldn’t be added: their files on this phone are damaged or too large."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.unreadable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "The inventory on this phone couldn’t be read. Nothing on it was changed. Try again now, or later from Account."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.noSpace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "There’s no space you may add to yet. Ask the person who runs Thuis to let you add things to Home, then try again."
     }
    ]
   },
@@ -55426,6 +55680,181 @@
    ]
   },
   {
+   "path": "locations.goTo",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Go to Locations"
+    }
+   ]
+  },
+  {
+   "path": "locations.noContainersBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Containers are the boxes, drawers and shelves in this location. Add the first one, then put items in it."
+    }
+   ]
+  },
+  {
+   "path": "locations.gone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This location is not in the household any more"
+    }
+   ]
+  },
+  {
+   "path": "locations.presetA11y",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": ". Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %%. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded  . Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single'. Creates the location straight away."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p %. Creates the location straight away."
+    }
+   ]
+  },
+  {
    "path": "locations.start.title",
    "kind": "text",
    "cases": [
@@ -59019,6 +59448,236 @@
       }
      ],
      "expected": "The refund is due שלום (1234 days after the return was asked for, or the drop-off day if that is later)."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.refundWasDueLine",
+   "kind": "function",
+   "params": [
+    "day: string",
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund was due Garage (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund was due Garage (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund was due Garage (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund was due Garage (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund was due Garage (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund was due  (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund was due  (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund was due  (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund was due  (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund was due  (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund was due 100% %@ *x* (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund was due 100% %@ *x* (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund was due 100% %@ *x* (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund was due 100% %@ *x* (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund was due 100% %@ *x* (1234 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "The refund was due שלום (0 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "The refund was due שלום (1 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "The refund was due שלום (2 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "The refund was due שלום (21 days after the return was asked for, or the drop-off day if that is later)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "The refund was due שלום (1234 days after the return was asked for, or the drop-off day if that is later)."
     }
    ]
   },
@@ -64171,6 +64830,16 @@
     {
      "args": [],
      "expected": "Scan the invite"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.cameraBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Point it at the QR code of your invite."
     }
    ]
   },

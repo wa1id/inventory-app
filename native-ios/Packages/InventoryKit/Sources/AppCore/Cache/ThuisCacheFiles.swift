@@ -34,16 +34,15 @@ public struct ThuisFiles: Sendable {
     }
 
     /// Opens the cache file with core's tables and `schemas`. A file that cannot be opened or
-    /// migrated (damaged, or written by a newer build) is deleted and made again: it holds nothing
-    /// the server cannot send again. The local data folders are never touched.
+    /// migrated (damaged), or that a newer build migrated further (a TestFlight build installed
+    /// over a later one), is deleted and made again: it holds nothing the server cannot send
+    /// again. The local data folders are never touched.
     public func openCache(schemas: [any CacheSchema.Type]) throws -> ThuisCache {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         do {
             return try open(schemas: schemas)
         } catch {
-            for suffix in ["", "-wal", "-shm"] {
-                try? FileManager.default.removeItem(at: URL(fileURLWithPath: cacheURL.path + suffix))
-            }
+            for url in cacheFiles { try? FileManager.default.removeItem(at: url) }
             return try open(schemas: schemas)
         }
     }
@@ -52,19 +51,30 @@ public struct ThuisFiles: Sendable {
         var configuration = Configuration()
         configuration.label = "thuis.cache"
         let pool = try DatabasePool(path: cacheURL.path, configuration: configuration)
-        try excludeFromBackup()
-        #if os(iOS)
-        // Readable after the first unlock, so a launch in the background (later: push) still opens it.
-        try? FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-            ofItemAtPath: cacheURL.path
-        )
-        #endif
-        return try ThuisCache(writer: pool, schemas: schemas)
+        let cache = try ThuisCache(writer: pool, schemas: schemas)
+        // After the migrations wrote: the pool's `-wal` and `-shm` exist now, and they hold recent
+        // pages of the cache, so they leave the backup too. SQLite makes them again at each open
+        // (after a clean close), so this runs at each open.
+        for url in cacheFiles where FileManager.default.fileExists(atPath: url.path) {
+            try excludeFromBackup(url)
+            #if os(iOS)
+            // Readable after the first unlock, so a launch in the background (later: push) still opens it.
+            try? FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                ofItemAtPath: url.path
+            )
+            #endif
+        }
+        return cache
     }
 
-    private func excludeFromBackup() throws {
-        var url = cacheURL
+    /// The cache file and SQLite's files beside it.
+    var cacheFiles: [URL] {
+        ["", "-wal", "-shm"].map { URL(fileURLWithPath: cacheURL.path + $0) }
+    }
+
+    private func excludeFromBackup(_ file: URL) throws {
+        var url = file
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try url.setResourceValues(values)
@@ -100,18 +110,19 @@ extension ThuisCache {
         }
     }
 
-    /// Makes `userID` the owner. When the cache held someone else's data, it is erased first (every
-    /// area's tables and core's), and true is returned. The local data folders are not the cache.
+    /// Makes `userID` the owner. Unless the cache is already theirs, it is erased first (every
+    /// area's tables and core's): a cache with no owner may still hold rows that the last person's
+    /// requests wrote after their sign-out erased it. True when it held someone else's data. The
+    /// local data folders are not the cache.
     @discardableResult
     public func adopt(userID: String) async throws -> Bool {
         let previous = try await owner()
         if let previous, previous.userID == userID { return false }
-        let erase = previous != nil
-        if erase { try await eraseAll() }
+        try await eraseAll()
         try await writer.write { db in
             try db.execute(sql: "INSERT INTO core_owner (id, user_id) VALUES (1, ?)", arguments: [userID])
         }
-        return erase
+        return previous != nil
     }
 
     /// Keeps `/me` for the next launch (the shell shows at once from it), only in `userID`'s cache.

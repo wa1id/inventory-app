@@ -57,7 +57,7 @@ struct DescribeErrorTests {
         #expect(describeError(nil, context: .read, subject: .item).title == "This item is gone")
         #expect(
             describeError(http(404, "http_404"), context: .read, subject: .space).title
-                == "This space is not in the household any more"
+                == "This location is not in the household any more"
         )
         let container = describeError(http(400, "not_found"), context: .read, subject: .container)
         #expect(container.kind == .gone)
@@ -171,7 +171,7 @@ struct DescribeErrorRuleTests {
         let titles = ErrorSubject.allCases.map { describeError(nil, subject: $0).title }
         #expect(titles == [
             "This item is gone",
-            "This space is not in the household any more",
+            "This location is not in the household any more",
             "This container is not in the household any more",
             "This item is gone",
         ])

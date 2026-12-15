@@ -114,7 +114,8 @@ struct CameraPermissionTests {
     func captureRationale() {
         let local = CameraPermissionCopy.make(purpose: .capture, blocked: false, offersLibrary: true, offersManual: true)
         #expect(local.title == "Use the camera")
-        #expect(local.body == "Photos of items stay in this app, not in your photo library.")
+        // Build 19: the photos go to Thuis, for the people in the space.
+        #expect(local.body == "Photos of items are kept in Thuis for the people in this space, not in your photo library.")
         #expect(local.primaryAction == .allow)
         #expect(local.primaryLabel == "Allow camera")
         #expect(local.alternatives == [.choosePhoto, .typeItem])
@@ -133,6 +134,20 @@ struct CameraPermissionTests {
         #expect(copy.body == "Turn it on in Settings, or type it instead.")
         #expect(copy.primaryAction == .openSettings)
         #expect(copy.primaryLabel == "Open Settings")
+        // Nothing to type (Replace photo): no "or type it instead".
+        let request = CameraPermissionCopy.make(purpose: .capture, blocked: true, offersLibrary: true, offersManual: false)
+        #expect(request.body == "Turn it on in Settings.")
+    }
+
+    @Test("invite: its own rationale, and no code to type when the camera is off")
+    func invite() {
+        let rationale = CameraPermissionCopy.make(purpose: .invite, blocked: false, offersLibrary: false, offersManual: false)
+        #expect(rationale.body == "Point it at the QR code of your invite.")
+        #expect(rationale.alternatives.isEmpty)
+        let blocked = CameraPermissionCopy.make(purpose: .invite, blocked: true, offersLibrary: false, offersManual: false)
+        #expect(blocked.body == "Turn it on in Settings.")
+        #expect(blocked.primaryAction == .openSettings)
+        #expect(blocked.alternatives.isEmpty)
     }
 
     @Test("scan: the rationale and the blocked screen offer typing a code")
@@ -146,6 +161,7 @@ struct CameraPermissionTests {
         #expect(blocked.primaryAction == .openSettings)
         let noManual = CameraPermissionCopy.make(purpose: .scan, blocked: true, offersLibrary: false, offersManual: false)
         #expect(noManual.alternatives.isEmpty)
+        #expect(noManual.body == "Turn it on in Settings.")
     }
 
     @Test("Allow asks once, logs permission_result and swaps to the camera on a grant")

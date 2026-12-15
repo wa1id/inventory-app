@@ -16,6 +16,16 @@ public struct InventoryOffline: DescribedFailure, Sendable, Hashable {
     }
 }
 
+/// A new item cannot be kept: the person's folder on this phone (drafts) could not be made, so
+/// there is nowhere safe to hold it until the server has it (DATA-8: never a shared temporary folder).
+public struct InventoryDraftsUnavailable: DescribedFailure, Sendable, Hashable {
+    public init() {}
+
+    public func describe(context: ErrorContext, subject: ErrorSubject) -> ErrorCopy {
+        ErrorCopy(kind: .server, title: L10n.Inventory.Refused.title, body: L10n.Inventory.Drafts.unavailable)
+    }
+}
+
 /// The server refused a write; ``text`` is what the person reads (the reason's text, the words
 /// inventory has for the operation, or the code's text).
 public struct InventoryRefusal: DescribedFailure, Sendable, Hashable {

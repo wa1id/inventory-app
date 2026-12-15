@@ -11,7 +11,7 @@ import InventoryStrings
 /// `router.push(.qrLabel(containerId: id))`; a row → `router.push(.item(id:filing: false))`; Add
 /// here → `router.present(.addItem(AddParams(containerId: id)))`; Take a photo →
 /// `router.present(.capture(CaptureRoute(containerId: id, mode: .single), request: nil))`; Edit →
-/// `router.present(.containerEdit(id: id))`; Go to Spaces → `router.goToTab(.spaces)`.
+/// `router.present(.containerEdit(id: id))`; Go to Locations → `router.goToTab(.spaces)`.
 struct ContainerDetailScreen: View {
     let id: String
 
@@ -34,7 +34,7 @@ struct ContainerDetailScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) { SearchButton() }
-            if let model, let editLabel = model.editLabel {
+            if let model, let editLabel = model.editLabel, app.mayWrite(inSpace: model.containerData?.container.thuisSpaceId) {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         app.router.present(.containerEdit(id: id))
@@ -94,7 +94,7 @@ private struct ContainerDetailContent: View {
                 PlacesLoading(variant: .detail)
             case .gone:
                 CenteredStateScroll {
-                    ErrorStateView(cause: .gone, subject: .container, secondary: StateAction(label: L10n.Common.goToSpaces) {
+                    ErrorStateView(cause: .gone, subject: .container, secondary: StateAction(label: L10n.Locations.goTo) {
                         app.router.goToTab(.spaces)
                     })
                 }
@@ -104,7 +104,7 @@ private struct ContainerDetailContent: View {
                 }
             }
         } bottomBar: {
-            if model.blocking == nil && model.hasBottomBar {
+            if model.blocking == nil && model.hasBottomBar && writable {
                 BottomBar {
                     // One bar: the camera as an icon, "Add here" as the primary under the thumb.
                     HStack(spacing: 12) {
@@ -190,7 +190,9 @@ private struct ContainerDetailContent: View {
             // `ViewThatFits` swap, so growing text keeps the views (UI-KIT §4).
             ComponentFitOrStack(horizontalSpacing: 12, verticalSpacing: 12) {
                 codeTape(container)
-                qrButton
+                if writable {
+                    qrButton
+                }
             }
             .padding(.top, 12)
         }
@@ -226,7 +228,7 @@ private struct ContainerDetailContent: View {
         case .rows(let rows):
             Section {
                 ForEach(rows) { item in
-                    ContainerContentRow(item: item, model: model) {
+                    ContainerContentRow(item: item, model: model, writable: writable) {
                         app.router.push(.item(id: item.id, filing: false))
                     }
                 }
@@ -246,8 +248,8 @@ private struct ContainerDetailContent: View {
                     title: model.emptyTitle,
                     message: L10n.Container.Empty.body,
                     glyph: Glyph.container(container.visualType),
-                    primary: StateAction(label: L10n.Container.addHere, glyph: .plus, identifier: "items-empty", action: addHere),
-                    secondary: StateAction(label: L10n.Container.takePhoto, glyph: .camera, identifier: "items-capture-empty", action: takePhoto)
+                    primary: writable ? StateAction(label: L10n.Container.addHere, glyph: .plus, identifier: "items-empty", action: addHere) : nil,
+                    secondary: writable ? StateAction(label: L10n.Container.takePhoto, glyph: .camera, identifier: "items-capture-empty", action: takePhoto) : nil
                 )
                 .placesStateRow()
             }
@@ -257,6 +259,11 @@ private struct ContainerDetailContent: View {
                     .placesStateRow()
             }
         }
+    }
+
+    /// A viewer of the box's space adds, edits and labels nothing here (inventory.md, "Rights").
+    private var writable: Bool {
+        app.mayWrite(inSpace: model.containerData?.container.thuisSpaceId)
     }
 
     private func addHere() {
@@ -306,6 +313,8 @@ private struct ContainerSpaceCrumb: View {
 private struct ContainerContentRow: View {
     let item: ItemWithContext
     let model: ContainerDetailModel
+    /// A viewer gets the count, not the stepper.
+    let writable: Bool
     let onPress: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -315,7 +324,7 @@ private struct ContainerContentRow: View {
     @State private var highlight: Double = 0
 
     var body: some View {
-        ItemRow(item: item, line: .detail, tool: .stepper(model.quantities.model(for: item)), onPress: onPress)
+        ItemRow(item: item, line: .detail, tool: writable ? .stepper(model.quantities.model(for: item)) : .none, onPress: onPress)
             .listRowBackground(isArriving ? arrivalBackground : nil)
             .task(id: item.id) {
                 guard model.claimsArrival(item) else {

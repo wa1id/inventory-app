@@ -250,6 +250,9 @@ public struct InventoryImportSummary: Sendable, Hashable {
     public var shortCodesChanged: [Components.Schemas.InventoryShortCodeChange] = []
     /// Photos whose file is not on this phone (`r2:` rows or missing files).
     public var photosMissing = 0
+    /// Photos whose file is on this phone but cannot go (empty, damaged, too large: the server
+    /// refused it, or it was never sent). The import goes on without them.
+    public var photosRefused = 0
     public var photosUploaded = 0
 
     public struct Tally: Sendable, Hashable {
@@ -285,27 +288,32 @@ public struct InventoryImportSummary: Sendable, Hashable {
 
 /// Runs the import and remembers its progress in the person's local folder, so "Try again" and a
 /// relaunch re-send the same bundles and upload only the photos still missing (migration.md,
-/// step 6). The done flag (`thuis.import.<user id>.done`) is set only after the photos.
+/// step 6). The done flag (`thuis.import.<user id>.done`) is set only after the photos. A photo the
+/// server refuses (or one whose file is empty or too large) is counted and left out: it never
+/// stops the photos after it, and "Try again" does not send it again.
 public actor InventoryImporter {
     struct Progress: Codable {
         var spaceID: String
         var bundlesSent: Int
         var awaiting: [String]
         var uploaded: [String]
+        /// Photos left out for good (absent in files written before this was kept).
+        var refused: [String]?
     }
 
     private let client: Client
     private let uploader: InventoryPhotoUploader
-    private let progressFile: URL
+    /// Nil when the person has no local folder: the progress is then kept for this run only.
+    private let progressFile: URL?
     private let defaults: UserDefaults
     private let userID: String
     private let resolver: PhotoPathResolver
 
-    public init(client: Client, uploader: InventoryPhotoUploader, localDirectory: URL, userID: String,
+    public init(client: Client, uploader: InventoryPhotoUploader, localDirectory: URL?, userID: String,
                 defaults: UserDefaults = .standard, resolver: PhotoPathResolver = PhotoPathResolver()) {
         self.client = client
         self.uploader = uploader
-        progressFile = localDirectory.appending(path: "import-progress.json", directoryHint: .notDirectory)
+        progressFile = localDirectory?.appending(path: "import-progress.json", directoryHint: .notDirectory)
         self.defaults = defaults
         self.userID = userID
         self.resolver = resolver
@@ -317,9 +325,24 @@ public actor InventoryImporter {
         defaults.bool(forKey: Self.doneKey(userID: userID))
     }
 
+    /// Whether an import was started and did not finish (cut off by a lock, a kill, the network):
+    /// the next launch goes on with it (migration.md, step 4).
+    public nonisolated func wasCutOff() -> Bool {
+        guard let progressFile, !isDone() else { return false }
+        return FileManager.default.fileExists(atPath: progressFile.path)
+    }
+
+    /// The space the cut-off import was going to.
+    public nonisolated func cutOffSpace() -> String? {
+        guard let progressFile, let data = try? Data(contentsOf: progressFile) else { return nil }
+        return (try? JSONDecoder().decode(Progress.self, from: data))?.spaceID
+    }
+
     /// Sends the bundles, then the photos the server waits for; returns the summed report.
     public func run(_ snapshot: LegacyInventorySnapshot, spaceID: String) async throws -> InventoryImportSummary {
         var progress = loadProgress(spaceID: spaceID)
+        // Written before the first request, so a run cut off anywhere is resumed at the next launch.
+        save(progress)
         var names: [String: String] = [:]
         for place in snapshot.dump.spaces { names[place.id] = place.name }
         for container in snapshot.dump.containers { names[container.id] = container.name ?? container.shortCode }
@@ -336,40 +359,72 @@ public actor InventoryImporter {
         progress.awaiting = awaiting
         save(progress)
         let uploaded = Set(progress.uploaded)
+        var refused = Set(progress.refused ?? [])
         for photoID in awaiting where !uploaded.contains(photoID) {
+            if refused.contains(photoID) {
+                summary.photosRefused += 1
+                continue
+            }
             guard let files = snapshot.photoFiles[photoID], let full = resolver.resolve(files.full),
                   let data = try? Data(contentsOf: full)
             else {
                 summary.photosMissing += 1
                 continue
             }
-            _ = try await uploader.putContent(photoID: photoID, full: data)
+            do {
+                // The server's limit, and an empty file (build 18 could leave one): never sent.
+                guard !data.isEmpty, data.count <= InventoryPhotoUploader.maxFullBytes else { throw PhotoLeftOut() }
+                _ = try await uploader.putContent(photoID: photoID, full: data)
+            } catch let problem as ThuisProblem where problem.code == .conflict && problem.reason == nil {
+                // The photo has its picture already (an earlier attempt whose answer was lost).
+            } catch let error where Self.leavesPhotoOut(error) {
+                refused.insert(photoID)
+                progress.refused = refused.sorted()
+                summary.photosRefused += 1
+                save(progress)
+                continue
+            }
             // Build 18's earliest photos have no thumbnail (or lost it): make one, so lists in
-            // Thuis never load the full picture.
+            // Thuis never load the full picture. A thumbnail the server refuses is left out.
             let ownThumb = files.thumb.flatMap { resolver.resolve($0) }.flatMap { try? Data(contentsOf: $0) }
             if let thumbData = ownThumb ?? (try? ImageStore.thumbnail(of: data)),
-               thumbData.count <= InventoryPhotoUploader.maxThumbnailBytes {
-                _ = try await uploader.putThumbnail(photoID: photoID, thumbnail: thumbData)
+               !thumbData.isEmpty, thumbData.count <= InventoryPhotoUploader.maxThumbnailBytes {
+                do {
+                    _ = try await uploader.putThumbnail(photoID: photoID, thumbnail: thumbData)
+                } catch let error where Self.leavesPhotoOut(error) {}
             }
             progress.uploaded.append(photoID)
             summary.photosUploaded += 1
             save(progress)
         }
         defaults.set(true, forKey: Self.doneKey(userID: userID))
-        try? FileManager.default.removeItem(at: progressFile)
+        if let progressFile { try? FileManager.default.removeItem(at: progressFile) }
         return summary
     }
 
+    /// A photo that cannot go, never sent.
+    struct PhotoLeftOut: Error {}
+
+    /// Whether `error` is about the photo itself (its bytes, its row), so the import goes on
+    /// without it. Offline, signed out (401) or the server busy (429, 5xx) stop the run instead:
+    /// "Try again" sends it then.
+    static func leavesPhotoOut(_ error: any Error) -> Bool {
+        if error is PhotoLeftOut { return true }
+        guard let problem = error as? ThuisProblem else { return false }
+        return InventoryDraftSender.judges(problem)
+    }
+
     private func loadProgress(spaceID: String) -> Progress {
-        if let data = try? Data(contentsOf: progressFile),
+        if let progressFile, let data = try? Data(contentsOf: progressFile),
            let progress = try? JSONDecoder().decode(Progress.self, from: data),
            progress.spaceID == spaceID {
             return progress
         }
-        return Progress(spaceID: spaceID, bundlesSent: 0, awaiting: [], uploaded: [])
+        return Progress(spaceID: spaceID, bundlesSent: 0, awaiting: [], uploaded: [], refused: [])
     }
 
     private func save(_ progress: Progress) {
+        guard let progressFile else { return }
         try? FileManager.default.createDirectory(at: progressFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? JSONEncoder().encode(progress) { try? data.write(to: progressFile, options: .atomic) }
     }

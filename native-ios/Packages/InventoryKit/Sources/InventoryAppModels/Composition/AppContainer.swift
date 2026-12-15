@@ -162,19 +162,44 @@ public final class AppContainer {
     /// screens read the cache and write to the server through `feature`; the legacy database is
     /// never opened (the import offer reads a copy), and nothing here reaches the network but the
     /// feature's client.
+    ///
+    /// The camera's and the library's photos go to ``thuisCaptureRoot``, not build 18's
+    /// `Documents/item-photos`: an item keeps its own copy (the drafts) or the server has it, so
+    /// the capture is needed only for a moment and never belongs in a backup.
     public static func thuis(feature: InventoryFeature, platform: AppPlatform, preferences: any PreferenceStoring = UserDefaults.standard) -> AppContainer {
         AppContainer(
             dependencies: Dependencies(
                 keychain: InMemoryKeychain(),
                 preferences: preferences,
                 openDatabase: AppContainer.inMemoryDatabase,
-                photoPathResolver: PhotoPathResolver(),
+                photoPathResolver: PhotoPathResolver(documents: thuisCaptureRoot),
                 bootSystem: .inert,
                 inventory: feature
             ),
             platform: platform
         )
     }
+
+    // MARK: Rights (Thuis)
+
+    /// Whether the person may change things in the Thuis space `thuisSpaceID`: `inventory.write`
+    /// there (docs/thuis/inventory.md, "Rights"). A viewer gets no Add, Edit, Move, Delete,
+    /// labels or Quick Snap. Without the feature (build 18's demos and the package tests)
+    /// everything may change, as before.
+    public func mayWrite(inSpace thuisSpaceID: String?) -> Bool {
+        guard let inventory else { return true }
+        return inventory.visibility.mayWrite(in: thuisSpaceID)
+    }
+
+    /// Whether the person may add anything anywhere (Add, Quick Snap, a new location).
+    public var mayWriteAnywhere: Bool {
+        guard let inventory else { return true }
+        return !inventory.visibility.writableSpaces.isEmpty
+    }
+
+    /// Where Thuis's captures are written (`<root>/item-photos`): in Caches, so never in a backup,
+    /// swept of anything older than a day when the tab starts and removed at sign-out.
+    public nonisolated static let thuisCaptureRoot = URL.cachesDirectory.appending(path: "Thuis/capture", directoryHint: .isDirectory)
 
     /// A container for tests: in-memory keychain, preferences and database, and no system boot
     /// steps, unless given. Photos go under `resolver` (a temporary directory).

@@ -137,7 +137,8 @@ struct HomeDropZoneCard: View {
     let items: [ItemWithContext]
     let count: Int
     let onSort: () -> Void
-    let onQuickSnap: () -> Void
+    /// Nil for a person who may not add anywhere.
+    let onQuickSnap: (() -> Void)?
 
     /// How many waiting items show a photo (RN `THUMBS`).
     static let thumbCount = 3
@@ -157,7 +158,9 @@ struct HomeDropZoneCard: View {
             }
             AdaptiveStack(horizontalAlignment: .leading, spacing: 8) {
                 LoadingButton(label: L10n.Home.DropZone.sort, variant: .secondary, size: .small, identifier: "drop-zone-open", action: onSort)
-                LoadingButton(label: L10n.Home.DropZone.quickSnap, glyph: .layers, variant: .quiet, size: .small, identifier: "quick-snap", action: onQuickSnap)
+                if let onQuickSnap {
+                    LoadingButton(label: L10n.Home.DropZone.quickSnap, glyph: .layers, variant: .quiet, size: .small, identifier: "quick-snap", action: onQuickSnap)
+                }
             }
         }
         .padding(.vertical, 4)

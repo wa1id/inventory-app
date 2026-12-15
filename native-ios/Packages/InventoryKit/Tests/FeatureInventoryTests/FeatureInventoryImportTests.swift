@@ -189,6 +189,109 @@ import ThuisAPI
     }
 }
 
+/// The import's photo step goes on past a photo that cannot go (DATA-5): the server refuses it,
+/// or its file is empty; "Try again" does not stop at it again; a cut-off run is seen at launch.
+@Suite struct FeatureInventoryImportPhotoTests {
+    typealias F = FeatureInventoryFixtures
+
+    struct Setup {
+        let root: URL
+        let documents: URL
+        let photos: URL
+        let snapshot: LegacyInventorySnapshot
+        let report: String
+        let defaults: UserDefaults
+        let suite: String
+
+        init() async throws {
+            let read = try await LegacyInventorySnapshot.read(file: try FeatureInventoryImportTests().legacyFile("legacy-v7"))
+            root = FileManager.default.temporaryDirectory.appending(path: "import-\(UUID().uuidString)", directoryHint: .isDirectory)
+            documents = root.appending(path: "Documents", directoryHint: .isDirectory)
+            photos = documents.appending(path: "item-photos", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
+            var files = read.photoFiles
+            for (id, file) in files {
+                files[id] = (file.full.replacingOccurrences(of: "file:///photos/", with: photos.absoluteString), nil)
+            }
+            snapshot = LegacyInventorySnapshot(dump: read.dump, photoFiles: files)
+            let tally = #"{"created":0,"restored":0,"skipped":0,"unchanged":0,"updated":0}"#
+            let kinds = ["containers", "item_tags", "items", "photos", "places", "qr_bindings", "tags"]
+            let counts = kinds.map { "\"\($0)\":\(tally)" }.joined(separator: ",")
+            let awaiting = read.dump.photos.map { "\"\($0.id)\"" }.joined(separator: ",")
+            report = #"{"counts":{\#(counts)},"photos_awaiting_content":[\#(awaiting)],"short_codes_changed":[],"skipped":[],"space_id":"\#(F.personal)"}"#
+            suite = "import-\(UUID().uuidString)"
+            defaults = try #require(UserDefaults(suiteName: suite))
+        }
+
+        /// Every photo the dump has, by file name, in the order the server lists them.
+        var fileNames: [String] {
+            snapshot.dump.photos.compactMap { snapshot.photoFiles[$0.id].flatMap { URL(string: $0.full)?.lastPathComponent } }
+        }
+
+        func importer(_ transport: FeatureInventoryTransport) -> InventoryImporter {
+            let client = ThuisClientFactory.make(config: F.config, session: FeatureInventoryFixedToken(), appVersion: "0.3.0", transport: transport)
+            return InventoryImporter(
+                client: client, uploader: InventoryPhotoUploader(client: client, files: nil), localDirectory: root, userID: "person",
+                defaults: defaults, resolver: PhotoPathResolver(documents: documents, caches: root.appending(path: "Caches"))
+            )
+        }
+
+        func clean() {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: root)
+        }
+    }
+
+    @Test func aRefusedPhotoIsCountedAndThePhotosAfterItStillGo() async throws {
+        let setup = try await Setup()
+        defer { setup.clean() }
+        #expect(setup.fileNames.count == 2)
+        for name in setup.fileNames { try FeatureInventoryImportTests().jpeg().write(to: setup.photos.appending(path: name)) }
+        let transport = FeatureInventoryTransport([
+            "inventory_import_create": [.ok(setup.report)],
+            "inventory_photo_content_put": [
+                .problem(.unprocessableContent, F.problem(status: 422, code: "invalid")),
+                .fixture("inventory_photo_thumbnail_put.ok"),
+            ],
+            "inventory_photo_thumbnail_put": [.fixture("inventory_photo_thumbnail_put.ok")],
+        ])
+        let importer = setup.importer(transport)
+        let summary = try await importer.run(setup.snapshot, spaceID: F.personal)
+        #expect(summary.photosRefused == 1)
+        #expect(summary.photosUploaded == 1)
+        #expect(transport.sent("inventory_photo_content_put").count == 2)
+        #expect(importer.isDone())
+        #expect(!importer.wasCutOff())
+    }
+
+    @Test func anEmptyFileIsNeverSentAndTryAgainDoesNotStopAtIt() async throws {
+        let setup = try await Setup()
+        defer { setup.clean() }
+        let names = setup.fileNames
+        try Data().write(to: setup.photos.appending(path: names[0]))
+        try FeatureInventoryImportTests().jpeg().write(to: setup.photos.appending(path: names[1]))
+        // The second photo's upload is cut off: the run stops and is resumable.
+        let transport = FeatureInventoryTransport([
+            "inventory_import_create": [.ok(setup.report)],
+            "inventory_photo_content_put": [.failure],
+            "inventory_photo_thumbnail_put": [.fixture("inventory_photo_thumbnail_put.ok")],
+        ])
+        let importer = setup.importer(transport)
+        await #expect(throws: (any Error).self) { _ = try await importer.run(setup.snapshot, spaceID: F.personal) }
+        #expect(transport.sent("inventory_photo_content_put").count == 1)
+        #expect(importer.wasCutOff())
+        #expect(importer.cutOffSpace() == F.personal)
+        // Try again: the empty file is not sent, the other goes.
+        transport.answer("inventory_photo_content_put", with: [.fixture("inventory_photo_thumbnail_put.ok")])
+        let summary = try await importer.run(setup.snapshot, spaceID: F.personal)
+        #expect(summary.photosRefused == 1)
+        #expect(summary.photosUploaded == 1)
+        #expect(transport.sent("inventory_photo_content_put").count == 2)
+        #expect(transport.sent("inventory_photo_content_put").allSatisfy { !$0.body.isEmpty })
+        #expect(importer.isDone())
+    }
+}
+
 /// Photo suggestions through the server (inventory.md, "Photo suggestions").
 @Suite struct FeatureInventoryRecognitionTests {
     typealias F = FeatureInventoryFixtures

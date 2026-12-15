@@ -59,6 +59,10 @@ public protocol ItemsRepository: Sendable {
     func getPhotos(_ itemId: String) async throws -> [ItemPhoto]
     func delete(_ id: String) async throws -> DeletionResult
     func countAll() async throws -> Int
+    /// Sends an item that is only on this phone again (Thuis, cache-and-sync.md "Drafts"): one
+    /// the server may have made already goes with a new key ("Send anyway"), a refused one with
+    /// the same ("Try again"). Nothing for repositories without drafts.
+    func retryDraft(_ id: String) async throws
 }
 
 extension ItemsRepository {
@@ -66,6 +70,8 @@ extension ItemsRepository {
     public func listRecent() async throws -> [ItemWithContext] {
         try await listRecent(limit: 40)
     }
+
+    public func retryDraft(_ id: String) async throws {}
 }
 
 /// Printed QR labels (RN `QrRepository`).

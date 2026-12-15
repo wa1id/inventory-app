@@ -23,7 +23,7 @@ public enum ThuisClientFactory {
         session: any SessionTokenProvider,
         appVersion: String,
         connectivity: Connectivity? = nil,
-        transport: any ClientTransport = URLSessionTransport()
+        transport: any ClientTransport = ThuisClientFactory.liveTransport()
     ) -> Client {
         var middlewares: [any ClientMiddleware] = [
             ThuisHeadersMiddleware(language: config.language, appVersion: appVersion),
@@ -36,6 +36,21 @@ public enum ThuisClientFactory {
             transport: transport,
             middlewares: middlewares
         )
+    }
+
+    /// The live transport: URLSession over ``liveSession()``, never `URLSession.shared`.
+    public static func liveTransport() -> URLSessionTransport {
+        URLSessionTransport(configuration: .init(session: liveSession()))
+    }
+
+    /// The one session every API request goes through. No URL cache: `URLSession.shared` would
+    /// keep the household's answers (items, returns, people) in `Library/Caches` on disk, out of
+    /// reach of sign-out's erase and of the cache's file protection (cache-and-sync.md).
+    public static func liveSession() -> URLSession {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: configuration)
     }
 }
 

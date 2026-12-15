@@ -147,7 +147,8 @@ struct WhereCard: View {
     let place: RowPlace
     /// The item's name, for "Move “Cordless drill”…"; empty when it has none yet.
     let name: String
-    let onMove: () -> Void
+    /// Nil for a person who may not change the item's space: no Move or File it….
+    let onMove: (() -> Void)?
     var links: LocationLine.Links?
     /// VoiceOver focus on the action: the item screen moves it to "File it…" once the item is
     /// named during a filing run (RN `actionRef`).
@@ -158,7 +159,7 @@ struct WhereCard: View {
         name: String,
         links: LocationLine.Links? = nil,
         actionFocus: AccessibilityFocusState<Bool>.Binding? = nil,
-        onMove: @escaping () -> Void
+        onMove: (() -> Void)?
     ) {
         self.place = RowPlace(place)
         self.name = name
@@ -201,19 +202,21 @@ struct WhereCard: View {
 
     @ViewBuilder
     private func action(_ copy: WhereCardCopy) -> some View {
-        let button = LoadingButton(
-            label: copy.actionTitle,
-            glyph: .move,
-            variant: copy.isDropZone ? .primary : .secondary,
-            size: .small,
-            accessibilityLabel: copy.actionAccessibilityLabel,
-            identifier: copy.actionIdentifier,
-            action: onMove
-        )
-        if let actionFocus {
-            button.accessibilityFocused(actionFocus)
-        } else {
-            button
+        if let onMove {
+            let button = LoadingButton(
+                label: copy.actionTitle,
+                glyph: .move,
+                variant: copy.isDropZone ? .primary : .secondary,
+                size: .small,
+                accessibilityLabel: copy.actionAccessibilityLabel,
+                identifier: copy.actionIdentifier,
+                action: onMove
+            )
+            if let actionFocus {
+                button.accessibilityFocused(actionFocus)
+            } else {
+                button
+            }
         }
     }
 }

@@ -177,12 +177,30 @@ public actor ImageStore {
 
     /// Deletes photo files whose rows are already gone (RN `deleteStoredPhotos`). Best effort:
     /// nil and empty values are skipped, URIs that are not local files (`r2:` from a household)
-    /// are ignored, and errors are swallowed, because the rows are the source of truth.
+    /// are ignored, and errors are swallowed, because the rows are the source of truth. Only files
+    /// in `item-photos` and `household-photos` are deleted: a URI elsewhere (an unsent Thuis item's
+    /// own copy, the server's photo cache) is another store's to delete.
     // RN: src/services/capture/imageStore.ts:188-198
     public nonisolated func deleteStoredPhotos(_ uris: [String?]) {
         for uri in uris {
-            guard let uri, !uri.isEmpty, let url = resolver.resolve(uri) else { continue }
+            guard let uri, !uri.isEmpty, let url = resolver.resolve(uri), resolver.isInPhotoDirectory(url) else { continue }
             try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// Deletes every photo file in `item-photos` last written before `cutoff`. Only for Thuis's
+    /// capture folder (``AppContainer``'s Thuis mode), where a photo is needed only until its item
+    /// has its own copy (the drafts) or the server has it: never for build 18's folder, whose
+    /// files item rows point at.
+    public nonisolated func deletePhotos(writtenBefore cutoff: Date) {
+        let directory = resolver.itemPhotosDirectory
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey]
+        )) ?? []
+        for file in files {
+            let values = try? file.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey])
+            guard values?.isRegularFile == true, let written = values?.contentModificationDate, written < cutoff else { continue }
+            try? FileManager.default.removeItem(at: file)
         }
     }
 

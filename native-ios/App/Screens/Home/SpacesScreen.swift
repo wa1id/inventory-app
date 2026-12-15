@@ -31,12 +31,15 @@ struct SpacesScreen: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 SearchButton(identifier: "spaces-search")
-                Button {
-                    newSpace()
-                } label: {
-                    Label(L10n.Locations.newLocation, glyph: .plus)
+                // Only for a person who may add somewhere (inventory.md, "Rights").
+                if app.mayWriteAnywhere {
+                    Button {
+                        newSpace()
+                    } label: {
+                        Label(L10n.Locations.newLocation, glyph: .plus)
+                    }
+                    .accessibilityIdentifier("spaces-create")
                 }
-                .accessibilityIdentifier("spaces-create")
             }
         }
         .onChange(of: app.router.reselections[.spaces] ?? 0) { _, _ in
@@ -64,7 +67,9 @@ struct SpacesScreen: View {
                         title: L10n.Locations.Start.title,
                         message: L10n.Locations.Start.body,
                         glyph: .spaces,
-                        primary: StateAction(label: L10n.Locations.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() }
+                        primary: app.mayWriteAnywhere
+                            ? StateAction(label: L10n.Locations.Start.action, glyph: .plus, identifier: "spaces-empty") { newSpace() }
+                            : nil
                     )
                 }
             }

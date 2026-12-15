@@ -76,6 +76,17 @@ private let meJSON = """
     }
 }
 
+/// The live session keeps no answers on disk: `URLSession.shared` would cache the household's
+/// responses in Library/Caches, past sign-out's erase.
+@Suite struct AppCoreLiveSessionTests {
+    @Test func theLiveSessionHasNoURLCache() {
+        let session = ThuisClientFactory.liveSession()
+        #expect(session !== URLSession.shared)
+        #expect(session.configuration.urlCache == nil)
+        #expect(session.configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+    }
+}
+
 @Suite struct AppCoreSignInTests {
     @Test func challengeIsS256OfTheVerifier() {
         // Computed independently (Python hashlib) for this verifier.

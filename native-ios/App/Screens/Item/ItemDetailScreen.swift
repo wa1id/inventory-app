@@ -163,7 +163,10 @@ struct ItemDetailBody: View {
     }
 
     private func loaded(_ model: ItemDetailModel, item: ItemWithContext) -> some View {
-        List {
+        // A viewer of the item's space sees it, and nothing that would change it (inventory.md,
+        // "Rights"); an item only on this phone can always be deleted here.
+        let writable = app.mayWrite(inSpace: item.thuisSpaceId)
+        return List {
             if model.showsRefreshBanner {
                 Section {
                     BannerView(
@@ -180,12 +183,18 @@ struct ItemDetailBody: View {
             }
 
             Section {
-                identity(model, item: item)
+                identity(model, item: item, writable: writable)
             }
             // In line with the cards' contents, and clear of the row's rounded corners (a row
             // clips its content to them even with a clear background).
             .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
             .listRowBackground(Color.clear)
+
+            if let draft = model.draftState {
+                Section {
+                    draftRows(model, draft: draft)
+                }
+            }
 
             Section {
                 WhereCard(
@@ -196,12 +205,12 @@ struct ItemDetailBody: View {
                         openContainer: { app.router.openContainer(item.containerId) }
                     ),
                     actionFocus: $fileItFocused,
-                    onMove: { model.startMoveOrFile() }
+                    onMove: writable ? { model.startMoveOrFile() } : nil
                 )
                 .padding(.vertical, 6)
             }
 
-            if let quantity = model.quantity {
+            if let quantity = model.quantity, writable {
                 Section {
                     quantityRow(quantity, name: model.name)
                 }
@@ -214,22 +223,26 @@ struct ItemDetailBody: View {
             }
 
             Section {
-                photoChangeButton(model)
-                Button {
-                    model.openEdit()
-                } label: {
-                    Label(L10n.Item.editDetails, glyph: .edit)
+                if writable {
+                    photoChangeButton(model)
+                    Button {
+                        model.openEdit()
+                    } label: {
+                        Label(L10n.Item.editDetails, glyph: .edit)
+                    }
+                    .accessibilityLabelIfPresent(model.editAccessibilityLabel)
+                    .accessibilityIdentifier("item-edit")
+                    .accessibilityFocused($editFocused)
                 }
-                .accessibilityLabelIfPresent(model.editAccessibilityLabel)
-                .accessibilityIdentifier("item-edit")
-                .accessibilityFocused($editFocused)
             } footer: {
                 Text(verbatim: model.stamp(now: ticker.now))
                     .textRole(.caption)
             }
 
-            Section {
-                deleteButton(model)
+            if writable || item.draft != nil {
+                Section {
+                    deleteButton(model)
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -246,7 +259,7 @@ struct ItemDetailBody: View {
 
     /// The photo beside the name and category, or beside "What is it?" while it has no name;
     /// above them at large sizes.
-    private func identity(_ model: ItemDetailModel, item: ItemWithContext) -> some View {
+    private func identity(_ model: ItemDetailModel, item: ItemWithContext, writable: Bool) -> some View {
         AdaptiveStack(horizontalAlignment: .leading, verticalAlignment: .center, spacing: 16) {
             Thumb(
                 uri: model.thumbUri,
@@ -255,7 +268,7 @@ struct ItemDetailBody: View {
                 accessibilityLabel: model.photoAccessibilityLabel,
                 identifier: "item-photo"
             )
-            if model.isNaming, let field = model.nameField {
+            if writable, model.isNaming, let field = model.nameField {
                 ItemNameField(model: field, autoFocus: filing && arrived, headingFocus: $headingFocused)
                     .id(field.itemId + String(describing: ObjectIdentifier(field)))
             } else {
@@ -324,6 +337,35 @@ struct ItemDetailBody: View {
         if let notes = item.notes, !notes.isEmpty {
             FactRow(label: L10n.Forms.notesLabel, selectableText: notes)
                 .padding(.vertical, 4)
+        }
+    }
+
+    /// An item only on this phone so far (cache-and-sync.md, "Drafts"): what it waits for, and
+    /// Send anyway or Try again when it waits for the person. Delete is the screen's own.
+    @ViewBuilder
+    private func draftRows(_ model: ItemDetailModel, draft: ItemDetailModel.DraftState) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: draft.title)
+                .textRole(.body)
+                .fontWeight(.semibold)
+                .foregroundStyle(draft.needsLook ? DesignColor.signal : Color.primary)
+            if let detail = draft.detail {
+                Text(verbatim: detail)
+                    .textRole(.meta)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("item-draft-state")
+        if let action = draft.action {
+            Button {
+                model.startRetryDraft()
+            } label: {
+                Text(verbatim: action)
+            }
+            .accessibilityIdentifier("item-draft-retry")
         }
     }
 

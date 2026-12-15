@@ -69,6 +69,16 @@ public struct PhotoPathResolver: Sendable {
         return Self.isRegularFile(candidate) ? candidate : nil
     }
 
+    /// Whether `url` is a file directly in `item-photos` or `household-photos`: the only files the
+    /// photo code may delete. A photo shown from anywhere else (an unsent item's copy in Thuis's
+    /// local folder, the server's photo cache) belongs to its own store.
+    public func isInPhotoDirectory(_ url: URL) -> Bool {
+        let parent = url.deletingLastPathComponent().standardizedFileURL.resolvingSymlinksInPath().path
+        return [itemPhotosDirectory, householdPhotosDirectory].contains {
+            $0.standardizedFileURL.resolvingSymlinksInPath().path == parent
+        }
+    }
+
     private static func isRegularFile(_ url: URL) -> Bool {
         var isDirectory: ObjCBool = false
         return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && !isDirectory.boolValue

@@ -34,7 +34,7 @@ struct ThuisShell: View {
             AccountSheet()
                 .environment(scope)
         }
-        .sheet(item: $router.labelImport) { request in
+        .sheet(item: $router.labelImport, onDismiss: { container.router.labelImportDismissed() }) { request in
             labelImport(request)
         }
         .overlay(alignment: .top) {

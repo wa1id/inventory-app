@@ -612,6 +612,77 @@ struct ItemScreensDetailModelTests {
     }
 }
 
+/// An item only on this phone so far (cache-and-sync.md, "Drafts"; DATA-3): the screen says what
+/// it waits for, and offers Send anyway or Try again when it waits for the person.
+@MainActor
+@Suite("ItemDetailModel: an item only on this phone")
+struct ItemScreensDraftStateTests {
+    private static func draft(_ status: ItemDraftStatus?) -> ItemWithContext {
+        var item = EntitiesFixtures.context(name: "Cordless drill")
+        item.draft = status
+        return item
+    }
+
+    @Test("the server's item has no draft state")
+    func noDraft() async {
+        let harness = ItemScreensDetailModelTests.Harness(items: EntitiesFakeItems(lastRead: .value(Self.draft(nil))))
+        await harness.load()
+        #expect(harness.model.draftState == nil)
+    }
+
+    @Test("waiting and sending say so, with nothing to press")
+    func waiting() async {
+        let waiting = ItemScreensDetailModelTests.Harness(items: EntitiesFakeItems(lastRead: .value(Self.draft(.waiting))))
+        await waiting.load()
+        #expect(waiting.model.draftState?.title == "Waiting for internet")
+        #expect(waiting.model.draftState?.action == nil)
+        #expect(waiting.model.draftState?.needsLook == false)
+        let sending = ItemScreensDetailModelTests.Harness(items: EntitiesFakeItems(lastRead: .value(Self.draft(.sending))))
+        await sending.load()
+        #expect(sending.model.draftState?.title == "Sending…")
+    }
+
+    @Test("a check asks, and Send anyway sends it again")
+    func check() async {
+        let items = EntitiesFakeItems(lastRead: .value(Self.draft(.check)))
+        let harness = ItemScreensDetailModelTests.Harness(items: items)
+        await harness.load()
+        let state = harness.model.draftState
+        #expect(state?.title == "This item may have been added already.")
+        #expect(state?.detail == "If it’s in the list already, delete this one. If not, send it anyway.")
+        #expect(state?.action == "Send anyway")
+        #expect(state?.needsLook == true)
+        await harness.model.retryDraft()
+        #expect(await items.retries == ["item-1"])
+        #expect(harness.log.entries.contains("invalidate"))
+    }
+
+    @Test("a refusal says why, and Try again sends it again")
+    func refused() async {
+        let items = EntitiesFakeItems(lastRead: .value(Self.draft(.refused("You can’t do this here."))))
+        let harness = ItemScreensDetailModelTests.Harness(items: items)
+        await harness.load()
+        let state = harness.model.draftState
+        #expect(state?.title == "Not added")
+        #expect(state?.detail == "You can’t do this here. Move it to another container, try again, or delete it.")
+        #expect(state?.action == "Try again")
+        await harness.model.retryDraft()
+        #expect(await items.retries == ["item-1"])
+    }
+
+    @Test("a row says what a draft waits for, aloud too")
+    func rowLine() {
+        #expect(ItemRowText.draftLine(nil) == nil)
+        #expect(ItemRowText.draftLine(.waiting) == "Waiting for internet")
+        #expect(ItemRowText.draftLine(.refused("x")) == "Not added")
+        #expect(ItemRowText.draftNeedsLook(.check))
+        #expect(!ItemRowText.draftNeedsLook(.waiting))
+        let label = ItemRowText.accessibilityLabel(Self.draft(.waiting), quantity: 1)
+        #expect(label.hasSuffix(", Waiting for internet"))
+        #expect(!ItemRowText.accessibilityLabel(Self.draft(nil), quantity: 1).contains("Waiting"))
+    }
+}
+
 /// Records, in order, what a screen model did through its seams: routing calls, announcements
 /// and invalidations (an `InventoryInvalidating` for tests).
 @MainActor

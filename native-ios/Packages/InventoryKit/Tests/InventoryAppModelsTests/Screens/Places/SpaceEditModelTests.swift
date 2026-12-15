@@ -180,7 +180,7 @@ struct PlacesSpaceEditModelTests {
 
         #expect(model.isGone)
         let notice = try #require(model.notice)
-        #expect(notice.title == L10n.Errors.Gone.space)
+        #expect(notice.title == L10n.Locations.gone)
         #expect(model.isSaveDisabled && model.isDeleteDisabled)
         #expect(!model.isDirty)
         #expect(!model.dirtyGuard.guarded)

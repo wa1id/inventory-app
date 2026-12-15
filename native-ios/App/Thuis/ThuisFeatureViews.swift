@@ -41,6 +41,9 @@ struct ThuisFeatureEntry {
     let schemas: [any CacheSchema.Type]
     /// Builds the feature and its views from what core provides (`Feature.make(dependencies)`).
     let make: @MainActor (ThuisDependencies) -> ThuisFeatureParts
+    /// Deletes the area's files of the signed-out person that are not in the cache (inventory's
+    /// downloaded photos); run at sign-out with the cache erase.
+    var eraseFiles: (@MainActor () -> Void)?
     #if DEBUG
     /// The area's answers in demo mode (`-demo YES`, dev-loop.md "Demo mode"); Debug only.
     var demoResponder: (any DemoResponder)?

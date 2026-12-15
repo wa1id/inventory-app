@@ -95,7 +95,7 @@ private struct QrLabelContent: View {
                 ErrorStateView(
                     cause: .gone,
                     subject: .container,
-                    secondary: StateAction(label: L10n.Common.goToSpaces) { app.router.goToTab(.spaces) }
+                    secondary: StateAction(label: L10n.Locations.goTo) { app.router.goToTab(.spaces) }
                 )
             }
         case .noLabel(let container):

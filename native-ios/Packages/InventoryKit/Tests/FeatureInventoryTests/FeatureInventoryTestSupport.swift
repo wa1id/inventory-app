@@ -4,6 +4,7 @@ import Foundation
 import GRDB
 import HTTPTypes
 import InventoryCore
+import Observation
 import OpenAPIRuntime
 import Synchronization
 import Testing
@@ -84,7 +85,9 @@ final class FeatureInventoryFixedToken: SessionTokenProvider {
 }
 
 /// The signed-in person for tests: `/me` from the recorded fixture, a switcher selection.
+/// Observable like core's account, so the feature follows its changes.
 @MainActor
+@Observable
 final class FeatureInventoryAccount: ThuisAccount {
     var userID: String { me?.user.id ?? "user" }
     var me: Components.Schemas.Me?

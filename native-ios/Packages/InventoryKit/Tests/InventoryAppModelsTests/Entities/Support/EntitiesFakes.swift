@@ -199,6 +199,12 @@ actor EntitiesFakeItems: ItemsRepository {
         return try deleteAnswer.get()
     }
 
+    private(set) var retries: [String] = []
+
+    func retryDraft(_ id: String) async throws {
+        retries.append(id)
+    }
+
     func listByContainer(_ containerId: String) async throws -> [ItemWithContext] { [] }
     func listRecent(limit: Int) async throws -> [ItemWithContext] { [] }
     func countUnsorted() async throws -> Int { 0 }

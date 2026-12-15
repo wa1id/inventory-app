@@ -166,9 +166,12 @@ export const strings = {
       received: 'Received',
       /** What is still to come. */
       stillWaiting: 'Still waiting',
-      /** When the refund is due, and how it is counted. */
+      /** When the refund is due (today or later), and how it is counted. */
       refundDueLine: (day: string, days: number) =>
         `The refund is due ${day} (${days} days after the return was asked for, or the drop-off day if that is later).`,
+      /** The same once the day has passed and the money has not come. */
+      refundWasDueLine: (day: string, days: number) =>
+        `The refund was due ${day} (${days} days after the return was asked for, or the drop-off day if that is later).`,
       /** Before the drop-off: how the due day will be counted. */
       refundDueAfterDropOff: (days: number) =>
         `The refund is due ${days} days after the return was asked for, counted once the parcel is dropped off.`,

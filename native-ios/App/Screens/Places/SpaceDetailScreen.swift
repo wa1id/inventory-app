@@ -9,7 +9,7 @@ import InventoryStrings
 ///
 /// Router calls: a container row → `router.openContainer(id)`; New container (bottom bar and the
 /// empty state) → `router.present(.containerNew(spaceId: id, request: nil))`; Edit →
-/// `router.present(.spaceEdit(id: id))`; Go to Spaces → `router.goToTab(.spaces)`.
+/// `router.present(.spaceEdit(id: id))`; Go to Locations → `router.goToTab(.spaces)`.
 struct SpaceDetailScreen: View {
     let id: String
 
@@ -32,7 +32,7 @@ struct SpaceDetailScreen: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) { SearchButton() }
-            if let model, let editLabel = model.editLabel {
+            if let model, let editLabel = model.editLabel, app.mayWrite(inSpace: model.spaceData?.thuisSpaceId) {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         app.router.present(.spaceEdit(id: id))
@@ -82,7 +82,7 @@ private struct SpaceDetailContent: View {
                 PlacesLoading(variant: .list)
             case .gone:
                 CenteredStateScroll {
-                    ErrorStateView(cause: .gone, subject: .space, secondary: StateAction(label: L10n.Common.goToSpaces) {
+                    ErrorStateView(cause: .gone, subject: .space, secondary: StateAction(label: L10n.Locations.goTo) {
                         app.router.goToTab(.spaces)
                     })
                 }
@@ -92,7 +92,7 @@ private struct SpaceDetailContent: View {
                 }
             }
         } bottomBar: {
-            if model.blocking == nil && model.hasBottomBar {
+            if model.blocking == nil && model.hasBottomBar && writable {
                 BottomBar {
                     LoadingButton(
                         label: L10n.Spaces.newContainer,
@@ -174,9 +174,9 @@ private struct SpaceDetailContent: View {
             Section {
                 EmptyStateView(
                     title: model.emptyTitle,
-                    message: L10n.Spaces.NoContainers.body,
+                    message: L10n.Locations.noContainersBody,
                     glyph: .box,
-                    primary: StateAction(label: L10n.Spaces.NoContainers.action, glyph: .plus, identifier: "containers-empty", action: newContainer)
+                    primary: writable ? StateAction(label: L10n.Spaces.NoContainers.action, glyph: .plus, identifier: "containers-empty", action: newContainer) : nil
                 )
                 .placesStateRow()
             }
@@ -196,6 +196,11 @@ private struct SpaceDetailContent: View {
 
     private func newContainer() {
         app.router.present(.containerNew(spaceId: model.id, request: nil))
+    }
+
+    /// A viewer of the location's space adds and edits nothing here (inventory.md, "Rights").
+    private var writable: Bool {
+        app.mayWrite(inSpace: model.spaceData?.thuisSpaceId)
     }
 }
 

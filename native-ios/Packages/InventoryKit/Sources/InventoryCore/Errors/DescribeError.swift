@@ -139,7 +139,7 @@ public func isOffline(_ cause: (any Error)?) -> Bool {
 /// The gone copy, titled by what the screen was about (RN `goneTitle`); a list reads as an item.
 private func gone(_ subject: ErrorSubject) -> ErrorCopy {
     let title = switch subject {
-    case .space: L10n.Errors.Gone.space
+    case .space: L10n.Locations.gone
     case .container: L10n.Errors.Gone.container
     case .item, .list: L10n.Errors.Gone.item
     }

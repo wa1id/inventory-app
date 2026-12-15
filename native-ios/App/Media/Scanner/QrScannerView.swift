@@ -217,7 +217,8 @@ struct QrScannerView<Footer: View>: View {
         } else {
             CameraPanel(
                 tone: .error,
-                message: L10n.Camera.didNotStartScan,
+                // "or type the code instead" only where a code can be typed.
+                message: onManual == nil ? L10n.Inventory.Camera.didNotStart : L10n.Camera.didNotStartScan,
                 actions: onManual.map { manual in
                     [CameraPanelAction(id: "scanner-manual", label: L10n.Permissions.typeCodeInstead, systemImage: "keyboard", perform: manual)]
                 } ?? []

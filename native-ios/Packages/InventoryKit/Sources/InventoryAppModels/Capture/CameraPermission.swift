@@ -11,10 +11,12 @@ public enum CameraAuthorization: String, Sendable, Hashable, CaseIterable {
     case authorized
 }
 
-/// What the camera is for: the capture screen or the Scan tab (and the sticker-link cover).
+/// What the camera is for: the capture screen, the Scan tab (and the sticker-link cover), or
+/// Thuis's invite scanner (sign-in, Account > Join with an invite).
 public enum CameraPermissionPurpose: String, Sendable, Hashable {
     case capture
     case scan
+    case invite
 }
 
 /// Which screen the permission gate shows (05 §16.1, 06 §8.5).
@@ -101,13 +103,18 @@ public struct CameraPermissionCopy: Sendable, Hashable {
         offersLibrary: Bool,
         offersManual: Bool
     ) -> CameraPermissionCopy {
-        let scan = purpose == .scan
+        let scan = purpose != .capture
+        // "or type it instead" only where there is something to type (never on the invite scanner).
         let body = if blocked {
-            scan ? L10n.Permissions.offBodyScan : L10n.Permissions.offBodyCapture
-        } else if scan {
-            L10n.Permissions.scanBody
+            !offersManual ? L10n.Inventory.Camera.offBodySettings
+                : scan ? L10n.Permissions.offBodyScan : L10n.Permissions.offBodyCapture
         } else {
-            L10n.Permissions.captureBodyLocal
+            switch purpose {
+            case .scan: L10n.Permissions.scanBody
+            case .invite: L10n.Thuis.Invite.cameraBody
+            // Build 19 uploads every item photo to Thuis, for the people in the item's space.
+            case .capture: L10n.Inventory.Camera.captureBody
+            }
         }
         var alternatives: [Alternative] = []
         if scan {

@@ -293,6 +293,60 @@ public final class ItemDetailModel {
         return name.isEmpty ? nil : L10n.Item.deleteA11y(name: name)
     }
 
+    // MARK: Only on this phone (cache-and-sync.md, "Drafts")
+
+    /// What an item that is only on this phone so far says, and what the person can do about it.
+    public struct DraftState: Sendable, Hashable {
+        /// "Waiting for internet", "Sending…", the check's question or "Not added".
+        public var title: String
+        /// The refusal's words, or what to decide; nil while it simply waits.
+        public var detail: String?
+        /// "Send anyway" or "Try again"; nil while it waits for the network.
+        public var action: String?
+        /// Drawn in the signal colour: it waits for the person, not the network.
+        public var needsLook: Bool
+    }
+
+    /// Nil for an item the server has.
+    public var draftState: DraftState? {
+        switch stored?.draft {
+        case nil:
+            nil
+        case .waiting:
+            DraftState(title: L10n.Inventory.Drafts.waiting, detail: nil, action: nil, needsLook: false)
+        case .sending:
+            DraftState(title: L10n.Inventory.Drafts.sending, detail: nil, action: nil, needsLook: false)
+        case .check:
+            DraftState(title: L10n.Inventory.Drafts.check, detail: L10n.Inventory.Drafts.checkHint, action: L10n.Inventory.Drafts.sendAnyway, needsLook: true)
+        case .refused(let reason):
+            DraftState(
+                title: L10n.Inventory.Drafts.refused,
+                detail: [reason, L10n.Inventory.Drafts.refusedHint].filter { !$0.isEmpty }.joined(separator: " "),
+                action: L10n.Inventory.Drafts.tryAgain,
+                needsLook: true
+            )
+        }
+    }
+
+    /// "Send anyway" (a new key: the server makes a new item) or "Try again" (the same key).
+    public func retryDraft() async {
+        guard stored?.draft != nil, !busy else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            try await items.retryDraft(id)
+            invalidator.invalidate()
+        } catch {
+            haptics(.error)
+            toasts.show(ToastOptions(message: describeError(error, context: .save, subject: .item).body, tone: .error))
+        }
+    }
+
+    /// Starts ``retryDraft()`` from a button.
+    public func startRetryDraft() {
+        actionTask = Task { await retryDraft() }
+    }
+
     /// "Added 2 September 2026. Last changed 3 days ago."
     public func stamp(now: Int64) -> String {
         guard let stored else { return "" }

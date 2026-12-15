@@ -101,7 +101,7 @@ struct InviteScannerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model = QrScannerModel(
         title: L10n.Thuis.Invite.scanTitle,
-        permission: .device(purpose: .scan)
+        permission: .device(purpose: .invite)
     )
     /// Called with the payload; the root's sheet goes to the router by default.
     var onScan: (@MainActor (String) -> Void)?

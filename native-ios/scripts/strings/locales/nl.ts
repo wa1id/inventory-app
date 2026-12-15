@@ -1067,6 +1067,10 @@ export const strings = {
     searchPlaces: 'Locaties en opbergplekken',
     searchNoneBody: 'Probeer minder letters, de naam van een locatie of opbergplek, of de code op het label van een doos, zoals BOX-7K2M.',
     elsewhereHint: 'Toont elke locatie en opbergplek',
+    goTo: 'Naar Locaties',
+    noContainersBody: 'Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in.',
+    gone: 'Deze locatie zit niet meer in het huishouden',
+    presetA11y: (name: string) => `${name}. Maakt de locatie meteen aan.`,
     start: {
       title: 'Begin met een locatie',
       body: 'Een locatie is een kamer of plek waar je spullen bewaart, zoals een garage, een zolder of een keuken.',
@@ -1112,6 +1116,7 @@ export const strings = {
     },
     invite: {
       scanTitle: 'Scan de uitnodiging',
+      cameraBody: 'Richt de camera op de QR-code van je uitnodiging.',
       notAnInvite: 'Deze QR-code is geen uitnodiging voor Thuis.',
       switchTitle: 'Eerst afmelden?',
       switchBody: (name: string) => `${name} is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt ${name} eerst afgemeld.`,
@@ -1309,6 +1314,16 @@ export const strings = {
       check: 'Dit item is misschien al toegevoegd.',
       refused: 'Niet toegevoegd',
       count: (count: number) => `${n(count, 'item wacht', 'items wachten')} op internet`,
+      checkHint: 'Staat het al in de lijst? Verwijder dan dit exemplaar. Zo niet, verstuur het toch.',
+      refusedHint: 'Verplaats het naar een andere opbergplek, probeer het opnieuw of verwijder het.',
+      sendAnyway: 'Toch versturen',
+      tryAgain: 'Opnieuw proberen',
+      unavailable: 'Er is geen plek op deze telefoon om nieuwe items te bewaren. Maak wat ruimte vrij en open Thuis daarna opnieuw.',
+    },
+    camera: {
+      captureBody: 'Foto’s van items worden in Thuis bewaard voor de mensen in deze ruimte, niet in je fotobibliotheek.',
+      offBodySettings: 'Zet die aan in Instellingen.',
+      didNotStart: 'De camera is niet gestart. Sluit en probeer het opnieuw.',
     },
     into: {
       label: (space: string) => `Naar: ${space}`,
@@ -1381,6 +1396,12 @@ export const strings = {
         count === 1
           ? '1 foto staat niet op deze telefoon. Misschien zit die in je oude back-up: vraag wie Thuis beheert om hem over te zetten.'
           : `${count} foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten.`,
+      photosRefused: (count: number) =>
+        count === 1
+          ? '1 foto kon niet worden toegevoegd: het bestand op deze telefoon is beschadigd of te groot.'
+          : `${count} foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot.`,
+      unreadable: 'De voorraad op deze telefoon kon niet worden gelezen. Er is niets aan veranderd. Probeer het nu opnieuw, of later via Account.',
+      noSpace: 'Er is nog geen ruimte waaraan je iets mag toevoegen. Vraag wie Thuis beheert of je dingen aan Home mag toevoegen en probeer het dan opnieuw.',
       done: 'Klaar',
     },
   },
@@ -1481,9 +1502,11 @@ export const strings = {
       received: 'Ontvangen',
       stillWaiting: 'Nog te ontvangen',
       refundDueLine: (day: string, days: number) =>
-        `De terugbetaling moet er zijn ${day} (${days} dagen na de retouraanvraag, of na de afgeefdag als die later is).`,
+        `De terugbetaling moet uiterlijk ${day} binnen zijn (${days} dagen na de retouraanvraag, of na de afgeefdag als die later is).`,
+      refundWasDueLine: (day: string, days: number) =>
+        `De terugbetaling had ${day} binnen moeten zijn (${days} dagen na de retouraanvraag, of na de afgeefdag als die later is).`,
       refundDueAfterDropOff: (days: number) =>
-        `De terugbetaling moet er zijn ${days} dagen na de retouraanvraag, geteld zodra het pakje is afgegeven.`,
+        `De terugbetaling moet binnen ${days} dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven.`,
     },
 
     fields: {
@@ -1847,11 +1870,11 @@ export const strings = {
     },
 
     remember: {
-      on: (shop: string) => `Onthoud deze plaats voor ${shop}`,
-      replace: (shop: string) => `Vervang de bewaarde plaats voor ${shop}`,
+      on: (shop: string) => `Onthoud deze positie voor ${shop}`,
+      replace: (shop: string) => `Vervang de bewaarde positie voor ${shop}`,
       hint: (shop: string) => `Het volgende label van ${shop} opent hier.`,
-      saved: (shop: string) => `${shop} heeft een bewaarde plaats voor labels zoals dit.`,
-      needsShop: 'Voeg de winkel toe aan deze retour om de plaats te onthouden voor het volgende label.',
+      saved: (shop: string) => `${shop} heeft een bewaarde positie voor labels zoals dit.`,
+      needsShop: 'Voeg de winkel toe aan deze retour om de positie te onthouden voor het volgende label.',
     },
 
     preview: {

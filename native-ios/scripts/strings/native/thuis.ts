@@ -53,6 +53,8 @@ export const strings = {
     invite: {
       /** The scanner's title pill. */
       scanTitle: 'Scan the invite',
+      /** Before the camera permission prompt, on the invite scanner. */
+      cameraBody: 'Point it at the QR code of your invite.',
       /** A QR code that is not an invite to this household's Thuis. */
       notAnInvite: 'This QR code isn’t a Thuis invite.',
       /** Someone else is signed in when an invite is opened. */

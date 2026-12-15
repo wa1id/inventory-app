@@ -12,6 +12,8 @@ public enum InventorySyncTrigger: String, Sendable, Hashable, CaseIterable {
     case pullToRefresh
     case reset
     case scopeChanged
+    /// The phone is online again after being offline.
+    case reconnect
 }
 
 /// The first page's query of `GET /inventory/sync` (docs/thuis/cache-and-sync.md, "Scope"): the
@@ -76,6 +78,9 @@ public actor InventorySyncEngine: InventorySyncing {
 
     private var running: Task<Void, any Error>?
     private var queued: Task<Void, any Error>?
+    /// The session ended: no sync starts and no page is written any more (a page that arrives
+    /// after sign-out must not land in the next person's cache).
+    private var stopped = false
     /// Finished syncs (for tests and the "updated" line).
     public private(set) var completedSyncs = 0
 
@@ -93,7 +98,13 @@ public actor InventorySyncEngine: InventorySyncing {
         self.now = now
     }
 
+    /// Stops for good: the run in progress writes no further page, and later triggers do nothing.
+    public func stop() {
+        stopped = true
+    }
+
     public func sync(_ trigger: InventorySyncTrigger) async throws {
+        if stopped { throw CancellationError() }
         let task: Task<Void, any Error>
         if let running {
             if let queued {
@@ -167,6 +178,7 @@ public actor InventorySyncEngine: InventorySyncing {
         while true {
             let output = try await client.inventorySyncPull(query: query)
             let page = try output.value { try $0.ok.body.json }
+            if stopped { throw CancellationError() }
             let isLast = page.nextPage == nil
             let nowMillis = millis(now())
             let cutoff = nowMillis - Int64(Self.tombstoneLifetime * 1000)

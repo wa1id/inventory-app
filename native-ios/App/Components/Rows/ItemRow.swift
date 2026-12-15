@@ -195,6 +195,14 @@ struct ItemRow: View {
         } content: {
             name.padding(.trailing, nameInset)
             secondLine
+            // Only on this phone so far: what it waits for (cache-and-sync.md, "Drafts").
+            if let draft = ItemRowText.draftLine(item.draft) {
+                Text(verbatim: draft)
+                    .textRole(.meta)
+                    .foregroundStyle(ItemRowText.draftNeedsLook(item.draft) ? DesignColor.signal : Color.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("item-row-draft-\(item.id)")
+            }
         } aside: {
             if aside, let badge = ItemRowText.badge(item.quantity) {
                 Text(verbatim: badge.text)

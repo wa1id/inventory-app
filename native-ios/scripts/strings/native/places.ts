@@ -47,6 +47,14 @@ export const strings = {
     searchPlaces: 'Locations and containers',
     searchNoneBody: 'Try fewer letters, the name of a location or container, or the code written on a box label, like BOX-7K2M.',
     elsewhereHint: 'Shows every location and container',
+    /** A gone location or container's way back (build 18's `common.goToSpaces`). */
+    goTo: 'Go to Locations',
+    /** A location's empty state (build 18's `spaces.noContainers.body`). */
+    noContainersBody: 'Containers are the boxes, drawers and shelves in this location. Add the first one, then put items in it.',
+    /** Build 18's `errors.gone.space`. */
+    gone: 'This location is not in the household any more',
+    /** A quick-add preset's VoiceOver label (build 18's `spaceForm.presetA11y`). */
+    presetA11y: (name: string) => `${name}. Creates the location straight away.`,
     start: {
       title: 'Start with a location',
       body: 'A location is a room or area where you keep things, like a garage, a loft or a kitchen.',

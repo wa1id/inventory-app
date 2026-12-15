@@ -91,7 +91,7 @@ struct PlacesSpaceNewModelTests {
         #expect(garage.identifier == "space-preset-garage")
         let loft = try #require(tiles["Loft"])
         #expect(!loft.isTaken && !loft.isDisabled)
-        #expect(loft.accessibilityLabel == "Loft. Creates the space straight away.")
+        #expect(loft.accessibilityLabel == "Loft. Creates the location straight away.")
 
         await model.pickPreset(garage.preset)
         #expect(await spaces.creates.isEmpty)

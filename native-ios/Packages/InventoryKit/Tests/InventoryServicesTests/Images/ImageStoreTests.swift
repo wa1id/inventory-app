@@ -519,6 +519,36 @@ struct StoredPhotoFileTests {
         #expect(container.photoFiles().count == 2)
     }
 
+    @Test("never deletes a file outside the photo folders (an unsent Thuis item's own copy)")
+    func keepsOtherStoresFiles() async throws {
+        let container = try PhotoContainer()
+        let store = container.store()
+        let elsewhere = container.root.appending(path: "Library/Application Support/Thuis/local/u/draft-photos", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let draftPhoto = elsewhere.appending(path: "d-full.webp")
+        try Data([1, 2, 3]).write(to: draftPhoto)
+        store.deleteStoredPhotos([draftPhoto.absoluteString])
+        #expect(FileManager.default.fileExists(atPath: draftPhoto.path))
+    }
+
+    @Test("the Thuis capture folder's sweep deletes old photos and keeps new ones")
+    func deletesPhotosWrittenBefore() async throws {
+        let container = try PhotoContainer()
+        let store = container.store()
+        let old = try await store.storeItemPhoto(.image(TestImages.marked(width: 64, height: 48)))
+        let new = try await store.storeItemPhoto(.image(TestImages.marked(width: 64, height: 48)))
+        let oldFiles = try [old.uri, old.thumbUri].map { try #require(URL(string: $0)) }
+        let newFiles = try [new.uri, new.thumbUri].map { try #require(URL(string: $0)) }
+        let twoDaysAgo = Date(timeIntervalSinceNow: -2 * 24 * 3600)
+        for url in oldFiles {
+            try FileManager.default.setAttributes([.modificationDate: twoDaysAgo], ofItemAtPath: url.path)
+        }
+        store.deletePhotos(writtenBefore: Date(timeIntervalSinceNow: -24 * 3600))
+        for url in oldFiles { #expect(!FileManager.default.fileExists(atPath: url.path)) }
+        for url in newFiles { #expect(FileManager.default.fileExists(atPath: url.path)) }
+        #expect(container.photoFiles().count == 2)
+    }
+
     @Test("never deletes a directory")
     func keepsDirectories() async throws {
         let container = try PhotoContainer()

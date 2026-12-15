@@ -10,7 +10,7 @@ import InventoryStrings
 ///
 /// Router calls: saved → `router.close(address)` (only while in front); deleted →
 /// `router.dismissAll()` then `router.goToTab(.spaces)`, so no screen of the deleted space or its
-/// containers stays on any tab; Go to Spaces (gone) → `router.goToTab(.spaces)`; the locked
+/// containers stays on any tab; Go to Locations (gone) → `router.goToTab(.spaces)`; the locked
 /// state → `router.goToTab(.dropZone)`.
 struct SpaceEditSheet: View {
     let id: String
@@ -104,7 +104,7 @@ private struct SpaceEditForm: View {
         case .gone:
             ScreenFrame(.modal) {
                 CenteredStateScroll {
-                    ErrorStateView(cause: .gone, subject: .space, secondary: StateAction(label: L10n.Common.goToSpaces) {
+                    ErrorStateView(cause: .gone, subject: .space, secondary: StateAction(label: L10n.Locations.goTo) {
                         app.router.goToTab(.spaces)
                     })
                 }
@@ -118,7 +118,7 @@ private struct SpaceEditForm: View {
         ScreenFrame(.modal) {
             FormLayout {
                 if let notice = model.notice {
-                    SaveNotice(copy: notice, action: model.isGone ? BannerAction(label: L10n.Common.goToSpaces) { app.router.goToTab(.spaces) } : nil)
+                    SaveNotice(copy: notice, action: model.isGone ? BannerAction(label: L10n.Locations.goTo) { app.router.goToTab(.spaces) } : nil)
                 }
             } content: {
                 SpaceFields(

@@ -7252,6 +7252,60 @@
         }
       }
     },
+    "inventory.camera.captureBody" : {
+      "comment" : "Before the camera permission prompt, for item photos. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos of items are kept in Thuis for the people in this space, not in your photo library."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s van items worden in Thuis bewaard voor de mensen in deze ruimte, niet in je fotobibliotheek."
+          }
+        }
+      }
+    },
+    "inventory.camera.didNotStart" : {
+      "comment" : "The camera did not start and there is nothing to type instead. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera did not start. Close and try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De camera is niet gestart. Sluit en probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "inventory.camera.offBodySettings" : {
+      "comment" : "Camera access is off and there is nothing to type instead. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn it on in Settings."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet die aan in Instellingen."
+          }
+        }
+      }
+    },
     "inventory.drafts.check" : {
       "comment" : "Native only (native/inventory.ts).",
       "extractionState" : "manual",
@@ -7266,6 +7320,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit item is misschien al toegevoegd."
+          }
+        }
+      }
+    },
+    "inventory.drafts.checkHint" : {
+      "comment" : "Under `check` on the item's screen: what the person decides. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it’s in the list already, delete this one. If not, send it anyway."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staat het al in de lijst? Verwijder dan dit exemplaar. Zo niet, verstuur het toch."
           }
         }
       }
@@ -7330,6 +7402,42 @@
         }
       }
     },
+    "inventory.drafts.refusedHint" : {
+      "comment" : "Under the refusal's words on the item's screen. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move it to another container, try again, or delete it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats het naar een andere opbergplek, probeer het opnieuw of verwijder het."
+          }
+        }
+      }
+    },
+    "inventory.drafts.sendAnyway" : {
+      "comment" : "Sends a `check` item with a new key (the server makes a new item). Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send anyway"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toch versturen"
+          }
+        }
+      }
+    },
     "inventory.drafts.sending" : {
       "comment" : "Native only (native/inventory.ts).",
       "extractionState" : "manual",
@@ -7344,6 +7452,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versturen…"
+          }
+        }
+      }
+    },
+    "inventory.drafts.tryAgain" : {
+      "comment" : "Sends a refused item again. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw proberen"
+          }
+        }
+      }
+    },
+    "inventory.drafts.unavailable" : {
+      "comment" : "Add or Quick Snap when the person's folder on this phone could not be made. Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no room on this phone to keep new items. Free up some space, then open Thuis again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen plek op deze telefoon om nieuwe items te bewaren. Maak wat ruimte vrij en open Thuis daarna opnieuw."
           }
         }
       }
@@ -7708,6 +7852,24 @@
         }
       }
     },
+    "inventory.importOffer.noSpace" : {
+      "comment" : "No space the person may add to (a paired phone without access to Home). Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no space you may add to yet. Ask the person who runs Thuis to let you add things to Home, then try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog geen ruimte waaraan je iets mag toevoegen. Vraag wie Thuis beheert of je dingen aan Home mag toevoegen en probeer het dan opnieuw."
+          }
+        }
+      }
+    },
     "inventory.importOffer.notAdded" : {
       "comment" : "Native only (native/inventory.ts). Arguments: count (count).",
       "extractionState" : "manual",
@@ -7839,6 +8001,48 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld foto’s staan niet op deze telefoon. Misschien zitten ze in je oude back-up: vraag wie Thuis beheert om ze over te zetten."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.photosRefused" : {
+      "comment" : "Photos whose file is empty, damaged or too large: left out, the rest went. Native only (native/inventory.ts). Arguments: count (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo couldn’t be added: its file on this phone is damaged or too large."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos couldn’t be added: their files on this phone are damaged or too large."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto kon niet worden toegevoegd: het bestand op deze telefoon is beschadigd of te groot."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
                 }
               }
             }
@@ -8142,6 +8346,24 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "inventory.importOffer.unreadable" : {
+      "comment" : "Build 18's database could not be read (locked, damaged). Native only (native/inventory.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The inventory on this phone couldn’t be read. Nothing on it was changed. Try again now, or later from Account."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De voorraad op deze telefoon kon niet worden gelezen. Er is niets aan veranderd. Probeer het nu opnieuw, of later via Account."
           }
         }
       }
@@ -10800,7 +11022,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg de winkel toe aan deze retour om de plaats te onthouden voor het volgende label."
+            "value" : "Voeg de winkel toe aan deze retour om de positie te onthouden voor het volgende label."
           }
         }
       }
@@ -10818,7 +11040,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onthoud deze plaats voor %@"
+            "value" : "Onthoud deze positie voor %@"
           }
         }
       }
@@ -10836,7 +11058,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vervang de bewaarde plaats voor %@"
+            "value" : "Vervang de bewaarde positie voor %@"
           }
         }
       }
@@ -10854,7 +11076,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ heeft een bewaarde plaats voor labels zoals dit."
+            "value" : "%@ heeft een bewaarde positie voor labels zoals dit."
           }
         }
       }
@@ -11743,6 +11965,42 @@
         }
       }
     },
+    "locations.goTo" : {
+      "comment" : "A gone location or container's way back (build 18's `common.goToSpaces`). Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Locations"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar Locaties"
+          }
+        }
+      }
+    },
+    "locations.gone" : {
+      "comment" : "Build 18's `errors.gone.space`. Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This location is not in the household any more"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze locatie zit niet meer in het huishouden"
+          }
+        }
+      }
+    },
     "locations.label" : {
       "comment" : "Native only (native/places.ts).",
       "extractionState" : "manual",
@@ -11775,6 +12033,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe locatie"
+          }
+        }
+      }
+    },
+    "locations.noContainersBody" : {
+      "comment" : "A location's empty state (build 18's `spaces.noContainers.body`). Native only (native/places.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Containers are the boxes, drawers and shelves in this location. Add the first one, then put items in it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in."
           }
         }
       }
@@ -11847,6 +12123,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak er eerst een in een locatie."
+          }
+        }
+      }
+    },
+    "locations.presetA11y" : {
+      "comment" : "A quick-add preset's VoiceOver label (build 18's `spaceForm.presetA11y`). Native only (native/places.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Creates the location straight away."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Maakt de locatie meteen aan."
           }
         }
       }
@@ -15218,13 +15512,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De terugbetaling moet er zijn %lld dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+            "value" : "De terugbetaling moet binnen %lld dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
           }
         }
       }
     },
     "returns.detail.refundDueLine" : {
-      "comment" : "When the refund is due, and how it is counted. Native only (native/returns.ts). Arguments: day (text), days (count).",
+      "comment" : "When the refund is due (today or later), and how it is counted. Native only (native/returns.ts). Arguments: day (text), days (count).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -15236,7 +15530,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De terugbetaling moet er zijn %1$@ (%2$lld dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+            "value" : "De terugbetaling moet uiterlijk %1$@ binnen zijn (%2$lld dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+          }
+        }
+      }
+    },
+    "returns.detail.refundWasDueLine" : {
+      "comment" : "The same once the day has passed and the money has not come. Native only (native/returns.ts). Arguments: day (text), days (count).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund was due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De terugbetaling had %1$@ binnen moeten zijn (%2$lld dagen na de retouraanvraag, of na de afgeefdag als die later is)."
           }
         }
       }
@@ -24488,6 +24800,24 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "thuis.invite.cameraBody" : {
+      "comment" : "Before the camera permission prompt, on the invite scanner. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point it at the QR code of your invite."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richt de camera op de QR-code van je uitnodiging."
           }
         }
       }

@@ -53,6 +53,26 @@ export const strings = {
       refused: 'Not added',
       /** The Inventory tab's line while drafts wait. */
       count: (count: number) => plural(count, 'item waiting for internet', 'items waiting for internet'),
+      /** Under `check` on the item's screen: what the person decides. */
+      checkHint: 'If it’s in the list already, delete this one. If not, send it anyway.',
+      /** Under the refusal's words on the item's screen. */
+      refusedHint: 'Move it to another container, try again, or delete it.',
+      /** Sends a `check` item with a new key (the server makes a new item). */
+      sendAnyway: 'Send anyway',
+      /** Sends a refused item again. */
+      tryAgain: 'Try again',
+      /** Add or Quick Snap when the person's folder on this phone could not be made. */
+      unavailable: 'There’s no room on this phone to keep new items. Free up some space, then open Thuis again.',
+    },
+
+    /** The camera's words in Thuis, where item photos are on the server. */
+    camera: {
+      /** Before the camera permission prompt, for item photos. */
+      captureBody: 'Photos of items are kept in Thuis for the people in this space, not in your photo library.',
+      /** Camera access is off and there is nothing to type instead. */
+      offBodySettings: 'Turn it on in Settings.',
+      /** The camera did not start and there is nothing to type instead. */
+      didNotStart: 'The camera did not start. Close and try again.',
     },
 
     /** Where a new item goes (Quick Snap and Add). */
@@ -149,6 +169,15 @@ export const strings = {
         count === 1
           ? '1 photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over.'
           : `${count} photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.`,
+      /** Photos whose file is empty, damaged or too large: left out, the rest went. */
+      photosRefused: (count: number) =>
+        count === 1
+          ? '1 photo couldn’t be added: its file on this phone is damaged or too large.'
+          : `${count} photos couldn’t be added: their files on this phone are damaged or too large.`,
+      /** Build 18's database could not be read (locked, damaged). */
+      unreadable: 'The inventory on this phone couldn’t be read. Nothing on it was changed. Try again now, or later from Account.',
+      /** No space the person may add to (a paired phone without access to Home). */
+      noSpace: 'There’s no space you may add to yet. Ask the person who runs Thuis to let you add things to Home, then try again.',
       done: 'Done',
     },
   },

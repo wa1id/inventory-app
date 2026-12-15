@@ -56,6 +56,10 @@ final class ThuisRouter {
     @ObservationIgnored private let config: ThuisConfig
     /// What arrived while signed out: handled after sign-in, in order.
     @ObservationIgnored private var waiting: [Waiting] = []
+    /// The Inbox copy the import sheet was opened with: it goes however the sheet closes.
+    @ObservationIgnored private var importFile: URL?
+    /// When this process started: Inbox copies from before it belong to no flow.
+    @ObservationIgnored private let launched = Date()
 
     private enum Waiting {
         case file(URL)
@@ -130,11 +134,19 @@ final class ThuisRouter {
         if returnsOn, let views = scope.feature(.returns)?.views,
            views.importLabel(file, finished: {}) != nil {
             selectedTab = .module(.returns)
-            labelImport = LabelImportRequest(file: file)
+            presentLabelImport(file)
         } else {
             message = L10n.Thuis.Routing.returnsOff
             Self.deleteInboxCopy(file)
         }
+    }
+
+    /// Shows the import sheet for `file`. A second label while one is up takes its place: the
+    /// first one's copy goes.
+    func presentLabelImport(_ file: URL) {
+        if let previous = importFile, previous != file { Self.deleteInboxCopy(previous) }
+        importFile = file
+        labelImport = LabelImportRequest(file: file)
     }
 
     /// The import flow is done or cancelled.
@@ -142,12 +154,51 @@ final class ThuisRouter {
         labelImport = nil
     }
 
+    /// The import sheet closed: by the flow's own buttons, a swipe, or the session ending. The
+    /// label's copy goes either way (core.md: "deleted once its upload succeeded or the person
+    /// cancelled"); a sheet replaced by the next label keeps that one's.
+    func labelImportDismissed() {
+        guard labelImport == nil, let file = importFile else { return }
+        importFile = nil
+        Self.deleteInboxCopy(file)
+    }
+
     /// "Open in" copies live in `Documents/Inbox`; nothing else is ever deleted here.
     static func deleteInboxCopy(_ file: URL) {
-        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-        let inbox = documents.appending(path: "Inbox", directoryHint: .isDirectory).standardizedFileURL.path
-        guard file.standardizedFileURL.path.hasPrefix(inbox + "/") else { return }
+        guard let inbox = inboxDirectory() else { return }
+        guard file.standardizedFileURL.path.hasPrefix(inbox.standardizedFileURL.path + "/") else { return }
         try? FileManager.default.removeItem(at: file)
+    }
+
+    static func inboxDirectory() -> URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .appending(path: "Inbox", directoryHint: .isDirectory)
+    }
+
+    /// Deletes the copies in `inbox` that no flow holds: a label that arrived while signed out
+    /// before the app was quit (`waiting` lives in memory only), or a flow a crash cut off.
+    /// Only files from before `cutoff` (this process's start) go, and never one in `keeping`, so
+    /// a label on its way in now is left alone.
+    static func sweepInbox(_ inbox: URL, keeping: Set<URL>, before cutoff: Date) {
+        let keys: [URLResourceKey] = [.creationDateKey, .contentModificationDateKey]
+        let kept = Set(keeping.map { $0.standardizedFileURL.path })
+        let files = (try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: keys)) ?? []
+        for file in files where !kept.contains(file.standardizedFileURL.path) {
+            let values = try? file.resourceValues(forKeys: Set(keys))
+            // The newer of the two: a copy may carry its source's modification date.
+            let dates = [values?.creationDate, values?.contentModificationDate].compactMap { $0 }
+            guard let newest = dates.max(), newest < cutoff else { continue }
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
+    /// The Inbox sweep for this process, once what waited is handled.
+    private func sweepInbox() {
+        guard let inbox = Self.inboxDirectory() else { return }
+        var keeping: Set<URL> = []
+        for case .file(let file) in waiting { keeping.insert(file) }
+        if let importFile { keeping.insert(importFile) }
+        Self.sweepInbox(inbox, keeping: keeping, before: launched)
     }
 
     // MARK: Quick actions
@@ -216,6 +267,18 @@ final class ThuisRouter {
     /// Account's pages (a `NavigationStack` path, so a link can open one).
     var accountPath: [AccountPage] = []
 
+    /// The session ended (signed out, revoked, expired): nothing the last person had open comes
+    /// back for whoever signs in next. A label import that was cut off is dropped with its copy,
+    /// never uploaded into the next person's space.
+    func sessionEnded() {
+        labelImport = nil
+        labelImportDismissed()
+        showsAccount = false
+        accountPath = []
+        signOutQuestion = nil
+        noticeDetail = nil
+    }
+
     /// Signed in: what waited is handled now.
     func signedIn() {
         selectedTab = .home
@@ -238,5 +301,6 @@ final class ThuisRouter {
             case .quickAction(let type): quickAction(type)
             }
         }
+        sweepInbox()
     }
 }

@@ -10,7 +10,7 @@ import InventoryStrings
 ///
 /// Router calls: saved → `router.close(address)` (only while in front); deleted →
 /// `router.dismissAll()` then `router.openSpace(spaceId)`, so a container opened from search or a
-/// label never stays in the stack; Go to Spaces (gone) → `router.goToTab(.spaces)`.
+/// label never stays in the stack; Go to Locations (gone) → `router.goToTab(.spaces)`.
 struct ContainerEditSheet: View {
     let id: String
 
@@ -101,7 +101,7 @@ private struct ContainerEditForm: View {
         case .gone:
             ScreenFrame(.modal) {
                 CenteredStateScroll {
-                    ErrorStateView(cause: .gone, subject: .container, secondary: StateAction(label: L10n.Common.goToSpaces) {
+                    ErrorStateView(cause: .gone, subject: .container, secondary: StateAction(label: L10n.Locations.goTo) {
                         app.router.goToTab(.spaces)
                     })
                 }
@@ -117,7 +117,7 @@ private struct ContainerEditForm: View {
         ScreenFrame(.modal) {
             FormLayout {
                 if let notice = model.notice {
-                    SaveNotice(copy: notice, action: model.isGone ? BannerAction(label: L10n.Common.goToSpaces) { app.router.goToTab(.spaces) } : nil)
+                    SaveNotice(copy: notice, action: model.isGone ? BannerAction(label: L10n.Locations.goTo) { app.router.goToTab(.spaces) } : nil)
                 }
             } content: {
                 // Type, then name, as when it was created.

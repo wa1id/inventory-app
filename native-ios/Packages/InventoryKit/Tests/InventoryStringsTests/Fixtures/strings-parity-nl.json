@@ -48186,6 +48186,86 @@
    ]
   },
   {
+   "path": "inventory.drafts.checkHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Staat het al in de lijst? Verwijder dan dit exemplaar. Zo niet, verstuur het toch."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.refusedHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Verplaats het naar een andere opbergplek, probeer het opnieuw of verwijder het."
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.sendAnyway",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toch versturen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.tryAgain",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opnieuw proberen"
+    }
+   ]
+  },
+  {
+   "path": "inventory.drafts.unavailable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er is geen plek op deze telefoon om nieuwe items te bewaren. Maak wat ruimte vrij en open Thuis daarna opnieuw."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.captureBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Foto’s van items worden in Thuis bewaard voor de mensen in deze ruimte, niet in je fotobibliotheek."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.offBodySettings",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zet die aan in Instellingen."
+    }
+   ]
+  },
+  {
+   "path": "inventory.camera.didNotStart",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De camera is niet gestart. Sluit en probeer het opnieuw."
+    }
+   ]
+  },
+  {
    "path": "inventory.into.label",
    "kind": "function",
    "params": [
@@ -50021,6 +50101,163 @@
    ]
   },
   {
+   "path": "inventory.importOffer.photosRefused",
+   "kind": "function",
+   "params": [
+    "count: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "int": 0
+      }
+     ],
+     "expected": "0 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 1
+      }
+     ],
+     "expected": "1 foto kon niet worden toegevoegd: het bestand op deze telefoon is beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 2
+      }
+     ],
+     "expected": "2 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 3
+      }
+     ],
+     "expected": "3 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 5
+      }
+     ],
+     "expected": "5 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 11
+      }
+     ],
+     "expected": "11 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 21
+      }
+     ],
+     "expected": "21 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 99
+      }
+     ],
+     "expected": "99 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 100
+      }
+     ],
+     "expected": "100 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 101
+      }
+     ],
+     "expected": "101 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 1000
+      }
+     ],
+     "expected": "1000 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "1234 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 9999
+      }
+     ],
+     "expected": "9999 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 1000000
+      }
+     ],
+     "expected": "1000000 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 2147483648
+      }
+     ],
+     "expected": "2147483648 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    },
+    {
+     "args": [
+      {
+       "int": 9007199254740991
+      }
+     ],
+     "expected": "9007199254740991 foto’s konden niet worden toegevoegd: de bestanden op deze telefoon zijn beschadigd of te groot."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.unreadable",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "De voorraad op deze telefoon kon niet worden gelezen. Er is niets aan veranderd. Probeer het nu opnieuw, of later via Account."
+    }
+   ]
+  },
+  {
+   "path": "inventory.importOffer.noSpace",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Er is nog geen ruimte waaraan je iets mag toevoegen. Vraag wie Thuis beheert of je dingen aan Home mag toevoegen en probeer het dan opnieuw."
+    }
+   ]
+  },
+  {
    "path": "inventory.importOffer.done",
    "kind": "text",
    "cases": [
@@ -50864,7 +51101,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Onthoud deze plaats voor Garage"
+     "expected": "Onthoud deze positie voor Garage"
     },
     {
      "args": [
@@ -50872,7 +51109,7 @@
        "string": ""
       }
      ],
-     "expected": "Onthoud deze plaats voor "
+     "expected": "Onthoud deze positie voor "
     },
     {
      "args": [
@@ -50880,7 +51117,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Onthoud deze plaats voor Spare “keys” — 100% & <b>*bold*</b>"
+     "expected": "Onthoud deze positie voor Spare “keys” — 100% & <b>*bold*</b>"
     },
     {
      "args": [
@@ -50888,7 +51125,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "Onthoud deze plaats voor %@ %1$@ %lld %d %%"
+     "expected": "Onthoud deze positie voor %@ %1$@ %lld %d %%"
     },
     {
      "args": [
@@ -50896,7 +51133,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Onthoud deze plaats voor Ünïcödé ß İ"
+     "expected": "Onthoud deze positie voor Ünïcödé ß İ"
     },
     {
      "args": [
@@ -50904,7 +51141,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "Onthoud deze plaats voor 🛋️ Sofa"
+     "expected": "Onthoud deze positie voor 🛋️ Sofa"
     },
     {
      "args": [
@@ -50912,7 +51149,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "Onthoud deze plaats voor two\nlines"
+     "expected": "Onthoud deze positie voor two\nlines"
     },
     {
      "args": [
@@ -50920,7 +51157,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "Onthoud deze plaats voor   padded  "
+     "expected": "Onthoud deze positie voor   padded  "
     },
     {
      "args": [
@@ -50928,7 +51165,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "Onthoud deze plaats voor שלום עולם"
+     "expected": "Onthoud deze positie voor שלום עולם"
     },
     {
      "args": [
@@ -50936,7 +51173,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "Onthoud deze plaats voor مرحبا"
+     "expected": "Onthoud deze positie voor مرحبا"
     },
     {
      "args": [
@@ -50944,7 +51181,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Onthoud deze plaats voor Box שלום 12"
+     "expected": "Onthoud deze positie voor Box שלום 12"
     },
     {
      "args": [
@@ -50952,7 +51189,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "Onthoud deze plaats voor nul\u0000inside"
+     "expected": "Onthoud deze positie voor nul\u0000inside"
     },
     {
      "args": [
@@ -50960,7 +51197,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "Onthoud deze plaats voor line para end"
+     "expected": "Onthoud deze positie voor line para end"
     },
     {
      "args": [
@@ -50968,7 +51205,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "Onthoud deze plaats voor ‮right-to-left‬"
+     "expected": "Onthoud deze positie voor ‮right-to-left‬"
     },
     {
      "args": [
@@ -50976,7 +51213,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "Onthoud deze plaats voor ́leading mark"
+     "expected": "Onthoud deze positie voor ́leading mark"
     },
     {
      "args": [
@@ -50984,7 +51221,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "Onthoud deze plaats voor back\\slash \"double\" 'single'"
+     "expected": "Onthoud deze positie voor back\\slash \"double\" 'single'"
     },
     {
      "args": [
@@ -50992,7 +51229,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "Onthoud deze plaats voor %n%s%x%p %"
+     "expected": "Onthoud deze positie voor %n%s%x%p %"
     }
    ]
   },
@@ -51009,7 +51246,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor Garage"
+     "expected": "Vervang de bewaarde positie voor Garage"
     },
     {
      "args": [
@@ -51017,7 +51254,7 @@
        "string": ""
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor "
+     "expected": "Vervang de bewaarde positie voor "
     },
     {
      "args": [
@@ -51025,7 +51262,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor Spare “keys” — 100% & <b>*bold*</b>"
+     "expected": "Vervang de bewaarde positie voor Spare “keys” — 100% & <b>*bold*</b>"
     },
     {
      "args": [
@@ -51033,7 +51270,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor %@ %1$@ %lld %d %%"
+     "expected": "Vervang de bewaarde positie voor %@ %1$@ %lld %d %%"
     },
     {
      "args": [
@@ -51041,7 +51278,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor Ünïcödé ß İ"
+     "expected": "Vervang de bewaarde positie voor Ünïcödé ß İ"
     },
     {
      "args": [
@@ -51049,7 +51286,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor 🛋️ Sofa"
+     "expected": "Vervang de bewaarde positie voor 🛋️ Sofa"
     },
     {
      "args": [
@@ -51057,7 +51294,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor two\nlines"
+     "expected": "Vervang de bewaarde positie voor two\nlines"
     },
     {
      "args": [
@@ -51065,7 +51302,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor   padded  "
+     "expected": "Vervang de bewaarde positie voor   padded  "
     },
     {
      "args": [
@@ -51073,7 +51310,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor שלום עולם"
+     "expected": "Vervang de bewaarde positie voor שלום עולם"
     },
     {
      "args": [
@@ -51081,7 +51318,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor مرحبا"
+     "expected": "Vervang de bewaarde positie voor مرحبا"
     },
     {
      "args": [
@@ -51089,7 +51326,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor Box שלום 12"
+     "expected": "Vervang de bewaarde positie voor Box שלום 12"
     },
     {
      "args": [
@@ -51097,7 +51334,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor nul\u0000inside"
+     "expected": "Vervang de bewaarde positie voor nul\u0000inside"
     },
     {
      "args": [
@@ -51105,7 +51342,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor line para end"
+     "expected": "Vervang de bewaarde positie voor line para end"
     },
     {
      "args": [
@@ -51113,7 +51350,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor ‮right-to-left‬"
+     "expected": "Vervang de bewaarde positie voor ‮right-to-left‬"
     },
     {
      "args": [
@@ -51121,7 +51358,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor ́leading mark"
+     "expected": "Vervang de bewaarde positie voor ́leading mark"
     },
     {
      "args": [
@@ -51129,7 +51366,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor back\\slash \"double\" 'single'"
+     "expected": "Vervang de bewaarde positie voor back\\slash \"double\" 'single'"
     },
     {
      "args": [
@@ -51137,7 +51374,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "Vervang de bewaarde plaats voor %n%s%x%p %"
+     "expected": "Vervang de bewaarde positie voor %n%s%x%p %"
     }
    ]
   },
@@ -51299,7 +51536,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Garage heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "Garage heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51307,7 +51544,7 @@
        "string": ""
       }
      ],
-     "expected": " heeft een bewaarde plaats voor labels zoals dit."
+     "expected": " heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51315,7 +51552,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51323,7 +51560,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "%@ %1$@ %lld %d %% heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "%@ %1$@ %lld %d %% heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51331,7 +51568,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Ünïcödé ß İ heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "Ünïcödé ß İ heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51339,7 +51576,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "🛋️ Sofa heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "🛋️ Sofa heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51347,7 +51584,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "two\nlines heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "two\nlines heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51355,7 +51592,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "  padded   heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "  padded   heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51363,7 +51600,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "שלום עולם heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "שלום עולם heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51371,7 +51608,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "مرحبا heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "مرحبا heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51379,7 +51616,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Box שלום 12 heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "Box שלום 12 heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51387,7 +51624,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "nul\u0000inside heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "nul\u0000inside heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51395,7 +51632,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "line para end heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "line para end heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51403,7 +51640,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "‮right-to-left‬ heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "‮right-to-left‬ heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51411,7 +51648,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "́leading mark heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "́leading mark heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51419,7 +51656,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "back\\slash \"double\" 'single' heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "back\\slash \"double\" 'single' heeft een bewaarde positie voor labels zoals dit."
     },
     {
      "args": [
@@ -51427,7 +51664,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "%n%s%x%p % heeft een bewaarde plaats voor labels zoals dit."
+     "expected": "%n%s%x%p % heeft een bewaarde positie voor labels zoals dit."
     }
    ]
   },
@@ -51437,7 +51674,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Voeg de winkel toe aan deze retour om de plaats te onthouden voor het volgende label."
+     "expected": "Voeg de winkel toe aan deze retour om de positie te onthouden voor het volgende label."
     }
    ]
   },
@@ -54037,6 +54274,181 @@
     {
      "args": [],
      "expected": "Toont elke locatie en opbergplek"
+    }
+   ]
+  },
+  {
+   "path": "locations.goTo",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Naar Locaties"
+    }
+   ]
+  },
+  {
+   "path": "locations.noContainersBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Opbergplekken zijn de dozen, lades en planken in deze locatie. Voeg de eerste toe en leg er dan items in."
+    }
+   ]
+  },
+  {
+   "path": "locations.gone",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Deze locatie zit niet meer in het huishouden"
+    }
+   ]
+  },
+  {
+   "path": "locations.presetA11y",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": ". Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b>. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %%. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded  . Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single'. Maakt de locatie meteen aan."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p %. Maakt de locatie meteen aan."
     }
    ]
   },
@@ -57424,7 +57836,7 @@
        "int": 0
       }
      ],
-     "expected": "De terugbetaling moet er zijn Garage (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57435,7 +57847,7 @@
        "int": 1
       }
      ],
-     "expected": "De terugbetaling moet er zijn Garage (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57446,7 +57858,7 @@
        "int": 2
       }
      ],
-     "expected": "De terugbetaling moet er zijn Garage (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57457,7 +57869,7 @@
        "int": 21
       }
      ],
-     "expected": "De terugbetaling moet er zijn Garage (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57468,7 +57880,7 @@
        "int": 1234
       }
      ],
-     "expected": "De terugbetaling moet er zijn Garage (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57479,7 +57891,7 @@
        "int": 0
       }
      ],
-     "expected": "De terugbetaling moet er zijn  (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk  binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57490,7 +57902,7 @@
        "int": 1
       }
      ],
-     "expected": "De terugbetaling moet er zijn  (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk  binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57501,7 +57913,7 @@
        "int": 2
       }
      ],
-     "expected": "De terugbetaling moet er zijn  (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk  binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57512,7 +57924,7 @@
        "int": 21
       }
      ],
-     "expected": "De terugbetaling moet er zijn  (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk  binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57523,7 +57935,7 @@
        "int": 1234
       }
      ],
-     "expected": "De terugbetaling moet er zijn  (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk  binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57534,7 +57946,7 @@
        "int": 0
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100% %@ *x* (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57545,7 +57957,7 @@
        "int": 1
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100% %@ *x* (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57556,7 +57968,7 @@
        "int": 2
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100% %@ *x* (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57567,7 +57979,7 @@
        "int": 21
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100% %@ *x* (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57578,7 +57990,7 @@
        "int": 1234
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100% %@ *x* (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57589,7 +58001,7 @@
        "int": 0
       }
      ],
-     "expected": "De terugbetaling moet er zijn שלום (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57600,7 +58012,7 @@
        "int": 1
       }
      ],
-     "expected": "De terugbetaling moet er zijn שלום (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57611,7 +58023,7 @@
        "int": 2
       }
      ],
-     "expected": "De terugbetaling moet er zijn שלום (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57622,7 +58034,7 @@
        "int": 21
       }
      ],
-     "expected": "De terugbetaling moet er zijn שלום (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     },
     {
      "args": [
@@ -57633,7 +58045,237 @@
        "int": 1234
       }
      ],
-     "expected": "De terugbetaling moet er zijn שלום (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    }
+   ]
+  },
+  {
+   "path": "returns.detail.refundWasDueLine",
+   "kind": "function",
+   "params": [
+    "day: string",
+    "days: number"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "De terugbetaling had Garage binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "De terugbetaling had Garage binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "De terugbetaling had Garage binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "De terugbetaling had Garage binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "Garage"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "De terugbetaling had Garage binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "De terugbetaling had  binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "De terugbetaling had  binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "De terugbetaling had  binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "De terugbetaling had  binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "De terugbetaling had  binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "100% %@ *x*"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 0
+      }
+     ],
+     "expected": "De terugbetaling had שלום binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1
+      }
+     ],
+     "expected": "De terugbetaling had שלום binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 2
+      }
+     ],
+     "expected": "De terugbetaling had שלום binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 21
+      }
+     ],
+     "expected": "De terugbetaling had שלום binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום"
+      },
+      {
+       "int": 1234
+      }
+     ],
+     "expected": "De terugbetaling had שלום binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
     }
    ]
   },
@@ -57650,7 +58292,7 @@
        "int": 0
       }
      ],
-     "expected": "De terugbetaling moet er zijn 0 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 0 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57658,7 +58300,7 @@
        "int": 1
       }
      ],
-     "expected": "De terugbetaling moet er zijn 1 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 1 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57666,7 +58308,7 @@
        "int": 2
       }
      ],
-     "expected": "De terugbetaling moet er zijn 2 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 2 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57674,7 +58316,7 @@
        "int": 3
       }
      ],
-     "expected": "De terugbetaling moet er zijn 3 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 3 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57682,7 +58324,7 @@
        "int": 5
       }
      ],
-     "expected": "De terugbetaling moet er zijn 5 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 5 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57690,7 +58332,7 @@
        "int": 11
       }
      ],
-     "expected": "De terugbetaling moet er zijn 11 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 11 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57698,7 +58340,7 @@
        "int": 21
       }
      ],
-     "expected": "De terugbetaling moet er zijn 21 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 21 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57706,7 +58348,7 @@
        "int": 99
       }
      ],
-     "expected": "De terugbetaling moet er zijn 99 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 99 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57714,7 +58356,7 @@
        "int": 100
       }
      ],
-     "expected": "De terugbetaling moet er zijn 100 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 100 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57722,7 +58364,7 @@
        "int": 101
       }
      ],
-     "expected": "De terugbetaling moet er zijn 101 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 101 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57730,7 +58372,7 @@
        "int": 1000
       }
      ],
-     "expected": "De terugbetaling moet er zijn 1000 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 1000 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57738,7 +58380,7 @@
        "int": 1234
       }
      ],
-     "expected": "De terugbetaling moet er zijn 1234 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 1234 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57746,7 +58388,7 @@
        "int": 9999
       }
      ],
-     "expected": "De terugbetaling moet er zijn 9999 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 9999 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57754,7 +58396,7 @@
        "int": 1000000
       }
      ],
-     "expected": "De terugbetaling moet er zijn 1000000 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 1000000 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57762,7 +58404,7 @@
        "int": 2147483648
       }
      ],
-     "expected": "De terugbetaling moet er zijn 2147483648 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 2147483648 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     },
     {
      "args": [
@@ -57770,7 +58412,7 @@
        "int": 9007199254740991
       }
      ],
-     "expected": "De terugbetaling moet er zijn 9007199254740991 dagen na de retouraanvraag, geteld zodra het pakje is afgegeven."
+     "expected": "De terugbetaling moet binnen 9007199254740991 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
     }
    ]
   },
@@ -62786,6 +63428,16 @@
     {
      "args": [],
      "expected": "Scan de uitnodiging"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.cameraBody",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Richt de camera op de QR-code van je uitnodiging."
     }
    ]
   },

@@ -139,7 +139,7 @@ struct HomeScreen: View {
                     items: home.dropZone.items,
                     count: home.dropZone.count,
                     onSort: { app.router.goToTab(.dropZone) },
-                    onQuickSnap: { app.router.openQuickSnap() }
+                    onQuickSnap: app.mayWriteAnywhere ? { app.router.openQuickSnap() } : nil
                 )
             }
         case .status(let status):
@@ -195,7 +195,8 @@ struct HomeScreen: View {
     }
 
     private func chip(for item: ItemWithContext, home: HomeModel) -> ItemRow.Tool {
-        guard let quantities else { return .none }
+        // A viewer of the item's space gets the count, not the stepper (inventory.md, "Rights").
+        guard let quantities, app.mayWrite(inSpace: item.thuisSpaceId) else { return .none }
         return .chip(quantities.model(for: item), isExpanded: home.expandedId == item.id) {
             toggleExpand(item.id, home: home)
         }
@@ -241,9 +242,11 @@ struct HomeScreen: View {
                     title: L10n.Search.None.title(query: home.trimmedQuery),
                     message: L10n.Locations.searchNoneBody,
                     glyph: .search,
-                    secondary: StateAction(label: L10n.Search.None.add(query: home.trimmedQuery), glyph: .plus, identifier: "search-add-missing") {
-                        app.router.present(.addItem(AddParams(name: home.trimmedQuery)))
-                    }
+                    secondary: app.mayWriteAnywhere
+                        ? StateAction(label: L10n.Search.None.add(query: home.trimmedQuery), glyph: .plus, identifier: "search-add-missing") {
+                            app.router.present(.addItem(AddParams(name: home.trimmedQuery)))
+                        }
+                        : nil
                 )
                 .homeStateRow()
             case .empty:
@@ -259,14 +262,14 @@ struct HomeScreen: View {
             EmptyStateView(
                 title: L10n.Home.Empty.Paired.titleIn(household: home.title),
                 message: L10n.Home.Empty.Paired.body,
-                primary: StateAction(label: L10n.Home.Empty.Paired.add, glyph: .plus) { addItem() },
+                primary: app.mayWriteAnywhere ? StateAction(label: L10n.Home.Empty.Paired.add, glyph: .plus) { addItem() } : nil,
                 identifier: "home-empty"
             )
         } else {
             EmptyStateView(
                 title: L10n.Home.Empty.Local.title,
                 message: L10n.Home.Empty.Local.body,
-                primary: StateAction(label: L10n.Home.Empty.Local.add, glyph: .plus) { addItem() },
+                primary: app.mayWriteAnywhere ? StateAction(label: L10n.Home.Empty.Local.add, glyph: .plus) { addItem() } : nil,
                 identifier: "home-empty"
             )
         }

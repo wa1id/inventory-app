@@ -2951,6 +2951,41 @@ public enum L10n {
             public static func count(count: Int) -> String {
                 L10nRuntime.plural("inventory.drafts.count", one: "%lld item waiting for internet", other: "%lld items waiting for internet", count)
             }
+
+            /// Under `check` on the item's screen: what the person decides. Native only (native/inventory.ts).
+            /// "If it’s in the list already, delete this one. If not, send it anyway."
+            public static var checkHint: String { L10nRuntime.text("inventory.drafts.checkHint", "If it’s in the list already, delete this one. If not, send it anyway.") }
+
+            /// Under the refusal's words on the item's screen. Native only (native/inventory.ts).
+            /// "Move it to another container, try again, or delete it."
+            public static var refusedHint: String { L10nRuntime.text("inventory.drafts.refusedHint", "Move it to another container, try again, or delete it.") }
+
+            /// Sends a `check` item with a new key (the server makes a new item). Native only (native/inventory.ts).
+            /// "Send anyway"
+            public static var sendAnyway: String { L10nRuntime.text("inventory.drafts.sendAnyway", "Send anyway") }
+
+            /// Sends a refused item again. Native only (native/inventory.ts).
+            /// "Try again"
+            public static var tryAgain: String { L10nRuntime.text("inventory.drafts.tryAgain", "Try again") }
+
+            /// Add or Quick Snap when the person's folder on this phone could not be made. Native only (native/inventory.ts).
+            /// "There’s no room on this phone to keep new items. Free up some space, then open Thuis again."
+            public static var unavailable: String { L10nRuntime.text("inventory.drafts.unavailable", "There’s no room on this phone to keep new items. Free up some space, then open Thuis again.") }
+        }
+
+        /// The camera's words in Thuis, where item photos are on the server.
+        public enum Camera {
+            /// Before the camera permission prompt, for item photos. Native only (native/inventory.ts).
+            /// "Photos of items are kept in Thuis for the people in this space, not in your photo library."
+            public static var captureBody: String { L10nRuntime.text("inventory.camera.captureBody", "Photos of items are kept in Thuis for the people in this space, not in your photo library.") }
+
+            /// Camera access is off and there is nothing to type instead. Native only (native/inventory.ts).
+            /// "Turn it on in Settings."
+            public static var offBodySettings: String { L10nRuntime.text("inventory.camera.offBodySettings", "Turn it on in Settings.") }
+
+            /// The camera did not start and there is nothing to type instead. Native only (native/inventory.ts).
+            /// "The camera did not start. Close and try again."
+            public static var didNotStart: String { L10nRuntime.text("inventory.camera.didNotStart", "The camera did not start. Close and try again.") }
         }
 
         /// Where a new item goes (Quick Snap and Add).
@@ -3197,6 +3232,20 @@ public enum L10n {
             public static func photosMissing(count: Int) -> String {
                 L10nRuntime.plural("inventory.importOffer.photosMissing", one: "%lld photo isn’t on this phone. It may be in your old backup: ask the person who runs Thuis to bring it over.", other: "%lld photos aren’t on this phone. They may be in your old backup: ask the person who runs Thuis to bring them over.", count)
             }
+
+            /// Photos whose file is empty, damaged or too large: left out, the rest went. Native only (native/inventory.ts).
+            /// "{count} photos couldn’t be added: their files on this phone are damaged or too large."
+            public static func photosRefused(count: Int) -> String {
+                L10nRuntime.plural("inventory.importOffer.photosRefused", one: "%lld photo couldn’t be added: its file on this phone is damaged or too large.", other: "%lld photos couldn’t be added: their files on this phone are damaged or too large.", count)
+            }
+
+            /// Build 18's database could not be read (locked, damaged). Native only (native/inventory.ts).
+            /// "The inventory on this phone couldn’t be read. Nothing on it was changed. Try again now, or later from Account."
+            public static var unreadable: String { L10nRuntime.text("inventory.importOffer.unreadable", "The inventory on this phone couldn’t be read. Nothing on it was changed. Try again now, or later from Account.") }
+
+            /// No space the person may add to (a paired phone without access to Home). Native only (native/inventory.ts).
+            /// "There’s no space you may add to yet. Ask the person who runs Thuis to let you add things to Home, then try again."
+            public static var noSpace: String { L10nRuntime.text("inventory.importOffer.noSpace", "There’s no space you may add to yet. Ask the person who runs Thuis to let you add things to Home, then try again.") }
 
             /// Native only (native/inventory.ts).
             /// "Done"
@@ -3649,6 +3698,24 @@ public enum L10n {
         /// "Shows every location and container"
         public static var elsewhereHint: String { L10nRuntime.text("locations.elsewhereHint", "Shows every location and container") }
 
+        /// A gone location or container's way back (build 18's `common.goToSpaces`). Native only (native/places.ts).
+        /// "Go to Locations"
+        public static var goTo: String { L10nRuntime.text("locations.goTo", "Go to Locations") }
+
+        /// A location's empty state (build 18's `spaces.noContainers.body`). Native only (native/places.ts).
+        /// "Containers are the boxes, drawers and shelves in this location. Add the first one, then put items in it."
+        public static var noContainersBody: String { L10nRuntime.text("locations.noContainersBody", "Containers are the boxes, drawers and shelves in this location. Add the first one, then put items in it.") }
+
+        /// Build 18's `errors.gone.space`. Native only (native/places.ts).
+        /// "This location is not in the household any more"
+        public static var gone: String { L10nRuntime.text("locations.gone", "This location is not in the household any more") }
+
+        /// A quick-add preset's VoiceOver label (build 18's `spaceForm.presetA11y`). Native only (native/places.ts).
+        /// "{name}. Creates the location straight away."
+        public static func presetA11y(name: String) -> String {
+            L10nRuntime.format("locations.presetA11y", "%@. Creates the location straight away.", [name])
+        }
+
         public enum Start {
             /// Native only (native/places.ts).
             /// "Start with a location"
@@ -4033,10 +4100,16 @@ public enum L10n {
             /// "Still waiting"
             public static var stillWaiting: String { L10nRuntime.text("returns.detail.stillWaiting", "Still waiting") }
 
-            /// When the refund is due, and how it is counted. Native only (native/returns.ts).
+            /// When the refund is due (today or later), and how it is counted. Native only (native/returns.ts).
             /// "The refund is due {day} ({days} days after the return was asked for, or the drop-off day if that is later)."
             public static func refundDueLine(day: String, days: Int) -> String {
                 L10nRuntime.format("returns.detail.refundDueLine", "The refund is due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later).", [day, days])
+            }
+
+            /// The same once the day has passed and the money has not come. Native only (native/returns.ts).
+            /// "The refund was due {day} ({days} days after the return was asked for, or the drop-off day if that is later)."
+            public static func refundWasDueLine(day: String, days: Int) -> String {
+                L10nRuntime.format("returns.detail.refundWasDueLine", "The refund was due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later).", [day, days])
             }
 
             /// Before the drop-off: how the due day will be counted. Native only (native/returns.ts).
@@ -5149,6 +5222,10 @@ public enum L10n {
             /// The scanner's title pill. Native only (native/thuis.ts).
             /// "Scan the invite"
             public static var scanTitle: String { L10nRuntime.text("thuis.invite.scanTitle", "Scan the invite") }
+
+            /// Before the camera permission prompt, on the invite scanner. Native only (native/thuis.ts).
+            /// "Point it at the QR code of your invite."
+            public static var cameraBody: String { L10nRuntime.text("thuis.invite.cameraBody", "Point it at the QR code of your invite.") }
 
             /// A QR code that is not an invite to this household's Thuis. Native only (native/thuis.ts).
             /// "This QR code isn’t a Thuis invite."
