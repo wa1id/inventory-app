@@ -282,7 +282,39 @@ final class ScreensAuditUITests: XCTestCase {
                 White text on a camera notice (CameraPanel: Liquid Glass tinted with RN's 62 % \
                 camera chip over the picture). The audit's own screenshots of these states \
                 measure 15–17:1 for the words and 9.7:1 on a button's fill; its sample of the \
-                glass disagrees. At AX5 the words also scroll within 30 % of the window.
+                glass disagrees. With the glass swapped for a solid fill of the colour sampled \
+                from it, the same words pass (an experiment on the iPhone SE, where it also \
+                fails them over a black picture). At AX5 the words also scroll within 30 % of \
+                the window.
+                """)
+        }
+    }
+
+    /// A camera pill's words at AX5, where its AX1 cap takes them to two lines or more: white
+    /// on the pill's dark Liquid Glass.
+    private static func pillOnGlass(_ match: Match) -> AuditException {
+        AuditException(.contrast, match, because: """
+            At its AX1 cap this camera pill takes two lines or more, and on the iPhone SE the \
+            audit fails its words on the pill's Liquid Glass. In the audit's screenshots they \
+            are white on the dark glass, 15–17:1. Drawn on a solid fill of the colour sampled \
+            from the glass, in the same shape, the screenshot inside the words' frame is the \
+            same (the pill's rounded-off corners and the place pill's tape included), and the \
+            audit passes them every time (an experiment on the iPhone SE): it is the audit's \
+            reading of the glass, not what is drawn. On the iPhone 17 Pro the same pills pass.
+            """)
+    }
+
+    /// The capture camera's notices, which stop with its chrome at AX1 and lower when both are
+    /// up on a short phone.
+    private static func captureNoticeCap(_ labelPrefixes: [String]) -> [AuditException] {
+        labelPrefixes.map { prefix in
+            AuditException(.dynamicType, Match(description: partly, labelPrefix: prefix, elementType: .staticText), because: """
+                The capture camera's notices are pinned over the picture with the rest of its \
+                chrome, whose text stops at AX1 (RN camera text maxScale 2.0, 08 §6); with both \
+                notices up on a phone shorter than 800 pt they stop at .xLarge from AX1 up \
+                (CaptureCameraView.isCrowded), so both fit whole above the controls. The audit \
+                reports each of that chrome's texts as partially unsupported on both iPhones; \
+                on the iPhone SE the first notice starts above the shared 38 % line.
                 """)
         }
     }
@@ -367,6 +399,9 @@ final class ScreensAuditUITests: XCTestCase {
     func testScanFailed() throws {
         try audit("scanFailed", Self.area("labels", "scanFailed"), ready: "scan-try-again", except: Self.cameraPanel([
             "Type a code instead",
+            // On the iPhone SE the offline words fail at the default size too: 16.7:1 in the
+            // audit's own element screenshot, and they pass on a solid fill.
+            "Check the internet connection",
         ]), largest: Self.cameraPanel([
             "The home server did not answer", "Check the internet connection",
         ]))
@@ -402,7 +437,9 @@ final class ScreensAuditUITests: XCTestCase {
     func testStickerNotOurs() throws {
         try audit("stickerNotOurs", Self.area("labels", "stickerNotOurs"), ready: "link-close", settle: 4, largest: Self.cameraPanel([
             "That code was not made by this app.",
-        ]))
+        ]) + [
+            Self.pillOnGlass(Match(description: "Contrast failed", element: "camera-pill", labelPrefix: "Scan the sticker for ", elementType: .staticText)),
+        ])
     }
 
     // MARK: - Places
@@ -491,7 +528,9 @@ final class ScreensAuditUITests: XCTestCase {
     // MARK: - Capture
 
     func testCapture() throws {
-        try audit("capture", Self.area("capture", "single"), ready: "capture-shutter", settle: 1.5, except: Self.cameraPill(["Garage › Tool chest"]))
+        try audit("capture", Self.area("capture", "single"), ready: "capture-shutter", settle: 1.5, except: Self.cameraPill(["Garage › Tool chest"]), largest: [
+            Self.pillOnGlass(Match(description: "Contrast failed", element: "Garage › Tool chest", elementType: .staticText)),
+        ])
     }
 
     func testCaptureNotices() throws {
@@ -502,6 +541,10 @@ final class ScreensAuditUITests: XCTestCase {
             settle: 3,
             except: Self.cameraPanel(["The camera did not take the photo.", "1 photo could not be saved."])
                 + Self.cameraPill(["Into the drop zone"])
+                + Self.captureNoticeCap(["The camera did not take the photo.", "1 photo could not be saved."]),
+            largest: [
+                Self.pillOnGlass(Match(description: "Contrast failed", element: "Into the drop zone", elementType: .staticText)),
+            ]
         )
     }
 
