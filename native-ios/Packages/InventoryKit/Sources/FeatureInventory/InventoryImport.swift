@@ -344,7 +344,10 @@ public actor InventoryImporter {
                 continue
             }
             _ = try await uploader.putContent(photoID: photoID, full: data)
-            if let thumb = files.thumb.flatMap({ resolver.resolve($0) }), let thumbData = try? Data(contentsOf: thumb),
+            // Build 18's earliest photos have no thumbnail (or lost it): make one, so lists in
+            // Thuis never load the full picture.
+            let ownThumb = files.thumb.flatMap { resolver.resolve($0) }.flatMap { try? Data(contentsOf: $0) }
+            if let thumbData = ownThumb ?? (try? ImageStore.thumbnail(of: data)),
                thumbData.count <= InventoryPhotoUploader.maxThumbnailBytes {
                 _ = try await uploader.putThumbnail(photoID: photoID, thumbnail: thumbData)
             }

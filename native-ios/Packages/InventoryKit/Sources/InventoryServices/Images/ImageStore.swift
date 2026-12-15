@@ -148,6 +148,13 @@ public actor ImageStore {
         )
     }
 
+    /// A 320 px WebP thumbnail (quality 0.7) of a photo's bytes, WebP or legacy JPEG, as
+    /// ``writeStoredPhoto(photoId:bytes:)`` makes it; nothing is written. For a photo that has no
+    /// thumbnail of its own, such as build 18's earliest photos when they go to Thuis.
+    public static func thumbnail(of bytes: Data) throws -> Data {
+        try ImagePipeline.thumbnail(of: bytes).thumb.data
+    }
+
     // MARK: Reading and deleting
 
     /// A stored photo's bytes, or nil when the file is gone, the URI is not a local file

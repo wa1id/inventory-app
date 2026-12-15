@@ -1,9 +1,12 @@
 import AppCore
+import CoreGraphics
 import CryptoKit
 @testable import FeatureInventory
 import Foundation
+import ImageIO
 import InventoryCore
 import InventoryNetwork
+import InventoryStorage
 import Testing
 import ThuisAPI
 
@@ -117,6 +120,72 @@ import ThuisAPI
         again.add(report(places: tally(unchanged: 3), containers: tally(unchanged: 4), items: tally(unchanged: 5)),
                   names: [:], sent: bundle)
         #expect(again.unchanged == .init(places: 2, containers: 3, items: 5))
+    }
+
+    /// A plain 800 x 600 JPEG, as build 18's earliest photos were.
+    func jpeg() throws -> Data {
+        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+        let context = try #require(CGContext(data: nil, width: 800, height: 600, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        context.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+        let image = try #require(context.makeImage())
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        #expect(CGImageDestinationFinalize(destination))
+        return data as Data
+    }
+
+    /// migration.md step 4: each photo goes up with its picture and a 320 px thumbnail. Build
+    /// 18's earliest photos have no thumbnail file, so the import makes one; a photo whose file
+    /// is gone is counted for the report.
+    @Test func anImportedPhotoWithoutAThumbnailGetsOneMade() async throws {
+        let read = try await LegacyInventorySnapshot.read(file: try legacyFile("legacy-v7"))
+        let root = FileManager.default.temporaryDirectory.appending(path: "import-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let documents = root.appending(path: "Documents", directoryHint: .isDirectory)
+        let photos = documents.appending(path: "item-photos", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        // snap.jpg is on the phone without a thumbnail; drill.webp is gone.
+        try jpeg().write(to: photos.appending(path: "snap.jpg"))
+        // Stored as build 18 wrote them: the absolute path of an older container.
+        let old = "file:///var/mobile/Containers/Data/Application/0A1B2C3D/Documents/item-photos/"
+        var files = read.photoFiles
+        for (id, file) in files {
+            files[id] = (file.full.replacingOccurrences(of: "file:///photos/", with: old),
+                         file.thumb?.replacingOccurrences(of: "file:///photos/", with: old))
+        }
+        let snapshot = LegacyInventorySnapshot(dump: read.dump, photoFiles: files)
+        let tally = #"{"created":0,"restored":0,"skipped":0,"unchanged":0,"updated":0}"#
+        let kinds = ["containers", "item_tags", "items", "photos", "places", "qr_bindings", "tags"]
+        let counts = kinds.map { "\"\($0)\":\(tally)" }.joined(separator: ",")
+        let awaiting = read.dump.photos.map { "\"\($0.id)\"" }.joined(separator: ",")
+        let report = #"{"counts":{\#(counts)},"photos_awaiting_content":[\#(awaiting)],"short_codes_changed":[],"skipped":[],"space_id":"\#(F.personal)"}"#
+        let transport = FeatureInventoryTransport([
+            "inventory_import_create": [.ok(report)],
+            "inventory_photo_content_put": [.fixture("inventory_photo_thumbnail_put.ok")],
+            "inventory_photo_thumbnail_put": [.fixture("inventory_photo_thumbnail_put.ok")],
+        ])
+        let client = ThuisClientFactory.make(config: F.config, session: FeatureInventoryFixedToken(), appVersion: "0.3.0", transport: transport)
+        let suite = "import-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let importer = InventoryImporter(
+            client: client, uploader: InventoryPhotoUploader(client: client, files: nil), localDirectory: root, userID: "person",
+            defaults: defaults, resolver: PhotoPathResolver(documents: documents, caches: root.appending(path: "Caches"))
+        )
+        let summary = try await importer.run(snapshot, spaceID: F.personal)
+        #expect(summary.photosUploaded == 1)
+        #expect(summary.photosMissing == 1)
+        #expect(transport.sent("inventory_photo_content_put").count == 1)
+        let thumb = try #require(transport.sent("inventory_photo_thumbnail_put").first)
+        #expect(thumb.request.path?.contains("3d42ce7f-197a-444c-a8bf-ed37fb566351") == true)
+        let source = try #require(CGImageSourceCreateWithData(thumb.body as CFData, nil))
+        let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        #expect(properties[kCGImagePropertyPixelWidth] as? Int == 320)
+        #expect(properties[kCGImagePropertyPixelHeight] as? Int == 240)
+        #expect(importer.isDone())
     }
 }
 
