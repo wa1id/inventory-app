@@ -102,8 +102,12 @@ final class IntegrationJourneyUITests: XCTestCase {
         XCTAssertEqual(element("where-container").label, "Red bin")
         app.buttons["item-move"].tap()
         XCTAssertTrue(element("screen-move").waitForExistence(timeout: 5))
+        // "New container in Garage…" ends Garage's rows: below the fold on a short phone, where a
+        // person scrolls down to it (the picker's search field floats over the list's bottom).
+        let picker = element("screen-move").collectionViews.firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
         let newInGarage = button(beginningWith: "place-new-container-", labelContaining: "Garage")
-        XCTAssertTrue(newInGarage.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollIntoSight(newInGarage, in: picker, clearOf: [app.searchFields.firstMatch]))
         newInGarage.tap()
         createContainer(named: "Lamp shelf")
 

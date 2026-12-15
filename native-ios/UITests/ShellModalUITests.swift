@@ -46,7 +46,12 @@ final class ShellModalUITests: XCTestCase {
         app.shellTab("tab-add").tap()
         XCTAssertTrue(screen("screen-add").waitForExistence(timeout: 5))
 
-        app.buttons["item-snap-several"].tap()
+        // The form's last row: below the fold on a short phone or in the iPad's form sheet with
+        // the keyboard up, so scrolled to first, as a person does.
+        let snapSeveral = app.buttons["item-snap-several"]
+        let bar = [app.buttons["item-save-and-add"], app.buttons["item-save"]]
+        XCTAssertTrue(app.scrollIntoSight(snapSeveral, in: screen("screen-add"), clearOf: bar))
+        snapSeveral.tap()
 
         XCTAssertTrue(screen("screen-capture").waitForExistence(timeout: 5))
         XCTAssertTrue(waitForAbsence(screen("screen-add")))

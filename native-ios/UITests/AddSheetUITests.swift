@@ -64,6 +64,14 @@ final class AddSheetUITests: XCTestCase {
         nameField.typeText(text)
     }
 
+    /// Scrolls the form until `element` is in sight above the bottom bar (and the keyboard), as
+    /// a person does before tapping a row further down: on a short phone, or in the iPad's form
+    /// sheet with the keyboard up, the last rows start below the fold or under the bar.
+    private func scrollFormTo(_ element: XCUIElement) {
+        let bar = [app.buttons["item-save-and-add"], app.buttons["item-save"]]
+        XCTAssertTrue(app.scrollIntoSight(element, in: screen("screen-add"), clearOf: bar), "\(element) is not in sight")
+    }
+
     private func toastMessage() -> String? {
         let toast = screen("toast")
         guard toast.waitForExistence(timeout: 5) else { return nil }
@@ -279,13 +287,16 @@ final class AddSheetUITests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertFalse(app.textFields["item-category"].exists)
 
+        scrollFormTo(toggle)
         toggle.tap()
         let category = app.textFields["item-category"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
+        scrollFormTo(category)
         category.tap()
         category.typeText("Hardware")
         attachScreenshot("details-open")
 
+        scrollFormTo(toggle)
         toggle.tap()
         XCTAssertTrue(waitForAbsence(category), "closed over what is typed")
         app.buttons["item-save"].tap()
@@ -297,7 +308,9 @@ final class AddSheetUITests: XCTestCase {
         launch()
         openFromTheTab()
         typeName("Torch")
-        app.buttons["item-snap-several"].tap()
+        let snapSeveral = app.buttons["item-snap-several"]
+        scrollFormTo(snapSeveral)
+        snapSeveral.tap()
         XCTAssertTrue(screen("screen-capture").waitForExistence(timeout: 5))
         app.buttons["capture-close"].tap()
         XCTAssertTrue(screen("screen-home").waitForExistence(timeout: 5))

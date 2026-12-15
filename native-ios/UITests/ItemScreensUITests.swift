@@ -46,10 +46,11 @@ final class ItemScreensUITests: XCTestCase {
         attachScreenshot("item")
 
         // The item's actions start under the inventory section bar and the tab bar (the list
-        // scrolls under them): a tap at Edit details' centre would land on the section bar.
+        // scrolls under them): a tap at Edit details' centre would land on the section bar. On a
+        // short phone they start below the fold, where the list has not drawn them yet.
         let edit = app.buttons["item-edit"]
         let bottom = app.windows.firstMatch.frame.maxY - 160
-        for _ in 0..<3 where edit.frame.maxY > bottom { element("screen-item").swipeUp() }
+        XCTAssertTrue(app.scrollIntoSight(edit, in: element("screen-item"), clearOf: [app.tabBars.firstMatch], above: bottom))
         edit.tap()
         XCTAssertTrue(element("screen-item-edit").waitForExistence(timeout: 5))
         let notes = element("item-notes")

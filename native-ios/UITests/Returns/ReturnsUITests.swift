@@ -31,18 +31,11 @@ final class ReturnsUITests: XCTestCase {
         add(attachment)
     }
 
-    /// Scrolls the screen's list until `target` is on screen.
-    private func scrollTo(_ target: XCUIElement, in list: XCUIElement, tries: Int = 8) {
-        var left = tries
-        while !(target.exists && target.isHittable) && left > 0 {
-            if target.exists, !target.isHittable, target.frame.minY < list.frame.midY {
-                list.swipeDown()
-                left -= 1
-                continue
-            }
-            list.swipeUp()
-            left -= 1
-        }
+    /// Scrolls the screen's list until `target` is on screen, clear of the tab bar floating over
+    /// its bottom, a part of a screen at a time: on a short phone Refund starts just below the
+    /// fold after Save, and a full swipe flung it past the top, where the list draws it no more.
+    private func scrollTo(_ target: XCUIElement, in list: XCUIElement) {
+        app.scrollIntoSight(target, in: list, clearOf: [app.tabBars.firstMatch])
     }
 
     func testDemoListOpensACase() throws {
