@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.created_at, p.status FROM returns.prints p WHERE p.space_id = $1 AND p.case_id = $2 AND p.label_id = $3 AND p.status = ANY($4) AND p.created_at > $5 AND NOT EXISTS ( SELECT 1 FROM returns.timeline t WHERE t.space_id = p.space_id AND t.case_id = p.case_id AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at) ORDER BY p.created_at DESC LIMIT 1",
+  "query": "SELECT p.created_at, p.status FROM returns.prints p JOIN returns.labels l ON l.space_id = p.space_id AND l.id = p.label_id WHERE p.space_id = $1 AND p.case_id = $2 AND p.label_id = $3 AND p.status = ANY($4) AND p.created_at > $5 AND (l.framed_at IS NULL OR l.framed_at <= p.created_at) ORDER BY p.created_at DESC LIMIT 1",
   "describe": {
     "columns": [
       {
@@ -40,5 +40,5 @@
       false
     ]
   },
-  "hash": "55121d1d99dd3f6a54c11e7692533c35b9969f6c9290957bb357e6c998437668"
+  "hash": "c93b7f8e15e25659a6017d02fc582ddaac9ca81af3fe634c036c1e87c42c7f79"
 }

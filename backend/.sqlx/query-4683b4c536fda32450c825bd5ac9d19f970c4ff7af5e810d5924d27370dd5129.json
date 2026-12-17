@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO returns.templates (space_id, name, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id",
+  "query": "INSERT INTO returns.templates (space_id, name, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
   "describe": {
     "columns": [
       {
@@ -19,7 +19,6 @@
       "Left": [
         "Uuid",
         "Text",
-        "Uuid",
         "Jsonb",
         "Float8",
         "Float8",
@@ -32,5 +31,5 @@
       false
     ]
   },
-  "hash": "572b3e800e232a0e4f3d3c43239b6f19b1bef8b2d7b4a2513da61a7e2137ccfa"
+  "hash": "4683b4c536fda32450c825bd5ac9d19f970c4ff7af5e810d5924d27370dd5129"
 }

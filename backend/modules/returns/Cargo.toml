@@ -1,6 +1,6 @@
 [package]
 name = "thuis-returns"
-description = "Thuis returns module: return parcels from label to refund (cases, labels and crops, printing, drop-off, refunds, reminders)."
+description = "Thuis returns module: return labels to print (cases, labels and crops, saved positions, printing) and the refund still to come."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -27,7 +27,6 @@ sqlx.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-unicode-normalization.workspace = true
 utoipa.workspace = true
 utoipa-axum.workspace = true
 uuid.workspace = true

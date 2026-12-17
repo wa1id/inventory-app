@@ -199,9 +199,9 @@ mod tests {
             thuis_api::openapi::unresolved_references(&document),
             Vec::<String>::new()
         );
-        // The two query-only enums of GET /returns/cases are published.
+        // The query-only enums of GET /returns/cases are published.
         let schemas = &document.components.as_ref().unwrap().schemas;
-        for name in ["ReturnsCaseFilter", "ReturnsCaseSort", "SpaceScope"] {
+        for name in ["ReturnsCaseFilter", "SpaceScope"] {
             assert!(schemas.contains_key(name), "{name} is not published");
         }
     }

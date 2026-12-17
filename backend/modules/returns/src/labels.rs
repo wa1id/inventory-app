@@ -38,17 +38,15 @@ use crate::cases::{self, detail_response};
 use crate::errors::{self, render_error};
 use crate::model::{
     ImportQuery, PreviewQuery, ReturnsCaseDetail, ReturnsCropInput, ReturnsCropSource,
-    ReturnsLabel, ReturnsPageSuggestion, ReturnsStatus, ReturnsSuggestionReason,
-    ReturnsTimelineKind, TimelineDetails, rotation,
+    ReturnsLabel, ReturnsPageSuggestion, ReturnsSuggestionReason, rotation,
 };
-use crate::rules;
 use crate::store::{self, CASE, LABEL, LabelRow, StoredPage, StoredSuggestion};
 use crate::{READ, WRITE};
 
 /// The renderer the module was built with.
 pub type SharedRenderer = Arc<dyn Renderer>;
 
-/// Confidence from which a guessed field fills a new case.
+/// Confidence from which the shop found on a label names a new case.
 pub const FIELD_CONFIDENCE: f32 = 0.6;
 
 /// The name of the stored printable picture.
@@ -140,19 +138,20 @@ pub(crate) async fn read_body(headers: &HeaderMap, body: Body) -> Result<Bytes> 
 // Preparing a label (no connection held)
 // ---------------------------------------------------------------------------
 
-/// A live template of the space, as the matcher needs it.
+/// A live template (saved position) of the space, as the matcher needs it.
 #[derive(Debug, Clone)]
-struct Candidate {
-    id: Uuid,
-    shop_id: Option<Uuid>,
-    signature: Signature,
+pub(crate) struct Candidate {
+    pub id: Uuid,
+    pub signature: Signature,
     rect: Rect,
     rotation: i16,
 }
 
-async fn candidates(tx: &mut ScopedTx, space_id: Uuid) -> Result<Vec<Candidate>> {
+/// The space's live templates the import matches a label against: at most
+/// 200, the most recently used or made first.
+pub(crate) async fn candidates(tx: &mut ScopedTx, space_id: Uuid) -> Result<Vec<Candidate>> {
     let rows = sqlx::query!(
-        "SELECT id, shop_id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation \
+        "SELECT id, signature, crop_x, crop_y, crop_width, crop_height, crop_rotation \
          FROM returns.templates \
          WHERE space_id = $1 AND deleted_at IS NULL \
          ORDER BY GREATEST(last_used_at, created_at) DESC, id DESC \
@@ -167,7 +166,6 @@ async fn candidates(tx: &mut ScopedTx, space_id: Uuid) -> Result<Vec<Candidate>>
             let signature = serde_json::from_value(r.signature).ok()?;
             Some(Candidate {
                 id: r.id,
-                shop_id: r.shop_id,
                 signature,
                 rect: Rect::new(r.crop_x, r.crop_y, r.crop_width, r.crop_height),
                 rotation: r.crop_rotation,
@@ -182,7 +180,6 @@ struct Origin {
     source: ReturnsCropSource,
     reason: Option<ReturnsSuggestionReason>,
     template_id: Option<Uuid>,
-    template_shop_id: Option<Uuid>,
 }
 
 /// Everything about a new label that needs the renderer.
@@ -299,7 +296,6 @@ fn template_frame(pages: &[PageInfo], templates: &[Candidate]) -> Option<(Crop, 
                 source: ReturnsCropSource::Template,
                 reason: None,
                 template_id: Some(t.id),
-                template_shop_id: t.shop_id,
             },
         ));
     }
@@ -356,7 +352,6 @@ async fn prepare(
                     source: ReturnsCropSource::Suggested,
                     reason: Some(s.reason.into()),
                     template_id: None,
-                    template_shop_id: None,
                 },
             ),
             None => (
@@ -365,7 +360,6 @@ async fn prepare(
                     source: ReturnsCropSource::Suggested,
                     reason: Some(ReturnsSuggestionReason::WholePage),
                     template_id: None,
-                    template_shop_id: None,
                 },
             ),
         },
@@ -464,8 +458,6 @@ async fn insert_label(
     .await?;
     let pages = serde_json::to_value(&prepared.pages)
         .map_err(|e| Error::internal(format!("label pages: {e}")))?;
-    let fields = serde_json::to_value(&prepared.fields)
-        .map_err(|e| Error::internal(format!("label fields: {e}")))?;
     let warnings = serde_json::to_value(prepared.label.warnings())
         .map_err(|e| Error::internal(format!("label warnings: {e}")))?;
     let page_count =
@@ -475,9 +467,9 @@ async fn insert_label(
         "INSERT INTO returns.labels \
              (space_id, case_id, file_id, media_type, page_count, pages, crop_page_index, \
               crop_x, crop_y, crop_width, crop_height, crop_rotation, crop_source, \
-              suggestion_reason, template_id, fields, rendered_file_id, warnings, black_dots) \
+              suggestion_reason, template_id, rendered_file_id, warnings, black_dots) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, \
-                 $18, $19) \
+                 $18) \
          RETURNING id",
         space_id,
         case_id,
@@ -494,7 +486,6 @@ async fn insert_label(
         prepared.origin.source.as_str(),
         prepared.origin.reason.map(ReturnsSuggestionReason::as_str),
         prepared.origin.template_id,
-        fields,
         png.id,
         warnings,
         i32::try_from(prepared.label.black_dots()).ok(),
@@ -523,7 +514,7 @@ async fn insert_label(
     Ok(id)
 }
 
-/// A guess good enough to fill a field in.
+/// A guess good enough to name a case.
 fn confident<T>(value: Option<T>, confidence: impl Fn(&T) -> f32) -> Option<T> {
     value.filter(|v| confidence(v) >= FIELD_CONFIDENCE)
 }
@@ -566,7 +557,6 @@ pub async fn import_case(
     upload: LabelUpload,
     media: MediaType,
 ) -> Result<Imported> {
-    let today = rules::today(now);
     let title = cases::trimmed(title)
         .map(|t| cases::title(&t))
         .transpose()?;
@@ -575,7 +565,7 @@ pub async fn import_case(
     let mut tx = db.begin().await?;
     authz::require(&mut tx, actor, Some(WRITE), space_id, Access::Write).await?;
     if let Some((_, case_id)) = same_file(&mut tx, space_id, &hash, None).await? {
-        let detail = cases::detail(&mut tx, actor, case_id, today, true).await?;
+        let detail = cases::detail(&mut tx, actor, case_id, true).await?;
         tx.commit().await?;
         return Ok(Imported {
             detail,
@@ -593,63 +583,27 @@ pub async fn import_case(
     let decision = authz::require(&mut tx, actor, Some(WRITE), space_id, Access::Write).await?;
     files::store::lock(&mut tx, &hash).await?;
     if let Some((_, case_id)) = same_file(&mut tx, space_id, &hash, None).await? {
-        let detail = cases::detail(&mut tx, actor, case_id, today, true).await?;
+        let detail = cases::detail(&mut tx, actor, case_id, true).await?;
         tx.commit().await?;
         return Ok(Imported {
             detail,
             created: false,
         });
     }
-    let owner_id = cases::new_owner(&mut tx, actor, space_id, None).await?;
-
-    let fields = &prepared.fields;
-    let template_shop = match prepared.origin.template_shop_id {
-        Some(id) => store::shop_by_id(&mut tx, id).await?,
-        None => None,
-    };
-    let shop = match template_shop {
-        Some(shop) => Some(shop),
-        None => match confident(fields.shop.as_ref(), |g| g.confidence) {
-            Some(guess) => match store::shop_name(&guess.value) {
-                Ok(name) => Some(
-                    store::find_or_create_shop(&mut tx, space_id, &name, decision.via_admin())
-                        .await?,
-                ),
-                Err(_) => None,
-            },
-            None => None,
-        },
-    };
-    let order_ref = confident(fields.order_ref.as_ref(), |g| g.confidence)
-        .map(|g| g.value.trim().to_owned())
-        .filter(|v| !v.is_empty() && v.chars().count() <= 80);
-    let tracking = confident(fields.tracking.as_ref(), |t| t.confidence);
-    let tracking_number = tracking.and_then(|t| rules::normalize_tracking(&t.number).ok());
-    let carrier = tracking
-        .and_then(|t| t.carrier)
-        .map(|c| crate::model::ReturnsCarrier::from(c).as_str());
+    // The name: the one asked for, else the shop the label's text names,
+    // else the file's name, else "Return". The shop is only a name.
     let title = title
-        .or_else(|| shop.as_ref().map(|s| s.name.clone()))
-        .or_else(|| order_ref.clone())
+        .or_else(|| {
+            confident(prepared.fields.shop.as_ref(), |g| g.confidence)
+                .and_then(|guess| cases::title(&guess.value).ok())
+        })
         .or_else(|| stem(upload.file_name.as_deref()))
         .unwrap_or_else(|| fallback_title(actor.locale()).to_owned());
-    let drop_off_by = cases::derived_drop_off(today, shop.as_ref().and_then(|s| s.drop_off_days));
 
     let case_id = sqlx::query_scalar!(
-        "INSERT INTO returns.cases \
-             (space_id, owner_id, title, shop_id, order_ref, tracking_number, carrier, \
-              requested_on, drop_off_by) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
-         RETURNING id",
+        "INSERT INTO returns.cases (space_id, title) VALUES ($1, $2) RETURNING id",
         space_id,
-        owner_id,
         title,
-        shop.as_ref().map(|s| s.id),
-        order_ref,
-        tracking_number,
-        carrier,
-        today,
-        drop_off_by,
     )
     .fetch_one(&mut *tx)
     .await?;
@@ -664,18 +618,6 @@ pub async fn import_case(
     )
     .fetch_one(&mut *tx)
     .await?;
-    store::timeline(
-        &mut tx,
-        space_id,
-        case_id,
-        ReturnsTimelineKind::Imported,
-        &TimelineDetails {
-            to_status: Some(ReturnsStatus::Imported),
-            ..TimelineDetails::default()
-        },
-        now,
-    )
-    .await?;
     store::audit(
         &mut tx,
         store::case_audit("returns.case.imported", space_id, case_id)
@@ -688,16 +630,8 @@ pub async fn import_case(
             .via(&decision),
     )
     .await?;
-    store::emit_case(
-        &mut tx,
-        "created",
-        space_id,
-        case_id,
-        version,
-        ReturnsStatus::Imported,
-    )
-    .await?;
-    let detail = cases::detail(&mut tx, actor, case_id, today, false).await?;
+    store::emit_case(&mut tx, "created", space_id, case_id, version).await?;
+    let detail = cases::detail(&mut tx, actor, case_id, false).await?;
     tx.commit().await?;
     Ok(Imported {
         detail,
@@ -762,15 +696,6 @@ pub async fn add_label(
     .fetch_optional(&mut *tx)
     .await?
     .ok_or_else(|| Error::not_found("return"))?;
-    store::timeline(
-        &mut tx,
-        row.space_id,
-        case_id,
-        ReturnsTimelineKind::LabelAdded,
-        &TimelineDetails::default(),
-        now,
-    )
-    .await?;
     store::audit(
         &mut tx,
         store::case_audit("returns.label.added", row.space_id, case_id)
@@ -784,15 +709,7 @@ pub async fn add_label(
             .via(&decision),
     )
     .await?;
-    store::emit_case(
-        &mut tx,
-        "updated",
-        row.space_id,
-        case_id,
-        version,
-        row.status()?,
-    )
-    .await?;
+    store::emit_case(&mut tx, "updated", row.space_id, case_id, version).await?;
     let label = store::label_row(&mut tx, label_id).await?.into_label()?;
     tx.commit().await?;
     Ok((label, true))
@@ -845,8 +762,9 @@ pub(crate) fn same_frame(row: &LabelRow, input: &ReturnsCropInput) -> bool {
 }
 
 /// Moves a label's frame (`returns.write`, editor, `If-Match` of the
-/// label): checks it, renders it, stores the new picture. The frame it
-/// already has changes nothing (same version, no timeline entry).
+/// label): checks it, renders it, stores the new picture, and notes when
+/// (`framed_at`: a print made before it is of another frame). The frame it
+/// already has changes nothing (same version).
 #[allow(clippy::too_many_arguments)]
 pub async fn set_crop(
     db: &ScopedDb,
@@ -902,7 +820,7 @@ pub async fn set_crop(
         "UPDATE returns.labels SET crop_page_index = $3, crop_x = $4, crop_y = $5, \
              crop_width = $6, crop_height = $7, crop_rotation = $8, crop_source = 'person', \
              suggestion_reason = NULL, template_id = NULL, rendered_file_id = $9, \
-             warnings = $10, black_dots = $11 \
+             warnings = $10, black_dots = $11, framed_at = $12 \
          WHERE id = $1 AND version = $2 AND deleted_at IS NULL \
          RETURNING version",
         label_id,
@@ -916,6 +834,7 @@ pub async fn set_crop(
         png.id,
         warnings,
         i32::try_from(label.black_dots()).ok(),
+        now,
     )
     .fetch_optional(&mut *tx)
     .await?;
@@ -930,15 +849,6 @@ pub async fn set_crop(
         .execute(&mut *tx)
         .await?;
     }
-    store::timeline(
-        &mut tx,
-        row.space_id,
-        row.case_id,
-        ReturnsTimelineKind::CropChanged,
-        &TimelineDetails::default(),
-        now,
-    )
-    .await?;
     store::audit(
         &mut tx,
         store::case_audit("returns.label.crop_changed", row.space_id, row.case_id)

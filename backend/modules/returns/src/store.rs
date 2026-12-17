@@ -11,18 +11,16 @@ use thuis_kernel::events::{self, NewEvent};
 use thuis_kernel::files::{self, ContentHash, FileRecord, FileStore};
 use thuis_kernel::{Actor, Error, Result, printing};
 use thuis_render::limits::FRAME_WIDTH_PT;
-use thuis_render::template::Signature;
-use thuis_render::{Crop, Fields, Rect, Warning};
+use thuis_render::template::{self, Signature};
+use thuis_render::{Crop, Rect, Warning};
 use tokio::io::AsyncReadExt;
 use uuid::Uuid;
 
 use crate::model::{
-    ReturnsCarrier, ReturnsCase, ReturnsCrop, ReturnsCropSource, ReturnsFields, ReturnsLabel,
-    ReturnsPage, ReturnsPageSuggestion, ReturnsPerson, ReturnsPrint, ReturnsPrintStatus,
-    ReturnsShopRef, ReturnsStatus, ReturnsSuggestionReason, ReturnsTimelineKind, ReturnsWarning,
-    TimelineDetails, rotation,
+    ReturnsCase, ReturnsCrop, ReturnsCropSource, ReturnsLabel, ReturnsPage, ReturnsPageSuggestion,
+    ReturnsPrint, ReturnsPrintStatus, ReturnsSuggestionReason, ReturnsWarning, rotation,
 };
-use crate::rules;
+use crate::{labels, rules};
 
 /// The entity kind of a case (events, audit, links).
 pub const CASE: &str = "returns.case";
@@ -32,43 +30,19 @@ pub const LABEL: &str = "returns.label";
 pub const PRINT: &str = "returns.print";
 /// The entity kind of a template.
 pub const TEMPLATE: &str = "returns.template";
-/// The entity kind of a shop.
-pub const SHOP: &str = "returns.shop";
-/// The link relation of a drop-off receipt.
-pub const RECEIPT: &str = "receipt";
 
-/// A case row with its shop, receipt and latest print.
+/// A case row with its latest print.
 #[derive(Debug, Clone)]
 pub(crate) struct CaseRow {
     pub id: Uuid,
     pub space_id: Uuid,
-    pub owner_id: Uuid,
-    pub owner_name: String,
     pub title: String,
-    pub shop_id: Option<Uuid>,
-    pub shop_name: Option<String>,
-    pub shop_refund_days: Option<i32>,
-    pub shop_drop_off_days: Option<i32>,
-    pub order_ref: Option<String>,
-    pub tracking_number: Option<String>,
-    pub carrier: Option<String>,
-    pub status: String,
-    pub requested_on: NaiveDate,
-    pub drop_off_by: Option<NaiveDate>,
-    pub drop_off_by_set: bool,
-    pub printed_at: Option<DateTime<Utc>>,
-    pub dropped_off_on: Option<NaiveDate>,
-    pub refund_days: Option<i32>,
-    pub refund_due_on: Option<NaiveDate>,
-    pub expected_amount_cents: Option<i64>,
-    pub refunded_amount_cents: i64,
-    pub currency: String,
-    pub refunded_on: Option<NaiveDate>,
-    pub disputed_on: Option<NaiveDate>,
-    pub cancelled_at: Option<DateTime<Utc>>,
-    pub label_id: Option<Uuid>,
     pub notes: Option<String>,
-    pub receipt_file_id: Option<Uuid>,
+    pub expected_amount_cents: Option<i64>,
+    pub currency: String,
+    pub refund_received_on: Option<NaiveDate>,
+    pub printed_at: Option<DateTime<Utc>>,
+    pub label_id: Option<Uuid>,
     pub print_id: Option<Uuid>,
     pub print_label_id: Option<Uuid>,
     pub print_job_id: Option<Uuid>,
@@ -89,16 +63,6 @@ pub(crate) struct CaseRow {
 }
 
 impl CaseRow {
-    /// The stored status.
-    pub fn status(&self) -> Result<ReturnsStatus> {
-        ReturnsStatus::parse(&self.status)
-    }
-
-    /// Refund days that apply.
-    pub fn effective_refund_days(&self) -> i32 {
-        rules::effective_refund_days(self.refund_days, self.shop_refund_days)
-    }
-
     /// What `actor`, the person this row was read for, may do with the
     /// case: the same checks `authz::require` makes for each action.
     pub fn rights(&self, actor: &Actor) -> rules::Rights {
@@ -111,11 +75,9 @@ impl CaseRow {
     }
 
     /// The API view for `actor` (the person this row was read for), with
-    /// overdue computed for `today` and the actions they may take.
-    pub fn into_case(self, today: NaiveDate, actor: &Actor) -> Result<ReturnsCase> {
+    /// the actions they may take.
+    pub fn into_case(self, actor: &Actor) -> Result<ReturnsCase> {
         let rights = self.rights(actor);
-        let status = self.status()?;
-        let days_overdue = rules::days_overdue(status, self.refund_due_on, today);
         let last_print = match (
             self.print_id,
             self.print_label_id,
@@ -146,50 +108,17 @@ impl CaseRow {
             }),
             _ => None,
         };
-        let dropped_off = self.dropped_off_on.is_some();
         Ok(ReturnsCase {
             id: self.id,
             space_id: self.space_id,
-            owner_id: self.owner_id,
-            owner: ReturnsPerson {
-                id: self.owner_id,
-                display_name: self.owner_name.clone(),
-            },
-            actions: rules::actions(status, dropped_off, self.label_id.is_some(), rights),
-            needs_drop_off: rules::needs_drop_off(status, dropped_off),
-            refund_days: self.effective_refund_days(),
-            shop: match (self.shop_id, self.shop_name) {
-                (Some(id), Some(name)) => Some(ReturnsShopRef { id, name }),
-                _ => None,
-            },
             title: self.title,
-            order_ref: self.order_ref,
-            tracking_number: self.tracking_number,
-            carrier: self.carrier.as_deref().and_then(ReturnsCarrier::parse),
-            status,
-            overdue: days_overdue.is_some(),
-            days_overdue,
-            requested_on: self.requested_on,
-            drop_off_by: self.drop_off_by,
-            drop_off_by_set: self.drop_off_by_set,
-            printed_at: self.printed_at,
-            dropped_off_on: self.dropped_off_on,
-            refund_days_override: self.refund_days,
-            refund_due_on: self.refund_due_on,
-            expected_amount_cents: self.expected_amount_cents,
-            refunded_amount_cents: self.refunded_amount_cents,
-            waiting_amount_cents: rules::waiting_cents(
-                status,
-                self.expected_amount_cents,
-                self.refunded_amount_cents,
-            ),
-            currency: self.currency,
-            refunded_on: self.refunded_on,
-            disputed_on: self.disputed_on,
-            cancelled_at: self.cancelled_at,
-            label_id: self.label_id,
-            receipt_file_id: self.receipt_file_id,
             notes: self.notes,
+            expected_amount_cents: self.expected_amount_cents,
+            currency: self.currency,
+            refund_received_on: self.refund_received_on,
+            printed_at: self.printed_at,
+            actions: rules::actions(rights, self.label_id.is_some()),
+            label_id: self.label_id,
             last_print_current: last_print.is_some() && self.print_current == Some(true),
             last_print,
             created_by: self.created_by,
@@ -206,43 +135,22 @@ pub(crate) async fn case_rows(tx: &mut ScopedTx, ids: &[Uuid]) -> Result<Vec<Cas
     let rows = sqlx::query_as!(
         CaseRow,
         r#"
-        SELECT c.id, c.space_id, c.owner_id, coalesce(o.display_name, '') AS "owner_name!",
-               c.title, c.shop_id,
-               s.name AS "shop_name?", s.refund_days AS "shop_refund_days?",
-               s.drop_off_days AS "shop_drop_off_days?",
-               c.order_ref, c.tracking_number, c.carrier, c.status, c.requested_on,
-               c.drop_off_by, c.drop_off_by_set, c.printed_at, c.dropped_off_on, c.refund_days, c.refund_due_on,
-               c.expected_amount_cents, c.refunded_amount_cents, c.currency, c.refunded_on,
-               c.disputed_on, c.cancelled_at, c.label_id, c.notes,
-               r.file_id AS "receipt_file_id?",
+        SELECT c.id, c.space_id, c.title, c.notes, c.expected_amount_cents, c.currency,
+               c.refund_received_on, c.printed_at, c.label_id,
                p.id AS "print_id?", p.label_id AS "print_label_id?",
                p.print_job_id AS "print_job_id?", p.status AS "print_status?",
                p.copies AS "print_copies?", p.created_by AS "print_created_by?",
                p.created_at AS "print_created_at?", p.updated_at AS "print_updated_at?",
-               (p.label_id = c.label_id AND NOT EXISTS (
-                    SELECT 1 FROM returns.timeline t
-                    WHERE t.space_id = c.space_id AND t.case_id = c.id
-                      AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at
+               -- Of the label and frame the case has now: the frame has not
+               -- moved since the print was asked for.
+               (p.label_id = c.label_id AND EXISTS (
+                    SELECT 1 FROM returns.labels l
+                    WHERE l.space_id = c.space_id AND l.id = p.label_id
+                      AND (l.framed_at IS NULL OR l.framed_at <= p.created_at)
                )) AS "print_current?",
                c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version,
                core.can_access(c.space_id, true) AS "can_write!"
         FROM returns.cases c
-        LEFT JOIN core.users o ON o.id = c.owner_id
-        LEFT JOIN returns.shops s ON s.space_id = c.space_id AND s.id = c.shop_id
-        LEFT JOIN LATERAL (
-            -- The receipt: the newest live receipt link to a live file that
-            -- belongs to returns. Only returns' own code makes those (the
-            -- links API refuses files of a module), so a link made through
-            -- POST /api/v1/links to a plain upload never shows as one.
-            SELECT l.to_id AS file_id
-            FROM core.entity_links l
-            JOIN core.files f ON f.space_id = l.space_id AND f.id = l.to_id AND f.deleted_at IS NULL
-                             AND f.owner_kind = 'returns.case'
-            WHERE l.space_id = c.space_id AND l.from_kind = 'returns.case' AND l.from_id = c.id
-              AND l.to_kind = 'core.file' AND l.relation = 'receipt' AND l.deleted_at IS NULL
-            ORDER BY l.created_at DESC, l.id DESC
-            LIMIT 1
-        ) r ON true
         LEFT JOIN LATERAL (
             SELECT pr.id, pr.label_id, pr.print_job_id, pr.status, pr.copies, pr.created_by,
                    pr.created_at, pr.updated_at
@@ -267,45 +175,6 @@ pub(crate) async fn case_row(tx: &mut ScopedTx, id: Uuid) -> Result<CaseRow> {
         .await?
         .pop()
         .ok_or_else(|| Error::not_found("return"))
-}
-
-/// Whether `file_id` is, or was, this case's receipt (a live or removed
-/// receipt link from it).
-pub(crate) async fn was_receipt_of(
-    tx: &mut ScopedTx,
-    space_id: Uuid,
-    case_id: Uuid,
-    file_id: Uuid,
-) -> Result<bool> {
-    let found = sqlx::query_scalar!(
-        r#"SELECT EXISTS (
-               SELECT 1 FROM core.entity_links
-                WHERE space_id = $1 AND from_kind = 'returns.case' AND from_id = $2
-                  AND to_kind = 'core.file' AND to_id = $3 AND relation = 'receipt'
-           ) AS "found!""#,
-        space_id,
-        case_id,
-        file_id,
-    )
-    .fetch_one(&mut **tx)
-    .await?;
-    Ok(found)
-}
-
-/// Whether a label (of any case, deleted or not) uses `file_id` as its file
-/// or its rendered picture: such a file is never a receipt.
-pub(crate) async fn label_uses(tx: &mut ScopedTx, space_id: Uuid, file_id: Uuid) -> Result<bool> {
-    let found = sqlx::query_scalar!(
-        r#"SELECT EXISTS (
-               SELECT 1 FROM returns.labels
-                WHERE space_id = $1 AND (file_id = $2 OR rendered_file_id = $2)
-           ) AS "found!""#,
-        space_id,
-        file_id,
-    )
-    .fetch_one(&mut **tx)
-    .await?;
-    Ok(found)
 }
 
 /// After an update matched nothing: 412 when the case is still there (with
@@ -414,11 +283,14 @@ pub(crate) struct LabelRow {
     pub crop_source: String,
     pub suggestion_reason: Option<String>,
     pub template_id: Option<Uuid>,
-    pub fields: serde_json::Value,
     pub rendered_file_id: Option<Uuid>,
     pub warnings: serde_json::Value,
-    pub shop_has_position: bool,
-    pub at_shop_position: bool,
+    /// A live saved position of the space matches the page the frame is
+    /// on (always when `at_saved_position`).
+    pub has_saved_position: bool,
+    /// A saved position placed the frame, it is still saved, and nobody has
+    /// moved the frame since.
+    pub at_saved_position: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub version: i32,
@@ -470,7 +342,6 @@ impl LabelRow {
             .collect();
         let warnings: Vec<Warning> = serde_json::from_value(self.warnings.clone())
             .map_err(|e| Error::internal(format!("label {} has bad warnings: {e}", self.id)))?;
-        let fields: Fields = serde_json::from_value(self.fields.clone()).unwrap_or_default();
         let short = self.crop_width.min(self.crop_height);
         Ok(ReturnsLabel {
             id: self.id,
@@ -496,10 +367,9 @@ impl LabelRow {
                     .and_then(ReturnsSuggestionReason::parse),
             },
             warnings: warnings.into_iter().map(ReturnsWarning::from).collect(),
-            fields: ReturnsFields::from(fields),
             template_id: self.template_id,
-            shop_has_position: self.shop_has_position,
-            at_shop_position: self.at_shop_position,
+            has_saved_position: self.has_saved_position,
+            at_saved_position: self.at_saved_position,
             rendered: self.rendered_file_id.is_some(),
             created_at: self.created_at,
             updated_at: self.updated_at,
@@ -510,27 +380,13 @@ impl LabelRow {
 
 /// One live label, or 404.
 pub(crate) async fn label_row(tx: &mut ScopedTx, id: Uuid) -> Result<LabelRow> {
-    sqlx::query_as!(
-        LabelRow,
+    let r = sqlx::query!(
         r#"
         SELECT l.id, l.case_id, l.space_id, l.file_id,
                f.original_name AS "file_name?", l.media_type, l.pages, l.crop_page_index, l.crop_x, l.crop_y,
                l.crop_width, l.crop_height, l.crop_rotation, l.crop_source, l.suggestion_reason,
-               l.template_id, l.fields, rf.id AS "rendered_file_id?", l.warnings,
-               EXISTS (
-                   SELECT 1 FROM returns.templates t
-                   WHERE t.space_id = l.space_id AND t.shop_id = c.shop_id
-                     AND t.deleted_at IS NULL
-                     AND abs((t.signature->>'width_pt')::float8
-                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'width_pt')::float8) <= 0.5
-                     AND abs((t.signature->>'height_pt')::float8
-                             - (l.pages -> l.crop_page_index -> 'signature' ->> 'height_pt')::float8) <= 0.5
-               ) AS "shop_has_position!",
-               (l.crop_source = 'template' AND EXISTS (
-                   SELECT 1 FROM returns.templates t
-                   WHERE t.space_id = l.space_id AND t.id = l.template_id
-                     AND t.shop_id = c.shop_id AND t.deleted_at IS NULL
-               )) AS "at_shop_position!",
+               l.template_id, rf.id AS "rendered_file_id?", l.warnings,
+               (t.id IS NOT NULL AND t.deleted_at IS NULL) AS "template_live!",
                l.created_at, l.updated_at, l.version
         FROM returns.labels l
         JOIN returns.cases c ON c.space_id = l.space_id AND c.id = l.case_id
@@ -538,13 +394,64 @@ pub(crate) async fn label_row(tx: &mut ScopedTx, id: Uuid) -> Result<LabelRow> {
         LEFT JOIN core.files f ON f.space_id = l.space_id AND f.id = l.file_id
         LEFT JOIN core.files rf ON rf.space_id = l.space_id AND rf.id = l.rendered_file_id
                                AND rf.deleted_at IS NULL
+        LEFT JOIN returns.templates t ON t.space_id = l.space_id AND t.id = l.template_id
         WHERE l.id = $1 AND l.deleted_at IS NULL
         "#,
         id
     )
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| Error::not_found("label"))
+    .ok_or_else(|| Error::not_found("label"))?;
+    let at_saved_position = r.crop_source == ReturnsCropSource::Template.as_str()
+        && r.template_id.is_some()
+        && r.template_live;
+    let mut row = LabelRow {
+        id: r.id,
+        case_id: r.case_id,
+        space_id: r.space_id,
+        file_id: r.file_id,
+        file_name: r.file_name,
+        media_type: r.media_type,
+        pages: r.pages,
+        crop_page_index: r.crop_page_index,
+        crop_x: r.crop_x,
+        crop_y: r.crop_y,
+        crop_width: r.crop_width,
+        crop_height: r.crop_height,
+        crop_rotation: r.crop_rotation,
+        crop_source: r.crop_source,
+        suggestion_reason: r.suggestion_reason,
+        template_id: r.template_id,
+        rendered_file_id: r.rendered_file_id,
+        warnings: r.warnings,
+        has_saved_position: at_saved_position,
+        at_saved_position,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+        version: r.version,
+    };
+    if !at_saved_position {
+        row.has_saved_position = has_saved_position(tx, &row).await?;
+    }
+    Ok(row)
+}
+
+/// Whether a live saved position of the label's space matches the page its
+/// frame is on, as the import matches them ([`labels::candidates`],
+/// [`template::best_match`]).
+async fn has_saved_position(tx: &mut ScopedTx, row: &LabelRow) -> Result<bool> {
+    let Ok(index) = u32::try_from(row.crop_page_index) else {
+        return Ok(false);
+    };
+    let Some(page) = row.pages()?.into_iter().find(|p| p.index == index) else {
+        return Ok(false);
+    };
+    let candidates = labels::candidates(tx, row.space_id).await?;
+    Ok(template::best_match(
+        &page.signature,
+        candidates.iter().map(|c| (c.id, &c.signature)),
+    )
+    .is_some())
 }
 
 /// After a label update matched nothing: 412 or 404.
@@ -560,31 +467,6 @@ pub(crate) async fn label_changed_or_gone(tx: &mut ScopedTx, id: Uuid) -> Error 
         Ok(None) => Error::not_found("label"),
         Err(e) => e.into(),
     }
-}
-
-/// Appends to a case's timeline.
-pub(crate) async fn timeline(
-    tx: &mut ScopedTx,
-    space_id: Uuid,
-    case_id: Uuid,
-    kind: ReturnsTimelineKind,
-    details: &TimelineDetails,
-    at: DateTime<Utc>,
-) -> Result<()> {
-    let details = serde_json::to_value(details)
-        .map_err(|e| Error::internal(format!("timeline details: {e}")))?;
-    sqlx::query!(
-        "INSERT INTO returns.timeline (space_id, case_id, kind, details, occurred_at) \
-         VALUES ($1, $2, $3, $4, $5)",
-        space_id,
-        case_id,
-        kind.as_str(),
-        details,
-        at,
-    )
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
 }
 
 /// Writes an outbox event about one of the module's rows.
@@ -607,14 +489,13 @@ pub(crate) async fn emit(
     Ok(())
 }
 
-/// `returns.case.<what>` with `{id, version, status}`.
+/// `returns.case.<what>` with `{id, version}`.
 pub(crate) async fn emit_case(
     tx: &mut ScopedTx,
     what: &str,
     space_id: Uuid,
     id: Uuid,
     version: i32,
-    status: ReturnsStatus,
 ) -> Result<()> {
     emit(
         tx,
@@ -622,7 +503,7 @@ pub(crate) async fn emit_case(
         space_id,
         CASE,
         id,
-        json!({ "id": id, "version": version, "status": status }),
+        json!({ "id": id, "version": version }),
     )
     .await
 }
@@ -631,107 +512,6 @@ pub(crate) async fn emit_case(
 /// cannot read the audit log back).
 pub(crate) async fn audit(tx: &mut ScopedTx, entry: AuditEntry) -> Result<()> {
     audit::record(tx, entry).await
-}
-
-/// A shop as the case code needs it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ShopHead {
-    pub id: Uuid,
-    pub name: String,
-    pub refund_days: Option<i32>,
-    pub drop_off_days: Option<i32>,
-}
-
-/// Checks a shop name: trimmed, 1-80 characters.
-pub(crate) fn shop_name(raw: &str) -> Result<String> {
-    let name = raw.trim();
-    let normalized = rules::normalize_shop_name(name);
-    if name.chars().count() > 80 || normalized.is_empty() {
-        return Err(crate::errors::invalid(
-            "returns.shop_name_invalid",
-            "shop_name",
-            "a shop name must be 1 to 80 characters",
-        )
-        .param("max", 80));
-    }
-    Ok(name.to_owned())
-}
-
-/// The live shop of this name in the space (case and accents ignored), made
-/// when there is none (with its audit row and event).
-pub(crate) async fn find_or_create_shop(
-    tx: &mut ScopedTx,
-    space_id: Uuid,
-    raw_name: &str,
-    via_admin: bool,
-) -> Result<ShopHead> {
-    let name = shop_name(raw_name)?;
-    let normalized = rules::normalize_shop_name(&name);
-    if let Some(found) = shop_by_name(tx, space_id, &normalized).await? {
-        return Ok(found);
-    }
-    let inserted = sqlx::query_as!(
-        ShopHead,
-        "INSERT INTO returns.shops (space_id, name, normalized_name) VALUES ($1, $2, $3) \
-         ON CONFLICT (space_id, normalized_name) WHERE deleted_at IS NULL DO NOTHING \
-         RETURNING id, name, refund_days, drop_off_days",
-        space_id,
-        name,
-        normalized,
-    )
-    .fetch_optional(&mut **tx)
-    .await?;
-    let Some(shop) = inserted else {
-        return shop_by_name(tx, space_id, &normalized)
-            .await?
-            .ok_or_else(crate::errors::shop_changed);
-    };
-    audit(
-        tx,
-        AuditEntry::new("returns.shop.created")
-            .entity(SHOP, shop.id)
-            .space(space_id)
-            .details(json!({ "shop_id": shop.id, "space_id": space_id }))
-            .via_admin(via_admin),
-    )
-    .await?;
-    emit(
-        tx,
-        "returns.shop.created",
-        space_id,
-        SHOP,
-        shop.id,
-        json!({ "id": shop.id, "version": 1 }),
-    )
-    .await?;
-    Ok(shop)
-}
-
-async fn shop_by_name(
-    tx: &mut ScopedTx,
-    space_id: Uuid,
-    normalized: &str,
-) -> Result<Option<ShopHead>> {
-    Ok(sqlx::query_as!(
-        ShopHead,
-        "SELECT id, name, refund_days, drop_off_days FROM returns.shops \
-         WHERE space_id = $1 AND normalized_name = $2 AND deleted_at IS NULL",
-        space_id,
-        normalized,
-    )
-    .fetch_optional(&mut **tx)
-    .await?)
-}
-
-/// A shop by id (deleted ones too: cases keep their link).
-pub(crate) async fn shop_by_id(tx: &mut ScopedTx, id: Uuid) -> Result<Option<ShopHead>> {
-    Ok(sqlx::query_as!(
-        ShopHead,
-        "SELECT id, name, refund_days, drop_off_days FROM returns.shops WHERE id = $1",
-        id,
-    )
-    .fetch_optional(&mut **tx)
-    .await?)
 }
 
 /// A stored file's record and bytes (at most `limit` bytes).
@@ -771,83 +551,4 @@ pub(crate) fn case_audit(action: &str, space_id: Uuid, case_id: Uuid) -> AuditEn
         .entity(CASE, case_id)
         .space(space_id)
         .details(json!({ "case_id": case_id, "space_id": space_id }))
-}
-
-/// Whether `actor` may be named as the person handling cases in the shared
-/// space `space_id`: yourself when you hold `returns.read`; anyone else only
-/// when the household admin asks (members cannot see each other's
-/// memberships), and then an active person with an unexpired membership who
-/// holds `returns.read` or is an admin.
-pub(crate) async fn check_owner(
-    tx: &mut ScopedTx,
-    actor: &Actor,
-    space_id: Uuid,
-    owner_id: Uuid,
-) -> Result<()> {
-    if owner_id == actor.user_id() {
-        return if actor.has_permission("returns.read") {
-            Ok(())
-        } else {
-            Err(crate::errors::invalid(
-                "returns.owner_invalid",
-                "owner_id",
-                "owner_id must be someone who can see returns in this space",
-            ))
-        };
-    }
-    if !actor.is_admin() {
-        return Err(crate::errors::invalid(
-            "returns.owner_admin_only",
-            "owner_id",
-            "only the household admin can hand a return to someone else",
-        ));
-    }
-    let ok = sqlx::query_scalar!(
-        r#"
-        SELECT EXISTS (
-            SELECT 1
-            FROM core.space_members m
-            JOIN core.users u ON u.id = m.user_id
-            WHERE m.space_id = $1 AND m.user_id = $2
-              AND (m.expires_at IS NULL OR m.expires_at > now())
-              AND u.status = 'active' AND u.kind = 'person'
-              AND (u.is_admin OR 'returns.read' = ANY (core.effective_permissions(u.id)))
-        ) AS "ok!"
-        "#,
-        space_id,
-        owner_id,
-    )
-    .fetch_one(&mut **tx)
-    .await?;
-    if ok {
-        Ok(())
-    } else {
-        Err(crate::errors::invalid(
-            "returns.owner_invalid",
-            "owner_id",
-            "owner_id must be a member of this space who can see returns",
-        ))
-    }
-}
-
-/// A space's kind and, for a personal space, its owner.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct SpaceHead {
-    pub personal: bool,
-    pub owner_id: Option<Uuid>,
-}
-
-/// The space as the acting person sees it, or 404.
-pub(crate) async fn space_head(tx: &mut ScopedTx, space_id: Uuid) -> Result<SpaceHead> {
-    let row = sqlx::query!(
-        "SELECT kind, owner_id FROM core.spaces WHERE id = $1 AND deleted_at IS NULL",
-        space_id
-    )
-    .fetch_optional(&mut **tx)
-    .await?
-    .ok_or_else(|| Error::not_found("space"))?;
-    Ok(SpaceHead {
-        personal: row.kind == "personal",
-        owner_id: row.owner_id,
-    })
 }

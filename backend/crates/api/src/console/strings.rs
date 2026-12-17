@@ -823,7 +823,6 @@ fn en_job_name(kind: &str) -> Option<&'static str> {
         "events.deliver" => "Delivering updates",
         "system.purge" => "Clearing out old records",
         "inventory.prune_departures" => "Clearing out old inventory moves",
-        "returns.reminders" => "Sending return reminders",
         _ => return None,
     })
 }

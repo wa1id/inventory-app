@@ -23,7 +23,7 @@ use crate::errors::{self, IdempotencyKey, recently_printed};
 use crate::labels::{self, SharedRenderer};
 use crate::model::{
     PrintFindQuery, ReturnsPrint, ReturnsPrintList, ReturnsPrintRequest, ReturnsPrintResult,
-    ReturnsPrintStatus, ReturnsStatus, ReturnsTimelineKind, TimelineDetails,
+    ReturnsPrintStatus,
 };
 use crate::store::{self, PRINT};
 use crate::{PRINT_PERMISSION, READ, cases, rules};
@@ -230,18 +230,6 @@ pub async fn print_case(
     .fetch_optional(&mut *tx)
     .await?;
     if recorded.is_some() {
-        store::timeline(
-            &mut tx,
-            row.space_id,
-            case_id,
-            ReturnsTimelineKind::PrintRequested,
-            &TimelineDetails {
-                print_job_id: Some(job.id),
-                ..TimelineDetails::default()
-            },
-            now,
-        )
-        .await?;
         store::emit(
             &mut tx,
             "returns.print.queued",
@@ -284,8 +272,8 @@ pub async fn print_case(
 
 /// A key's earlier print that never reached the printer is only sent again
 /// when it still could be asked for now: the person may still print this
-/// case, it is open, and its label is the one that print was of (not
-/// cancelled, closed or given a new label meanwhile).
+/// case, and its label is the one that print was of (not given a new label
+/// meanwhile).
 async fn still_printable(
     db: &ScopedDb,
     actor: &Actor,
@@ -296,9 +284,6 @@ async fn still_printable(
     let (case, _) =
         cases::authorized(&mut tx, actor, case_id, PRINT_PERMISSION, Access::Write).await?;
     tx.commit().await?;
-    if !rules::is_open(case.status()?) {
-        return Err(closed());
-    }
     if case.label_id != Some(row.label_id) {
         return Err(Error::conflict(
             "This return has another label now. Print it again to send that one.",
@@ -306,10 +291,6 @@ async fn still_printable(
         .reason("returns.label_changed"));
     }
     Ok(())
-}
-
-fn closed() -> Error {
-    Error::conflict("This return is closed.").reason("returns.closed")
 }
 
 /// Step 2 in one serializable transaction: access, the case can print,
@@ -326,9 +307,6 @@ async fn check_and_insert(
     let mut tx = db.begin_with(TxOptions::SERIALIZABLE).await?;
     let (case, _) =
         cases::authorized(&mut tx, actor, case_id, PRINT_PERMISSION, Access::Write).await?;
-    if !rules::is_open(case.status()?) {
-        return Err(closed());
-    }
     let Some(label_id) = case.label_id else {
         return Err(Error::conflict("Add a label first.").reason("returns.no_label"));
     };
@@ -337,12 +315,10 @@ async fn check_and_insert(
     let since = now - Duration::minutes(rules::REPRINT_CONFIRM_MINUTES);
     let recent = sqlx::query!(
         "SELECT p.created_at, p.status FROM returns.prints p \
+         JOIN returns.labels l ON l.space_id = p.space_id AND l.id = p.label_id \
          WHERE p.space_id = $1 AND p.case_id = $2 AND p.label_id = $3 \
            AND p.status = ANY($4) AND p.created_at > $5 \
-           AND NOT EXISTS ( \
-               SELECT 1 FROM returns.timeline t \
-               WHERE t.space_id = p.space_id AND t.case_id = p.case_id \
-                 AND t.kind = 'crop_changed' AND t.occurred_at > p.created_at) \
+           AND (l.framed_at IS NULL OR l.framed_at <= p.created_at) \
          ORDER BY p.created_at DESC LIMIT 1",
         case.space_id,
         case_id,
@@ -547,64 +523,21 @@ pub async fn job_updated(db: &ScopedDb, now: DateTime<Utc>, event: &Event) -> Re
         }),
     )
     .await?;
-    match new {
-        ReturnsPrintStatus::Printed => {
-            let moved = sqlx::query!(
-                r#"UPDATE returns.cases c
-                   SET status = CASE WHEN c.status = 'imported' THEN 'printed' ELSE c.status END,
-                       printed_at = $3
-                   WHERE c.space_id = $1 AND c.id = $2 AND c.printed_at IS NULL
-                   RETURNING new.version AS "version!", new.status AS "status!",
-                             old.status AS "before!""#,
-                row.space_id,
-                row.case_id,
-                event.at,
-            )
-            .fetch_optional(&mut *tx)
-            .await?;
-            if let Some(moved) = moved {
-                let from = ReturnsStatus::parse(&moved.before)?;
-                let to = ReturnsStatus::parse(&moved.status)?;
-                store::timeline(
-                    &mut tx,
-                    row.space_id,
-                    row.case_id,
-                    ReturnsTimelineKind::Printed,
-                    &TimelineDetails {
-                        from_status: (from != to).then_some(from),
-                        to_status: (from != to).then_some(to),
-                        print_job_id: Some(job_id),
-                        ..TimelineDetails::default()
-                    },
-                    now,
-                )
-                .await?;
-                store::emit_case(
-                    &mut tx,
-                    "printed",
-                    row.space_id,
-                    row.case_id,
-                    moved.version,
-                    to,
-                )
-                .await?;
-            }
+    // The first print that came out: the case was printed (returned).
+    if new == ReturnsPrintStatus::Printed {
+        let printed = sqlx::query_scalar!(
+            "UPDATE returns.cases SET printed_at = $3 \
+             WHERE space_id = $1 AND id = $2 AND printed_at IS NULL \
+             RETURNING version",
+            row.space_id,
+            row.case_id,
+            event.at,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        if let Some(version) = printed {
+            store::emit_case(&mut tx, "printed", row.space_id, row.case_id, version).await?;
         }
-        ReturnsPrintStatus::Failed | ReturnsPrintStatus::Expired => {
-            store::timeline(
-                &mut tx,
-                row.space_id,
-                row.case_id,
-                ReturnsTimelineKind::PrintFailed,
-                &TimelineDetails {
-                    print_job_id: Some(job_id),
-                    ..TimelineDetails::default()
-                },
-                now,
-            )
-            .await?;
-        }
-        _ => {}
     }
     tx.commit().await?;
     Ok(())

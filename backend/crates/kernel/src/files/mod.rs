@@ -32,9 +32,9 @@
 //! identity, `acting::system()`).
 //!
 //! **Files that belong to a module** (a return label, its rendered picture,
-//! a drop-off receipt, an item photo) name their record kind in
-//! `owner_kind` (migration 1401): pass it as [`NewFile::owner`], or adopt an
-//! upload with [`adopt`]. The API's `/files` routes then ask for that kind's
+//! an item photo) name their record kind in
+//! `owner_kind` (migration 1401): pass it as [`NewFile::owner`]. The API's
+//! `/files` routes then ask for that kind's
 //! `read_permission` (`returns.read`) to list or download the file and its
 //! `write_permission` to rename or delete it, on top of the space role
 //! ([`get_visible`], [`list`], [`rename`], [`delete`]). Module code reads
@@ -265,62 +265,6 @@ pub async fn create(
     .await?;
     store.place(staged).await?;
     Ok(fetch_row(tx, id).await?.into())
-}
-
-/// Takes an upload for a record kind (a receipt linked to a return): from
-/// now on that kind's permissions guard it too, for good. Only a file made
-/// for it can be taken: one the acting person uploaded, that nothing links
-/// to yet, and that is plain (or already of `owner`, as a module's own
-/// upload is). `false` for any other file (someone else's upload, a file in
-/// use, one of another kind): it stays as it is, so a module can never take
-/// a member's file away from them. The caller has checked its own
-/// permission, the space, and that the file is not one of its own records'
-/// files already (returns: not a label's).
-///
-/// The file's row stays locked until the transaction ends, so two records
-/// cannot take the same upload at once.
-pub async fn adopt(tx: &mut ScopedTx, actor: &Actor, id: Uuid, owner: &str) -> Result<bool> {
-    let Some(file) = sqlx::query!(
-        "SELECT owner_kind, created_by FROM core.files \
-         WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
-        id
-    )
-    .fetch_optional(&mut **tx)
-    .await?
-    else {
-        return Ok(false);
-    };
-    if file.created_by != Some(actor.user_id())
-        || file.owner_kind.as_deref().is_some_and(|kind| kind != owner)
-    {
-        return Ok(false);
-    }
-    // A separate statement after the lock: it sees links committed by a
-    // transaction that held the lock first.
-    let linked = sqlx::query_scalar!(
-        r#"SELECT EXISTS (
-               SELECT 1 FROM core.entity_links
-                WHERE deleted_at IS NULL
-                  AND ((to_kind = $2 AND to_id = $1) OR (from_kind = $2 AND from_id = $1))
-           ) AS "linked!""#,
-        id,
-        ENTITY,
-    )
-    .fetch_one(&mut **tx)
-    .await?;
-    if linked {
-        return Ok(false);
-    }
-    if file.owner_kind.is_none() {
-        sqlx::query!(
-            "UPDATE core.files SET owner_kind = $2 WHERE id = $1 AND owner_kind IS NULL",
-            id,
-            owner,
-        )
-        .execute(&mut **tx)
-        .await?;
-    }
-    Ok(true)
 }
 
 /// The record kind a file belongs to, and that kind's read permission.

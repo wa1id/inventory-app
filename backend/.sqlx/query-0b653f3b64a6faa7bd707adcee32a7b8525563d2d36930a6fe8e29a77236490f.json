@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE returns.templates SET deleted_at = now() WHERE space_id = $1 AND shop_id = $2 AND deleted_at IS NULL AND abs((signature->>'width_pt')::float8 - $3) <= 0.5 AND abs((signature->>'height_pt')::float8 - $4) <= 0.5 RETURNING id, version",
+  "query": "UPDATE returns.templates SET deleted_at = now() WHERE id = ANY($1) AND deleted_at IS NULL RETURNING id, version",
   "describe": {
     "columns": [
       {
@@ -28,10 +28,7 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
-        "Uuid",
-        "Float8",
-        "Float8"
+        "UuidArray"
       ]
     },
     "nullable": [
@@ -39,5 +36,5 @@
       false
     ]
   },
-  "hash": "2598a2c9022d50813558f7463d9c7676c386793bc3a88f0873174207ecb17381"
+  "hash": "0b653f3b64a6faa7bd707adcee32a7b8525563d2d36930a6fe8e29a77236490f"
 }

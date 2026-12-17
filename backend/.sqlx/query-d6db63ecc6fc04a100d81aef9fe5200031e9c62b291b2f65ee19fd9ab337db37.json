@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO returns.reminders_sent (space_id, case_id, kind, sent_on) VALUES ($1, $2, $3, $4) ON CONFLICT ON CONSTRAINT reminders_sent_once DO NOTHING RETURNING id",
+  "query": "INSERT INTO returns.cases (space_id, title) VALUES ($1, $2) RETURNING id",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "returns.reminders_sent",
+            "table": "returns.cases",
             "name": "id"
           }
         }
@@ -18,14 +18,12 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid",
-        "Text",
-        "Date"
+        "Text"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "3c6c86328a5d94fc58aeed0a83846ad71685df5b1a2fb04969e31264b4983e35"
+  "hash": "d6db63ecc6fc04a100d81aef9fe5200031e9c62b291b2f65ee19fd9ab337db37"
 }
