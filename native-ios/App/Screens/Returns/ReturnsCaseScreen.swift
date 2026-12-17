@@ -260,14 +260,21 @@ struct ReturnsCaseScreen: View {
     @ViewBuilder
     private func refundSection(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
         let mayEdit = c.actions.contains(.edit)
-        Section(L10n.Returns.Refund.title) {
+        Section {
             LabeledContent(L10n.Returns.Refund.amount, value: c.expectedAmountCents.map { format.money($0, currency: c.currency) } ?? L10n.Returns.Refund.noAmount)
                 .accessibilityIdentifier("returns-refund-amount")
             if let received = c.refundReceivedOn {
                 let day = ReturnsDay(received).map { format.fullDay($0) } ?? received
-                Label(L10n.Returns.Refund.receivedOn(day: day), systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(ReturnsColor.good)
-                    .accessibilityIdentifier("returns-refund-received")
+                // The tick says nothing the words don't ("Selected", VoiceOver would read).
+                Label {
+                    Text(L10n.Returns.Refund.receivedOn(day: day))
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(ReturnsColor.good)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("returns-refund-received")
                 if mayEdit {
                     LoadingButton(
                         label: L10n.Returns.Refund.undo,
@@ -286,14 +293,17 @@ struct ReturnsCaseScreen: View {
                     identifier: "returns-refund-mark"
                 ) { Task { await setRefundReceived(c, true) } }
             }
+        } header: {
+            // On the header, not the section: a section's identifier would replace its rows'.
+            Text(L10n.Returns.Refund.title)
+                .accessibilityIdentifier("returns-refund")
         }
-        .accessibilityIdentifier("returns-refund")
     }
 
     /// The whole note, selectable; "Add a note" for someone who may edit, else "No note yet."
     @ViewBuilder
     private func noteSection(_ c: ReturnsCase) -> some View {
-        Section(L10n.Returns.Note.title) {
+        Section {
             if let notes = c.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(notes)
                     .textSelection(.enabled)
@@ -309,8 +319,10 @@ struct ReturnsCaseScreen: View {
                 Text(L10n.Returns.Note.none)
                     .foregroundStyle(.secondary)
             }
+        } header: {
+            Text(L10n.Returns.Note.title)
+                .accessibilityIdentifier("returns-note")
         }
-        .accessibilityIdentifier("returns-note")
     }
 
     // MARK: Sheets
