@@ -18,7 +18,7 @@ struct FeatureReturnsFormatTests {
     func names() throws {
         var c = try seed("seed_two_pages")
         #expect(c.notes == nil)
-        #expect(ReturnsFormat.name(of: c) == "return-label-2-pages")
+        #expect(ReturnsFormat.name(of: c) == "bol")
         #expect(!ReturnsFormat.noteIsName(c))
 
         c.notes = "\n  \n  Winter coat, size M  \nThe blue one"
@@ -26,11 +26,11 @@ struct FeatureReturnsFormatTests {
         #expect(ReturnsFormat.noteIsName(c))
 
         c.notes = " \n\t\n "
-        #expect(ReturnsFormat.name(of: c) == "return-label-2-pages")
+        #expect(ReturnsFormat.name(of: c) == "bol")
         #expect(!ReturnsFormat.noteIsName(c))
 
         c.notes = ""
-        #expect(ReturnsFormat.name(of: c) == "return-label-2-pages")
+        #expect(ReturnsFormat.name(of: c) == "bol")
 
         #expect(ReturnsFormat.name(of: try seed("seed_winter_coat")) == "Winter coat, size M")
     }
@@ -49,9 +49,9 @@ struct FeatureReturnsFormatTests {
         #expect(f.rowDetail(of: c) == "Printed Sat 12 Dec")
 
         c.notes = "Desk lamp"
-        #expect(f.rowDetail(of: c) == "return-label-2-pages · Printed Sat 12 Dec")
+        #expect(f.rowDetail(of: c) == "bol · Printed Sat 12 Dec")
         c.printedAt = nil
-        #expect(f.rowDetail(of: c) == "return-label-2-pages · Not printed yet")
+        #expect(f.rowDetail(of: c) == "bol · Not printed yet")
         #expect(f.rowDetail(of: try seed("seed_winter_coat")) == "Zalando · Not printed yet")
     }
 

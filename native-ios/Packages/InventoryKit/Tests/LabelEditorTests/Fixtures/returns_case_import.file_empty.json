@@ -1,1 +1,9 @@
-{"type":"/problems/invalid","title":"Invalid input","status":422,"detail":"The file is empty.","code":"invalid","reason":"returns.file_empty","params":{}}
+{
+ "type": "/problems/invalid",
+ "title": "Invalid input",
+ "status": 422,
+ "detail": "The file is empty.",
+ "code": "invalid",
+ "reason": "returns.file_empty",
+ "params": {}
+}

@@ -1,1 +1,9 @@
-{"type":"/problems/unsupported-media-type","title":"Unsupported content type","status":415,"detail":"Use a PDF, PNG or JPEG file.","code":"unsupported_media_type","reason":"returns.file_type","params":{}}
+{
+ "type": "/problems/unsupported-media-type",
+ "title": "Unsupported content type",
+ "status": 415,
+ "detail": "Use a PDF, PNG or JPEG file.",
+ "code": "unsupported_media_type",
+ "reason": "returns.file_type",
+ "params": {}
+}

@@ -1,31 +1,31 @@
 {
  "case": {
-  "id": "01a276c6-f0fa-75d6-8f2c-96bb26751b79",
-  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
+  "id": "01a28644-8cdd-7053-ae47-5b9998fdb05c",
+  "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
   "title": "Zalando",
   "notes": null,
   "expected_amount_cents": null,
   "currency": "EUR",
   "refund_received_on": null,
   "printed_at": null,
-  "label_id": "01a276c6-f102-7c48-8e65-d251bcde1813",
+  "label_id": "01a28644-8cde-7cdf-a5d6-e2f6a4fd0aec",
   "last_print": null,
   "last_print_current": false,
   "actions": [
    "edit",
    "print"
   ],
-  "created_by": "01a2763c-3ad1-7292-a900-4d3d15c2e938",
-  "created_at": "2026-12-14T22:57:59.032051Z",
-  "updated_at": "2026-12-14T22:57:59.032051Z",
+  "created_by": "01a28644-6e4b-7271-ad94-a964dee927bf",
+  "created_at": "2026-12-17T23:09:29.179941Z",
+  "updated_at": "2026-12-17T23:09:29.179941Z",
   "deleted_at": null,
   "version": 2
  },
  "label": {
-  "id": "01a276c6-f102-7c48-8e65-d251bcde1813",
-  "case_id": "01a276c6-f0fa-75d6-8f2c-96bb26751b79",
-  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
-  "file_id": "01a276c6-f0fb-70bd-ba3b-8e35214590c8",
+  "id": "01a28644-8cde-7cdf-a5d6-e2f6a4fd0aec",
+  "case_id": "01a28644-8cdd-7053-ae47-5b9998fdb05c",
+  "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
+  "file_id": "01a28644-8cdd-75d4-a45c-912532af0d54",
   "file_name": "return-label-a4.pdf",
   "media_type": "application/pdf",
   "pages": [
@@ -41,7 +41,7 @@
       "x": 19.333333333333343,
       "y": 5.666666666666657,
       "width": 298.6666666666667,
-      "height": 448
+      "height": 448.0
      },
      "rotation": 0,
      "reason": "label_outline"
@@ -54,7 +54,7 @@
     "x": 19.333333333333343,
     "y": 5.666666666666657,
     "width": 298.6666666666667,
-    "height": 448
+    "height": 448.0
    },
    "rotation": 0,
    "scale_percent": 96.42857142857142,
@@ -66,8 +66,8 @@
   "has_saved_position": false,
   "at_saved_position": false,
   "rendered": true,
-  "created_at": "2026-12-14T22:57:59.032051Z",
-  "updated_at": "2026-12-14T22:57:59.032051Z",
+  "created_at": "2026-12-17T23:09:29.179941Z",
+  "updated_at": "2026-12-17T23:09:29.179941Z",
   "version": 1
  },
  "already_imported": false

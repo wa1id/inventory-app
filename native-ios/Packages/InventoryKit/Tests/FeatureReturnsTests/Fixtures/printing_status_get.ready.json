@@ -2,10 +2,10 @@
  "ready": true,
  "state": "ready",
  "printer": {
-  "id": "01a2763d-acd2-7798-ae66-2f4f04b335e8",
+  "id": "01a28644-8212-774d-85eb-d1bf80d0f499",
   "name": "Dev printer",
   "model": "gk420d",
-  "last_seen_at": "2026-12-14T23:58:03.187840Z",
+  "last_seen_at": "2026-12-17T23:09:26.420992Z",
   "queue_state": "idle"
  }
 }

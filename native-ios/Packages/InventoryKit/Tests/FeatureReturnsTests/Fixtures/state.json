@@ -1,17 +1,12 @@
 {
- "personal": "01a2763c-3638-7cc4-811e-79a71e1ec3dc",
- "house": "01a2763b-239f-783e-9c1e-7cb948e57582",
- "drill_key": "e79b2354-aaa6-4e68-989b-4e0f255ee137",
- "garage": "01a276c1-a350-7d6a-8de6-7a29c6fffe50",
- "chest": "01a276c1-a356-7a8b-b75a-400c6e64d7af",
- "drill": "01a276c1-a360-71d1-8231-1c25c03e77b9",
- "screws": "01a276c1-a36e-7488-a59e-5d26bebd0459",
- "photo": "01a276c1-a39c-715a-ba0a-3e9d362adefd",
- "qr": "92989511829b33b656b42eaa40789f7d",
- "kitchen": "01a276c1-a3b4-7ea3-aacf-cc133448fb46",
- "drawer": "01a276c1-a3b9-71ce-bfbe-8fe1f675b6f7",
- "scissors": "01a276c1-a3bf-750c-b44b-1df641be8d88",
- "snap": "01a276c1-a3c5-7aca-b94a-216eb8cc7d5b",
- "cursor": "eyJ2IjoxLCJ4IjoiMjY1NjgwIiwicyI6WyIwMWEyNzYzYi0yMzlmLTc4M2UtOWMxZS03Y2I5NDhlNTc1ODIiLCIwMWEyNzYzYy0zNjM4LTdjYzQtODExZS03OWE3MWUxZWMzZGMiXSwicSI6ImRlZmF1bHQiLCJkIjoxODgzMzgsInQiOiIyMDI2LTEyLTE0VDIyOjUyOjExLjYwMzM2OVoifQ",
- "cursor2": "eyJ2IjoxLCJ4IjoiMjY1Njg2IiwicyI6WyIwMWEyNzYzYi0yMzlmLTc4M2UtOWMxZS03Y2I5NDhlNTc1ODIiLCIwMWEyNzYzYy0zNjM4LTdjYzQtODExZS03OWE3MWUxZWMzZGMiXSwicSI6ImRlZmF1bHQiLCJkIjoxODgzMzgsInQiOiIyMDI2LTEyLTE0VDIyOjUyOjExLjY4NDMyOVoifQ"
+ "personal": "01a28644-6e31-7b7a-bd81-ef71518f265f",
+ "house": "01a28644-685b-7b74-ab89-989eccdd4401",
+ "garage": "01a28644-685b-7cef-b729-73101a6f912a",
+ "winterCoat": "01a28644-6b9a-76b5-ae94-c37764d8d8dd",
+ "twoPages": "01a28644-852e-78e2-9e57-b36c12b790aa",
+ "runningShoes": "01a28644-85ee-776a-84e4-25eacdde0461",
+ "ownCase": "01a28644-8757-7410-bf11-1ea9923ffc88",
+ "scarf": "01a28644-8890-7c07-9194-e39ccce06045",
+ "labelCase": "01a28644-8967-765d-be6a-4618560123e4",
+ "job": "01a28644-89aa-75a4-b52c-81adcbd403f9"
 }

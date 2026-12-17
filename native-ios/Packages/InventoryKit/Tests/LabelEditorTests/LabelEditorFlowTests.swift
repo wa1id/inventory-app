@@ -176,9 +176,9 @@ import ThuisAPI
         #expect(model.editor?.phase == .ready)
         #expect(model.caseInfo?.id == created._case.id)
         #expect(model.editor?.pages.count == 2)
-        // A position is saved for labels like this one and this label is not at it: the switch
-        // starts off.
-        #expect(model.editor?.remembers == false)
+        // No position is saved for the two pages' layout yet: the switch starts on.
+        #expect(model.editor?.label?.hasSavedPosition == false)
+        #expect(model.editor?.remembers == true)
         #expect(model.finish() == created._case.id)
     }
 

@@ -117,16 +117,18 @@ enum FeatureReturnsFixtures {
     )
 
     /// Dev Returns' personal space and the shared House.
-    static let personalSpace = "01a2763c-3a5b-7b2f-b6e5-a637ba97a517"
-    static let house = "01a2763b-239f-783e-9c1e-7cb948e57582"
-    /// Cases recorded on the dev server.
-    static let ownCase = "01a276fd-6a18-7648-839d-29c2b61c1bba"
-    static let labelCase = "01a276fd-e490-7946-82eb-9ceba73714c9"
-    /// The seed's three returns: placed and remembered in House, two pages not placed yet, and
-    /// the refund received.
-    static let winterCoat = "019b2c4e-7a10-7c3e-9a51-6b2f1d0c7a12"
-    static let twoPages = "019b2c4f-2a00-7b10-8c20-1d2e3f405162"
-    static let runningShoes = "019b2c50-3b00-7c20-9d30-4e5f60718293"
+    static let personalSpace = "01a28644-6e31-7b7a-bd81-ef71518f265f"
+    static let house = "01a28644-685b-7b74-ab89-989eccdd4401"
+    /// Cases recorded on the dev server: Dev Returns' own return (the note, the amount, the refund
+    /// mark) and the return whose label was printed.
+    static let ownCase = "01a28644-8757-7410-bf11-1ea9923ffc88"
+    static let labelCase = "01a28644-8967-765d-be6a-4618560123e4"
+    /// The seed's three returns as Dev Returns sees them: the House one, placed and remembered;
+    /// and the seed's two of Walid's own space made the same way in Dev Returns' own space (two
+    /// pages not placed yet, and the refund received), since Dev Returns cannot see Walid's.
+    static let winterCoat = "01a28644-6b9a-76b5-ae94-c37764d8d8dd"
+    static let twoPages = "01a28644-852e-78e2-9e57-b36c12b790aa"
+    static let runningShoes = "01a28644-85ee-776a-84e4-25eacdde0461"
 
     static func data(_ name: String, ext: String = "json") throws -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Fixtures") else {

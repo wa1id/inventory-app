@@ -1,47 +1,47 @@
 {
  "case": {
-  "id": "01a276c6-f553-71f7-852e-e8658134f450",
-  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
+  "id": "01a28644-906e-7597-8864-11da774df741",
+  "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
   "title": "Picture label",
   "notes": null,
   "expected_amount_cents": null,
   "currency": "EUR",
   "refund_received_on": null,
   "printed_at": null,
-  "label_id": "01a276c6-f560-7dfd-a0ab-898ec2b52f5a",
+  "label_id": "01a28644-907c-7c73-9cbd-c3779f9e1434",
   "last_print": null,
   "last_print_current": false,
   "actions": [
    "edit",
    "print"
   ],
-  "created_by": "01a2763c-3ad1-7292-a900-4d3d15c2e938",
-  "created_at": "2026-12-14T22:58:00.145663Z",
-  "updated_at": "2026-12-14T22:58:00.145663Z",
+  "created_by": "01a28644-6e4b-7271-ad94-a964dee927bf",
+  "created_at": "2026-12-17T23:09:30.092725Z",
+  "updated_at": "2026-12-17T23:09:30.092725Z",
   "deleted_at": null,
   "version": 2
  },
  "label": {
-  "id": "01a276c6-f560-7dfd-a0ab-898ec2b52f5a",
-  "case_id": "01a276c6-f553-71f7-852e-e8658134f450",
-  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
-  "file_id": "01a276c6-f553-79b2-b68d-215a0f9f2c57",
-  "file_name": "Screenshot 2026-12-14.png",
+  "id": "01a28644-907c-7c73-9cbd-c3779f9e1434",
+  "case_id": "01a28644-906e-7597-8864-11da774df741",
+  "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
+  "file_id": "01a28644-906e-7d81-9bda-cd9e2ff8dad2",
+  "file_name": "Picture label.png",
   "media_type": "image/png",
   "pages": [
    {
     "index": 0,
-    "width": 275.9408866995074,
-    "height": 390.14778325123154,
+    "width": 256.7881773399015,
+    "height": 363.192118226601,
     "has_text": false,
-    "source_width_px": 778,
-    "source_height_px": 1100,
+    "source_width_px": 724,
+    "source_height_px": 1024,
     "suggested": {
      "rect": {
-      "x": 7.921182266009851,
-      "y": 0,
-      "width": 260.0985221674877,
-      "height": 390.14778325123154
+      "x": 7.330049261083744,
+      "y": 0.0,
+      "width": 242.128078817734,
+      "height": 363.192118226601
      },
      "rotation": 0,
      "reason": "whole_page"
@@ -51,13 +51,13 @@
   "crop": {
    "page_index": 0,
    "rect": {
-    "x": 7.9211822660098505,
-    "y": 0,
-    "width": 260.0985221674877,
-    "height": 390.14778325123154
+    "x": 7.330049261083744,
+    "y": 0.0,
+    "width": 242.128078817734,
+    "height": 363.192118226601
    },
    "rotation": 0,
-   "scale_percent": 110.72727272727272,
+   "scale_percent": 118.9453125,
    "source": "suggested",
    "suggestion_reason": "whole_page"
   },
@@ -65,15 +65,15 @@
    {
     "kind": "low_resolution",
     "scale_percent": null,
-    "source_pixels": 733
+    "source_pixels": 683
    }
   ],
   "template_id": null,
   "has_saved_position": false,
   "at_saved_position": false,
   "rendered": true,
-  "created_at": "2026-12-14T22:58:00.145663Z",
-  "updated_at": "2026-12-14T22:58:00.145663Z",
+  "created_at": "2026-12-17T23:09:30.092725Z",
+  "updated_at": "2026-12-17T23:09:30.092725Z",
   "version": 1
  },
  "already_imported": false

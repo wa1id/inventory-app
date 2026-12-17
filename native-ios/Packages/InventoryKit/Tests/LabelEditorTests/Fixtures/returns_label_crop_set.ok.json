@@ -1,8 +1,8 @@
 {
- "id": "01a276c6-f102-7c48-8e65-d251bcde1813",
- "case_id": "01a276c6-f0fa-75d6-8f2c-96bb26751b79",
- "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
- "file_id": "01a276c6-f0fb-70bd-ba3b-8e35214590c8",
+ "id": "01a28644-8cde-7cdf-a5d6-e2f6a4fd0aec",
+ "case_id": "01a28644-8cdd-7053-ae47-5b9998fdb05c",
+ "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
+ "file_id": "01a28644-8cdd-75d4-a45c-912532af0d54",
  "file_name": "return-label-a4.pdf",
  "media_type": "application/pdf",
  "pages": [
@@ -18,7 +18,7 @@
      "x": 19.333333333333343,
      "y": 5.666666666666657,
      "width": 298.6666666666667,
-     "height": 448
+     "height": 448.0
     },
     "rotation": 0,
     "reason": "label_outline"
@@ -28,13 +28,13 @@
  "crop": {
   "page_index": 0,
   "rect": {
-   "x": 30,
-   "y": 20,
-   "width": 288,
-   "height": 432
+   "x": 23.333333333333343,
+   "y": 11.666666666666655,
+   "width": 298.6666666666667,
+   "height": 448.0
   },
   "rotation": 0,
-  "scale_percent": 100,
+  "scale_percent": 96.42857142857142,
   "source": "person",
   "suggestion_reason": null
  },
@@ -43,7 +43,7 @@
  "has_saved_position": false,
  "at_saved_position": false,
  "rendered": true,
- "created_at": "2026-12-14T22:57:59.032051Z",
- "updated_at": "2026-12-14T22:57:59.225914Z",
+ "created_at": "2026-12-17T23:09:29.179941Z",
+ "updated_at": "2026-12-17T23:09:29.334608Z",
  "version": 2
 }

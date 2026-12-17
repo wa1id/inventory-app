@@ -1,8 +1,8 @@
 {
- "id": "01a276c6-f37f-7e06-bc55-fffbcc9e12e9",
- "case_id": "01a276c6-f0fa-75d6-8f2c-96bb26751b79",
- "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
- "file_id": "01a276c6-f37e-736a-91bd-2dd26e580c17",
+ "id": "01a28644-8f2e-73ff-bd0b-b4891e5f1330",
+ "case_id": "01a28644-8cdd-7053-ae47-5b9998fdb05c",
+ "space_id": "01a28644-6e4b-7a03-9a4d-092a77e444cf",
+ "file_id": "01a28644-8f2c-7c9d-b21d-139a347a093b",
  "file_name": "return-label-2-pages.pdf",
  "media_type": "application/pdf",
  "pages": [
@@ -15,10 +15,10 @@
    "source_height_px": null,
    "suggested": {
     "rect": {
-     "x": 0,
-     "y": 0,
-     "width": 432,
-     "height": 288
+     "x": 0.0,
+     "y": 0.0,
+     "width": 432.0,
+     "height": 288.0
     },
     "rotation": 90,
     "reason": "content_bounds"
@@ -34,9 +34,9 @@
    "suggested": {
     "rect": {
      "x": 79.66666666666663,
-     "y": 420,
-     "width": 432,
-     "height": 288
+     "y": 420.0,
+     "width": 432.0,
+     "height": 288.0
     },
     "rotation": 90,
     "reason": "label_outline"
@@ -47,21 +47,21 @@
   "page_index": 1,
   "rect": {
    "x": 79.66666666666663,
-   "y": 420,
-   "width": 432,
-   "height": 288
+   "y": 420.0,
+   "width": 432.0,
+   "height": 288.0
   },
   "rotation": 90,
-  "scale_percent": 100,
+  "scale_percent": 100.0,
   "source": "suggested",
   "suggestion_reason": "label_outline"
  },
  "warnings": [],
  "template_id": null,
- "has_saved_position": true,
+ "has_saved_position": false,
  "at_saved_position": false,
  "rendered": true,
- "created_at": "2026-12-14T22:57:59.676101Z",
- "updated_at": "2026-12-14T22:57:59.676101Z",
+ "created_at": "2026-12-17T23:09:29.771385Z",
+ "updated_at": "2026-12-17T23:09:29.771385Z",
  "version": 1
 }

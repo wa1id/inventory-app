@@ -1,1 +1,9 @@
-{"type":"/problems/invalid","title":"Invalid input","status":422,"detail":"the frame is entirely outside the page","code":"invalid","reason":"returns.frame_invalid","params":{}}
+{
+ "type": "/problems/invalid",
+ "title": "Invalid input",
+ "status": 422,
+ "detail": "the frame is entirely outside the page",
+ "code": "invalid",
+ "reason": "returns.frame_invalid",
+ "params": {}
+}

@@ -7,8 +7,9 @@ import ThuisAPI
 @MainActor
 @Suite("Returns actions: If-Match, 412, changed fields only, the refund mark")
 struct FeatureReturnsActionsTests {
-    /// Dev Returns' own return before each change was recorded (`returns_case_update.empty`, v2:
-    /// no note, €49.95, waiting).
+    /// Dev Returns' own return as it was opened (`returns_case_update.empty`, v3: no note, €49.95,
+    /// waiting). The recordings follow one another on the server: the refund mark (v4), its undo
+    /// (v5), then the note and the new amount (v6).
     func ownCase(_ fixture: String = "returns_case_update.empty") throws -> ReturnsCase {
         try FeatureReturnsFixtures.detail(fixture)._case
     }
@@ -29,12 +30,12 @@ struct FeatureReturnsActionsTests {
         #expect(await actions.update(form) == .done(message: "Saved."))
 
         let sent = try #require(transport.sent("returns_case_update").first)
-        #expect(sent.header("If-Match") == "\"2\"")
+        #expect(sent.header("If-Match") == "\"3\"")
         #expect(sent.json["notes"] as? String == "Keep the box")
         #expect(sent.json["expected_amount_cents"] as? Int == 5995)
         #expect(sent.json["clear"] == nil)
         #expect(sent.json["refund_received"] == nil)
-        #expect(store.value(c.id)?.version == 3)
+        #expect(store.value(c.id)?.version == 6)
         #expect(store.value(c.id)?.notes == "Keep the box")
     }
 
@@ -82,18 +83,18 @@ struct FeatureReturnsActionsTests {
 
         #expect(await actions.setRefundReceived(c, true) == .done(message: "The refund is marked as received."))
         let mark = try #require(transport.sent("returns_case_update").first)
-        #expect(mark.header("If-Match") == "\"2\"")
+        #expect(mark.header("If-Match") == "\"3\"")
         #expect(mark.json.count == 1)
         #expect(mark.json["refund_received"] as? Bool == true)
         let received = try #require(store.value(c.id))
-        #expect(received.version == 3)
-        #expect(received.refundReceivedOn == "2026-12-17")
+        #expect(received.version == 4)
+        #expect(received.refundReceivedOn == "2026-12-18")
 
         #expect(await actions.setRefundReceived(received, false) == .done(message: "The refund is waiting again."))
         let undo = try #require(transport.sent("returns_case_update").last)
-        #expect(undo.header("If-Match") == "\"3\"")
+        #expect(undo.header("If-Match") == "\"4\"")
         #expect(undo.json["refund_received"] as? Bool == false)
-        #expect(store.value(c.id)?.version == 4)
+        #expect(store.value(c.id)?.version == 5)
         #expect(store.value(c.id)?.refundReceivedOn == nil)
     }
 
@@ -107,7 +108,7 @@ struct FeatureReturnsActionsTests {
 
         #expect(await actions.setRefundReceived(stale, true) == .changed(message: "This changed on another device. Here is the latest."))
         #expect(transport.sent("returns_case_update").count == 1)
-        #expect(store.value(stale.id)?.version == 3)
+        #expect(store.value(stale.id)?.version == 6)
         #expect(store.value(stale.id)?.notes == "Keep the box")
 
         var form = ReturnsCaseForm(stale, format: ReturnsFormat())
@@ -132,11 +133,11 @@ struct FeatureReturnsActionsTests {
         newer._case.version += 1
         newer._case.expectedAmountCents = nil
         store.apply(newer)
-        #expect(store.value(opened._case.id)?.version == 3)
+        #expect(store.value(opened._case.id)?.version == 4)
 
         let outcome = await actions.update(form)
         let sent = try #require(transport.sent("returns_case_update").first)
-        #expect(sent.header("If-Match") == "\"2\"")
+        #expect(sent.header("If-Match") == "\"3\"")
         #expect(sent.json["notes"] as? String == "Keep the box")
         #expect(sent.json["expected_amount_cents"] == nil, "the amount the form showed is not sent back")
         #expect(sent.json["clear"] == nil)

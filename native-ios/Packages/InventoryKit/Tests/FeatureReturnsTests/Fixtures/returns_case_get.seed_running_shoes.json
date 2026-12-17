@@ -1,31 +1,31 @@
 {
  "case": {
-  "id": "019b2c50-3b00-7c20-9d30-4e5f60718293",
-  "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
+  "id": "01a28644-85ee-776a-84e4-25eacdde0461",
+  "space_id": "01a28644-6e31-7b7a-bd81-ef71518f265f",
   "title": "Zalando",
   "notes": "Running shoes",
   "expected_amount_cents": 5995,
   "currency": "EUR",
-  "refund_received_on": "2026-12-17",
+  "refund_received_on": "2026-12-18",
   "printed_at": null,
-  "label_id": "019b2c50-3b1e-7d21-8e32-5f60718293a4",
+  "label_id": "01a28644-85f2-74e5-850a-bc19418fe5c5",
   "last_print": null,
   "last_print_current": false,
   "actions": [
    "edit",
    "print"
   ],
-  "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
-  "created_at": "2026-12-17T09:39:20Z",
-  "updated_at": "2026-12-17T09:39:21Z",
+  "created_by": "01a28644-6e31-7360-913e-4405bafa1e89",
+  "created_at": "2026-12-17T23:09:27.403422Z",
+  "updated_at": "2026-12-17T23:09:27.425174Z",
   "deleted_at": null,
-  "version": 2
+  "version": 3
  },
  "label": {
-  "id": "019b2c50-3b1e-7d21-8e32-5f60718293a4",
-  "case_id": "019b2c50-3b00-7c20-9d30-4e5f60718293",
-  "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
-  "file_id": "019b2c50-3af0-7b20-9c31-60718293a4b5",
+  "id": "01a28644-85f2-74e5-850a-bc19418fe5c5",
+  "case_id": "01a28644-85ee-776a-84e4-25eacdde0461",
+  "space_id": "01a28644-6e31-7b7a-bd81-ef71518f265f",
+  "file_id": "01a28644-85ef-7acd-b3da-3fd4e3fb0205",
   "file_name": "return-label-a4.pdf",
   "media_type": "application/pdf",
   "pages": [
@@ -41,7 +41,7 @@
       "x": 19.333333333333343,
       "y": 5.666666666666657,
       "width": 298.6666666666667,
-      "height": 448
+      "height": 448.0
      },
      "rotation": 0,
      "reason": "label_outline"
@@ -54,7 +54,7 @@
     "x": 19.333333333333343,
     "y": 5.666666666666657,
     "width": 298.6666666666667,
-    "height": 448
+    "height": 448.0
    },
    "rotation": 0,
    "scale_percent": 96.42857142857142,
@@ -66,8 +66,8 @@
   "has_saved_position": false,
   "at_saved_position": false,
   "rendered": true,
-  "created_at": "2026-12-17T09:39:20Z",
-  "updated_at": "2026-12-17T09:39:20Z",
+  "created_at": "2026-12-17T23:09:27.403422Z",
+  "updated_at": "2026-12-17T23:09:27.403422Z",
   "version": 1
  },
  "already_imported": false

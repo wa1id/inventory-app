@@ -1,25 +1,92 @@
 {
  "case": {
-  "id": "01a276fd-9ff9-75cb-bd12-6fdff9812c97",
-  "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
+  "id": "01a28644-8890-7c07-9194-e39ccce06045",
+  "space_id": "01a28644-6e31-7b7a-bd81-ef71518f265f",
   "title": "Wool scarf",
   "notes": null,
   "expected_amount_cents": 2999,
   "currency": "EUR",
   "refund_received_on": null,
   "printed_at": null,
-  "label_id": null,
+  "label_id": "01a28644-8899-734b-b2b4-47fdd06f00e3",
   "last_print": null,
   "last_print_current": false,
   "actions": [
-   "edit"
+   "edit",
+   "print"
   ],
-  "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
-  "created_at": "2026-12-14T23:57:42.775637Z",
-  "updated_at": "2026-12-14T23:58:46.002246Z",
+  "created_by": "01a28644-6e31-7360-913e-4405bafa1e89",
+  "created_at": "2026-12-17T23:09:28.079338Z",
+  "updated_at": "2026-12-17T23:09:28.126331Z",
   "deleted_at": null,
   "version": 5
  },
- "label": null,
+ "label": {
+  "id": "01a28644-8899-734b-b2b4-47fdd06f00e3",
+  "case_id": "01a28644-8890-7c07-9194-e39ccce06045",
+  "space_id": "01a28644-6e31-7b7a-bd81-ef71518f265f",
+  "file_id": "01a28644-8891-7636-81e9-00c3791b3056",
+  "file_name": "Wool scarf.pdf",
+  "media_type": "application/pdf",
+  "pages": [
+   {
+    "index": 0,
+    "width": 595.276,
+    "height": 841.89,
+    "has_text": true,
+    "source_width_px": null,
+    "source_height_px": null,
+    "suggested": {
+     "rect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 432.0,
+      "height": 288.0
+     },
+     "rotation": 90,
+     "reason": "content_bounds"
+    }
+   },
+   {
+    "index": 1,
+    "width": 595.276,
+    "height": 841.89,
+    "has_text": true,
+    "source_width_px": null,
+    "source_height_px": null,
+    "suggested": {
+     "rect": {
+      "x": 79.66666666666663,
+      "y": 420.0,
+      "width": 432.0,
+      "height": 288.0
+     },
+     "rotation": 90,
+     "reason": "label_outline"
+    }
+   }
+  ],
+  "crop": {
+   "page_index": 1,
+   "rect": {
+    "x": 79.66666666666663,
+    "y": 420.0,
+    "width": 432.0,
+    "height": 288.0
+   },
+   "rotation": 90,
+   "scale_percent": 100.0,
+   "source": "suggested",
+   "suggestion_reason": "label_outline"
+  },
+  "warnings": [],
+  "template_id": null,
+  "has_saved_position": false,
+  "at_saved_position": false,
+  "rendered": true,
+  "created_at": "2026-12-17T23:09:28.079338Z",
+  "updated_at": "2026-12-17T23:09:28.079338Z",
+  "version": 1
+ },
  "already_imported": false
 }

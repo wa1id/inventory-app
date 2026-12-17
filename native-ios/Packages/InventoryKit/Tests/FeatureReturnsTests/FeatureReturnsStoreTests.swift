@@ -39,7 +39,7 @@ struct FeatureReturnsStoreTests {
         await store.show(filter: .all)
         #expect(store.filter == .all)
         #expect(store.rows.map(\.id) == [runningShoes, twoPages, winterCoat])
-        #expect(store.rows.first?.refundReceivedOn == "2026-12-17")
+        #expect(store.rows.first?.refundReceivedOn == "2026-12-18")
         let all = try #require(transport.sent("returns_case_list").last)
         #expect(all.query.contains("filter=all"))
         #expect(!all.query.contains("after="))
@@ -202,7 +202,10 @@ struct FeatureReturnsStoreTests {
         await store.flush()
         let view = try #require(store.details[winterCoat])
         #expect(view.value.notes == "Winter coat, size M")
-        #expect(view.label?.atSavedPosition == true)
+        // Placed in the console's editor and remembered: a position is saved for its layout, and
+        // the frame is the person's (not placed by that position).
+        #expect(view.label?.hasSavedPosition == true)
+        #expect(view.label?.atSavedPosition == false)
         #expect(transport.sent.map(\.operationID) == ["returns_case_get"])
 
         let offline = FeatureReturnsReplayTransport()
