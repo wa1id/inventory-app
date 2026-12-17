@@ -28,9 +28,10 @@ struct ReleaseBundleTests {
         #expect(info["CFBundleLocalizations"] as? [String] == ["en", "nl"])
         let version = try #require(info["CFBundleShortVersionString"] as? String)
         #expect(version.split(separator: ".").count == 3 && version.allSatisfy { $0.isNumber || $0 == "." })
-        // The last EAS build was 0.1.0 (15); Thuis replaces build 18 from build 19 on.
+        // The last EAS build was 0.1.0 (15); Thuis replaced build 18 with build 19, and the plain
+        // returns ship from build 20.
         let build = try #require(Int(info["CFBundleVersion"] as? String ?? ""))
-        #expect(build >= 19)
+        #expect(build >= 20)
         #expect(version.compare("0.1.0", options: .numeric) == .orderedDescending)
         #expect(info["UIRequiredDeviceCapabilities"] as? [String] == ["arm64"])
         #expect(info["UIDeviceFamily"] as? [Int] == [1, 2])

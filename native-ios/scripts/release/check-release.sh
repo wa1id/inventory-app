@@ -125,14 +125,14 @@ expect_setting PRODUCT_BUNDLE_IDENTIFIER com.wystudio.inventory
 expect_setting DEVELOPMENT_TEAM 4BQ3BX3UHK
 expect_setting CODE_SIGN_STYLE Automatic
 # The version is project.yml's; it must be above the last EAS build, 0.1.0 (15) (DECISIONS U1),
-# and Thuis starts at build 19 (docs/thuis/release.md).
+# Thuis started at build 19 (docs/thuis/release.md), and the plain returns ship from build 20.
 MARKETING="$(setting MARKETING_VERSION)" BUILD="$(setting CURRENT_PROJECT_VERSION)"
 if [ "$(printf '%s\n%s\n' 0.1.0 "$MARKETING" | sort -V | tail -1)" = "$MARKETING" ] && [ "$MARKETING" != 0.1.0 ]; then
   ok "MARKETING_VERSION = $MARKETING (above 0.1.0)"
 else
   bad "MARKETING_VERSION = '$MARKETING' (must be above the last EAS version 0.1.0)"
 fi
-if [[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 19 ]; then ok "CURRENT_PROJECT_VERSION = $BUILD (19 or later)"; else bad "CURRENT_PROJECT_VERSION = '$BUILD' (Thuis ships from build 19)"; fi
+if [[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 20 ]; then ok "CURRENT_PROJECT_VERSION = $BUILD (20 or later)"; else bad "CURRENT_PROJECT_VERSION = '$BUILD' (the plain returns ship from build 20)"; fi
 export MARKETING BUILD
 conditions="$(setting SWIFT_ACTIVE_COMPILATION_CONDITIONS)"
 if printf ' %s ' "$conditions" | grep -qw DEBUG; then bad "SWIFT_ACTIVE_COMPILATION_CONDITIONS has DEBUG ('$conditions')"; else ok "SWIFT_ACTIVE_COMPILATION_CONDITIONS = '$conditions' (no DEBUG)"; fi

@@ -101,8 +101,9 @@ MARKETING="$(printf '%s\n' "$settings" | awk -F' = ' '/^ *MARKETING_VERSION =/{p
 BUILD="$(printf '%s\n' "$settings" | awk -F' = ' '/^ *CURRENT_PROJECT_VERSION =/{print $2; exit}')"
 version="$MARKETING ($BUILD)"
 export MARKETING BUILD
-# App Store Connect refuses a build number it has seen; the last upload was Voorraad 0.2.0 (18).
-[[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 19 ] || fail "CURRENT_PROJECT_VERSION '$BUILD' must be above the last upload (18)"
+# App Store Connect refuses a build number it has seen: Voorraad went up to 0.2.0 (18), Thuis
+# 0.3.0 was build 19, and the plain returns (cache migration returns.3) ship from build 20.
+[[ "$BUILD" =~ ^[0-9]+$ ]] && [ "$BUILD" -ge 20 ] || fail "CURRENT_PROJECT_VERSION '$BUILD' must be above build 19"
 echo "[release] version $version, bundle com.wystudio.inventory, team 4BQ3BX3UHK"
 if [ "$MODE" = "preflight" ]; then
   echo "[release] preflight passed; nothing archived or uploaded"
