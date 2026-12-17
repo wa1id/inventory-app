@@ -22,8 +22,8 @@ Core's table `core_owner` records whose data the cache holds (user id) and the l
 different person signs in, or the cache has no owner (sign-out erased it, and a late answer of
 the last session may have written rows since), core calls `ThuisCache.eraseAll()` before anything
 else. If that erase fails, the person runs on an empty cache in memory until the next launch,
-never on the last person's rows. Sign-out also removes the downloaded inventory photos, the
-camera's captures (`Library/Caches/Thuis/capture`) and the receipts opened in Returns. The legacy
+never on the last person's rows. Sign-out also removes the downloaded inventory photos and the
+camera's captures (`Library/Caches/Thuis/capture`). The legacy
 database (`Documents/SQLite/inventory.db`) is not the cache and is never written by build 19
 (migration.md).
 
@@ -104,11 +104,13 @@ My spaces -> All asks with the stored cursor and applies the gained spaces.
 ## Returns (owner: returns)
 
 Returns is not synced with a cursor. Screens load pages online (`returns_case_list` with
-`sort=due`, `returns_summary_get`) and keep the last loaded first page of each list, the summary
-and each opened case (`returns_cases`, `returns_summary`, `returns_lists` tables with the JSON as
-received) so the tab opens instantly and shows read-only data offline, marked "Last updated
-<time>". Any `returns.*` or `printing.job_updated` event refreshes what is on screen. Within one
-list load, a case seen twice keeps its newest copy (api-client.md, "Paging").
+`filter=waiting` or `all`, newest first; `returns_summary_get`) and keep the pages shown of each
+list, the summary and each case seen, with its label once opened (`returns_cases`,
+`returns_summary`, `returns_lists` tables with the JSON as received; no `timeline_json` since
+migration `returns.3-print-and-refund`, which also emptied the tables of earlier builds) so the
+tab opens instantly and shows read-only data offline, marked "Last updated <time>". Any
+`returns.*` or `printing.job_updated` event refreshes what is on screen. Within one list load, a
+case seen twice keeps its newest copy (api-client.md, "Paging").
 
 ## Offline
 
@@ -121,7 +123,7 @@ not per screen.
 |---|---|
 | Browsing and searching the cached inventory, opening items, places, containers and their photos already downloaded | Every edit: rename, move, delete, restore, tags, QR bind and unbind, places and containers create |
 | Scanning a QR label that is in the cache | Scanning an unknown label (it may belong to a space not cached yet) |
-| Viewing cached return cases and the money summary | Every returns action: create, import, print, drop off, refund, dispute, cancel, edit, crop |
+| Viewing cached return cases and the money summary | Every returns action: import, print, edit, mark refund received, crop, delete |
 | **Quick Snap and Add item**: saved as a draft that is sent when online (below) | Photo suggestions (recognition) |
 | Account screen (cached `/me`) | Sign-in, sign-out on the server (local sign-out works), sessions list |
 

@@ -55,10 +55,10 @@ areas before the merge.
 2. Drops component schemas nothing kept refers to.
 3. Adds a schema the server refers to without publishing it, from its `MISSING_SCHEMAS` list; it
    warns while it does so and notes when the server publishes it. Empty today: the server
-   publishes `ReturnsCaseFilter` and `ReturnsCaseSort` (backend request 2, done).
+   publishes `ReturnsCaseFilter` (backend request 2, done).
 4. Rewrites a nullable reference (`"x": {"oneOf": [{"$ref"}, {"type": "null"}]}`, required) as a
    plain optional reference. Generator 1.14 skips the `null` branch and with it the whole
-   property (`ReturnsCase.shop`, `InventoryContainerDetail.qr` would vanish). Optional decodes
+   property (`ReturnsCase.lastPrint`, `InventoryContainerDetail.qr` would vanish). Optional decodes
    `null` and a missing key alike. In a request body nil is left out, which the server reads as
    "not given": to **clear** a field, use the body's `clear: [...]` list, never a nil.
 
@@ -103,7 +103,7 @@ Every row has `version` (from 1). Responses that return a row carry `ETag: "<ver
 | 404 `not_found` | gone, or no access | remove it from the cache, go back, say it was removed |
 
 Exceptions without `If-Match`: photo content and thumbnail PUT (content-addressed, idempotent),
-QR create, delete and bind, returns' receipt PUT and DELETE. `If-None-Match` is used only for
+QR create, delete and bind. `If-None-Match` is used only for
 `GET .../content` of files (the ETag is the SHA-256): send it when the bytes are cached.
 
 ### Edits: send only what changed
@@ -111,22 +111,20 @@ QR create, delete and bind, returns' receipt PUT and DELETE. `If-None-Match` is 
 Every PATCH form compares its fields with the row it was opened on, field by field
 (`FieldChange(original:edited:)`): an unchanged field is **left out** of the body, a changed one
 is sent, an emptied one goes into the body's `clear` list (an empty text field counts as
-emptied). Sending an unchanged value is not harmless: returns' `drop_off_by` sent unchanged pins
-the deadline (`drop_off_by_set`) so it stops following the shop's days, and any field sent
-unchanged overwrites what someone else changed meanwhile under the same version. Each area tests
-its forms for this (an untouched form sends `{}`).
+emptied). Sending an unchanged value is not harmless: a field sent unchanged overwrites what
+someone else changed meanwhile under the same version. Each area tests its forms for this (an
+untouched form sends `{}`).
 
-Date-only fields the person did not pick are left out too, so the server uses its own "today"
-(Europe/Brussels) rather than the phone's: a drop-off, refund or dispute day defaults to today in
-the form, and is sent only when the person changed it.
+Days are the server's: the refund-received day is today in Europe/Brussels, set by the server
+when the app sends `refund_received: true`; the app never sends a day.
 
 ### File uploads
 
-Raw uploads (labels, receipts, item photos, recognition) send the real `Content-Type` and, where
+Raw uploads (labels, item photos, recognition) send the real `Content-Type` and, where
 the operation takes one, `X-File-Name: FileNameHeader.value(for: name)`: percent-encoded UTF-8,
 the server refuses anything else (422 `returns.file_name_invalid`). HEIC is converted before
-upload where the server does not accept it (labels and receipts: JPEG; recognition: WebP or
-JPEG, inventory.md). Receipts are uploaded fresh for each use (returns.md, "Receipts").
+upload where the server does not accept it (labels: JPEG; recognition: WebP or JPEG,
+inventory.md).
 
 ### Idempotency-Key
 

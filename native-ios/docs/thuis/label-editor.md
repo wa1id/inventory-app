@@ -92,16 +92,17 @@ page scrolls/zooms only with two fingers outside the frame. Buttons ("Fit", "Act
   actual size. The barcode may not scan."; for an image, `low_resolution` (below 812 source
   pixels across the short side) warns "The picture may print blurry". `extends_beyond_page` and
   `blank` from `warnings` show too.
-- **Remember** (shown when the case has a shop; as the console's editor): a switch "Remember this
-  position for <shop>", or "Replace the saved position for <shop>" when `shop_has_position`,
-  with "<shop> has a saved position for labels like this one." under it then. **On by default**
-  when `!shop_has_position || at_shop_position`, off otherwise. Without a shop: "Add the shop to
-  this return to remember the position for its next label." and no switch.
+- **Remember** (shown when some page of the label has text, `pages[].has_text`; as the console's
+  editor): a switch "Remember this position for labels like this one", or "Replace the saved
+  position for labels like this one" when `has_saved_position`, with "A position is saved for
+  labels like this one." before the hint "The next label with the same layout opens here." then.
+  **On by default** when `!has_saved_position || at_saved_position`, off otherwise. A picture
+  never matches a saved position, so it gets no switch and no text.
 - **Next**: when the frame changed, `returns_label_crop_set` `{page_index, rect, rotation}` with
   `If-Match` (412: reload and keep the person's frame on top for them to save again). Then, with
-  the switch on, `returns_template_create {label_id, replace_shop_positions: true}` (the name
-  defaults to the shop's) **unless** the frame did not move and `at_shop_position`. Then the
-  1-bit preview (`returns_label_preview`): "This is exactly what prints."
+  the switch on, `returns_template_create {label_id}` **unless** the frame did not move and
+  `at_saved_position`. Then the 1-bit preview (`returns_label_preview`): "This is exactly what
+  prints."
 
 All geometry is in crop space (points, origin top-left, y down), exactly as render.md; views
 convert at the edge. The editor never computes what prints: the server renders; the editor only
@@ -160,8 +161,8 @@ Unit (LabelEditorTests): `LabelGeometry` against render.md's examples (fit on A4
 landscape, upright for the shape; actual size; rotate keeps the centre and scale; clamps; image
 crop space at 203 dpi), `scalePercent`, Fit using `suggested`, then the suggestion endpoint (rect
 and rotation taken as they are), then the local fallback only on failure; the Remember switch's
-default for the four combinations of `shop_has_position` and `at_shop_position`, and when Next
-posts a template; the model's save with `If-Match` and 412; upload building (HEIC to JPEG,
+default for the four combinations of `has_saved_position` and `at_saved_position`, no switch
+without text on any page, and when Next posts a template; the model's save with `If-Match` and 412; upload building (HEIC to JPEG,
 percent-encoded `X-File-Name`, `already_imported`); the print step against a fake
 `LabelPrinting` (sent, ask again, failed). App-hosted: "Open in Thuis" for a PDF hands the file to
 the flow and deletes the Inbox copy afterwards. UI: import, Fit, Rotate, Next, Print. The
@@ -191,8 +192,8 @@ step; light, dark, Dutch.
     `ReturnsPrinter` (the file says so); until then Debug uses `LabelEditorDevPrinter` and
     Release offers no Print (the flow ends at the preview with Done).
 - **Space.** `NewThingSpace.resolve(permission: "returns.write", ...)` with the remembered space
-  under `thuis.returns.newCaseSpace.<userID>` (`LabelSpaceMemory.key`; returns' "Without a label"
-  should use the same key so both remember one choice). An admin may write everywhere (core's
+  under `thuis.returns.newCaseSpace.<userID>` (`LabelSpaceMemory.key`). An admin may write
+  everywhere (core's
   `mayWrite`), so the picker lists every space for them. The extension remembers in its own
   defaults (no app group).
 - **Upload.** PDF, PNG and JPEG are sent as they are (the server sniffs; `Content-Type` is the

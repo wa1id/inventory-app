@@ -151,7 +151,7 @@ adding to its existing native files (`home`, `item`, `places`, `account`).
 
 Wording: plain words, the admin console's English as the reference for returns and the label
 editor ("Print", never "Print on Zebra"; "Fit", "Actual size", "Rotate"; "Remember this position
-for <shop>"). No technical words in copy (no "sync", "server", "token", "SSE", "412").
+for labels like this one"). No technical words in copy (no "sync", "server", "token", "SSE", "412").
 
 **Server reasons.** Each area writes one text per reason it owns, under `<group>.problems`, with
 the reason's params as function arguments where the text uses them (`too_long: (field, max) =>`).
@@ -162,7 +162,7 @@ that calls the accessors.
 |---|---|
 | core | the code texts: `unauthenticated`, `forbidden`, `not_found`, `conflict`, `precondition_failed`, `payload_too_large`, `unsupported_media_type`, `invalid`, `precondition_required`, `too_many_requests`, `unavailable`, `internal`, unknown (api-client.md, "Problems"), and the sign-in callback's `error=` values (`SignInFailure`). No `identity.*`, `authz.*` or `platform.*` reason exists today; one that appears is core's. |
 | inventory | `inventory.*` (`sync_restart`) and `recognize.*` (`not_configured`, `busy`, `not_working`, `timeout`, `too_many`, `photo_too_large`, `photo_type`, `photo_empty`, `photo_cut_off`, `hint_too_long`) |
-| returns | `ReturnsReasons.all`: the field, owner, receipt (`receipt_in_use` too), shop (`shop_changed` too), template, state-machine and print reasons (`print_in_progress` too), `list_restart`, and the kernel's `printing.no_printer`, `printing.key_reused`, `printing.not_cancellable` (a return's print passes them through; nothing else prints in build 19) |
+| returns | `ReturnsReasons.all`: the field reasons (`title_invalid`, `name_invalid`, `too_long`, `amount_negative`, `set_and_cleared`), `not_deleted`, `list_restart`, the print reasons (`no_label`, `label_changed`, `print_in_progress`, `recently_printed`, `copies`, `print_key`, `print_key_reused`), and the kernel's `printing.no_printer`, `printing.key_reused`, `printing.not_cancellable` (a return's print passes them through; nothing else prints) |
 | label editor | `LabelEditorReasons.all`: `file_*`, `upload_interrupted`, `too_many_pages`, `page_too_large`, `no_such_page`, `frame_invalid`, `preview_size`, `render_*` |
 
 The server's lists are files, not memory: `node native-ios/scripts/openapi/reasons.mjs --write`
@@ -179,8 +179,8 @@ inventory 409s): areas prevent those in their UI and word the rest per operation
 
 **Notification kinds** (in-app now, push later): core adds `thuis.notifications.<kind>.title`
 and `.body` in en and nl for every kind the server sends: the contracts README table
-(`printing.job_printed`, `_expired`, `_failed`, `returns.drop_off_due`, `refund_due`,
-`refund_due_yesterday`, `refund_overdue`) worded exactly as there, plus the kernel's
+(`printing.job_printed`, `_expired`, `_failed`; returns sends none of its own) worded exactly
+as there, plus the kernel's
 `identity.person_joined` (`[name]`) and the admin's `system.backup_failed`, `backup_overdue`
 (`[job, hours]`), `backup_recovered`, `storage_low` (`[free_percent]`) and `storage_recovered`
 (`backend/crates/kernel/src/status/notice.rs`, `identity/record.rs`). An unknown kind shows the
@@ -202,7 +202,7 @@ CONVENTIONS apply (Swift Testing, `ManualClock`, test type names start with the 
   registry), anything touching UIKit.
 - **UI tests** (`mac.sh uitest`): at most three per area, the flows a person would notice broken:
   core sign-in with the dev session and switching space; inventory add and find an item;
-  returns print and mark dropped off; label editor import, Fit, Rotate, save, print. They read
+  returns print and mark the refund received; label editor import, Fit, Rotate, save, print. They read
   `THUIS_DEV_TOKEN` (mac.sh forwards every `THUIS_DEV_*`) and skip when it is not set.
 - **Screenshots** of every new screen in light, dark and Dutch (`APPEARANCE=dark mac.sh run`,
   `-AppleLanguages '(nl)'`), against the demo transport (dev-loop.md, "Demo mode") so they need
@@ -237,8 +237,8 @@ Every feature of build 19 and every gap the review found, with its owner. A row 
 | Tab bar from `/me` with the app's own titles; Home with module cards and notifications | core | core.md |
 | Space switcher with "My spaces", each space, and "All spaces" for the admin | core | core.md |
 | Rights: no write offered where the role is viewer or the permission is missing | core (helpers), each area (its buttons) | core.md "Rights" |
-| Where new things go (items, places, labels, returns without a label) | core (rule), each area (picker) | core.md "Where new things go" |
-| Notification texts for every kind, `system.*` and `identity.person_joined` included; opening them | core (list, texts), returns (`returns.*`, `printing.*` through `returns_print_find`) | core.md, returns.md |
+| Where new things go (items, places, labels) | core (rule), each area (picker) | core.md "Where new things go" |
+| Notification texts for every kind, `system.*` and `identity.person_joined` included; opening them | core (list, texts), returns (`printing.*` through `returns_print_find`) | core.md, returns.md |
 | Privacy screen for the server model, return labels included | core | core.md "Account" |
 | Onboarding ("How it works") and Inventory settings without Household and Backup | inventory | inventory.md "Screens that change" |
 | Rename in Info.plist and InfoPlist.xcstrings (name, usage texts), checked by check-release | core | release.md |
@@ -248,13 +248,11 @@ Every feature of build 19 and every gap the review found, with its owner. A row 
 | Search performance guard on the cache (10 000 items, PERFORMANCE.md) | inventory | inventory.md "Tests" |
 | Import offer for every phone with legacy rows, paired phones included; report of skipped rows and photos only in the old backup | inventory | migration.md |
 | Cut-over runbook (invites first, household import twice, Worker kept until backups are imported) | core | release.md "Cut-over" |
-| Returns tab, cases, actions, money summary, reminders in the list | returns | returns.md |
+| Returns tab, cases, the refund mark, money summary | returns | returns.md |
 | Printer state shown before Print (`printing_status_get`) | returns (`LabelPrinting.statusLine`) | returns.md "Print" |
-| Shops with their remembered label positions (list, delete) | returns | returns.md "Shops" |
 | Label import: Open in Thuis, share extension, Files, Photos, camera, **Paste** | label editor | label-editor.md |
-| Drop a label file on the Returns tab (iPad drag and drop) | returns (the drop target), label editor (the flow) | returns.md |
 | Print at the end of the import flow, in the app and in the share extension | label editor (step), returns (`ReturnsPrinter`) | label-editor.md "Print step" |
-| Fit from `suggested` or the suggestion endpoint; "Remember this position" as the console does it | label editor | label-editor.md |
+| Fit from `suggested` or the suggestion endpoint; "Remember this position for labels like this one" as the console does it | label editor | label-editor.md |
 | Shared dev server with pdfium, a fake print agent, per-builder people, session minting | core | dev-loop.md |
 | `DECISIONS.md` (name now Thuis; U12 replaced by the OpenAPI contract), native README, CONVENTIONS | core | core.md "Docs" |
 | App Store Connect app name Voorraad -> Thuis | the user (App Store Connect), core (runbook step) | release.md |
@@ -287,7 +285,7 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
 6. Later: an "Open in the Thuis app" link on the invite page (`thuis://invite/<code>`), and for
    push nothing new beyond the existing `PUT /sessions/current/push`.
 7. **`space_id` on `GET /api/v1/returns/summary`**, as on the case list, so the money card of one
-   chosen space can show that space's own figures, drop-off ones included. **Done** (backend
+   chosen space can show that space's own figures. **Done** (backend
    `173828c`): returns asks with it (returns.md, "One summary for one space").
 
 ## Requests between areas

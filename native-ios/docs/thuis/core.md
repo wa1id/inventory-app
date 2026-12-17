@@ -113,8 +113,8 @@ Persisted per user. A space that disappears from `/me` falls back to My spaces w
 
 ## Rights
 
-Every area shows a write (Add, Edit, Move, Delete, Quick Snap, Import a label, Print, Drop off,
-...) only where `/me` allows it: `me.mayWrite("inventory.write", in: spaceID)` (the permission and
+Every area shows a write (Add, Edit, Move, Delete, Quick Snap, Import a label, Print, Mark refund
+as received, ...) only where `/me` allows it: `me.mayWrite("inventory.write", in: spaceID)` (the permission and
 an editor or owner role; the admin everywhere), `me.holds("returns.print")` and
 `me.holds("printing.print")` for Print. A viewer (a teenager in Home) or a house-sitter without
 the permission sees the same screens without those buttons. A 403 anyway (rights changed in the
@@ -132,7 +132,7 @@ default, shown on the capture screen ("Into: Home"), changeable there.
 
 Name and spaces with roles; **Sessions** (`identity_sessions_list`, "This phone", sign out
 others); **Passkeys** (sign-in.md); the areas' rows (`accountRows()`: inventory's "Inventory
-settings" and, while open, "Add this phone's inventory"; returns' "Shops"); **Privacy**; "Your
+settings" and, while open, "Add this phone's inventory"; returns adds none); **Privacy**; "Your
 old backup code" when the legacy Keychain has one (with "Give this code to the person who runs
 Thuis to bring your old backup over."); "Join with an invite"; **Sign out**. No "Invite someone"
 in build 19 (README, "Who builds what").
@@ -150,8 +150,8 @@ advertising or tracking. Returns and inventory review the paragraphs about their
 Home's list shows every notification with the app's own text for its kind
 (`thuis.notifications.<kind>.title/body` with the `loc_args`; README "Strings": the contracts
 table plus `identity.person_joined` and the five `system.*` kinds, which only the admin gets).
-Tapping one: `printing.*` and `returns.*` go to the returns feature's `open(notification:)`
-(a printing kind's `job_id` finds its case through `returns_print_find`); `identity.person_joined`
+Tapping one: `printing.*` goes to the returns feature's `open(notification:)` (the `job_id`
+finds its case through `returns_print_find`); returns sends no kinds of its own; `identity.person_joined`
 opens Account; `system.*` shows its text with "Open the console on a computer for details."
 The unread count follows `notification.created`/`notification.read` events.
 
