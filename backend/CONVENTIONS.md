@@ -169,7 +169,7 @@ fn jobs(&self) -> Vec<JobSpec> {
         // Queued by the module itself (jobs::enqueue) ...
         JobSpec::new("returns.print_label", print_label).max_attempts(3),
         // ... or on a schedule: cron in Europe/Brussels, run as the system identity.
-        JobSpec::new("returns.remind_drop_off", remind).schedule("0 9 * * *"),
+        JobSpec::new("inventory.prune_departures", prune).schedule("10 4 * * *"),
     ]
 }
 
@@ -714,7 +714,7 @@ area's code.
 | **recognize** (module): a photo of an item in, a suggested name, category and tags out, through the Anthropic Messages API (the port of the Vercel function in `server/`); no tables, no jobs, no tab (`shows_in_apps` false) | none: `modules/recognize/` | `modules/recognize/src/routes.rs`: `/recognize` (POST), `/recognize/status` | none | `modules/recognize/tests/common/` (a local Messages API on an ephemeral port) | `recognize` |
 | **ops**: Dockerfiles, thuis-backup image (pg_dump 18, off-site to R2, weekly restore test running `thuis verify`), TrueNAS compose, CI | `deploy/` (`docker/`, `backup/`, `truenas/`, `postgres/`, `ci/`, `local/`, `README.md`), `scripts/ci.sh`, `scripts/db-bootstrap.sh`, `bins/thuis/src/healthcheck.rs` | none | none | none | none |
 | **render** (a crate, not a kernel area): return labels (PDF, PNG, JPEG) to the printer's 812 x 1218 one-bit dots; inspection (pages, sizes, text), page previews, crop suggestions, shop/order/tracking guesses, template signatures; pdfium in a sandboxed child process per operation | `crates/render/` (package `thuis-render`, depends on no Thuis crate; contract `docs/contracts/render.md`), the hidden `thuis render-worker` subcommand in `bins/thuis/src/main.rs`, `scripts/fetch-pdfium.sh`, the `pdfium` stage of `deploy/docker/Dockerfile` | none (returns serves it) | none | `FakeRenderer` (feature `testing`); PDF fixtures in `crates/render/tests/support/` | none |
-| **returns** (module `thuis-returns`): return parcels from label to refund: cases and their state machine, label import (PDF/PNG/JPEG into core files, crop, templates), printing through the kernel, drop-off receipts, refunds, shops, the money-waiting summary, 09:00 reminders | none (module crate `modules/returns/`, contract `docs/contracts/returns.md`) | `modules/returns/src/*.rs`: `/returns` (33 operations) | 4000-4999 (`modules/returns/migrations/`) | `modules/returns/tests/api/common.rs` (the `Household`) | `returns` |
+| **returns** (module `thuis-returns`): return labels to print, and the refund still to come: label import (PDF/PNG/JPEG into core files, crop, saved positions), printing through the kernel, the note, the refund amount and the refund-received mark, the money-waiting summary | none (module crate `modules/returns/`, contract `docs/contracts/returns.md`) | `modules/returns/src/*.rs`: `/returns` (17 operations) | 4000-4999 (`modules/returns/migrations/`) | `modules/returns/tests/api/common.rs` (the `Household`) | `returns` |
 
 Shared files and how to touch them:
 
@@ -756,7 +756,7 @@ notes below):
 | Label renderer: `Arc<dyn thuis_render::Renderer>` into `ReturnsModule::new`; production `PdfiumRenderer` from `registry::label_renderer` (`THUIS_PDFIUM_LIBRARY`), worker `thuis render-worker` (`main.rs`, before any runtime) | render | returns |
 | Start-up check `render.pdfium`: `serve` runs `PdfiumRenderer::self_check` once in the background and records it with `status::record` (no alert); a missing library never stops the server | bins/thuis (`render_check.rs`) | the System page, `GET /api/v1/system/status` |
 | Printing a label: `printing::submit(.. Source::Image(label.png()) ..)` (it checks `printing.print`); job results through the `printing.job_updated` subscription (`print_status`) | printing | returns |
-| Files: `FileStore` and `core.files` for photos (inventory) and labels, renders and receipts (returns); receipts are `core.entity_links` rows (`returns.case` → `core.file`, relation `receipt`) | platform | inventory, returns |
+| Files: `FileStore` and `core.files` for photos (inventory) and labels and their renders (returns; the receipts linked before returns migration 4005 are `core.entity_links` rows, `returns.case` → `core.file`, relation `receipt`) | platform | inventory, returns |
 | `Module::shows_in_apps`: false keeps an API-only module out of `GET /api/v1/me` | kernel (module.rs) | recognize |
 | Permission `inventory.write` (declared by inventory) | inventory | recognize (no permission of its own) |
 
@@ -1188,14 +1188,10 @@ How to use the platform from another area or a module:
   Stage before `begin()` so no transaction waits on disk I/O. Reference it
   with a composite foreign key `(space_id, file_id)`. Serve it through
   `/api/v1/files/{id}/content`; never build paths yourself. **A file that
-  belongs to your records** names their kind: `NewFile { owner:
-  Some("returns.case"), .. }`, or `files::adopt(&mut tx, &actor, file_id,
-  "returns.case")` for an upload made for your record (a receipt): it
-  takes only the acting person's own live upload that is plain (or
-  already of that kind) and has no live links, and returns `false`
-  otherwise. Refuse then (returns: 422 `returns.receipt_in_use`); never
-  take over another member's file or one in use, and never trust a link
-  alone to say a file is yours: check `owner_kind`. The
+  belongs to your records** names their kind when you store it: `NewFile
+  { owner: Some("returns.case"), .. }`. Never take over a member's plain
+  upload or a file in use, and never trust a link alone to say a file is
+  yours: check `owner_kind`. The
   `/files` routes then require that kind's read permission to list or
   download it and its write permission to rename or delete it, so a
   member without `returns.read` cannot fetch a return label through
@@ -1548,8 +1544,9 @@ How to use the platform from another area or a module:
   * **Field guesses** never guess wildly: a number whose format names its
     carrier is trusted; ambiguous digits need the carrier's name as a
     whole word, or a "tracking number:" label. Mondial Relay, Vinted Go
-    and Homerr map to `Carrier::Other` (returns stores carriers in a
-    fixed list). The app pre-fills at confidence 0.6 or more.
+    and Homerr map to `Carrier::Other` (the carriers are a fixed list).
+    Returns uses only the shop guess, at confidence 0.6 or more, to name
+    an imported return.
 * **recognize** (module docs in `modules/recognize/src/lib.rs`; contract
   `docs/contracts/inventory.md`, "Recognition")
   * `POST /api/v1/recognize[?name_hint=]` takes the photo as the raw body
@@ -1594,45 +1591,32 @@ How to use the platform from another area or a module:
   * No audit rows: a suggestion changes nothing.
 * **returns** (module `thuis-returns` in `modules/returns/`; the contract
   is `docs/contracts/returns.md`, the label renderer `crates/render/`)
-  * Seven tables in `returns`, each space-scoped (§4) with
-    `by_space_read` / `by_space_write`: `shops`, `templates`, `cases`,
-    `labels`, `timeline`, `prints`, `reminders_sent`. Children reference
-    their case by `(space_id, case_id)` with `ON DELETE CASCADE`;
-    `cases.label_id` is `SET NULL`. Timeline and reminder rows are written
-    once: no UPDATE or DELETE grant to people. Entity kind `returns.case`
-    (`core.entity_kinds`), so a drop-off receipt is a `core.entity_links`
-    row (`returns.case` → `core.file`, relation `receipt`) to a file of
-    `owner_kind 'returns.case'`: only the person's own unused upload is
-    adopted (`files::adopt`; else 422 `returns.receipt_in_use`), and the
-    case shows only a receipt link whose file returns owns (the generic
-    links API can neither make nor remove one).
-  * The state machine lives in `rules.rs` (pure, unit-tested): `check`
-    refuses a transition with 409, a sentence and a reason; `actions`
-    lists what is allowed (`ReturnsCase.actions`, so apps and console
+  * Four tables in `returns`, each space-scoped (§4) with
+    `by_space_read` / `by_space_write`: `templates`, `cases`, `labels`,
+    `prints`. Children reference their case by `(space_id, case_id)` with
+    `ON DELETE CASCADE`; `cases.label_id` is `SET NULL`. Migration 4005
+    dropped the states, the days, the shops, the history and the
+    reminders' bookkeeping, with their tables. Entity kind
+    `returns.case` (`core.entity_kinds`); receipts linked before 4005 stay
+    `core.entity_links` rows to files of `owner_kind 'returns.case'`, and
+    the purge releases them with their case.
+  * A return is a label to print, a note, a refund amount and a
+    refund-received day (`refund_received_on`, a Brussels day:
+    `rules::today`), nothing more. `rules.rs` is pure and unit-tested:
+    `display_name` (the note's first line, else the import's `title`)
+    names a return everywhere, and `actions` (`edit`, `print`) lists what
+    the person asking may do (`ReturnsCase.actions`, so apps and console
     never offer a button the server refuses): for the person the row was
     read for, so `CaseRow::into_case` takes the `Actor` and the row
     carries `core.can_access(space, true)`; `rules::Rights` is the
     permission and role half (`returns.write`; `returns.print` and
-    `printing.print`), as `authz::require` checks them; a shop may refund before
-    the drop-off, so "still to drop off" is `needs_drop_off` (status and
-    `dropped_off_on`), never the status alone; every accepted one is a
-    timeline row with the actor, plus an audit row and an event. A partial
-    refund keeps the case open (`partly_refunded`); reopening goes back
-    to where the case was (`reopen_to`). Dates are Brussels days
-    (`rules::today`); due dates come from the case, then the shop, then 14
-    days, and never fall before the drop-off. A drop-off deadline is
-    either set by a person (`drop_off_by_set`) or derived from the shop,
-    and a derived one follows the shop, the request day and the shop's
-    `drop_off_days`. Only a `drop_off_by` in the request sets it, so a
-    form that shows the day sends it only when changed (the console
-    compares with the `drop_off_by_was` it rendered); 4004 marked the
-    days stored before 4001 that differ from the derived one as set.
-  * `GET /cases` pages with its own `ReturnsCasePage`: `next_after` is an
-    opaque string, the last id for `sort=id` and the last place in the
-    order (`due.<rank>.<day>.<id>`) for `sort=due`, so a case that moves
-    or goes between pages skips nothing; any other `after` is 422
-    `returns.list_restart`. The console pages through it itself
-    (`all_pages` wants `Page<T>`).
+    `printing.print`), as `authz::require` checks them. `PATCH /cases/{id}`
+    is the only way to change a case; a PATCH that changes nothing writes
+    nothing (no version, audit or event).
+  * `GET /cases` pages newest first (`id DESC`) with its own
+    `ReturnsCasePage`: `next_after` is the last id; any other `after` (a
+    due-order place an older app kept) is 422 `returns.list_restart`. The
+    console pages through it itself (`all_pages` wants `Page<T>`).
   * Labels: the upload is sniffed (PDF, PNG, JPEG; 20 MB; checked from
     `Content-Length` and again while reading) and stored as a core file;
     the frame comes from a matching template (then nothing else is
@@ -1650,11 +1634,12 @@ How to use the platform from another area or a module:
     `FakeRenderer` (feature `testing`), production `PdfiumRenderer` from
     `bins/thuis/src/registry.rs` (`THUIS_PDFIUM_LIBRARY`).
   * Printing: `print::print_case` needs `returns.print` and
-    `printing.print`, an open case with a label and an `Idempotency-Key`
+    `printing.print`, a case with a label and an `Idempotency-Key`
     (1-100 visible ASCII). The same key from the same person is the same
     print (`replayed: true`; a replay that still has to submit checks the
-    permission, the open case and the label again); a print within 10
-    minutes of one of the same label and frame needs `confirm: true`, else
+    permission and the label again); a print within 10 minutes of one of
+    the same label and frame (`labels.framed_at`, set when a person moves
+    the frame, is not after the print) needs `confirm: true`, else
     409 `/problems/recently-printed` ("Send it again?" while it hasn't
     come out). The check and
     the `returns.prints` row are one SERIALIZABLE transaction, so of two
@@ -1663,18 +1648,14 @@ How to use the platform from another area or a module:
     is false); a failed submission marks the print `failed` and the same
     key may try again. The `print_status` subscription to
     `printing.job_updated` moves the print forward only (never back) and
-    the case to `printed` once.
-  * Reminders: job `returns.reminders`, `0 9 * * *` in Brussels. One
-    transaction per case; `reminders_sent (case, kind, sent_on)` makes it
-    idempotent per case, kind and day. Notifications (`returns.drop_off_due`,
-    `returns.refund_due`, `returns.refund_due_yesterday` for the first
-    overdue day, `returns.refund_overdue`; `loc_args` and English text as
-    in the contracts README) go to the owner of a personal case, or in a
-    shared space to the case's owner and the person who added it, each
-    only while active, a member (unexpired) or the admin, and holding
-    `returns.read`; when neither can be told, to every such member of the
-    space. A reminder nobody got is rolled back (no `reminders_sent` row,
-    no timeline entry), so a later run that day can still send it.
+    sets the case's `printed_at` once (`returns.case.printed`).
+  * Saved positions: `templates::create_template` soft-deletes, in the
+    same transaction, every live template of the space whose signature
+    scores at least `template::MATCH_THRESHOLD` against the new one, so a
+    fresh position always wins for its layout; a picture (no words)
+    matches nothing. `ReturnsLabel.has_saved_position` and
+    `at_saved_position` are computed in Rust (`store::label_row`).
+  * No jobs and no notifications of its own.
   * Permissions: `returns.read` (lists, details, previews, summary),
     `returns.write` (everything that changes), `returns.print`. Writes in
     a space also need an editor role (RLS); the admin may act in anyone's
@@ -1682,12 +1663,12 @@ How to use the platform from another area or a module:
   * How to read the returns state from another module or a console page:
     the `pub` functions take a `ScopedDb` and the `Actor`, check access
     themselves and return the API types, for example
-    `cases::list_cases(&db, &actor, now, &query)`,
-    `cases::get_case(&db, &actor, now, id)`,
-    `summary::summary(&db, &actor, now, scope)`,
+    `cases::list_cases(&db, &actor, &query)`,
+    `cases::get_case(&db, &actor, id)`,
+    `summary::summary(&db, &actor, query)`,
     `print::list_prints(&db, &actor, case)`. Change a case only through
-    the action functions (`cases::drop_off`, `refund`, `cancel`, ...), so
-    the timeline, audit and events stay complete.
+    `cases::update_case` (and `delete_case`, `restore_case`), so the audit
+    and the events stay complete.
   * How to render something else with the label renderer: take the
     `Arc<dyn Renderer>` the binary builds (`registry::label_renderer`),
     make a `Document::new(bytes, media_type)?` and a `Crop`, then
@@ -1950,7 +1931,7 @@ admin's `ScopedDb`), like its JSON handlers. It also uses `ConsoleError`,
 * `?done=<key>` words are the module's: `cx.done_key()` reads the key and
   `cx.page_with_flash(section, title, flash, html)` shows the module's
   sentence for it (`cx.page` only knows the console's own keys).
-* Module refusals often name API fields ("tracking_number must be ...").
+* Module refusals often name API fields ("expected_amount_cents must be ...").
   Map them to the form's words before they reach a page (the returns
   module's `console::plain` does, and falls back to a general sentence
   for anything that still looks technical).
