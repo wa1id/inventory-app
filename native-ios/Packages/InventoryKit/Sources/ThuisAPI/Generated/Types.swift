@@ -521,7 +521,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/get(returns_case_get)`.
     func returnsCaseGet(_ input: Operations.ReturnsCaseGet.Input) async throws -> Operations.ReturnsCaseGet.Output
-    /// Change a case's note, refund amount or refund-received mark.
+    /// Change the note, the refund amount or the refund-received mark.
     ///
     /// - Remark: HTTP `PATCH /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/patch(returns_case_update)`.
@@ -583,14 +583,14 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/prints`.
     /// - Remark: Generated from `#/paths//api/v1/returns/prints/get(returns_print_find)`.
     func returnsPrintFind(_ input: Operations.ReturnsPrintFind.Input) async throws -> Operations.ReturnsPrintFind.Output
-    /// Money waiting for a refund, per currency; with `space_id`, of that
-    /// space only.
+    /// The refund still to come, per currency; with `space_id`, of that space
+    /// only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
     func returnsSummaryGet(_ input: Operations.ReturnsSummaryGet.Input) async throws -> Operations.ReturnsSummaryGet.Output
-    /// Save a label's frame for its layout (replacing older positions of
-    /// that layout).
+    /// Save a label's frame as the saved position of its layout (replacing
+    /// the older positions of that layout).
     ///
     /// - Remark: HTTP `POST /api/v1/returns/templates`.
     /// - Remark: Generated from `#/paths//api/v1/returns/templates/post(returns_template_create)`.
@@ -1955,7 +1955,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Change a case's note, refund amount or refund-received mark.
+    /// Change the note, the refund amount or the refund-received mark.
     ///
     /// - Remark: HTTP `PATCH /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/patch(returns_case_update)`.
@@ -2123,8 +2123,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Money waiting for a refund, per currency; with `space_id`, of that
-    /// space only.
+    /// The refund still to come, per currency; with `space_id`, of that space
+    /// only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
@@ -2137,8 +2137,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Save a label's frame for its layout (replacing older positions of
-    /// that layout).
+    /// Save a label's frame as the saved position of its layout (replacing
+    /// the older positions of that layout).
     ///
     /// - Remark: HTTP `POST /api/v1/returns/templates`.
     /// - Remark: Generated from `#/paths//api/v1/returns/templates/post(returns_template_create)`.

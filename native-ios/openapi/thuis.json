@@ -4997,10 +4997,10 @@
         "type": "string"
       },
       "ReturnsCase": {
-        "description": "One return: a label to print, a note, a refund amount and the\nrefund-received mark.",
+        "description": "One return: a label to print, an optional note, an optional refund\namount and a \"refund received\" mark.",
         "properties": {
           "actions": {
-            "description": "What the person asking may do now: `edit` with `returns.write` and\nwrite access to the space, `print` with `returns.print` and\n`printing.print` too, when the case has a label. Empty for a viewer.",
+            "description": "What the person asking may do now: their permissions\n(`returns.write`; `returns.print` and `printing.print` for `print`)\nand their role in the space (editor or owner; the admin always), and\nfor `print` a label. Empty for a viewer. The apps show these buttons\nand no others; the server still checks each one.",
             "items": {
               "$ref": "#/components/schemas/ReturnsAction"
             },
@@ -5017,7 +5017,7 @@
             "type": "string"
           },
           "currency": {
-            "description": "ISO 4217, upper case (`EUR`). Read-only.",
+            "description": "ISO 4217, upper case. Read-only.",
             "type": "string"
           },
           "deleted_at": {
@@ -5029,7 +5029,7 @@
             ]
           },
           "expected_amount_cents": {
-            "description": "The refund the person expects, in cents of `currency`; `null`: not\nfilled in.",
+            "description": "The refund the person expects, in cents of `currency`.",
             "format": "int64",
             "type": [
               "integer",
@@ -5058,14 +5058,14 @@
             "type": "boolean"
           },
           "notes": {
-            "description": "The person's note: what the return is. Its first line that is not\nblank names the return.",
+            "description": "The person's note, at most 2000 characters.",
             "type": [
               "string",
               "null"
             ]
           },
           "printed_at": {
-            "description": "First time a label of it came out of the printer.",
+            "description": "When a print of its label first came out.",
             "format": "date-time",
             "type": [
               "string",
@@ -5073,7 +5073,7 @@
             ]
           },
           "refund_received_on": {
-            "description": "The day (Europe/Brussels) the person marked the refund as received;\n`null`: still waiting.",
+            "description": "The day (Europe/Brussels) the person marked the refund as received;\n`null` while it is still to come.",
             "format": "date",
             "type": [
               "string",
@@ -5086,7 +5086,7 @@
             "type": "string"
           },
           "title": {
-            "description": "The name the import gave (the shop the label names, else the file\nname). Read-only.",
+            "description": "The name the import gave (the shop on the label, else the file's\nname, else \"Return\"). Read-only. The lists name a return by the first\nline of `notes` that is not blank, else by this.",
             "type": "string"
           },
           "updated_at": {
@@ -5156,14 +5156,14 @@
         "description": "One page of `GET /cases`.",
         "properties": {
           "items": {
-            "description": "The cases, in the order asked for.",
+            "description": "The cases, newest first.",
             "items": {
               "$ref": "#/components/schemas/ReturnsCase"
             },
             "type": "array"
           },
           "next_after": {
-            "description": "Pass it as `after` for the next page; `null` on the last page.\nOpaque: for `sort=id` the last case's id, for `sort=due` the place\nin the order where this page ended (not only the case), so a case\nthat changes or goes away between pages moves nothing else.",
+            "description": "Pass it as `after` for the next page (the last case's id); `null` on\nthe last page.",
             "type": [
               "string",
               "null"
@@ -5202,7 +5202,7 @@
             ]
           },
           "refund_received": {
-            "description": "`true` marks the refund as received today (Brussels; a day already\nset stays), `false` takes the mark off.",
+            "description": "`true`: mark the refund as received today (Brussels), unless it\nalready is; `false`: still waiting.",
             "type": [
               "boolean",
               "null"
@@ -5298,7 +5298,7 @@
         "description": "A label file of a case, with its frame.",
         "properties": {
           "at_saved_position": {
-            "description": "A live saved position placed the frame and it has not moved since:\nNext without moving the frame saves nothing.",
+            "description": "A saved position placed the frame, it is still saved, and nobody has\nmoved the frame since. Next without moving the frame then saves\nnothing (the position is already saved).",
             "type": "boolean"
           },
           "case_id": {
@@ -5325,7 +5325,7 @@
             "type": "string"
           },
           "has_saved_position": {
-            "description": "A saved position of the space matches the page the frame is on:\n\"Replace the saved position\" (default off unless the label is at it).",
+            "description": "A saved position of the space matches the page the frame is on:\n\"Replace the saved position for labels like this one\" (default off\nunless `at_saved_position`), else \"Remember this position ...\"\n(default on). Always true when `at_saved_position` is.",
             "type": "boolean"
           },
           "id": {
@@ -5399,14 +5399,14 @@
         "type": "object"
       },
       "ReturnsMoney": {
-        "description": "Money waiting in one currency.",
+        "description": "Money still to come back in one currency.",
         "properties": {
           "currency": {
             "description": "ISO 4217.",
             "type": "string"
           },
           "waiting_cents": {
-            "description": "Still expected back (waiting cases with an amount).",
+            "description": "The refund amounts of the returns still waiting for their refund.",
             "format": "int64",
             "type": "integer"
           }
@@ -5678,7 +5678,7 @@
         "type": "string"
       },
       "ReturnsSummary": {
-        "description": "\"Money waiting\": the home card and the top of Returns.",
+        "description": "The refund still to come: the home card and the top of Returns.",
         "properties": {
           "cases_without_amount": {
             "description": "Of those, without a refund amount (not in `totals`).",
@@ -5686,14 +5686,14 @@
             "type": "integer"
           },
           "totals": {
-            "description": "Per currency, of the cases with an amount.",
+            "description": "Per currency, for the waiting returns with a refund amount.",
             "items": {
               "$ref": "#/components/schemas/ReturnsMoney"
             },
             "type": "array"
           },
           "waiting_cases": {
-            "description": "Cases whose refund is not marked as received.",
+            "description": "Returns whose refund was not marked as received.",
             "format": "int64",
             "type": "integer"
           }
@@ -5805,12 +5805,12 @@
         "description": "`POST /templates` body.",
         "properties": {
           "label_id": {
-            "description": "The label whose frame and page become the template.",
+            "description": "The label whose frame and page become the saved position.",
             "format": "uuid",
             "type": "string"
           },
           "name": {
-            "description": "1-80 characters. Default: the return's name (its note's first line,\nelse its title).",
+            "description": "1-80 characters, one line. Default: the return's name.",
             "type": [
               "string",
               "null"
@@ -14208,7 +14208,7 @@
             }
           },
           {
-            "description": "`waiting` (the refund is not marked as received) or `all` (default).",
+            "description": "`waiting` or `all` (default `all`).",
             "in": "query",
             "name": "filter",
             "required": false,
@@ -14228,7 +14228,7 @@
             }
           },
           {
-            "description": "The previous page's `next_after`, exactly as it came. Anything else is\n422 `returns.list_restart`: load the first page again.",
+            "description": "The previous page's `next_after`, exactly as it came. Anything else\nis 422 `returns.list_restart`: load the first page again.",
             "in": "query",
             "name": "after",
             "required": false,
@@ -14276,7 +14276,7 @@
                 }
               }
             },
-            "description": "A bad filter, or an `after` that is not a case id (`returns.list_restart`: load the first page again)"
+            "description": "A bad filter, or an `after` that is not where a page of this list ended (`returns.list_restart`: load the first page again)"
           }
         },
         "security": [
@@ -14308,7 +14308,7 @@
             }
           },
           {
-            "description": "The case's title (default: the shop the label names, else the file's\nname).",
+            "description": "The case's title (default: the shop on the label, else the file's\nname).",
             "in": "query",
             "name": "title",
             "required": false,
@@ -14763,7 +14763,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Change a case's note, refund amount or refund-received mark.",
+        "summary": "Change the note, the refund amount or the refund-received mark.",
         "tags": [
           "returns"
         ]
@@ -15993,7 +15993,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Money waiting for a refund, per currency; with `space_id`, of that\nspace only.",
+        "summary": "The refund still to come, per currency; with `space_id`, of that space\nonly.",
         "tags": [
           "returns"
         ]
@@ -16080,7 +16080,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Save a label's frame for its layout (replacing older positions of\nthat layout).",
+        "summary": "Save a label's frame as the saved position of its layout (replacing\nthe older positions of that layout).",
         "tags": [
           "returns"
         ]

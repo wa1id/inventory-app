@@ -7134,14 +7134,16 @@ extension Components {
             case edit = "edit"
             case print = "print"
         }
-        /// One return: a label to print, a note, a refund amount and the
-        /// refund-received mark.
+        /// One return: a label to print, an optional note, an optional refund
+        /// amount and a "refund received" mark.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCase`.
         public struct ReturnsCase: Codable, Hashable, Sendable {
-            /// What the person asking may do now: `edit` with `returns.write` and
-            /// write access to the space, `print` with `returns.print` and
-            /// `printing.print` too, when the case has a label. Empty for a viewer.
+            /// What the person asking may do now: their permissions
+            /// (`returns.write`; `returns.print` and `printing.print` for `print`)
+            /// and their role in the space (editor or owner; the admin always), and
+            /// for `print` a label. Empty for a viewer. The apps show these buttons
+            /// and no others; the server still checks each one.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/actions`.
             public var actions: [Components.Schemas.ReturnsAction]
@@ -7153,7 +7155,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/created_by`.
             public var createdBy: Swift.String
-            /// ISO 4217, upper case (`EUR`). Read-only.
+            /// ISO 4217, upper case. Read-only.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/currency`.
             public var currency: Swift.String
@@ -7161,8 +7163,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/deleted_at`.
             public var deletedAt: Foundation.Date?
-            /// The refund the person expects, in cents of `currency`; `null`: not
-            /// filled in.
+            /// The refund the person expects, in cents of `currency`.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/expected_amount_cents`.
             public var expectedAmountCents: Swift.Int64?
@@ -7185,17 +7186,16 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/last_print_current`.
             public var lastPrintCurrent: Swift.Bool
-            /// The person's note: what the return is. Its first line that is not
-            /// blank names the return.
+            /// The person's note, at most 2000 characters.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/notes`.
             public var notes: Swift.String?
-            /// First time a label of it came out of the printer.
+            /// When a print of its label first came out.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/printed_at`.
             public var printedAt: Foundation.Date?
             /// The day (Europe/Brussels) the person marked the refund as received;
-            /// `null`: still waiting.
+            /// `null` while it is still to come.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/refund_received_on`.
             public var refundReceivedOn: Swift.String?
@@ -7203,8 +7203,9 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/space_id`.
             public var spaceId: Swift.String
-            /// The name the import gave (the shop the label names, else the file
-            /// name). Read-only.
+            /// The name the import gave (the shop on the label, else the file's
+            /// name, else "Return"). Read-only. The lists name a return by the first
+            /// line of `notes` that is not blank, else by this.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/title`.
             public var title: Swift.String
@@ -7219,21 +7220,21 @@ extension Components {
             /// Creates a new `ReturnsCase`.
             ///
             /// - Parameters:
-            ///   - actions: What the person asking may do now: `edit` with `returns.write` and
+            ///   - actions: What the person asking may do now: their permissions
             ///   - createdAt: When.
             ///   - createdBy: Who made it.
-            ///   - currency: ISO 4217, upper case (`EUR`). Read-only.
+            ///   - currency: ISO 4217, upper case. Read-only.
             ///   - deletedAt: Soft-deleted when set.
-            ///   - expectedAmountCents: The refund the person expects, in cents of `currency`; `null`: not
+            ///   - expectedAmountCents: The refund the person expects, in cents of `currency`.
             ///   - id: Case id.
             ///   - labelId: The current label.
             ///   - lastPrint: The latest print request.
             ///   - lastPrintCurrent: `last_print` was of the label and frame this return has now: a new
-            ///   - notes: The person's note: what the return is. Its first line that is not
-            ///   - printedAt: First time a label of it came out of the printer.
+            ///   - notes: The person's note, at most 2000 characters.
+            ///   - printedAt: When a print of its label first came out.
             ///   - refundReceivedOn: The day (Europe/Brussels) the person marked the refund as received;
             ///   - spaceId: The space it lives in (a personal space or a shared one like Home).
-            ///   - title: The name the import gave (the shop the label names, else the file
+            ///   - title: The name the import gave (the shop on the label, else the file's
             ///   - updatedAt: Last change.
             ///   - version: Row version (the `ETag`).
             public init(
@@ -7349,22 +7350,20 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCasePage`.
         public struct ReturnsCasePage: Codable, Hashable, Sendable {
-            /// The cases, in the order asked for.
+            /// The cases, newest first.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCasePage/items`.
             public var items: [Components.Schemas.ReturnsCase]
-            /// Pass it as `after` for the next page; `null` on the last page.
-            /// Opaque: for `sort=id` the last case's id, for `sort=due` the place
-            /// in the order where this page ended (not only the case), so a case
-            /// that changes or goes away between pages moves nothing else.
+            /// Pass it as `after` for the next page (the last case's id); `null` on
+            /// the last page.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCasePage/next_after`.
             public var nextAfter: Swift.String?
             /// Creates a new `ReturnsCasePage`.
             ///
             /// - Parameters:
-            ///   - items: The cases, in the order asked for.
-            ///   - nextAfter: Pass it as `after` for the next page; `null` on the last page.
+            ///   - items: The cases, newest first.
+            ///   - nextAfter: Pass it as `after` for the next page (the last case's id); `null` on
             public init(
                 items: [Components.Schemas.ReturnsCase],
                 nextAfter: Swift.String? = nil
@@ -7393,8 +7392,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/notes`.
             public var notes: Swift.String?
-            /// `true` marks the refund as received today (Brussels; a day already
-            /// set stays), `false` takes the mark off.
+            /// `true`: mark the refund as received today (Brussels), unless it
+            /// already is; `false`: still waiting.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/refund_received`.
             public var refundReceived: Swift.Bool?
@@ -7404,7 +7403,7 @@ extension Components {
             ///   - clear: Fields to set to `null`.
             ///   - expectedAmountCents: The refund amount in cents, at least 0.
             ///   - notes: At most 2000 characters, trimmed; empty clears it.
-            ///   - refundReceived: `true` marks the refund as received today (Brussels; a day already
+            ///   - refundReceived: `true`: mark the refund as received today (Brussels), unless it
             public init(
                 clear: [Components.Schemas.ReturnsCaseField]? = nil,
                 expectedAmountCents: Swift.Int64? = nil,
@@ -7578,8 +7577,9 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsLabel`.
         public struct ReturnsLabel: Codable, Hashable, Sendable {
-            /// A live saved position placed the frame and it has not moved since:
-            /// Next without moving the frame saves nothing.
+            /// A saved position placed the frame, it is still saved, and nobody has
+            /// moved the frame since. Next without moving the frame then saves
+            /// nothing (the position is already saved).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/at_saved_position`.
             public var atSavedPosition: Swift.Bool
@@ -7604,7 +7604,9 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/file_name`.
             public var fileName: Swift.String
             /// A saved position of the space matches the page the frame is on:
-            /// "Replace the saved position" (default off unless the label is at it).
+            /// "Replace the saved position for labels like this one" (default off
+            /// unless `at_saved_position`), else "Remember this position ..."
+            /// (default on). Always true when `at_saved_position` is.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/has_saved_position`.
             public var hasSavedPosition: Swift.Bool
@@ -7647,7 +7649,7 @@ extension Components {
             /// Creates a new `ReturnsLabel`.
             ///
             /// - Parameters:
-            ///   - atSavedPosition: A live saved position placed the frame and it has not moved since:
+            ///   - atSavedPosition: A saved position placed the frame, it is still saved, and nobody has
             ///   - caseId: Its case.
             ///   - createdAt: When.
             ///   - crop: The frame that prints.
@@ -7717,7 +7719,7 @@ extension Components {
                 case warnings
             }
         }
-        /// Money waiting in one currency.
+        /// Money still to come back in one currency.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsMoney`.
         public struct ReturnsMoney: Codable, Hashable, Sendable {
@@ -7725,7 +7727,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsMoney/currency`.
             public var currency: Swift.String
-            /// Still expected back (waiting cases with an amount).
+            /// The refund amounts of the returns still waiting for their refund.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsMoney/waiting_cents`.
             public var waitingCents: Swift.Int64
@@ -7733,7 +7735,7 @@ extension Components {
             ///
             /// - Parameters:
             ///   - currency: ISO 4217.
-            ///   - waitingCents: Still expected back (waiting cases with an amount).
+            ///   - waitingCents: The refund amounts of the returns still waiting for their refund.
             public init(
                 currency: Swift.String,
                 waitingCents: Swift.Int64
@@ -8108,7 +8110,7 @@ extension Components {
             case labelOutline = "label_outline"
             case contentBounds = "content_bounds"
         }
-        /// "Money waiting": the home card and the top of Returns.
+        /// The refund still to come: the home card and the top of Returns.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsSummary`.
         public struct ReturnsSummary: Codable, Hashable, Sendable {
@@ -8116,11 +8118,11 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsSummary/cases_without_amount`.
             public var casesWithoutAmount: Swift.Int64
-            /// Per currency, of the cases with an amount.
+            /// Per currency, for the waiting returns with a refund amount.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsSummary/totals`.
             public var totals: [Components.Schemas.ReturnsMoney]
-            /// Cases whose refund is not marked as received.
+            /// Returns whose refund was not marked as received.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsSummary/waiting_cases`.
             public var waitingCases: Swift.Int64
@@ -8128,8 +8130,8 @@ extension Components {
             ///
             /// - Parameters:
             ///   - casesWithoutAmount: Of those, without a refund amount (not in `totals`).
-            ///   - totals: Per currency, of the cases with an amount.
-            ///   - waitingCases: Cases whose refund is not marked as received.
+            ///   - totals: Per currency, for the waiting returns with a refund amount.
+            ///   - waitingCases: Returns whose refund was not marked as received.
             public init(
                 casesWithoutAmount: Swift.Int64,
                 totals: [Components.Schemas.ReturnsMoney],
@@ -8274,20 +8276,19 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate`.
         public struct ReturnsTemplateCreate: Codable, Hashable, Sendable {
-            /// The label whose frame and page become the template.
+            /// The label whose frame and page become the saved position.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/label_id`.
             public var labelId: Swift.String
-            /// 1-80 characters. Default: the return's name (its note's first line,
-            /// else its title).
+            /// 1-80 characters, one line. Default: the return's name.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/name`.
             public var name: Swift.String?
             /// Creates a new `ReturnsTemplateCreate`.
             ///
             /// - Parameters:
-            ///   - labelId: The label whose frame and page become the template.
-            ///   - name: 1-80 characters. Default: the return's name (its note's first line,
+            ///   - labelId: The label whose frame and page become the saved position.
+            ///   - name: 1-80 characters, one line. Default: the return's name.
             public init(
                 labelId: Swift.String,
                 name: Swift.String? = nil

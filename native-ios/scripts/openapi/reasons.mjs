@@ -14,8 +14,10 @@
 // How a reason is recognised: a string literal `"<module>.<word>"` (one dot) in
 // modules/{returns,inventory,recognize}/src, minus the literals that are not reasons (NOT_REASONS:
 // permissions, entities, notification kinds, jobs, audit actions), plus every
-// `.reason("<area>.<word>")` in crates/ (the kernel's printing reasons). A new literal that is
-// not a reason shows up as a new reason: add it to NOT_REASONS with a word on what it is.
+// `.reason("<area>.<word>")` in crates/ (the kernel's printing reasons). Comment lines are not
+// read: a doc comment's example (`.reason("returns.already_refunded")` in the kernel's error.rs)
+// is not a reason the server sends. A new literal that is not a reason shows up as a new reason:
+// add it to NOT_REASONS with a word on what it is.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +56,11 @@ const FIXTURE = {
   core: path.join(KIT_TESTS, 'AppCoreTests', 'Fixtures', 'reasons.txt'),
 };
 
+/** A Rust file without its comment lines (`//`, `///`, `//!`), so examples in docs are not read. */
+function rustCode(file) {
+  return fs.readFileSync(file, 'utf8').split('\n').filter((line) => !line.trimStart().startsWith('//')).join('\n');
+}
+
 function rustFiles(dir) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
@@ -70,13 +77,13 @@ export function collect(backend) {
   for (const module of ['returns', 'inventory', 'recognize']) {
     const pattern = new RegExp(`"(${module}\\.[a-z_]+)"`, 'g');
     for (const file of rustFiles(path.join(backend, 'modules', module, 'src'))) {
-      for (const match of fs.readFileSync(file, 'utf8').matchAll(pattern)) {
+      for (const match of rustCode(file).matchAll(pattern)) {
         if (!NOT_REASONS.has(match[1])) reasons.add(match[1]);
       }
     }
   }
   for (const file of rustFiles(path.join(backend, 'crates'))) {
-    for (const match of fs.readFileSync(file, 'utf8').matchAll(/\.reason\("([a-z_]+\.[a-z_]+)"\)/g)) {
+    for (const match of rustCode(file).matchAll(/\.reason\("([a-z_]+\.[a-z_]+)"\)/g)) {
       reasons.add(match[1]);
     }
   }

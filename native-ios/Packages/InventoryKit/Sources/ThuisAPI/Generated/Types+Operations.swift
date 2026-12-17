@@ -30497,7 +30497,7 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/GET/query/space_id`.
                 public var spaceId: Swift.String?
-                /// `waiting` (the refund is not marked as received) or `all` (default).
+                /// `waiting` or `all` (default `all`).
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/GET/query/filter`.
                 public var filter: Components.Schemas.ReturnsCaseFilter?
@@ -30505,8 +30505,8 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/GET/query/limit`.
                 public var limit: Swift.Int32?
-                /// The previous page's `next_after`, exactly as it came. Anything else is
-                /// 422 `returns.list_restart`: load the first page again.
+                /// The previous page's `next_after`, exactly as it came. Anything else
+                /// is 422 `returns.list_restart`: load the first page again.
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/GET/query/after`.
                 public var after: Swift.String?
@@ -30515,9 +30515,9 @@ public enum Operations {
                 /// - Parameters:
                 ///   - scope: `mine`, `shared` or `all` (default: your personal space and the
                 ///   - spaceId: Only this space.
-                ///   - filter: `waiting` (the refund is not marked as received) or `all` (default).
+                ///   - filter: `waiting` or `all` (default `all`).
                 ///   - limit: Page size, 1-200 (default 50).
-                ///   - after: The previous page's `next_after`, exactly as it came. Anything else is
+                ///   - after: The previous page's `next_after`, exactly as it came. Anything else
                 public init(
                     scope: Components.Schemas.SpaceScope? = nil,
                     spaceId: Swift.String? = nil,
@@ -30740,7 +30740,7 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// A bad filter, or an `after` that is not a case id (`returns.list_restart`: load the first page again)
+            /// A bad filter, or an `after` that is not where a page of this list ended (`returns.list_restart`: load the first page again)
             ///
             /// - Remark: Generated from `#/paths//api/v1/returns/cases/get(returns_case_list)/responses/422`.
             ///
@@ -30813,7 +30813,7 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/import/POST/query/space_id`.
                 public var spaceId: Swift.String
-                /// The case's title (default: the shop the label names, else the file's
+                /// The case's title (default: the shop on the label, else the file's
                 /// name).
                 ///
                 /// - Remark: Generated from `#/paths/api/v1/returns/cases/import/POST/query/title`.
@@ -30822,7 +30822,7 @@ public enum Operations {
                 ///
                 /// - Parameters:
                 ///   - spaceId: The space the case goes in.
-                ///   - title: The case's title (default: the shop the label names, else the file's
+                ///   - title: The case's title (default: the shop on the label, else the file's
                 public init(
                     spaceId: Swift.String,
                     title: Swift.String? = nil
@@ -31710,7 +31710,7 @@ public enum Operations {
             }
         }
     }
-    /// Change a case's note, refund amount or refund-received mark.
+    /// Change the note, the refund amount or the refund-received mark.
     ///
     /// - Remark: HTTP `PATCH /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/patch(returns_case_update)`.
@@ -36891,8 +36891,8 @@ public enum Operations {
             }
         }
     }
-    /// Money waiting for a refund, per currency; with `space_id`, of that
-    /// space only.
+    /// The refund still to come, per currency; with `space_id`, of that space
+    /// only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
@@ -37194,8 +37194,8 @@ public enum Operations {
             }
         }
     }
-    /// Save a label's frame for its layout (replacing older positions of
-    /// that layout).
+    /// Save a label's frame as the saved position of its layout (replacing
+    /// the older positions of that layout).
     ///
     /// - Remark: HTTP `POST /api/v1/returns/templates`.
     /// - Remark: Generated from `#/paths//api/v1/returns/templates/post(returns_template_create)`.
