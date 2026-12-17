@@ -96,7 +96,8 @@ amounts).
 
 ## Tests
 
-Unit (fixtures in the contract's shape): Waiting and All lists, paging by id, `list_restart` and
+Unit (fixtures recorded as Dev Returns from a server of the backend with migration 4005; their
+README says how): Waiting and All lists, paging by id, `list_restart` and
 newest-copy-by-id, summary decoding and words, one space's summary (`space_id` sent, its own
 figures, zeros outside the scope, switching never shows another choice's figures, old one-space
 copies dropped), the cache migration `returns.3` (older rows go, `timeline_json` goes), the name
