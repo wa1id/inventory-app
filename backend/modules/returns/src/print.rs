@@ -559,7 +559,7 @@ pub async fn job_updated(db: &ScopedDb, now: DateTime<Utc>, event: &Event) -> Re
         (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
         (status = 403, description = "No returns.print or printing.print, or not an editor", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such case", body = Problem, content_type = "application/problem+json"),
-        (status = 409, description = "Closed, no label, no printer, or printed in the last ten minutes (type `/problems/recently-printed`: send again with `confirm` and a new key)", body = Problem, content_type = "application/problem+json"),
+        (status = 409, description = "No label, no printer, or printed in the last ten minutes (type `/problems/recently-printed`: send again with `confirm` and a new key)", body = Problem, content_type = "application/problem+json"),
         (status = 422, description = "A missing or bad Idempotency-Key, or bad copies", body = Problem, content_type = "application/problem+json"),
         (status = 503, description = "A concurrent print (retry), or label printing is not set up", body = Problem, content_type = "application/problem+json"),
     ))]

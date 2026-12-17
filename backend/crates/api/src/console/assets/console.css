@@ -1370,10 +1370,6 @@ dl.facts dd.big {
     max-width: 100%;
   }
 
-  ol.timeline li {
-    grid-template-columns: 1fr;
-  }
-
   .editor-tools .scale {
     margin-left: 0;
   }

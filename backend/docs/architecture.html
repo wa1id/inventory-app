@@ -263,7 +263,7 @@ footer{font-size:14px;color:var(--muted)}
     fn migrations(&amp;self) -&gt; Migrator;
     /// Routes under /api/v1/&lt;key&gt;. Handlers get a ScopedDb, never the pool.
     fn routes(&amp;self) -&gt; OpenApiRouter&lt;AppState&gt;;
-    /// Background work: "remind refunds due tomorrow, 09:00 Brussels".
+    /// Background work: "prune old departures, 04:10 Brussels".
     fn jobs(&amp;self) -&gt; Vec&lt;JobSpec&gt; { vec![] }
     /// Events from other modules it reacts to.
     fn subscriptions(&amp;self) -&gt; Vec&lt;Subscription&gt; { vec![] }

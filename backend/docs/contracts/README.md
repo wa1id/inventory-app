@@ -212,11 +212,11 @@ All act as the system identity (`acting::system()`).
   `<key>_`, so the published id is `<key>_<entity>_<verb>`
   (`inventory_item_create`, generated Swift `inventoryItemCreate`). Entity
   singular, verb from: `list`, `get`, `create`, `update`, `delete`,
-  `restore`, `move`, or a plain action word (`print`, `drop_off`,
-  `refund`, `pull`, `resolve`, `bind`). Each contract lists every id;
+  `restore`, `move`, or a plain action word (`print`, `import`,
+  `pull`, `resolve`, `bind`). Each contract lists every id;
   `thuis openapi` fails on duplicates.
 * **Every `$ref` in the document resolves**: a query enum used only in
-  `IntoParams` (`ReturnsCaseFilter`, `ReturnsCaseSort`) is published as a
+  `IntoParams` (`ReturnsCaseFilter`) is published as a
   component by the module's router (CONVENTIONS.md §6, "Every `$ref`
   resolves"); `thuis openapi` refuses a `$ref` to nothing.
 * **Operations the apps must not call carry `x-thuis-audience`**

@@ -88,8 +88,8 @@ scheduled work have no request, so they act as someone, never as
   `actor_id`. Re-check that person first with `acting::as_person(&mut
   system_tx, id)`: `None` (disabled or gone) means the work is dropped, and
   the admin flag is read again, not trusted from the row.
-* Scheduled and system work (reminders across all spaces, the soft-delete
-  purge) acts as the seeded system identity: `acting::system()`, user
+* Scheduled and system work (the nightly prunes, the soft-delete purge)
+  acts as the seeded system identity: `acting::system()`, user
   `acting::SYSTEM_USER_ID` ("Thuis", `kind = 'system'`, disabled, cannot
   sign in) with admin rights. Its writes are stamped with that id, so the
   audit trail says "Thuis" and never a real person.
@@ -1957,9 +1957,9 @@ background task with the job runner's own message, a printer with labels
 (two failed with the print agent's own words), activity, and returns:
 two label files (`scripts/fixtures/`) uploaded through the console by a
 short-lived `thuis serve` (it needs pdfium; `THUIS_SEED_PORT`, default
-18150), one placed and remembered for its shop, a late refund, one partly
-paid, one paid, one cancelled and one to drop off tomorrow. Its files go
-to `target/dev-files-<database>`.
+18150): one placed and remembered, with a note and a refund amount; one
+not placed yet; one whose refund came. Its files go to
+`target/dev-files-<database>`.
 Its header shows how to serve it and sign in with
 `thuis admin login-link`. Check pages at 1280 and 390 pixels wide, light
 and dark (`prefers-color-scheme`).
