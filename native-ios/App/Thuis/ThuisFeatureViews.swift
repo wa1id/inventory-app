@@ -20,7 +20,7 @@ protocol ThuisFeatureViews {
     /// Quick Snap. Nil for none.
     func bottomAccessory() -> AnyView?
     /// Rows the area adds to Account, in one section under its module's title: "Inventory
-    /// settings", returns' "Shops". Nil for none.
+    /// settings". Nil for none.
     func accountRows() -> AnyView?
     /// The label import for a file opened in Thuis (core.md, "Routing"): returns builds
     /// label editor's `LabelImportFlow` with its printer. Core presents it over this tab and calls

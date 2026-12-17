@@ -12,7 +12,7 @@ import SwiftUI
 import ThuisAPI
 
 /// The pages: 0 where the label comes from; 1 a PDF in the editor; 2 a picture (low resolution,
-/// no shop); 3 a two-page PDF imported before; 4 the preview with Print; 5 the space question;
+/// no saved position); 3 a two-page PDF imported before; 4 the preview with Print; 5 the space question;
 /// 6 a file Thuis can't use; 7 printed (sends a print).
 struct LabelImportGallery: View {
     let page: Int

@@ -1,15 +1,12 @@
 import AppCore
-import CoreTransferable
 import FeatureReturns
 import InventoryStrings
 import LabelEditor
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Where the Returns tab's stack goes.
 enum ReturnsRoute: Hashable {
     case caseDetail(String)
-    case shops
 }
 
 /// The Returns tab (returns.md, "Screens"): its own stack, the list at the root, and a case
@@ -25,8 +22,6 @@ struct ReturnsTabRoot: View {
                     switch route {
                     case .caseDetail(let id):
                         ReturnsCaseScreen(feature: feature, caseID: id)
-                    case .shops:
-                        ReturnsShopsScreen(model: feature.shops)
                     }
                 }
         }
@@ -44,18 +39,16 @@ struct ReturnsTabRoot: View {
     }
 }
 
-/// A label import the list started: from "+", or a file dropped on it.
+/// A label import the list started from "+".
 struct ReturnsImportRequest: Identifiable {
     let id = UUID()
     let start: LabelImportScreen.Start
 }
 
-/// The list: the money on top, the filters, the returns in the server's `due` order.
+/// The list: the money waiting on top, Waiting or All, the returns newest first.
 struct ReturnsListScreen: View {
     let feature: ReturnsFeature
     @State private var importRequest: ReturnsImportRequest?
-    @State private var addsWithoutLabel = false
-    @State private var dropTargeted = false
     @State private var notice: String?
     @State private var restoring = false
 
@@ -76,7 +69,7 @@ struct ReturnsListScreen: View {
                         Task { await store.show(filter: filter) }
                     })) {
                         ForEach(ReturnsFilter.allCases) { filter in
-                            Text(Self.title(filter)).tag(filter)
+                            Text(filter.title).tag(filter)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -115,35 +108,14 @@ struct ReturnsListScreen: View {
                         .padding(.vertical, 8)
                 }
             }
-            .overlay {
-                if dropTargeted {
-                    ReturnsDropOverlay()
-                }
-            }
-            .dropDestination(for: ReturnsDroppedFile.self) { files, _ in
-                guard store.mayAdd, let file = files.first else { return false }
-                importRequest = ReturnsImportRequest(start: .file(file.url))
-                return true
-            } isTargeted: { dropTargeted = $0 && store.mayAdd }
         }
         .navigationTitle(L10n.Returns.List.title)
         .toolbar {
             ThuisShellToolbar()
             if store.mayAdd {
                 ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button {
-                            importRequest = ReturnsImportRequest(start: .choose)
-                        } label: {
-                            Label(L10n.Returns.List.importLabel, systemImage: "doc.viewfinder")
-                        }
-                        .accessibilityIdentifier("returns-add-import")
-                        Button {
-                            addsWithoutLabel = true
-                        } label: {
-                            Label(L10n.Returns.List.withoutLabel, systemImage: "square.and.pencil")
-                        }
-                        .accessibilityIdentifier("returns-add-without-label")
+                    Button {
+                        importRequest = ReturnsImportRequest(start: .choose)
                     } label: {
                         Label(L10n.Returns.List.add, systemImage: "plus")
                     }
@@ -160,16 +132,10 @@ struct ReturnsListScreen: View {
         }
         #if DEBUG
         .task {
-            if ReturnsDevLaunch.showsNewCase() { addsWithoutLabel = true }
             if let file = ReturnsDevLaunch.importFile() { importRequest = ReturnsImportRequest(start: .file(file)) }
+            if let filter = ReturnsDevLaunch.filter() { await store.show(filter: filter) }
         }
         #endif
-        .sheet(isPresented: $addsWithoutLabel) {
-            ReturnsNewCaseScreen(feature: feature) { caseID in
-                addsWithoutLabel = false
-                if let caseID { feature.navigation.open(caseID: caseID) }
-            }
-        }
     }
 
     private func restore(_ c: ReturnsCase) async {
@@ -230,25 +196,12 @@ struct ReturnsListScreen: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        let hint = store.mayAdd ? L10n.Returns.List.emptyHint : L10n.Returns.List.emptyHintViewer
         switch store.filter {
-        case .open:
-            EmptyStateView(title: L10n.Returns.List.noOpen, message: hint, glyph: nil, identifier: "returns-empty")
-        case .late:
-            EmptyStateView(title: L10n.Returns.List.noLate, message: L10n.Returns.List.noLateHint, identifier: "returns-empty")
-        case .done:
-            EmptyStateView(title: L10n.Returns.List.noDone, message: "", identifier: "returns-empty")
+        case .waiting:
+            EmptyStateView(title: L10n.Returns.List.noWaiting, message: L10n.Returns.List.noWaitingHint, identifier: "returns-empty")
         case .all:
+            let hint = store.mayAdd ? L10n.Returns.List.emptyHint : L10n.Returns.List.emptyHintViewer
             EmptyStateView(title: L10n.Returns.List.emptyTitle, message: hint, identifier: "returns-empty")
-        }
-    }
-
-    static func title(_ filter: ReturnsFilter) -> String {
-        switch filter {
-        case .open: L10n.Returns.List.Filters.open
-        case .late: L10n.Returns.List.Filters.late
-        case .done: L10n.Returns.List.Filters.done
-        case .all: L10n.Returns.List.Filters.all
         }
     }
 }
@@ -275,13 +228,6 @@ struct ReturnsSummaryCard: View {
                 Text(from)
                     .foregroundStyle(.secondary)
             }
-            if let late = words.late {
-                Label(late, systemImage: "exclamationmark.circle.fill")
-                    .foregroundStyle(DesignColor.signal)
-            }
-            if let dropOff = words.dropOff {
-                Label(dropOff, systemImage: "shippingbox")
-            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
@@ -289,102 +235,55 @@ struct ReturnsSummaryCard: View {
     }
 }
 
-/// One return in the list: title, shop, status in words, the next date, the amount.
+/// One return in the list: its name, then the title when the note names it and whether the label
+/// printed; the amount and "Received" at the end.
 struct ReturnsRow: View {
     let value: ReturnsCase
     let format: ReturnsFormat
     private let layout = LayoutScale()
 
     var body: some View {
-        let due = format.due(value)
-        let amount = format.rowAmount(value)
         let shape = layout.isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         shape {
             VStack(alignment: .leading, spacing: 3) {
-                Text(value.title)
-                    .font(.body.weight(.semibold))
-                Text(value.shop?.name ?? L10n.Returns.List.noShop)
+                Text(ReturnsFormat.name(of: value))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Text(format.rowDetail(of: value))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Text(Self.statusLine(format.status(value.status), due: due))
-                    .font(.subheadline)
             }
             if !layout.isStacked { Spacer(minLength: 8) }
-            Text(amount ?? L10n.Returns.List.amountUnknown)
-                .font(amount == nil ? .subheadline : .body.monospacedDigit())
-                .foregroundStyle(amount == nil ? .secondary : .primary)
+            if value.expectedAmountCents != nil || value.refundReceivedOn != nil {
+                VStack(alignment: layout.isStacked ? .leading : .trailing, spacing: 3) {
+                    if let cents = value.expectedAmountCents {
+                        Text(format.money(cents, currency: value.currency))
+                            .font(.body.monospacedDigit())
+                    }
+                    if value.refundReceivedOn != nil {
+                        Text(L10n.Returns.List.received)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ReturnsColor.good)
+                    }
+                }
+            }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-    }
-
-    /// "Dropped off · Refund 27 days late", the second part in its tone's colour; one text, so
-    /// it wraps as a sentence at large sizes.
-    static func statusLine(_ status: String, due: ReturnsDueWords?) -> AttributedString {
-        var line = AttributedString(status)
-        guard let due else { return line }
-        line += AttributedString(" · ")
-        var words = AttributedString(due.text)
-        words.foregroundColor = color(due.tone)
-        line += words
-        return line
-    }
-
-    static func color(_ tone: ReturnsDueWords.Tone) -> Color {
-        switch tone {
-        case .neutral: .secondary
-        case .warning: ReturnsColor.warning
-        case .late: DesignColor.signal
-        case .good: ReturnsColor.good
-        }
-    }
-}
-
-/// "Drop the label here", over the list while a file is dragged onto it.
-private struct ReturnsDropOverlay: View {
-    var body: some View {
-        RoundedRectangle(cornerRadius: 20)
-            .strokeBorder(.tint, style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-            .overlay {
-                Label(L10n.Returns.List.dropHere, systemImage: "arrow.down.doc")
-                    .font(.title3.weight(.semibold))
-            }
-            .padding(12)
-            .allowsHitTesting(false)
-            .accessibilityIdentifier("returns-drop-target")
-    }
-}
-
-/// A PDF or picture dropped on the list (iPad drag and drop, Files in split view): copied out of
-/// the drag's temporary file, for label editor's import.
-struct ReturnsDroppedFile: Transferable {
-    let url: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(importedContentType: .pdf) { received in try copy(received.file) }
-        FileRepresentation(importedContentType: .image) { received in try copy(received.file) }
-    }
-
-    static func copy(_ file: URL) throws -> ReturnsDroppedFile {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "returns-drop-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let target = folder.appending(path: file.lastPathComponent)
-        try FileManager.default.copyItem(at: file, to: target)
-        return ReturnsDroppedFile(url: target)
     }
 }
 
 /// The returns screens' two tones besides the signal red, dark enough to read as text on white
 /// (4.5:1 and up) and light enough on black.
 enum ReturnsColor {
-    /// "Drop off by tomorrow", the printer's state before Print.
+    /// The printer's state before Print.
     static let warning = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 1.0, green: 0.74, blue: 0.33, alpha: 1)
             : UIColor(red: 0.6, green: 0.33, blue: 0.0, alpha: 1)
     })
-    /// "Refunded", "Sent to the printer."
+    /// "Received", "Sent to the printer."
     static let good = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.4, green: 0.85, blue: 0.5, alpha: 1)

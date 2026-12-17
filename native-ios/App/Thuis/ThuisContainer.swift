@@ -197,15 +197,10 @@ final class ThuisContainer: SessionLifecycle {
     }
 
     /// What this phone kept of the person beside the cache, which sign-out removes too (Privacy:
-    /// "The copy is removed when you sign out"): each area's files (downloaded photos), the
-    /// receipts opened in Returns, and anything the system's URL cache kept from before the
-    /// client stopped using one.
+    /// "The copy is removed when you sign out"): each area's files (downloaded photos), and
+    /// anything the system's URL cache kept from before the client stopped using one.
     private func eraseFiles() {
         for entry in entries { entry.eraseFiles?() }
-        let tmp = FileManager.default.temporaryDirectory
-        for name in (try? FileManager.default.contentsOfDirectory(atPath: tmp.path)) ?? [] where name.hasPrefix("returns-receipt-") {
-            try? FileManager.default.removeItem(at: tmp.appending(path: name, directoryHint: .isDirectory))
-        }
         URLCache.shared.removeAllCachedResponses()
     }
 

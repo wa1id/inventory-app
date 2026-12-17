@@ -115,14 +115,22 @@ final class LabelImportUITests: XCTestCase {
         XCTAssertTrue(scale.exists)
         let before = scale.label
         attachScreenshot("editor")
+        // A PDF with text offers to remember its position for labels like this one.
+        let remember = element("label-editor-remember")
+        XCTAssertTrue(remember.waitForExistence(timeout: 10), "a label with text offers the switch")
+        XCTAssertTrue(
+            ["Remember this position for labels like this one", "Replace the saved position for labels like this one"].contains(remember.label),
+            remember.label
+        )
+        XCTAssertFalse(element("label-editor-remember-needs-shop").exists)
 
         element("label-editor-rotate").tap()
         let frame = element("label-editor-frame")
         XCTAssertTrue(frame.exists)
         XCTAssertEqual(scale.label, before, "Rotate keeps the scale")
 
-        // Fit snaps to the label the server found (the opened frame may be a shop's saved
-        // position instead, so its size may differ) and says what it snapped to.
+        // Fit snaps to the label the server found (the opened frame may be a saved position
+        // instead, so its size may differ) and says what it snapped to.
         fit.tap()
         XCTAssertTrue(element("label-editor-hint").waitForExistence(timeout: 20), "Fit says what it snapped to")
         XCTAssertTrue(scale.label.hasPrefix("Print size "))

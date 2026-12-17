@@ -7,15 +7,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The app's host for the label import (label-editor.md, "Import"): where the label comes from
-/// (Files, Photos, the camera, Paste), or the file opened in Thuis or dropped on the Returns list,
-/// then ``LabelImportFlow``. Present it as a sheet; it brings its own navigation. Returns calls it
-/// for "Import a label", "Add a new label" and `importLabel(_:finished:)`; `finished` gets the
-/// return's id (nil when nothing was imported).
+/// (Files, Photos, the camera, Paste), or the file opened in Thuis, then ``LabelImportFlow``.
+/// Present it as a sheet; it brings its own navigation. Returns calls it for "Import a label",
+/// "Add a new label" and `importLabel(_:finished:)`; `finished` gets the return's id (nil when
+/// nothing was imported).
 struct LabelImportScreen: View {
     enum Start: Hashable {
         /// Ask where the label comes from.
         case choose
-        /// A file opened in Thuis or dropped on the Returns list. A copy in `Documents/Inbox`
+        /// A file opened in Thuis. A copy in `Documents/Inbox`
         /// ("Open in Thuis") is deleted once uploaded or cancelled; nothing else is.
         case file(URL)
     }

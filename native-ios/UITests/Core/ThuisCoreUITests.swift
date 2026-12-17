@@ -78,7 +78,7 @@ final class ThuisCoreUITests: XCTestCase {
         XCTAssertTrue(element("sessions").waitForExistence(timeout: 10))
         attachScreenshot("sessions")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        // The areas' sections (returns' Shops) can put Sign out below the fold of a lazy list.
+        // The areas' sections (inventory's settings) can put Sign out below the fold of a lazy list.
         let signOut = element("account-sign-out")
         XCTAssertTrue(element("account").waitForExistence(timeout: 10))
         for _ in 0..<4 where !signOut.exists { element("account").swipeUp() }

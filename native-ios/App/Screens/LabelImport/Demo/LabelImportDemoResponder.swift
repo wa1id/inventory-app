@@ -8,7 +8,7 @@ import HTTPTypes
 import OpenAPIRuntime
 
 /// Answers the label editor's operations: an import (a PDF or a picture), the label, its pages,
-/// Fit's suggestion, the frame (echoed back as saved), the shop's position, the 1-bit preview,
+/// Fit's suggestion, the frame (echoed back as saved), the saved position, the 1-bit preview,
 /// and a print with the printer's state.
 struct LabelImportDemoResponder: DemoResponder {
     func respond(to request: HTTPRequest, body: HTTPBody?, operationID: String) async throws -> (HTTPResponse, HTTPBody?)? {

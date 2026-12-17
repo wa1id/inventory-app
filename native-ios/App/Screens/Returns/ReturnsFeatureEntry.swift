@@ -4,8 +4,8 @@ import InventoryStrings
 import LabelEditor
 import SwiftUI
 
-/// The returns feature of this build (returns.md): the store, the actions, the printer and the
-/// shops (FeatureReturns), and the views the shell shows.
+/// The returns feature of this build (returns.md): the store, the actions and the printer
+/// (FeatureReturns), and the views the shell shows.
 @MainActor
 enum ReturnsFeatureEntry {
     static var entry: ThuisFeatureEntry? {
@@ -36,9 +36,7 @@ struct ReturnsFeatureViews: ThuisFeatureViews {
 
     func bottomAccessory() -> AnyView? { nil }
 
-    func accountRows() -> AnyView? {
-        AnyView(ReturnsAccountRows(feature: feature))
-    }
+    func accountRows() -> AnyView? { nil }
 
     /// A label file opened in Thuis: label editor's import with returns' printer; when it ends,
     /// the new return opens in the Returns tab.
@@ -71,7 +69,7 @@ struct ReturnsImportHost: View {
     }
 }
 
-/// Home's card (core.md, "Tab bar"): the money waiting, what is late, what must go to the post.
+/// Home's card (core.md, "Tab bar"): one line, the money waiting for a refund.
 struct ReturnsHomeCard: View {
     let feature: ReturnsFeature
     @Environment(ThuisContainer.self) private var container: ThuisContainer?
@@ -92,16 +90,6 @@ struct ReturnsHomeCard: View {
                     if let words {
                         Text(words.headline)
                             .font(.subheadline)
-                        if let late = words.late {
-                            Text(late)
-                                .font(.subheadline)
-                                .foregroundStyle(DesignColor.signal)
-                        }
-                        if let dropOff = words.dropOff {
-                            Text(dropOff)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -115,19 +103,5 @@ struct ReturnsHomeCard: View {
         .task(id: feature.dependencies.account.selection) {
             await store.loadSummary()
         }
-    }
-}
-
-/// Account's returns section: Shops and their saved label positions.
-struct ReturnsAccountRows: View {
-    let feature: ReturnsFeature
-
-    var body: some View {
-        NavigationLink {
-            ReturnsShopsScreen(model: feature.shops)
-        } label: {
-            Label(L10n.Returns.Shops.accountRow, systemImage: "storefront")
-        }
-        .accessibilityIdentifier("account-returns-shops")
     }
 }

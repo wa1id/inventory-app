@@ -221,7 +221,7 @@ final class ThuisRouter {
         guard let scope else { return }
         Task { await scope.notifications.markRead(notification.id) }
         let kind = notification.kind
-        if kind.hasPrefix("printing.") || kind.hasPrefix("returns.") {
+        if kind.hasPrefix("printing.") {
             if let returns = scope.feature(.returns), returns.feature.open(notification: notification.ref) {
                 selectedTab = .module(.returns)
             }

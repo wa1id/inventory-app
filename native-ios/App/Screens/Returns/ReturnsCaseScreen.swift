@@ -3,13 +3,12 @@ import FeatureReturns
 import InventoryStrings
 import LabelEditor
 import LabelEditorUI
-import QuickLook
 import SwiftUI
 import ThuisAPI
 
 /// What a case screen presents over itself.
 enum ReturnsCaseSheet: String, Identifiable {
-    case dropOff, refund, dispute, cancel, edit, editLabel, addLabel
+    case edit, editLabel, addLabel
     var id: String { rawValue }
 }
 
@@ -23,20 +22,16 @@ struct ReturnsOpenSheet: Identifiable {
     var id: String { kind.id }
 }
 
-/// One return (returns.md, "Case"): everything in it, its label with Print, the actions exactly
-/// as `ReturnsCase.actions` lists them, the money, the receipt and what happened.
+/// One return (returns.md, "Case"): its label with Print, the refund and the note. "More" edits
+/// the note and the amount, or deletes the return.
 struct ReturnsCaseScreen: View {
     let feature: ReturnsFeature
     let caseID: String
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @State private var sheet: ReturnsOpenSheet?
     @State private var notice: (text: String, warning: Bool)?
-    @State private var busy: String?
+    @State private var markingRefund = false
     @State private var confirmsDelete = false
-    @State private var confirmsRemoveReceipt = false
-    @State private var receiptURL: URL?
-    @State private var receiptUpload = false
     // Print
     @State private var printerLine: String?
     @State private var printMessage: (text: String, failed: Bool)?
@@ -73,9 +68,9 @@ struct ReturnsCaseScreen: View {
                 .accessibilityIdentifier("screen-returns-case")
             }
         }
-        .navigationTitle(view?.value.title ?? "")
+        .navigationTitle(view.map { ReturnsFormat.name(of: $0.value) } ?? "")
         .toolbar {
-            if let c = view?.value, !c.actions.isEmpty {
+            if let c = view?.value, c.actions.contains(.edit) {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button {
@@ -83,15 +78,15 @@ struct ReturnsCaseScreen: View {
                         } label: {
                             Label(L10n.Returns.Detail.edit, systemImage: "pencil")
                         }
-                        .accessibilityIdentifier("returns-case-edit")
+                        .accessibilityIdentifier("returns-edit")
                         Button(role: .destructive) {
                             confirmsDelete = true
                         } label: {
                             Label(L10n.Returns.Detail.delete, systemImage: "trash")
                         }
-                        .accessibilityIdentifier("returns-case-delete")
+                        .accessibilityIdentifier("returns-delete")
                     } label: {
-                        Label(L10n.Returns.Detail.more, systemImage: "ellipsis")
+                        Label(L10n.Returns.Detail.more, systemImage: "ellipsis.circle")
                     }
                     .accessibilityIdentifier("returns-case-more")
                 }
@@ -115,11 +110,6 @@ struct ReturnsCaseScreen: View {
         } message: {
             Text(L10n.Returns.Detail.deleteText)
         }
-        .confirmationDialog(L10n.Returns.Receipt.removeTitle, isPresented: $confirmsRemoveReceipt, titleVisibility: .visible) {
-            Button(L10n.Returns.Receipt.remove, role: .destructive) { Task { await removeReceipt() } }
-        } message: {
-            Text(L10n.Returns.Receipt.removeText)
-        }
         .alert(askAgain?.question ?? "", isPresented: Binding(get: { askAgain != nil }, set: { if !$0 { askAgain = nil } }), presenting: askAgain) { question in
             Button(question.question == L10n.Returns.Print.againPrintedTitle ? L10n.Returns.Print.printAgain : L10n.Returns.Print.sendAgain) {
                 Task { await print(again: true) }
@@ -128,15 +118,6 @@ struct ReturnsCaseScreen: View {
             Button(L10n.Common.cancel, role: .cancel) {}
         } message: { question in
             Text(question.detail)
-        }
-        .quickLookPreview($receiptURL)
-        .sheet(isPresented: $receiptUpload) {
-            if let c = store.value(caseID) {
-                ReturnsReceiptSheet(feature: feature, value: c) { outcome in
-                    receiptUpload = false
-                    show(outcome)
-                }
-            }
         }
         #if DEBUG
         .task(id: view != nil) {
@@ -155,11 +136,8 @@ struct ReturnsCaseScreen: View {
         List {
             header(c, format: format)
             labelSection(view, format: format)
-            actionsSection(c)
-            moneySection(c, format: format)
-            detailsSection(c, format: format)
-            receiptSection(c)
-            timelineSection(view, format: format)
+            refundSection(c, format: format)
+            noteSection(c)
         }
         .accessibilityIdentifier("screen-returns-case")
         .refreshable { await store.refreshCase(caseID) }
@@ -173,42 +151,37 @@ struct ReturnsCaseScreen: View {
         }
     }
 
+    /// "<title> · <space>" when the note names the return, else the space; and the copy's age
+    /// when it could not be loaded again.
+    @ViewBuilder
     private func header(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(c.shop?.name ?? L10n.Returns.List.noShop)
-                    .font(.headline)
-                Text(format.status(c.status))
-                    .font(.subheadline.weight(.semibold))
-                if let due = format.due(c) {
-                    Text(due.text)
-                        .font(.subheadline)
-                        .foregroundStyle(ReturnsRow.color(due.tone))
+        let parts = [ReturnsFormat.noteIsName(c) ? c.title : nil, spaceName(c.spaceId)].compactMap { $0 }
+        let updatedAt = store.detailStates[caseID]?.failure != nil ? store.details[caseID]?.fetchedAt : nil
+        if !parts.isEmpty || updatedAt != nil {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !parts.isEmpty {
+                        Text(parts.joined(separator: " · "))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let updatedAt {
+                        Text(L10n.Returns.List.lastUpdated(when: format.ago(updatedAt)))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("returns-case-last-updated")
+                    }
                 }
-                Text(L10n.Returns.Detail.handledBy(name: c.owner.displayName))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                if let space = spaceName(c.spaceId) {
-                    Text(space)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                if let at = store.details[caseID]?.fetchedAt, store.detailStates[caseID]?.failure != nil {
-                    Text(L10n.Returns.List.lastUpdated(when: format.ago(at)))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("returns-case-last-updated")
-                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("returns-case-header")
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("returns-case-header")
         }
     }
 
     @ViewBuilder
     private func labelSection(_ view: ReturnsCaseView, format: ReturnsFormat) -> some View {
         let c = view.value
-        let mayWrite = !c.actions.isEmpty
+        let mayEdit = c.actions.contains(.edit)
         Section(L10n.Returns.Label.title) {
             if let label = view.label {
                 ReturnsLabelPreview(feature: feature, labelID: label.id, version: label.version)
@@ -236,10 +209,6 @@ struct ReturnsCaseScreen: View {
                                 .accessibilityIdentifier("returns-print-message")
                         }
                     }
-                } else if c.status == .refunded || c.status == .cancelled {
-                    Text(L10n.Returns.Print.closed)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
                 if let last = c.lastPrint, c.lastPrintCurrent {
                     LabeledContent(L10n.Returns.Print.lastPrint) {
@@ -252,7 +221,7 @@ struct ReturnsCaseScreen: View {
                     }
                     .accessibilityIdentifier("returns-last-print")
                 }
-                if mayWrite {
+                if mayEdit {
                     Button {
                         open(.editLabel, c)
                     } label: {
@@ -275,7 +244,7 @@ struct ReturnsCaseScreen: View {
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
-                if mayWrite {
+                if mayEdit {
                     Button {
                         open(.addLabel, c)
                     } label: {
@@ -287,176 +256,73 @@ struct ReturnsCaseScreen: View {
         }
     }
 
+    /// The amount, and the refund's mark: "Mark refund as received", or the day it came with Undo.
     @ViewBuilder
-    private func actionsSection(_ c: ReturnsCase) -> some View {
-        let actions = c.actions.filter { $0 != .print }
-        Section(L10n.Returns.Actions.title) {
-            if actions.isEmpty {
-                Text(L10n.Returns.Actions.nothing)
+    private func refundSection(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
+        let mayEdit = c.actions.contains(.edit)
+        Section(L10n.Returns.Refund.title) {
+            LabeledContent(L10n.Returns.Refund.amount, value: c.expectedAmountCents.map { format.money($0, currency: c.currency) } ?? L10n.Returns.Refund.noAmount)
+                .accessibilityIdentifier("returns-refund-amount")
+            if let received = c.refundReceivedOn {
+                let day = ReturnsDay(received).map { format.fullDay($0) } ?? received
+                Label(L10n.Returns.Refund.receivedOn(day: day), systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(ReturnsColor.good)
+                    .accessibilityIdentifier("returns-refund-received")
+                if mayEdit {
+                    LoadingButton(
+                        label: L10n.Returns.Refund.undo,
+                        variant: .secondary,
+                        isLoading: markingRefund,
+                        accessibilityLabel: L10n.Returns.Refund.undoA11y,
+                        identifier: "returns-refund-undo"
+                    ) { Task { await setRefundReceived(c, false) } }
+                }
+            } else if mayEdit {
+                LoadingButton(
+                    label: L10n.Returns.Refund.markReceived,
+                    glyph: .check,
+                    variant: .secondary,
+                    isLoading: markingRefund,
+                    identifier: "returns-refund-mark"
+                ) { Task { await setRefundReceived(c, true) } }
+            }
+        }
+        .accessibilityIdentifier("returns-refund")
+    }
+
+    /// The whole note, selectable; "Add a note" for someone who may edit, else "No note yet."
+    @ViewBuilder
+    private func noteSection(_ c: ReturnsCase) -> some View {
+        Section(L10n.Returns.Note.title) {
+            if let notes = c.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(notes)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if c.actions.contains(.edit) {
+                Button {
+                    open(.edit, c)
+                } label: {
+                    Label(L10n.Returns.Note.add, systemImage: "square.and.pencil")
+                }
+                .accessibilityIdentifier("returns-note-add")
+            } else {
+                Text(L10n.Returns.Note.none)
                     .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("returns-actions-none")
-            }
-            ForEach(actions, id: \.self) { action in
-                actionButton(action, c)
             }
         }
-    }
-
-    @ViewBuilder
-    private func actionButton(_ action: Components.Schemas.ReturnsAction, _ c: ReturnsCase) -> some View {
-        switch action {
-        case .dropOff:
-            Button { open(.dropOff, c) } label: { Label(L10n.Returns.Actions.dropOff, systemImage: "shippingbox") }
-                .accessibilityIdentifier("returns-action-drop-off")
-        case .refund:
-            Button { open(.refund, c) } label: { Label(L10n.Returns.Actions.refund, systemImage: "eurosign.circle") }
-                .accessibilityIdentifier("returns-action-refund")
-        case .dispute:
-            Button { open(.dispute, c) } label: { Label(L10n.Returns.Actions.dispute, systemImage: "exclamationmark.bubble") }
-                .accessibilityIdentifier("returns-action-dispute")
-        case .cancel:
-            Button(role: .destructive) { open(.cancel, c) } label: { Label(L10n.Returns.Actions.cancel, systemImage: "xmark.circle") }
-                .accessibilityIdentifier("returns-action-cancel")
-        case .reopen:
-            LoadingButton(label: L10n.Returns.Actions.reopen, glyph: .refresh, variant: .secondary, isLoading: busy == "reopen", identifier: "returns-action-reopen") {
-                Task { await run("reopen") { await feature.actions.reopen(c) } }
-            }
-        case .print:
-            EmptyView()
-        }
-    }
-
-    @ViewBuilder
-    private func moneySection(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
-        Section(L10n.Returns.Detail.money) {
-            LabeledContent(L10n.Returns.Detail.expected, value: c.expectedAmountCents.map { format.money($0, currency: c.currency) } ?? L10n.Returns.List.amountUnknown)
-            if c.refundedAmountCents > 0 {
-                LabeledContent(L10n.Returns.Detail.received, value: format.money(c.refundedAmountCents, currency: c.currency))
-            }
-            if let waiting = c.waitingAmountCents, waiting > 0 {
-                LabeledContent(L10n.Returns.Detail.stillWaiting, value: format.money(waiting, currency: c.currency))
-            }
-            if c.status != .refunded, c.status != .cancelled {
-                if let due = ReturnsDay(c.refundDueOn) {
-                    Text(format.refundDueLine(due, days: Int(c.refundDays)))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text(L10n.Returns.Detail.refundDueAfterDropOff(days: Int(c.refundDays)))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .accessibilityIdentifier("returns-money")
-    }
-
-    @ViewBuilder
-    private func detailsSection(_ c: ReturnsCase, format: ReturnsFormat) -> some View {
-        Section(L10n.Returns.Detail.details) {
-            if let shop = c.shop {
-                NavigationLink(value: ReturnsRoute.shops) {
-                    LabeledContent(L10n.Returns.Fields.shop, value: shop.name)
-                }
-                .accessibilityHint(L10n.Returns.Shops.title)
-                .accessibilityIdentifier("returns-case-shop")
-            }
-            if let order = c.orderRef { LabeledContent(L10n.Returns.Fields.order, value: order).textSelection(.enabled) }
-            if let tracking = c.trackingNumber {
-                LabeledContent(L10n.Returns.Fields.tracking, value: tracking).textSelection(.enabled)
-                if let url = ReturnsFormat.trackingURL(carrier: c.carrier, number: tracking) {
-                    Button {
-                        openURL(url)
-                    } label: {
-                        Label(L10n.Returns.Detail.trackParcel, systemImage: "location")
-                    }
-                    .accessibilityIdentifier("returns-track")
-                }
-            }
-            if c.carrier != nil { LabeledContent(L10n.Returns.Fields.carrier, value: format.carrier(c.carrier)) }
-            if let day = ReturnsDay(c.requestedOn) { LabeledContent(L10n.Returns.Fields.requestedOn, value: format.longDay(day)) }
-            if let day = ReturnsDay(c.dropOffBy) { LabeledContent(L10n.Returns.Fields.dropOffBy, value: format.longDay(day)) }
-            if let day = ReturnsDay(c.droppedOffOn) { LabeledContent(L10n.Returns.Fields.droppedOffOn, value: format.longDay(day)) }
-            if let day = ReturnsDay(c.refundedOn) { LabeledContent(L10n.Returns.Fields.refundedOn, value: format.longDay(day)) }
-            if let notes = c.notes {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.Returns.Fields.notes).font(.subheadline).foregroundStyle(.secondary)
-                    Text(notes)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func receiptSection(_ c: ReturnsCase) -> some View {
-        if c.receiptFileId != nil || c.droppedOffOn != nil {
-            Section(L10n.Returns.Receipt.title) {
-                if let fileID = c.receiptFileId {
-                    LoadingButton(label: L10n.Returns.Receipt.open, glyph: nil, variant: .secondary, isLoading: busy == "receipt-open", identifier: "returns-receipt-open") {
-                        Task { await openReceipt(fileID) }
-                    }
-                    if !c.actions.isEmpty {
-                        Button(L10n.Returns.Receipt.remove, role: .destructive) { confirmsRemoveReceipt = true }
-                            .accessibilityIdentifier("returns-receipt-remove")
-                    }
-                } else {
-                    Text(L10n.Returns.Receipt.none).foregroundStyle(.secondary)
-                    if !c.actions.isEmpty {
-                        Button {
-                            receiptUpload = true
-                        } label: {
-                            Label(L10n.Returns.Receipt.add, systemImage: "doc.badge.plus")
-                        }
-                        .accessibilityIdentifier("returns-receipt-add")
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func timelineSection(_ view: ReturnsCaseView, format: ReturnsFormat) -> some View {
-        if !view.timeline.isEmpty {
-            Section(L10n.Returns.Timeline.title) {
-                ForEach(view.timeline.reversed(), id: \.id) { entry in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(format.timeline(entry))
-                        if let note = entry.note {
-                            Text(note)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        Text(verbatim: "\(format.actor(entry)) · \(format.ago(entry.occurredAt))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .accessibilityIdentifier("returns-timeline")
-        }
+        .accessibilityIdentifier("returns-note")
     }
 
     // MARK: Sheets
 
     @ViewBuilder
     private func sheetView(_ sheet: ReturnsCaseSheet, _ c: ReturnsCase) -> some View {
-        let done: (ReturnsActionOutcome) -> Void = { outcome in
-            self.sheet = nil
-            show(outcome)
-        }
         switch sheet {
-        case .dropOff:
-            ReturnsDropOffSheet(feature: feature, value: c, done: done)
-        case .refund:
-            ReturnsRefundSheet(feature: feature, value: c, done: done)
-        case .dispute:
-            ReturnsNoteSheet(feature: feature, value: c, kind: .dispute, done: done)
-        case .cancel:
-            ReturnsNoteSheet(feature: feature, value: c, kind: .cancel, done: done)
         case .edit:
-            ReturnsEditScreen(feature: feature, value: c, done: done)
+            ReturnsEditScreen(feature: feature, value: c) { outcome in
+                self.sheet = nil
+                show(outcome)
+            }
         case .editLabel:
             if let labelID = c.labelId {
                 NavigationStack {
@@ -493,10 +359,11 @@ struct ReturnsCaseScreen: View {
         }
     }
 
-    private func run(_ key: String, _ action: () async -> ReturnsActionOutcome) async {
-        busy = key
-        defer { busy = nil }
-        show(await action())
+    private func setRefundReceived(_ c: ReturnsCase, _ received: Bool) async {
+        guard !markingRefund else { return }
+        markingRefund = true
+        defer { markingRefund = false }
+        show(await feature.actions.setRefundReceived(c, received))
     }
 
     private func show(_ outcome: ReturnsActionOutcome) {
@@ -516,29 +383,6 @@ struct ReturnsCaseScreen: View {
             dismiss()
         } else {
             show(outcome)
-        }
-    }
-
-    private func removeReceipt() async {
-        guard let c = store.value(caseID) else { return }
-        await run("receipt-remove") { await feature.actions.removeReceipt(c) }
-    }
-
-    private func openReceipt(_ fileID: String) async {
-        busy = "receipt-open"
-        defer { busy = nil }
-        do {
-            let data = try await store.api.fileContent(fileID: fileID)
-            let ext = data.starts(with: Data("%PDF-".utf8)) ? "pdf" : (data.starts(with: [0x89, 0x50, 0x4E, 0x47]) ? "png" : "jpg")
-            let folder = FileManager.default.temporaryDirectory.appending(path: "returns-receipt-\(fileID)", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let url = folder.appending(path: "\(L10n.Returns.Receipt.photoFileName).\(ext)")
-            try data.write(to: url, options: .atomic)
-            receiptURL = url
-        } catch let failure as ReturnsFailure {
-            notice = (failure.text(feature.dependencies.problemTexts), true)
-        } catch {
-            notice = (L10n.Returns.Receipt.openFailed, true)
         }
     }
 
