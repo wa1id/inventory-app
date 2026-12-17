@@ -506,16 +506,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/recognize/status`.
     /// - Remark: Generated from `#/paths//api/v1/recognize/status/get(recognize_status_get)`.
     func recognizeStatusGet(_ input: Operations.RecognizeStatusGet.Input) async throws -> Operations.RecognizeStatusGet.Output
-    /// Cases in scope, by id. Default `status=open`.
+    /// Cases in scope, newest first. Default `filter=all`.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/cases`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/get(returns_case_list)`.
     func returnsCaseList(_ input: Operations.ReturnsCaseList.Input) async throws -> Operations.ReturnsCaseList.Output
-    /// Make a case by hand (no label yet).
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/post(returns_case_create)`.
-    func returnsCaseCreate(_ input: Operations.ReturnsCaseCreate.Input) async throws -> Operations.ReturnsCaseCreate.Output
     /// Import a label file (PDF, PNG or JPEG) as a new case.
     ///
     /// - Remark: HTTP `POST /api/v1/returns/cases/import`.
@@ -526,7 +521,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/get(returns_case_get)`.
     func returnsCaseGet(_ input: Operations.ReturnsCaseGet.Input) async throws -> Operations.ReturnsCaseGet.Output
-    /// Change a case's fields.
+    /// Change a case's note, refund amount or refund-received mark.
     ///
     /// - Remark: HTTP `PATCH /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/patch(returns_case_update)`.
@@ -536,21 +531,6 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/delete(returns_case_delete)`.
     func returnsCaseDelete(_ input: Operations.ReturnsCaseDelete.Input) async throws -> Operations.ReturnsCaseDelete.Output
-    /// Not returning after all.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/cancel`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/cancel/post(returns_case_cancel)`.
-    func returnsCaseCancel(_ input: Operations.ReturnsCaseCancel.Input) async throws -> Operations.ReturnsCaseCancel.Output
-    /// Argue with the shop about the refund.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/dispute`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/dispute/post(returns_case_dispute)`.
-    func returnsCaseDispute(_ input: Operations.ReturnsCaseDispute.Input) async throws -> Operations.ReturnsCaseDispute.Output
-    /// The parcel was handed in.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/drop-off`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/drop-off/post(returns_case_drop_off)`.
-    func returnsCaseDropOff(_ input: Operations.ReturnsCaseDropOff.Input) async throws -> Operations.ReturnsCaseDropOff.Output
     /// Add a label file to a case; it becomes the case's label.
     ///
     /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/labels`.
@@ -566,36 +546,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/cases/{case_id}/prints`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/prints/get(returns_print_list)`.
     func returnsPrintList(_ input: Operations.ReturnsPrintList.Input) async throws -> Operations.ReturnsPrintList.Output
-    /// Set or replace the drop-off receipt (a file uploaded first).
-    ///
-    /// - Remark: HTTP `PUT /api/v1/returns/cases/{case_id}/receipt`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/receipt/put(returns_case_receipt_set)`.
-    func returnsCaseReceiptSet(_ input: Operations.ReturnsCaseReceiptSet.Input) async throws -> Operations.ReturnsCaseReceiptSet.Output
-    /// Remove the receipt link (the file stays).
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/cases/{case_id}/receipt`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/receipt/delete(returns_case_receipt_delete)`.
-    func returnsCaseReceiptDelete(_ input: Operations.ReturnsCaseReceiptDelete.Input) async throws -> Operations.ReturnsCaseReceiptDelete.Output
-    /// Money came back (several part payments add up).
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/refund`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/refund/post(returns_case_refund)`.
-    func returnsCaseRefund(_ input: Operations.ReturnsCaseRefund.Input) async throws -> Operations.ReturnsCaseRefund.Output
-    /// Open a cancelled or refunded case again.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/reopen`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/reopen/post(returns_case_reopen)`.
-    func returnsCaseReopen(_ input: Operations.ReturnsCaseReopen.Input) async throws -> Operations.ReturnsCaseReopen.Output
     /// Bring a deleted case back.
     ///
     /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/restore`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/restore/post(returns_case_restore)`.
     func returnsCaseRestore(_ input: Operations.ReturnsCaseRestore.Input) async throws -> Operations.ReturnsCaseRestore.Output
-    /// What happened to a case, oldest first.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/cases/{case_id}/timeline`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/timeline/get(returns_case_timeline)`.
-    func returnsCaseTimeline(_ input: Operations.ReturnsCaseTimeline.Input) async throws -> Operations.ReturnsCaseTimeline.Output
     /// One label with its pages, frame and warnings.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/labels/{label_id}`.
@@ -628,52 +583,18 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /api/v1/returns/prints`.
     /// - Remark: Generated from `#/paths//api/v1/returns/prints/get(returns_print_find)`.
     func returnsPrintFind(_ input: Operations.ReturnsPrintFind.Input) async throws -> Operations.ReturnsPrintFind.Output
-    /// Shops in scope, by id.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/shops`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/get(returns_shop_list)`.
-    func returnsShopList(_ input: Operations.ReturnsShopList.Input) async throws -> Operations.ReturnsShopList.Output
-    /// Add a shop with its refund and drop-off days.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/shops`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/post(returns_shop_create)`.
-    func returnsShopCreate(_ input: Operations.ReturnsShopCreate.Input) async throws -> Operations.ReturnsShopCreate.Output
-    /// Change a shop.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/returns/shops/{shop_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/{shop_id}/patch(returns_shop_update)`.
-    func returnsShopUpdate(_ input: Operations.ReturnsShopUpdate.Input) async throws -> Operations.ReturnsShopUpdate.Output
-    /// Delete a shop (cases keep their link).
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/shops/{shop_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/{shop_id}/delete(returns_shop_delete)`.
-    func returnsShopDelete(_ input: Operations.ReturnsShopDelete.Input) async throws -> Operations.ReturnsShopDelete.Output
-    /// Money waiting, per currency and per space; with `space_id`, of that
+    /// Money waiting for a refund, per currency; with `space_id`, of that
     /// space only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
     /// - Remark: Generated from `#/paths//api/v1/returns/summary/get(returns_summary_get)`.
     func returnsSummaryGet(_ input: Operations.ReturnsSummaryGet.Input) async throws -> Operations.ReturnsSummaryGet.Output
-    /// Saved frames in scope, by id.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/templates`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/get(returns_template_list)`.
-    func returnsTemplateList(_ input: Operations.ReturnsTemplateList.Input) async throws -> Operations.ReturnsTemplateList.Output
-    /// Save a label's frame for its layout.
+    /// Save a label's frame for its layout (replacing older positions of
+    /// that layout).
     ///
     /// - Remark: HTTP `POST /api/v1/returns/templates`.
     /// - Remark: Generated from `#/paths//api/v1/returns/templates/post(returns_template_create)`.
     func returnsTemplateCreate(_ input: Operations.ReturnsTemplateCreate.Input) async throws -> Operations.ReturnsTemplateCreate.Output
-    /// Rename a template or change its shop.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/returns/templates/{template_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/{template_id}/patch(returns_template_update)`.
-    func returnsTemplateUpdate(_ input: Operations.ReturnsTemplateUpdate.Input) async throws -> Operations.ReturnsTemplateUpdate.Output
-    /// Delete a template.
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/templates/{template_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/{template_id}/delete(returns_template_delete)`.
-    func returnsTemplateDelete(_ input: Operations.ReturnsTemplateDelete.Input) async throws -> Operations.ReturnsTemplateDelete.Output
     /// Signed-in devices: your own, or (admin) a person's. Only active ones;
     /// the session this request came with has `current: true`.
     ///
@@ -1993,7 +1914,7 @@ extension APIProtocol {
     public func recognizeStatusGet(headers: Operations.RecognizeStatusGet.Input.Headers = .init()) async throws -> Operations.RecognizeStatusGet.Output {
         try await recognizeStatusGet(Operations.RecognizeStatusGet.Input(headers: headers))
     }
-    /// Cases in scope, by id. Default `status=open`.
+    /// Cases in scope, newest first. Default `filter=all`.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/cases`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/get(returns_case_list)`.
@@ -2004,19 +1925,6 @@ extension APIProtocol {
         try await returnsCaseList(Operations.ReturnsCaseList.Input(
             query: query,
             headers: headers
-        ))
-    }
-    /// Make a case by hand (no label yet).
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/post(returns_case_create)`.
-    public func returnsCaseCreate(
-        headers: Operations.ReturnsCaseCreate.Input.Headers = .init(),
-        body: Operations.ReturnsCaseCreate.Input.Body
-    ) async throws -> Operations.ReturnsCaseCreate.Output {
-        try await returnsCaseCreate(Operations.ReturnsCaseCreate.Input(
-            headers: headers,
-            body: body
         ))
     }
     /// Import a label file (PDF, PNG or JPEG) as a new case.
@@ -2047,7 +1955,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Change a case's fields.
+    /// Change a case's note, refund amount or refund-received mark.
     ///
     /// - Remark: HTTP `PATCH /api/v1/returns/cases/{case_id}`.
     /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/patch(returns_case_update)`.
@@ -2073,51 +1981,6 @@ extension APIProtocol {
         try await returnsCaseDelete(Operations.ReturnsCaseDelete.Input(
             path: path,
             headers: headers
-        ))
-    }
-    /// Not returning after all.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/cancel`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/cancel/post(returns_case_cancel)`.
-    public func returnsCaseCancel(
-        path: Operations.ReturnsCaseCancel.Input.Path,
-        headers: Operations.ReturnsCaseCancel.Input.Headers,
-        body: Operations.ReturnsCaseCancel.Input.Body
-    ) async throws -> Operations.ReturnsCaseCancel.Output {
-        try await returnsCaseCancel(Operations.ReturnsCaseCancel.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Argue with the shop about the refund.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/dispute`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/dispute/post(returns_case_dispute)`.
-    public func returnsCaseDispute(
-        path: Operations.ReturnsCaseDispute.Input.Path,
-        headers: Operations.ReturnsCaseDispute.Input.Headers,
-        body: Operations.ReturnsCaseDispute.Input.Body
-    ) async throws -> Operations.ReturnsCaseDispute.Output {
-        try await returnsCaseDispute(Operations.ReturnsCaseDispute.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// The parcel was handed in.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/drop-off`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/drop-off/post(returns_case_drop_off)`.
-    public func returnsCaseDropOff(
-        path: Operations.ReturnsCaseDropOff.Input.Path,
-        headers: Operations.ReturnsCaseDropOff.Input.Headers,
-        body: Operations.ReturnsCaseDropOff.Input.Body
-    ) async throws -> Operations.ReturnsCaseDropOff.Output {
-        try await returnsCaseDropOff(Operations.ReturnsCaseDropOff.Input(
-            path: path,
-            headers: headers,
-            body: body
         ))
     }
     /// Add a label file to a case; it becomes the case's label.
@@ -2163,62 +2026,6 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Set or replace the drop-off receipt (a file uploaded first).
-    ///
-    /// - Remark: HTTP `PUT /api/v1/returns/cases/{case_id}/receipt`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/receipt/put(returns_case_receipt_set)`.
-    public func returnsCaseReceiptSet(
-        path: Operations.ReturnsCaseReceiptSet.Input.Path,
-        headers: Operations.ReturnsCaseReceiptSet.Input.Headers = .init(),
-        body: Operations.ReturnsCaseReceiptSet.Input.Body
-    ) async throws -> Operations.ReturnsCaseReceiptSet.Output {
-        try await returnsCaseReceiptSet(Operations.ReturnsCaseReceiptSet.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Remove the receipt link (the file stays).
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/cases/{case_id}/receipt`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/receipt/delete(returns_case_receipt_delete)`.
-    public func returnsCaseReceiptDelete(
-        path: Operations.ReturnsCaseReceiptDelete.Input.Path,
-        headers: Operations.ReturnsCaseReceiptDelete.Input.Headers = .init()
-    ) async throws -> Operations.ReturnsCaseReceiptDelete.Output {
-        try await returnsCaseReceiptDelete(Operations.ReturnsCaseReceiptDelete.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Money came back (several part payments add up).
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/refund`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/refund/post(returns_case_refund)`.
-    public func returnsCaseRefund(
-        path: Operations.ReturnsCaseRefund.Input.Path,
-        headers: Operations.ReturnsCaseRefund.Input.Headers,
-        body: Operations.ReturnsCaseRefund.Input.Body
-    ) async throws -> Operations.ReturnsCaseRefund.Output {
-        try await returnsCaseRefund(Operations.ReturnsCaseRefund.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Open a cancelled or refunded case again.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/reopen`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/reopen/post(returns_case_reopen)`.
-    public func returnsCaseReopen(
-        path: Operations.ReturnsCaseReopen.Input.Path,
-        headers: Operations.ReturnsCaseReopen.Input.Headers
-    ) async throws -> Operations.ReturnsCaseReopen.Output {
-        try await returnsCaseReopen(Operations.ReturnsCaseReopen.Input(
-            path: path,
-            headers: headers
-        ))
-    }
     /// Bring a deleted case back.
     ///
     /// - Remark: HTTP `POST /api/v1/returns/cases/{case_id}/restore`.
@@ -2229,21 +2036,6 @@ extension APIProtocol {
     ) async throws -> Operations.ReturnsCaseRestore.Output {
         try await returnsCaseRestore(Operations.ReturnsCaseRestore.Input(
             path: path,
-            headers: headers
-        ))
-    }
-    /// What happened to a case, oldest first.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/cases/{case_id}/timeline`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/cases/{case_id}/timeline/get(returns_case_timeline)`.
-    public func returnsCaseTimeline(
-        path: Operations.ReturnsCaseTimeline.Input.Path,
-        query: Operations.ReturnsCaseTimeline.Input.Query = .init(),
-        headers: Operations.ReturnsCaseTimeline.Input.Headers = .init()
-    ) async throws -> Operations.ReturnsCaseTimeline.Output {
-        try await returnsCaseTimeline(Operations.ReturnsCaseTimeline.Input(
-            path: path,
-            query: query,
             headers: headers
         ))
     }
@@ -2331,61 +2123,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Shops in scope, by id.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/shops`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/get(returns_shop_list)`.
-    public func returnsShopList(
-        query: Operations.ReturnsShopList.Input.Query = .init(),
-        headers: Operations.ReturnsShopList.Input.Headers = .init()
-    ) async throws -> Operations.ReturnsShopList.Output {
-        try await returnsShopList(Operations.ReturnsShopList.Input(
-            query: query,
-            headers: headers
-        ))
-    }
-    /// Add a shop with its refund and drop-off days.
-    ///
-    /// - Remark: HTTP `POST /api/v1/returns/shops`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/post(returns_shop_create)`.
-    public func returnsShopCreate(
-        headers: Operations.ReturnsShopCreate.Input.Headers = .init(),
-        body: Operations.ReturnsShopCreate.Input.Body
-    ) async throws -> Operations.ReturnsShopCreate.Output {
-        try await returnsShopCreate(Operations.ReturnsShopCreate.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Change a shop.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/returns/shops/{shop_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/{shop_id}/patch(returns_shop_update)`.
-    public func returnsShopUpdate(
-        path: Operations.ReturnsShopUpdate.Input.Path,
-        headers: Operations.ReturnsShopUpdate.Input.Headers,
-        body: Operations.ReturnsShopUpdate.Input.Body
-    ) async throws -> Operations.ReturnsShopUpdate.Output {
-        try await returnsShopUpdate(Operations.ReturnsShopUpdate.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Delete a shop (cases keep their link).
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/shops/{shop_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/shops/{shop_id}/delete(returns_shop_delete)`.
-    public func returnsShopDelete(
-        path: Operations.ReturnsShopDelete.Input.Path,
-        headers: Operations.ReturnsShopDelete.Input.Headers
-    ) async throws -> Operations.ReturnsShopDelete.Output {
-        try await returnsShopDelete(Operations.ReturnsShopDelete.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Money waiting, per currency and per space; with `space_id`, of that
+    /// Money waiting for a refund, per currency; with `space_id`, of that
     /// space only.
     ///
     /// - Remark: HTTP `GET /api/v1/returns/summary`.
@@ -2399,20 +2137,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Saved frames in scope, by id.
-    ///
-    /// - Remark: HTTP `GET /api/v1/returns/templates`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/get(returns_template_list)`.
-    public func returnsTemplateList(
-        query: Operations.ReturnsTemplateList.Input.Query = .init(),
-        headers: Operations.ReturnsTemplateList.Input.Headers = .init()
-    ) async throws -> Operations.ReturnsTemplateList.Output {
-        try await returnsTemplateList(Operations.ReturnsTemplateList.Input(
-            query: query,
-            headers: headers
-        ))
-    }
-    /// Save a label's frame for its layout.
+    /// Save a label's frame for its layout (replacing older positions of
+    /// that layout).
     ///
     /// - Remark: HTTP `POST /api/v1/returns/templates`.
     /// - Remark: Generated from `#/paths//api/v1/returns/templates/post(returns_template_create)`.
@@ -2423,34 +2149,6 @@ extension APIProtocol {
         try await returnsTemplateCreate(Operations.ReturnsTemplateCreate.Input(
             headers: headers,
             body: body
-        ))
-    }
-    /// Rename a template or change its shop.
-    ///
-    /// - Remark: HTTP `PATCH /api/v1/returns/templates/{template_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/{template_id}/patch(returns_template_update)`.
-    public func returnsTemplateUpdate(
-        path: Operations.ReturnsTemplateUpdate.Input.Path,
-        headers: Operations.ReturnsTemplateUpdate.Input.Headers,
-        body: Operations.ReturnsTemplateUpdate.Input.Body
-    ) async throws -> Operations.ReturnsTemplateUpdate.Output {
-        try await returnsTemplateUpdate(Operations.ReturnsTemplateUpdate.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Delete a template.
-    ///
-    /// - Remark: HTTP `DELETE /api/v1/returns/templates/{template_id}`.
-    /// - Remark: Generated from `#/paths//api/v1/returns/templates/{template_id}/delete(returns_template_delete)`.
-    public func returnsTemplateDelete(
-        path: Operations.ReturnsTemplateDelete.Input.Path,
-        headers: Operations.ReturnsTemplateDelete.Input.Headers
-    ) async throws -> Operations.ReturnsTemplateDelete.Output {
-        try await returnsTemplateDelete(Operations.ReturnsTemplateDelete.Input(
-            path: path,
-            headers: headers
         ))
     }
     /// Signed-in devices: your own, or (admin) a person's. Only active ones;

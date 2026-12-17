@@ -6046,457 +6046,6 @@ extension Components {
         }
         /// One page of a list.
         ///
-        /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop`.
-        public struct PageReturnsShop: Codable, Hashable, Sendable {
-            /// A shop's settings in one space.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload`.
-            public struct ItemsPayloadPayload: Codable, Hashable, Sendable {
-                /// When.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/created_at`.
-                public var createdAt: Foundation.Date
-                /// Days after the request to hand the parcel in (`null`: no deadline).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/drop_off_days`.
-                public var dropOffDays: Swift.Int32?
-                /// `refund_days`, else 14.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/effective_refund_days`.
-                public var effectiveRefundDays: Swift.Int32
-                /// Shop id.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/id`.
-                public var id: Swift.String
-                /// Its name.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/name`.
-                public var name: Swift.String
-                /// Open cases of this shop.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/open_cases`.
-                public var openCases: Swift.Int64
-                /// Days the shop takes to refund (`null`: 14).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/refund_days`.
-                public var refundDays: Swift.Int32?
-                /// Its space.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/space_id`.
-                public var spaceId: Swift.String
-                /// Last change.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/updated_at`.
-                public var updatedAt: Foundation.Date
-                /// Row version (the `ETag`).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/ItemsPayload/version`.
-                public var version: Swift.Int32
-                /// Creates a new `ItemsPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - createdAt: When.
-                ///   - dropOffDays: Days after the request to hand the parcel in (`null`: no deadline).
-                ///   - effectiveRefundDays: `refund_days`, else 14.
-                ///   - id: Shop id.
-                ///   - name: Its name.
-                ///   - openCases: Open cases of this shop.
-                ///   - refundDays: Days the shop takes to refund (`null`: 14).
-                ///   - spaceId: Its space.
-                ///   - updatedAt: Last change.
-                ///   - version: Row version (the `ETag`).
-                public init(
-                    createdAt: Foundation.Date,
-                    dropOffDays: Swift.Int32? = nil,
-                    effectiveRefundDays: Swift.Int32,
-                    id: Swift.String,
-                    name: Swift.String,
-                    openCases: Swift.Int64,
-                    refundDays: Swift.Int32? = nil,
-                    spaceId: Swift.String,
-                    updatedAt: Foundation.Date,
-                    version: Swift.Int32
-                ) {
-                    self.createdAt = createdAt
-                    self.dropOffDays = dropOffDays
-                    self.effectiveRefundDays = effectiveRefundDays
-                    self.id = id
-                    self.name = name
-                    self.openCases = openCases
-                    self.refundDays = refundDays
-                    self.spaceId = spaceId
-                    self.updatedAt = updatedAt
-                    self.version = version
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case createdAt = "created_at"
-                    case dropOffDays = "drop_off_days"
-                    case effectiveRefundDays = "effective_refund_days"
-                    case id
-                    case name
-                    case openCases = "open_cases"
-                    case refundDays = "refund_days"
-                    case spaceId = "space_id"
-                    case updatedAt = "updated_at"
-                    case version
-                }
-            }
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/items`.
-            public typealias ItemsPayload = [Components.Schemas.PageReturnsShop.ItemsPayloadPayload]
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/items`.
-            public var items: Components.Schemas.PageReturnsShop.ItemsPayload
-            /// Pass as `after` for the next page; `null` on the last page.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsShop/next_after`.
-            public var nextAfter: Swift.String?
-            /// Creates a new `PageReturnsShop`.
-            ///
-            /// - Parameters:
-            ///   - items: The rows, in order.
-            ///   - nextAfter: Pass as `after` for the next page; `null` on the last page.
-            public init(
-                items: Components.Schemas.PageReturnsShop.ItemsPayload,
-                nextAfter: Swift.String? = nil
-            ) {
-                self.items = items
-                self.nextAfter = nextAfter
-            }
-            public enum CodingKeys: String, CodingKey {
-                case items
-                case nextAfter = "next_after"
-            }
-        }
-        /// One page of a list.
-        ///
-        /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate`.
-        public struct PageReturnsTemplate: Codable, Hashable, Sendable {
-            /// A saved frame for a label layout.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload`.
-            public struct ItemsPayloadPayload: Codable, Hashable, Sendable {
-                /// When.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/created_at`.
-                public var createdAt: Foundation.Date
-                /// Who made it.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/created_by`.
-                public var createdBy: Swift.String
-                /// Template id.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/id`.
-                public var id: Swift.String
-                /// When an import last used it.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/last_used_at`.
-                public var lastUsedAt: Foundation.Date?
-                /// "Zalando A4".
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/name`.
-                public var name: Swift.String
-                /// The page it was made on, in points.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/page_height`.
-                public var pageHeight: Swift.Double
-                /// The page it was made on, in points.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/page_width`.
-                public var pageWidth: Swift.Double
-                /// The frame.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/rect`.
-                public var rect: Components.Schemas.ReturnsRect
-                /// Clockwise degrees: 0, 90, 180 or 270.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/rotation`.
-                public var rotation: Swift.Int32
-                /// 100 = actual size.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/scale_percent`.
-                public var scalePercent: Swift.Double
-                /// The shop it belongs to.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/shop`.
-                public var shop: Components.Schemas.ReturnsShopRef?
-                /// Its space.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/space_id`.
-                public var spaceId: Swift.String
-                /// Last change.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/updated_at`.
-                public var updatedAt: Foundation.Date
-                /// How often an import used it.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/use_count`.
-                public var useCount: Swift.Int32
-                /// Row version (the `ETag`).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/ItemsPayload/version`.
-                public var version: Swift.Int32
-                /// Creates a new `ItemsPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - createdAt: When.
-                ///   - createdBy: Who made it.
-                ///   - id: Template id.
-                ///   - lastUsedAt: When an import last used it.
-                ///   - name: "Zalando A4".
-                ///   - pageHeight: The page it was made on, in points.
-                ///   - pageWidth: The page it was made on, in points.
-                ///   - rect: The frame.
-                ///   - rotation: Clockwise degrees: 0, 90, 180 or 270.
-                ///   - scalePercent: 100 = actual size.
-                ///   - shop: The shop it belongs to.
-                ///   - spaceId: Its space.
-                ///   - updatedAt: Last change.
-                ///   - useCount: How often an import used it.
-                ///   - version: Row version (the `ETag`).
-                public init(
-                    createdAt: Foundation.Date,
-                    createdBy: Swift.String,
-                    id: Swift.String,
-                    lastUsedAt: Foundation.Date? = nil,
-                    name: Swift.String,
-                    pageHeight: Swift.Double,
-                    pageWidth: Swift.Double,
-                    rect: Components.Schemas.ReturnsRect,
-                    rotation: Swift.Int32,
-                    scalePercent: Swift.Double,
-                    shop: Components.Schemas.ReturnsShopRef? = nil,
-                    spaceId: Swift.String,
-                    updatedAt: Foundation.Date,
-                    useCount: Swift.Int32,
-                    version: Swift.Int32
-                ) {
-                    self.createdAt = createdAt
-                    self.createdBy = createdBy
-                    self.id = id
-                    self.lastUsedAt = lastUsedAt
-                    self.name = name
-                    self.pageHeight = pageHeight
-                    self.pageWidth = pageWidth
-                    self.rect = rect
-                    self.rotation = rotation
-                    self.scalePercent = scalePercent
-                    self.shop = shop
-                    self.spaceId = spaceId
-                    self.updatedAt = updatedAt
-                    self.useCount = useCount
-                    self.version = version
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case createdAt = "created_at"
-                    case createdBy = "created_by"
-                    case id
-                    case lastUsedAt = "last_used_at"
-                    case name
-                    case pageHeight = "page_height"
-                    case pageWidth = "page_width"
-                    case rect
-                    case rotation
-                    case scalePercent = "scale_percent"
-                    case shop
-                    case spaceId = "space_id"
-                    case updatedAt = "updated_at"
-                    case useCount = "use_count"
-                    case version
-                }
-            }
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/items`.
-            public typealias ItemsPayload = [Components.Schemas.PageReturnsTemplate.ItemsPayloadPayload]
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/items`.
-            public var items: Components.Schemas.PageReturnsTemplate.ItemsPayload
-            /// Pass as `after` for the next page; `null` on the last page.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTemplate/next_after`.
-            public var nextAfter: Swift.String?
-            /// Creates a new `PageReturnsTemplate`.
-            ///
-            /// - Parameters:
-            ///   - items: The rows, in order.
-            ///   - nextAfter: Pass as `after` for the next page; `null` on the last page.
-            public init(
-                items: Components.Schemas.PageReturnsTemplate.ItemsPayload,
-                nextAfter: Swift.String? = nil
-            ) {
-                self.items = items
-                self.nextAfter = nextAfter
-            }
-            public enum CodingKeys: String, CodingKey {
-                case items
-                case nextAfter = "next_after"
-            }
-        }
-        /// One page of a list.
-        ///
-        /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry`.
-        public struct PageReturnsTimelineEntry: Codable, Hashable, Sendable {
-            /// One thing that happened to a case.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload`.
-            public struct ItemsPayloadPayload: Codable, Hashable, Sendable {
-                /// The same person with their name; `null` for automatic entries
-                /// (reminders, the printer).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/actor`.
-                public var actor: Components.Schemas.ReturnsPerson?
-                /// Who did it (the system identity for automatic entries).
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/actor_id`.
-                public var actorId: Swift.String
-                /// A refund's amount.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/amount_cents`.
-                public var amountCents: Swift.Int64?
-                /// Its case.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/case_id`.
-                public var caseId: Swift.String
-                /// Its currency.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/currency`.
-                public var currency: Swift.String?
-                /// The day it happened.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/date`.
-                public var date: Swift.String?
-                /// The status before.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/from_status`.
-                public var fromStatus: Components.Schemas.ReturnsStatus?
-                /// Entry id.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/id`.
-                public var id: Swift.String
-                /// What happened.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/kind`.
-                public var kind: Components.Schemas.ReturnsTimelineKind
-                /// A note.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/note`.
-                public var note: Swift.String?
-                /// When.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/occurred_at`.
-                public var occurredAt: Foundation.Date
-                /// The kernel print job.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/print_job_id`.
-                public var printJobId: Swift.String?
-                /// Which reminder.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/reminder_kind`.
-                public var reminderKind: Components.Schemas.ReturnsReminderKind?
-                /// The status after.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/ItemsPayload/to_status`.
-                public var toStatus: Components.Schemas.ReturnsStatus?
-                /// Creates a new `ItemsPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - actor: The same person with their name; `null` for automatic entries
-                ///   - actorId: Who did it (the system identity for automatic entries).
-                ///   - amountCents: A refund's amount.
-                ///   - caseId: Its case.
-                ///   - currency: Its currency.
-                ///   - date: The day it happened.
-                ///   - fromStatus: The status before.
-                ///   - id: Entry id.
-                ///   - kind: What happened.
-                ///   - note: A note.
-                ///   - occurredAt: When.
-                ///   - printJobId: The kernel print job.
-                ///   - reminderKind: Which reminder.
-                ///   - toStatus: The status after.
-                public init(
-                    actor: Components.Schemas.ReturnsPerson? = nil,
-                    actorId: Swift.String,
-                    amountCents: Swift.Int64? = nil,
-                    caseId: Swift.String,
-                    currency: Swift.String? = nil,
-                    date: Swift.String? = nil,
-                    fromStatus: Components.Schemas.ReturnsStatus? = nil,
-                    id: Swift.String,
-                    kind: Components.Schemas.ReturnsTimelineKind,
-                    note: Swift.String? = nil,
-                    occurredAt: Foundation.Date,
-                    printJobId: Swift.String? = nil,
-                    reminderKind: Components.Schemas.ReturnsReminderKind? = nil,
-                    toStatus: Components.Schemas.ReturnsStatus? = nil
-                ) {
-                    self.actor = actor
-                    self.actorId = actorId
-                    self.amountCents = amountCents
-                    self.caseId = caseId
-                    self.currency = currency
-                    self.date = date
-                    self.fromStatus = fromStatus
-                    self.id = id
-                    self.kind = kind
-                    self.note = note
-                    self.occurredAt = occurredAt
-                    self.printJobId = printJobId
-                    self.reminderKind = reminderKind
-                    self.toStatus = toStatus
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case actor
-                    case actorId = "actor_id"
-                    case amountCents = "amount_cents"
-                    case caseId = "case_id"
-                    case currency
-                    case date
-                    case fromStatus = "from_status"
-                    case id
-                    case kind
-                    case note
-                    case occurredAt = "occurred_at"
-                    case printJobId = "print_job_id"
-                    case reminderKind = "reminder_kind"
-                    case toStatus = "to_status"
-                }
-            }
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/items`.
-            public typealias ItemsPayload = [Components.Schemas.PageReturnsTimelineEntry.ItemsPayloadPayload]
-            /// The rows, in order.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/items`.
-            public var items: Components.Schemas.PageReturnsTimelineEntry.ItemsPayload
-            /// Pass as `after` for the next page; `null` on the last page.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Page_ReturnsTimelineEntry/next_after`.
-            public var nextAfter: Swift.String?
-            /// Creates a new `PageReturnsTimelineEntry`.
-            ///
-            /// - Parameters:
-            ///   - items: The rows, in order.
-            ///   - nextAfter: Pass as `after` for the next page; `null` on the last page.
-            public init(
-                items: Components.Schemas.PageReturnsTimelineEntry.ItemsPayload,
-                nextAfter: Swift.String? = nil
-            ) {
-                self.items = items
-                self.nextAfter = nextAfter
-            }
-            public enum CodingKeys: String, CodingKey {
-                case items
-                case nextAfter = "next_after"
-            }
-        }
-        /// One page of a list.
-        ///
         /// - Remark: Generated from `#/components/schemas/Page_SessionInfo`.
         public struct PageSessionInfo: Codable, Hashable, Sendable {
             /// A session as its owner (or the admin) sees it.
@@ -7582,75 +7131,20 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsAction`.
         @frozen public enum ReturnsAction: String, Codable, Hashable, Sendable, CaseIterable {
-            case dropOff = "drop_off"
-            case refund = "refund"
-            case dispute = "dispute"
-            case cancel = "cancel"
-            case reopen = "reopen"
+            case edit = "edit"
             case print = "print"
         }
-        /// `POST /cases/{case_id}/cancel` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsCancel`.
-        public struct ReturnsCancel: Codable, Hashable, Sendable {
-            /// At most 500 characters, for the timeline.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCancel/note`.
-            public var note: Swift.String?
-            /// Creates a new `ReturnsCancel`.
-            ///
-            /// - Parameters:
-            ///   - note: At most 500 characters, for the timeline.
-            public init(note: Swift.String? = nil) {
-                self.note = note
-            }
-            public enum CodingKeys: String, CodingKey {
-                case note
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.note = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .note
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "note"
-                ])
-            }
-        }
-        /// The parcel's carrier.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsCarrier`.
-        @frozen public enum ReturnsCarrier: String, Codable, Hashable, Sendable, CaseIterable {
-            case bpost = "bpost"
-            case postnl = "postnl"
-            case dhl = "dhl"
-            case dpd = "dpd"
-            case gls = "gls"
-            case ups = "ups"
-            case fedex = "fedex"
-            case other = "other"
-        }
-        /// One return parcel.
+        /// One return: a label to print, a note, a refund amount and the
+        /// refund-received mark.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCase`.
         public struct ReturnsCase: Codable, Hashable, Sendable {
-            /// What the person asking may do now: the status table, their
-            /// permissions (`returns.write`; `returns.print` and `printing.print`
-            /// for `print`) and their role in the space (editor or owner; the admin
-            /// always). Empty for a viewer. The apps show these buttons and no
-            /// others; the server still checks each one.
+            /// What the person asking may do now: `edit` with `returns.write` and
+            /// write access to the space, `print` with `returns.print` and
+            /// `printing.print` too, when the case has a label. Empty for a viewer.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/actions`.
             public var actions: [Components.Schemas.ReturnsAction]
-            /// When it was cancelled.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/cancelled_at`.
-            public var cancelledAt: Foundation.Date?
-            /// The carrier.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/carrier`.
-            public var carrier: Components.Schemas.ReturnsCarrier?
             /// When.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/created_at`.
@@ -7659,36 +7153,16 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/created_by`.
             public var createdBy: Swift.String
-            /// ISO 4217, upper case.
+            /// ISO 4217, upper case (`EUR`). Read-only.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/currency`.
             public var currency: Swift.String
-            /// How many days late, when overdue.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/days_overdue`.
-            public var daysOverdue: Swift.Int32?
             /// Soft-deleted when set.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/deleted_at`.
             public var deletedAt: Foundation.Date?
-            /// The day the dispute started.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/disputed_on`.
-            public var disputedOn: Swift.String?
-            /// Deadline to hand the parcel in.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/drop_off_by`.
-            public var dropOffBy: Swift.String?
-            /// A person chose `drop_off_by`; otherwise it is the request day plus
-            /// the shop's drop-off days, and moves when either changes.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/drop_off_by_set`.
-            public var dropOffBySet: Swift.Bool
-            /// The day it was handed in.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/dropped_off_on`.
-            public var droppedOffOn: Swift.String?
-            /// The money expected back.
+            /// The refund the person expects, in cents of `currency`; `null`: not
+            /// filled in.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/expected_amount_cents`.
             public var expectedAmountCents: Swift.Int64?
@@ -7711,83 +7185,29 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/last_print_current`.
             public var lastPrintCurrent: Swift.Bool
-            /// The parcel still has to be handed in: imported, printed, or partly
-            /// refunded before the drop-off.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/needs_drop_off`.
-            public var needsDropOff: Swift.Bool
-            /// Free text.
+            /// The person's note: what the return is. Its first line that is not
+            /// blank names the return.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/notes`.
             public var notes: Swift.String?
-            /// The shop's order or return reference.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/order_ref`.
-            public var orderRef: Swift.String?
-            /// Dropped off or partly refunded, and the refund is late (Brussels day).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/overdue`.
-            public var overdue: Swift.Bool
-            /// The same person, with their name.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/owner`.
-            public var owner: Components.Schemas.ReturnsPerson
-            /// Who handles the parcel (in a personal space: its owner).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/owner_id`.
-            public var ownerId: Swift.String
             /// First time a label of it came out of the printer.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/printed_at`.
             public var printedAt: Foundation.Date?
-            /// The drop-off receipt (a linked file).
+            /// The day (Europe/Brussels) the person marked the refund as received;
+            /// `null`: still waiting.
             ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/receipt_file_id`.
-            public var receiptFileId: Swift.String?
-            /// Refund days that apply (the case's, else the shop's, else 14).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refund_days`.
-            public var refundDays: Swift.Int32
-            /// The case's own refund days.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refund_days_override`.
-            public var refundDaysOverride: Swift.Int32?
-            /// When the refund is due (after drop-off).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refund_due_on`.
-            public var refundDueOn: Swift.String?
-            /// The money received so far.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refunded_amount_cents`.
-            public var refundedAmountCents: Swift.Int64
-            /// The last refund's day.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refunded_on`.
-            public var refundedOn: Swift.String?
-            /// The day the return was requested.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/requested_on`.
-            public var requestedOn: Swift.String
-            /// The shop it goes back to.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/shop`.
-            public var shop: Components.Schemas.ReturnsShopRef?
+            /// - Remark: Generated from `#/components/schemas/ReturnsCase/refund_received_on`.
+            public var refundReceivedOn: Swift.String?
             /// The space it lives in (a personal space or a shared one like Home).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/space_id`.
             public var spaceId: Swift.String
-            /// Where it is.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/status`.
-            public var status: Components.Schemas.ReturnsStatus
-            /// "Blue lamp", "Zalando order".
+            /// The name the import gave (the shop the label names, else the file
+            /// name). Read-only.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/title`.
             public var title: Swift.String
-            /// Upper case, no spaces.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/tracking_number`.
-            public var trackingNumber: Swift.String?
             /// Last change.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/updated_at`.
@@ -7796,360 +7216,81 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCase/version`.
             public var version: Swift.Int32
-            /// Still to come back (at least 0); `null` when the amount is unknown.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCase/waiting_amount_cents`.
-            public var waitingAmountCents: Swift.Int64?
             /// Creates a new `ReturnsCase`.
             ///
             /// - Parameters:
-            ///   - actions: What the person asking may do now: the status table, their
-            ///   - cancelledAt: When it was cancelled.
-            ///   - carrier: The carrier.
+            ///   - actions: What the person asking may do now: `edit` with `returns.write` and
             ///   - createdAt: When.
             ///   - createdBy: Who made it.
-            ///   - currency: ISO 4217, upper case.
-            ///   - daysOverdue: How many days late, when overdue.
+            ///   - currency: ISO 4217, upper case (`EUR`). Read-only.
             ///   - deletedAt: Soft-deleted when set.
-            ///   - disputedOn: The day the dispute started.
-            ///   - dropOffBy: Deadline to hand the parcel in.
-            ///   - dropOffBySet: A person chose `drop_off_by`; otherwise it is the request day plus
-            ///   - droppedOffOn: The day it was handed in.
-            ///   - expectedAmountCents: The money expected back.
+            ///   - expectedAmountCents: The refund the person expects, in cents of `currency`; `null`: not
             ///   - id: Case id.
             ///   - labelId: The current label.
             ///   - lastPrint: The latest print request.
             ///   - lastPrintCurrent: `last_print` was of the label and frame this return has now: a new
-            ///   - needsDropOff: The parcel still has to be handed in: imported, printed, or partly
-            ///   - notes: Free text.
-            ///   - orderRef: The shop's order or return reference.
-            ///   - overdue: Dropped off or partly refunded, and the refund is late (Brussels day).
-            ///   - owner: The same person, with their name.
-            ///   - ownerId: Who handles the parcel (in a personal space: its owner).
+            ///   - notes: The person's note: what the return is. Its first line that is not
             ///   - printedAt: First time a label of it came out of the printer.
-            ///   - receiptFileId: The drop-off receipt (a linked file).
-            ///   - refundDays: Refund days that apply (the case's, else the shop's, else 14).
-            ///   - refundDaysOverride: The case's own refund days.
-            ///   - refundDueOn: When the refund is due (after drop-off).
-            ///   - refundedAmountCents: The money received so far.
-            ///   - refundedOn: The last refund's day.
-            ///   - requestedOn: The day the return was requested.
-            ///   - shop: The shop it goes back to.
+            ///   - refundReceivedOn: The day (Europe/Brussels) the person marked the refund as received;
             ///   - spaceId: The space it lives in (a personal space or a shared one like Home).
-            ///   - status: Where it is.
-            ///   - title: "Blue lamp", "Zalando order".
-            ///   - trackingNumber: Upper case, no spaces.
+            ///   - title: The name the import gave (the shop the label names, else the file
             ///   - updatedAt: Last change.
             ///   - version: Row version (the `ETag`).
-            ///   - waitingAmountCents: Still to come back (at least 0); `null` when the amount is unknown.
             public init(
                 actions: [Components.Schemas.ReturnsAction],
-                cancelledAt: Foundation.Date? = nil,
-                carrier: Components.Schemas.ReturnsCarrier? = nil,
                 createdAt: Foundation.Date,
                 createdBy: Swift.String,
                 currency: Swift.String,
-                daysOverdue: Swift.Int32? = nil,
                 deletedAt: Foundation.Date? = nil,
-                disputedOn: Swift.String? = nil,
-                dropOffBy: Swift.String? = nil,
-                dropOffBySet: Swift.Bool,
-                droppedOffOn: Swift.String? = nil,
                 expectedAmountCents: Swift.Int64? = nil,
                 id: Swift.String,
                 labelId: Swift.String? = nil,
                 lastPrint: Components.Schemas.ReturnsPrint? = nil,
                 lastPrintCurrent: Swift.Bool,
-                needsDropOff: Swift.Bool,
                 notes: Swift.String? = nil,
-                orderRef: Swift.String? = nil,
-                overdue: Swift.Bool,
-                owner: Components.Schemas.ReturnsPerson,
-                ownerId: Swift.String,
                 printedAt: Foundation.Date? = nil,
-                receiptFileId: Swift.String? = nil,
-                refundDays: Swift.Int32,
-                refundDaysOverride: Swift.Int32? = nil,
-                refundDueOn: Swift.String? = nil,
-                refundedAmountCents: Swift.Int64,
-                refundedOn: Swift.String? = nil,
-                requestedOn: Swift.String,
-                shop: Components.Schemas.ReturnsShopRef? = nil,
+                refundReceivedOn: Swift.String? = nil,
                 spaceId: Swift.String,
-                status: Components.Schemas.ReturnsStatus,
                 title: Swift.String,
-                trackingNumber: Swift.String? = nil,
                 updatedAt: Foundation.Date,
-                version: Swift.Int32,
-                waitingAmountCents: Swift.Int64? = nil
+                version: Swift.Int32
             ) {
                 self.actions = actions
-                self.cancelledAt = cancelledAt
-                self.carrier = carrier
                 self.createdAt = createdAt
                 self.createdBy = createdBy
                 self.currency = currency
-                self.daysOverdue = daysOverdue
                 self.deletedAt = deletedAt
-                self.disputedOn = disputedOn
-                self.dropOffBy = dropOffBy
-                self.dropOffBySet = dropOffBySet
-                self.droppedOffOn = droppedOffOn
                 self.expectedAmountCents = expectedAmountCents
                 self.id = id
                 self.labelId = labelId
                 self.lastPrint = lastPrint
                 self.lastPrintCurrent = lastPrintCurrent
-                self.needsDropOff = needsDropOff
                 self.notes = notes
-                self.orderRef = orderRef
-                self.overdue = overdue
-                self.owner = owner
-                self.ownerId = ownerId
                 self.printedAt = printedAt
-                self.receiptFileId = receiptFileId
-                self.refundDays = refundDays
-                self.refundDaysOverride = refundDaysOverride
-                self.refundDueOn = refundDueOn
-                self.refundedAmountCents = refundedAmountCents
-                self.refundedOn = refundedOn
-                self.requestedOn = requestedOn
-                self.shop = shop
+                self.refundReceivedOn = refundReceivedOn
                 self.spaceId = spaceId
-                self.status = status
                 self.title = title
-                self.trackingNumber = trackingNumber
                 self.updatedAt = updatedAt
                 self.version = version
-                self.waitingAmountCents = waitingAmountCents
             }
             public enum CodingKeys: String, CodingKey {
                 case actions
-                case cancelledAt = "cancelled_at"
-                case carrier
                 case createdAt = "created_at"
                 case createdBy = "created_by"
                 case currency
-                case daysOverdue = "days_overdue"
                 case deletedAt = "deleted_at"
-                case disputedOn = "disputed_on"
-                case dropOffBy = "drop_off_by"
-                case dropOffBySet = "drop_off_by_set"
-                case droppedOffOn = "dropped_off_on"
                 case expectedAmountCents = "expected_amount_cents"
                 case id
                 case labelId = "label_id"
                 case lastPrint = "last_print"
                 case lastPrintCurrent = "last_print_current"
-                case needsDropOff = "needs_drop_off"
                 case notes
-                case orderRef = "order_ref"
-                case overdue
-                case owner
-                case ownerId = "owner_id"
                 case printedAt = "printed_at"
-                case receiptFileId = "receipt_file_id"
-                case refundDays = "refund_days"
-                case refundDaysOverride = "refund_days_override"
-                case refundDueOn = "refund_due_on"
-                case refundedAmountCents = "refunded_amount_cents"
-                case refundedOn = "refunded_on"
-                case requestedOn = "requested_on"
-                case shop
+                case refundReceivedOn = "refund_received_on"
                 case spaceId = "space_id"
-                case status
                 case title
-                case trackingNumber = "tracking_number"
                 case updatedAt = "updated_at"
                 case version
-                case waitingAmountCents = "waiting_amount_cents"
-            }
-        }
-        /// `POST /cases` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate`.
-        public struct ReturnsCaseCreate: Codable, Hashable, Sendable {
-            /// The carrier.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/carrier`.
-            public var carrier: Components.Schemas.ReturnsCarrier?
-            /// Default EUR.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/currency`.
-            public var currency: Swift.String?
-            /// Default: from the shop's drop-off days.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/drop_off_by`.
-            public var dropOffBy: Swift.String?
-            /// At least 0.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/expected_amount_cents`.
-            public var expectedAmountCents: Swift.Int64?
-            /// At most 2000 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/notes`.
-            public var notes: Swift.String?
-            /// 1-80 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/order_ref`.
-            public var orderRef: Swift.String?
-            /// Shared spaces: who handles it (default: you).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/owner_id`.
-            public var ownerId: Swift.String?
-            /// 1-365 (default: the shop's, else 14).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/refund_days`.
-            public var refundDays: Swift.Int32?
-            /// Default: today.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/requested_on`.
-            public var requestedOn: Swift.String?
-            /// Found or created by name.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/shop_name`.
-            public var shopName: Swift.String?
-            /// The space it goes in.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/space_id`.
-            public var spaceId: Swift.String
-            /// 1-120 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/title`.
-            public var title: Swift.String
-            /// Letters and digits (spaces are removed).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseCreate/tracking_number`.
-            public var trackingNumber: Swift.String?
-            /// Creates a new `ReturnsCaseCreate`.
-            ///
-            /// - Parameters:
-            ///   - carrier: The carrier.
-            ///   - currency: Default EUR.
-            ///   - dropOffBy: Default: from the shop's drop-off days.
-            ///   - expectedAmountCents: At least 0.
-            ///   - notes: At most 2000 characters.
-            ///   - orderRef: 1-80 characters.
-            ///   - ownerId: Shared spaces: who handles it (default: you).
-            ///   - refundDays: 1-365 (default: the shop's, else 14).
-            ///   - requestedOn: Default: today.
-            ///   - shopName: Found or created by name.
-            ///   - spaceId: The space it goes in.
-            ///   - title: 1-120 characters.
-            ///   - trackingNumber: Letters and digits (spaces are removed).
-            public init(
-                carrier: Components.Schemas.ReturnsCarrier? = nil,
-                currency: Swift.String? = nil,
-                dropOffBy: Swift.String? = nil,
-                expectedAmountCents: Swift.Int64? = nil,
-                notes: Swift.String? = nil,
-                orderRef: Swift.String? = nil,
-                ownerId: Swift.String? = nil,
-                refundDays: Swift.Int32? = nil,
-                requestedOn: Swift.String? = nil,
-                shopName: Swift.String? = nil,
-                spaceId: Swift.String,
-                title: Swift.String,
-                trackingNumber: Swift.String? = nil
-            ) {
-                self.carrier = carrier
-                self.currency = currency
-                self.dropOffBy = dropOffBy
-                self.expectedAmountCents = expectedAmountCents
-                self.notes = notes
-                self.orderRef = orderRef
-                self.ownerId = ownerId
-                self.refundDays = refundDays
-                self.requestedOn = requestedOn
-                self.shopName = shopName
-                self.spaceId = spaceId
-                self.title = title
-                self.trackingNumber = trackingNumber
-            }
-            public enum CodingKeys: String, CodingKey {
-                case carrier
-                case currency
-                case dropOffBy = "drop_off_by"
-                case expectedAmountCents = "expected_amount_cents"
-                case notes
-                case orderRef = "order_ref"
-                case ownerId = "owner_id"
-                case refundDays = "refund_days"
-                case requestedOn = "requested_on"
-                case shopName = "shop_name"
-                case spaceId = "space_id"
-                case title
-                case trackingNumber = "tracking_number"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.carrier = try container.decodeIfPresent(
-                    Components.Schemas.ReturnsCarrier.self,
-                    forKey: .carrier
-                )
-                self.currency = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .currency
-                )
-                self.dropOffBy = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .dropOffBy
-                )
-                self.expectedAmountCents = try container.decodeIfPresent(
-                    Swift.Int64.self,
-                    forKey: .expectedAmountCents
-                )
-                self.notes = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .notes
-                )
-                self.orderRef = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .orderRef
-                )
-                self.ownerId = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .ownerId
-                )
-                self.refundDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .refundDays
-                )
-                self.requestedOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .requestedOn
-                )
-                self.shopName = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .shopName
-                )
-                self.spaceId = try container.decode(
-                    Swift.String.self,
-                    forKey: .spaceId
-                )
-                self.title = try container.decode(
-                    Swift.String.self,
-                    forKey: .title
-                )
-                self.trackingNumber = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .trackingNumber
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "carrier",
-                    "currency",
-                    "drop_off_by",
-                    "expected_amount_cents",
-                    "notes",
-                    "order_ref",
-                    "owner_id",
-                    "refund_days",
-                    "requested_on",
-                    "shop_name",
-                    "space_id",
-                    "title",
-                    "tracking_number"
-                ])
             }
         }
         /// A case with its current label.
@@ -8194,30 +7335,15 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCaseField`.
         @frozen public enum ReturnsCaseField: String, Codable, Hashable, Sendable, CaseIterable {
-            case shop = "shop"
-            case orderRef = "order_ref"
-            case trackingNumber = "tracking_number"
-            case carrier = "carrier"
-            case dropOffBy = "drop_off_by"
-            case refundDays = "refund_days"
-            case expectedAmountCents = "expected_amount_cents"
             case notes = "notes"
+            case expectedAmountCents = "expected_amount_cents"
         }
         /// Which cases a list shows.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCaseFilter`.
         @frozen public enum ReturnsCaseFilter: String, Codable, Hashable, Sendable, CaseIterable {
-            case open = "open"
-            case done = "done"
-            case overdue = "overdue"
+            case waiting = "waiting"
             case all = "all"
-            case imported = "imported"
-            case printed = "printed"
-            case droppedOff = "dropped_off"
-            case refunded = "refunded"
-            case partlyRefunded = "partly_refunded"
-            case disputed = "disputed"
-            case cancelled = "cancelled"
         }
         /// One page of `GET /cases`.
         ///
@@ -8251,166 +7377,56 @@ extension Components {
                 case nextAfter = "next_after"
             }
         }
-        /// How `GET /cases` orders its pages.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsCaseSort`.
-        @frozen public enum ReturnsCaseSort: String, Codable, Hashable, Sendable, CaseIterable {
-            case id = "id"
-            case due = "due"
-        }
         /// `PATCH /cases/{case_id}` body: only the fields present change.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate`.
         public struct ReturnsCaseUpdate: Codable, Hashable, Sendable {
-            /// The carrier.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/carrier`.
-            public var carrier: Components.Schemas.ReturnsCarrier?
             /// Fields to set to `null`.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/clear`.
             public var clear: [Components.Schemas.ReturnsCaseField]?
-            /// Only while nothing was refunded.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/currency`.
-            public var currency: Swift.String?
-            /// The drop-off deadline.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/drop_off_by`.
-            public var dropOffBy: Swift.String?
-            /// A correction, only when the case has one.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/dropped_off_on`.
-            public var droppedOffOn: Swift.String?
-            /// At least 0.
+            /// The refund amount in cents, at least 0.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/expected_amount_cents`.
             public var expectedAmountCents: Swift.Int64?
-            /// Empty clears it.
+            /// At most 2000 characters, trimmed; empty clears it.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/notes`.
             public var notes: Swift.String?
-            /// Empty clears it.
+            /// `true` marks the refund as received today (Brussels; a day already
+            /// set stays), `false` takes the mark off.
             ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/order_ref`.
-            public var orderRef: Swift.String?
-            /// Shared spaces only.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/owner_id`.
-            public var ownerId: Swift.String?
-            /// 1-365.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/refund_days`.
-            public var refundDays: Swift.Int32?
-            /// A correction, only when the case has one.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/refunded_on`.
-            public var refundedOn: Swift.String?
-            /// The day the return was requested.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/requested_on`.
-            public var requestedOn: Swift.String?
-            /// Found or created by name; empty clears it.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/shop_name`.
-            public var shopName: Swift.String?
-            /// 1-120 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/title`.
-            public var title: Swift.String?
-            /// Empty clears it.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/tracking_number`.
-            public var trackingNumber: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ReturnsCaseUpdate/refund_received`.
+            public var refundReceived: Swift.Bool?
             /// Creates a new `ReturnsCaseUpdate`.
             ///
             /// - Parameters:
-            ///   - carrier: The carrier.
             ///   - clear: Fields to set to `null`.
-            ///   - currency: Only while nothing was refunded.
-            ///   - dropOffBy: The drop-off deadline.
-            ///   - droppedOffOn: A correction, only when the case has one.
-            ///   - expectedAmountCents: At least 0.
-            ///   - notes: Empty clears it.
-            ///   - orderRef: Empty clears it.
-            ///   - ownerId: Shared spaces only.
-            ///   - refundDays: 1-365.
-            ///   - refundedOn: A correction, only when the case has one.
-            ///   - requestedOn: The day the return was requested.
-            ///   - shopName: Found or created by name; empty clears it.
-            ///   - title: 1-120 characters.
-            ///   - trackingNumber: Empty clears it.
+            ///   - expectedAmountCents: The refund amount in cents, at least 0.
+            ///   - notes: At most 2000 characters, trimmed; empty clears it.
+            ///   - refundReceived: `true` marks the refund as received today (Brussels; a day already
             public init(
-                carrier: Components.Schemas.ReturnsCarrier? = nil,
                 clear: [Components.Schemas.ReturnsCaseField]? = nil,
-                currency: Swift.String? = nil,
-                dropOffBy: Swift.String? = nil,
-                droppedOffOn: Swift.String? = nil,
                 expectedAmountCents: Swift.Int64? = nil,
                 notes: Swift.String? = nil,
-                orderRef: Swift.String? = nil,
-                ownerId: Swift.String? = nil,
-                refundDays: Swift.Int32? = nil,
-                refundedOn: Swift.String? = nil,
-                requestedOn: Swift.String? = nil,
-                shopName: Swift.String? = nil,
-                title: Swift.String? = nil,
-                trackingNumber: Swift.String? = nil
+                refundReceived: Swift.Bool? = nil
             ) {
-                self.carrier = carrier
                 self.clear = clear
-                self.currency = currency
-                self.dropOffBy = dropOffBy
-                self.droppedOffOn = droppedOffOn
                 self.expectedAmountCents = expectedAmountCents
                 self.notes = notes
-                self.orderRef = orderRef
-                self.ownerId = ownerId
-                self.refundDays = refundDays
-                self.refundedOn = refundedOn
-                self.requestedOn = requestedOn
-                self.shopName = shopName
-                self.title = title
-                self.trackingNumber = trackingNumber
+                self.refundReceived = refundReceived
             }
             public enum CodingKeys: String, CodingKey {
-                case carrier
                 case clear
-                case currency
-                case dropOffBy = "drop_off_by"
-                case droppedOffOn = "dropped_off_on"
                 case expectedAmountCents = "expected_amount_cents"
                 case notes
-                case orderRef = "order_ref"
-                case ownerId = "owner_id"
-                case refundDays = "refund_days"
-                case refundedOn = "refunded_on"
-                case requestedOn = "requested_on"
-                case shopName = "shop_name"
-                case title
-                case trackingNumber = "tracking_number"
+                case refundReceived = "refund_received"
             }
             public init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.carrier = try container.decodeIfPresent(
-                    Components.Schemas.ReturnsCarrier.self,
-                    forKey: .carrier
-                )
                 self.clear = try container.decodeIfPresent(
                     [Components.Schemas.ReturnsCaseField].self,
                     forKey: .clear
-                )
-                self.currency = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .currency
-                )
-                self.dropOffBy = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .dropOffBy
-                )
-                self.droppedOffOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .droppedOffOn
                 )
                 self.expectedAmountCents = try container.decodeIfPresent(
                     Swift.Int64.self,
@@ -8420,54 +7436,15 @@ extension Components {
                     Swift.String.self,
                     forKey: .notes
                 )
-                self.orderRef = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .orderRef
-                )
-                self.ownerId = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .ownerId
-                )
-                self.refundDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .refundDays
-                )
-                self.refundedOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .refundedOn
-                )
-                self.requestedOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .requestedOn
-                )
-                self.shopName = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .shopName
-                )
-                self.title = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .title
-                )
-                self.trackingNumber = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .trackingNumber
+                self.refundReceived = try container.decodeIfPresent(
+                    Swift.Bool.self,
+                    forKey: .refundReceived
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "carrier",
                     "clear",
-                    "currency",
-                    "drop_off_by",
-                    "dropped_off_on",
                     "expected_amount_cents",
                     "notes",
-                    "order_ref",
-                    "owner_id",
-                    "refund_days",
-                    "refunded_on",
-                    "requested_on",
-                    "shop_name",
-                    "title",
-                    "tracking_number"
+                    "refund_received"
                 ])
             }
         }
@@ -8597,172 +7574,15 @@ extension Components {
             case template = "template"
             case person = "person"
         }
-        /// `POST /cases/{case_id}/dispute` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsDispute`.
-        public struct ReturnsDispute: Codable, Hashable, Sendable {
-            /// Default: today; not in the future.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsDispute/disputed_on`.
-            public var disputedOn: Swift.String?
-            /// At most 500 characters, for the timeline.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsDispute/note`.
-            public var note: Swift.String?
-            /// Creates a new `ReturnsDispute`.
-            ///
-            /// - Parameters:
-            ///   - disputedOn: Default: today; not in the future.
-            ///   - note: At most 500 characters, for the timeline.
-            public init(
-                disputedOn: Swift.String? = nil,
-                note: Swift.String? = nil
-            ) {
-                self.disputedOn = disputedOn
-                self.note = note
-            }
-            public enum CodingKeys: String, CodingKey {
-                case disputedOn = "disputed_on"
-                case note
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.disputedOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .disputedOn
-                )
-                self.note = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .note
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "disputed_on",
-                    "note"
-                ])
-            }
-        }
-        /// `POST /cases/{case_id}/drop-off` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsDropOff`.
-        public struct ReturnsDropOff: Codable, Hashable, Sendable {
-            /// Default: today; not in the future.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsDropOff/dropped_off_on`.
-            public var droppedOffOn: Swift.String?
-            /// A photo or PDF of the receipt, uploaded first to `/api/v1/files`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsDropOff/receipt_file_id`.
-            public var receiptFileId: Swift.String?
-            /// Creates a new `ReturnsDropOff`.
-            ///
-            /// - Parameters:
-            ///   - droppedOffOn: Default: today; not in the future.
-            ///   - receiptFileId: A photo or PDF of the receipt, uploaded first to `/api/v1/files`.
-            public init(
-                droppedOffOn: Swift.String? = nil,
-                receiptFileId: Swift.String? = nil
-            ) {
-                self.droppedOffOn = droppedOffOn
-                self.receiptFileId = receiptFileId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case droppedOffOn = "dropped_off_on"
-                case receiptFileId = "receipt_file_id"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.droppedOffOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .droppedOffOn
-                )
-                self.receiptFileId = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .receiptFileId
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "dropped_off_on",
-                    "receipt_file_id"
-                ])
-            }
-        }
-        /// What the label's text suggests.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsFields`.
-        public struct ReturnsFields: Codable, Hashable, Sendable {
-            /// The order or return reference.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsFields/order_ref`.
-            public var orderRef: Components.Schemas.ReturnsGuess?
-            /// The shop.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsFields/shop`.
-            public var shop: Components.Schemas.ReturnsGuess?
-            /// The tracking number.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsFields/tracking`.
-            public var tracking: Components.Schemas.ReturnsTrackingGuess?
-            /// Creates a new `ReturnsFields`.
-            ///
-            /// - Parameters:
-            ///   - orderRef: The order or return reference.
-            ///   - shop: The shop.
-            ///   - tracking: The tracking number.
-            public init(
-                orderRef: Components.Schemas.ReturnsGuess? = nil,
-                shop: Components.Schemas.ReturnsGuess? = nil,
-                tracking: Components.Schemas.ReturnsTrackingGuess? = nil
-            ) {
-                self.orderRef = orderRef
-                self.shop = shop
-                self.tracking = tracking
-            }
-            public enum CodingKeys: String, CodingKey {
-                case orderRef = "order_ref"
-                case shop
-                case tracking
-            }
-        }
-        /// A guessed value.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsGuess`.
-        public struct ReturnsGuess: Codable, Hashable, Sendable {
-            /// 0.0-1.0; the app fills a field in at 0.6 or more.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsGuess/confidence`.
-            public var confidence: Swift.Float
-            /// As printed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsGuess/value`.
-            public var value: Swift.String
-            /// Creates a new `ReturnsGuess`.
-            ///
-            /// - Parameters:
-            ///   - confidence: 0.0-1.0; the app fills a field in at 0.6 or more.
-            ///   - value: As printed.
-            public init(
-                confidence: Swift.Float,
-                value: Swift.String
-            ) {
-                self.confidence = confidence
-                self.value = value
-            }
-            public enum CodingKeys: String, CodingKey {
-                case confidence
-                case value
-            }
-        }
         /// A label file of a case, with its frame.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsLabel`.
         public struct ReturnsLabel: Codable, Hashable, Sendable {
-            /// The frame is the case's shop's saved position: one of the shop's
-            /// live templates placed it and it has not moved since. "Remember for
-            /// <shop>" is then on by default, and Next without moving the frame
-            /// saves nothing (the position is already saved). False for a frame a
-            /// template of another shop, or of no shop, placed.
+            /// A live saved position placed the frame and it has not moved since:
+            /// Next without moving the frame saves nothing.
             ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/at_shop_position`.
-            public var atShopPosition: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/at_saved_position`.
+            public var atSavedPosition: Swift.Bool
             /// Its case.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/case_id`.
@@ -8775,10 +7595,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/crop`.
             public var crop: Components.Schemas.ReturnsCrop
-            /// What the text suggested at import.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/fields`.
-            public var fields: Components.Schemas.ReturnsFields
             /// The file as imported (`/api/v1/files/{id}`).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/file_id`.
@@ -8787,6 +7603,11 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/file_name`.
             public var fileName: Swift.String
+            /// A saved position of the space matches the page the frame is on:
+            /// "Replace the saved position" (default off unless the label is at it).
+            ///
+            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/has_saved_position`.
+            public var hasSavedPosition: Swift.Bool
             /// Label id.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/id`.
@@ -8803,12 +7624,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/rendered`.
             public var rendered: Swift.Bool
-            /// The case's shop already has a saved position for a page of this
-            /// size: "Remember for <shop>" replaces it (default off), else saves
-            /// the first one (default on).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsLabel/shop_has_position`.
-            public var shopHasPosition: Swift.Bool
             /// Its space.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsLabel/space_id`.
@@ -8832,54 +7647,51 @@ extension Components {
             /// Creates a new `ReturnsLabel`.
             ///
             /// - Parameters:
-            ///   - atShopPosition: The frame is the case's shop's saved position: one of the shop's
+            ///   - atSavedPosition: A live saved position placed the frame and it has not moved since:
             ///   - caseId: Its case.
             ///   - createdAt: When.
             ///   - crop: The frame that prints.
-            ///   - fields: What the text suggested at import.
             ///   - fileId: The file as imported (`/api/v1/files/{id}`).
             ///   - fileName: That file's name.
+            ///   - hasSavedPosition: A saved position of the space matches the page the frame is on:
             ///   - id: Label id.
             ///   - mediaType: `application/pdf`, `image/png` or `image/jpeg`.
             ///   - pages: Its pages.
             ///   - rendered: The printable picture is ready (the preview needs no rendering).
-            ///   - shopHasPosition: The case's shop already has a saved position for a page of this
             ///   - spaceId: Its space.
             ///   - templateId: The template the frame came from.
             ///   - updatedAt: Last change.
             ///   - version: Row version (the `ETag`, `If-Match` of the crop).
             ///   - warnings: About the last rendered label: show them under the preview.
             public init(
-                atShopPosition: Swift.Bool,
+                atSavedPosition: Swift.Bool,
                 caseId: Swift.String,
                 createdAt: Foundation.Date,
                 crop: Components.Schemas.ReturnsCrop,
-                fields: Components.Schemas.ReturnsFields,
                 fileId: Swift.String,
                 fileName: Swift.String,
+                hasSavedPosition: Swift.Bool,
                 id: Swift.String,
                 mediaType: Swift.String,
                 pages: [Components.Schemas.ReturnsPage],
                 rendered: Swift.Bool,
-                shopHasPosition: Swift.Bool,
                 spaceId: Swift.String,
                 templateId: Swift.String? = nil,
                 updatedAt: Foundation.Date,
                 version: Swift.Int32,
                 warnings: [Components.Schemas.ReturnsWarning]
             ) {
-                self.atShopPosition = atShopPosition
+                self.atSavedPosition = atSavedPosition
                 self.caseId = caseId
                 self.createdAt = createdAt
                 self.crop = crop
-                self.fields = fields
                 self.fileId = fileId
                 self.fileName = fileName
+                self.hasSavedPosition = hasSavedPosition
                 self.id = id
                 self.mediaType = mediaType
                 self.pages = pages
                 self.rendered = rendered
-                self.shopHasPosition = shopHasPosition
                 self.spaceId = spaceId
                 self.templateId = templateId
                 self.updatedAt = updatedAt
@@ -8887,18 +7699,17 @@ extension Components {
                 self.warnings = warnings
             }
             public enum CodingKeys: String, CodingKey {
-                case atShopPosition = "at_shop_position"
+                case atSavedPosition = "at_saved_position"
                 case caseId = "case_id"
                 case createdAt = "created_at"
                 case crop
-                case fields
                 case fileId = "file_id"
                 case fileName = "file_name"
+                case hasSavedPosition = "has_saved_position"
                 case id
                 case mediaType = "media_type"
                 case pages
                 case rendered
-                case shopHasPosition = "shop_has_position"
                 case spaceId = "space_id"
                 case templateId = "template_id"
                 case updatedAt = "updated_at"
@@ -8914,11 +7725,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsMoney/currency`.
             public var currency: Swift.String
-            /// Of that, overdue.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsMoney/overdue_cents`.
-            public var overdueCents: Swift.Int64
-            /// Still expected back (open cases with an amount).
+            /// Still expected back (waiting cases with an amount).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsMoney/waiting_cents`.
             public var waitingCents: Swift.Int64
@@ -8926,20 +7733,16 @@ extension Components {
             ///
             /// - Parameters:
             ///   - currency: ISO 4217.
-            ///   - overdueCents: Of that, overdue.
-            ///   - waitingCents: Still expected back (open cases with an amount).
+            ///   - waitingCents: Still expected back (waiting cases with an amount).
             public init(
                 currency: Swift.String,
-                overdueCents: Swift.Int64,
                 waitingCents: Swift.Int64
             ) {
                 self.currency = currency
-                self.overdueCents = overdueCents
                 self.waitingCents = waitingCents
             }
             public enum CodingKeys: String, CodingKey {
                 case currency
-                case overdueCents = "overdue_cents"
                 case waitingCents = "waiting_cents"
             }
         }
@@ -9052,35 +7855,6 @@ extension Components {
                 case reason
                 case rect
                 case rotation
-            }
-        }
-        /// A person, as a case or a timeline entry names them.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsPerson`.
-        public struct ReturnsPerson: Codable, Hashable, Sendable {
-            /// "Sara".
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsPerson/display_name`.
-            public var displayName: Swift.String
-            /// User id.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsPerson/id`.
-            public var id: Swift.String
-            /// Creates a new `ReturnsPerson`.
-            ///
-            /// - Parameters:
-            ///   - displayName: "Sara".
-            ///   - id: User id.
-            public init(
-                displayName: Swift.String,
-                id: Swift.String
-            ) {
-                self.displayName = displayName
-                self.id = id
-            }
-            public enum CodingKeys: String, CodingKey {
-                case displayName = "display_name"
-                case id
             }
         }
         /// One print request of a case.
@@ -9281,35 +8055,6 @@ extension Components {
             case expired = "expired"
             case cancelled = "cancelled"
         }
-        /// `PUT /cases/{case_id}/receipt` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsReceipt`.
-        public struct ReturnsReceipt: Codable, Hashable, Sendable {
-            /// A photo or PDF in the case's space.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsReceipt/file_id`.
-            public var fileId: Swift.String
-            /// Creates a new `ReturnsReceipt`.
-            ///
-            /// - Parameters:
-            ///   - fileId: A photo or PDF in the case's space.
-            public init(fileId: Swift.String) {
-                self.fileId = fileId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case fileId = "file_id"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.fileId = try container.decode(
-                    Swift.String.self,
-                    forKey: .fileId
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "file_id"
-                ])
-            }
-        }
         /// A rectangle in crop space (points, origin top left, y down).
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsRect`.
@@ -9355,420 +8100,6 @@ extension Components {
                 case y
             }
         }
-        /// `POST /cases/{case_id}/refund` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsRefund`.
-        public struct ReturnsRefund: Codable, Hashable, Sendable {
-            /// More than 0; added to what came back before.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsRefund/amount_cents`.
-            public var amountCents: Swift.Int64
-            /// Default: the case's.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsRefund/currency`.
-            public var currency: Swift.String?
-            /// Default: today; not in the future.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsRefund/refunded_on`.
-            public var refundedOn: Swift.String?
-            /// Creates a new `ReturnsRefund`.
-            ///
-            /// - Parameters:
-            ///   - amountCents: More than 0; added to what came back before.
-            ///   - currency: Default: the case's.
-            ///   - refundedOn: Default: today; not in the future.
-            public init(
-                amountCents: Swift.Int64,
-                currency: Swift.String? = nil,
-                refundedOn: Swift.String? = nil
-            ) {
-                self.amountCents = amountCents
-                self.currency = currency
-                self.refundedOn = refundedOn
-            }
-            public enum CodingKeys: String, CodingKey {
-                case amountCents = "amount_cents"
-                case currency
-                case refundedOn = "refunded_on"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.amountCents = try container.decode(
-                    Swift.Int64.self,
-                    forKey: .amountCents
-                )
-                self.currency = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .currency
-                )
-                self.refundedOn = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .refundedOn
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "amount_cents",
-                    "currency",
-                    "refunded_on"
-                ])
-            }
-        }
-        /// Which reminder.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsReminderKind`.
-        @frozen public enum ReturnsReminderKind: String, Codable, Hashable, Sendable, CaseIterable {
-            case dropOffDue = "drop_off_due"
-            case refundDue = "refund_due"
-            case refundOverdue = "refund_overdue"
-        }
-        /// A shop's settings in one space.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsShop`.
-        public struct ReturnsShop: Codable, Hashable, Sendable {
-            /// When.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/created_at`.
-            public var createdAt: Foundation.Date
-            /// Days after the request to hand the parcel in (`null`: no deadline).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/drop_off_days`.
-            public var dropOffDays: Swift.Int32?
-            /// `refund_days`, else 14.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/effective_refund_days`.
-            public var effectiveRefundDays: Swift.Int32
-            /// Shop id.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/id`.
-            public var id: Swift.String
-            /// Its name.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/name`.
-            public var name: Swift.String
-            /// Open cases of this shop.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/open_cases`.
-            public var openCases: Swift.Int64
-            /// Days the shop takes to refund (`null`: 14).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/refund_days`.
-            public var refundDays: Swift.Int32?
-            /// Its space.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/space_id`.
-            public var spaceId: Swift.String
-            /// Last change.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/updated_at`.
-            public var updatedAt: Foundation.Date
-            /// Row version (the `ETag`).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShop/version`.
-            public var version: Swift.Int32
-            /// Creates a new `ReturnsShop`.
-            ///
-            /// - Parameters:
-            ///   - createdAt: When.
-            ///   - dropOffDays: Days after the request to hand the parcel in (`null`: no deadline).
-            ///   - effectiveRefundDays: `refund_days`, else 14.
-            ///   - id: Shop id.
-            ///   - name: Its name.
-            ///   - openCases: Open cases of this shop.
-            ///   - refundDays: Days the shop takes to refund (`null`: 14).
-            ///   - spaceId: Its space.
-            ///   - updatedAt: Last change.
-            ///   - version: Row version (the `ETag`).
-            public init(
-                createdAt: Foundation.Date,
-                dropOffDays: Swift.Int32? = nil,
-                effectiveRefundDays: Swift.Int32,
-                id: Swift.String,
-                name: Swift.String,
-                openCases: Swift.Int64,
-                refundDays: Swift.Int32? = nil,
-                spaceId: Swift.String,
-                updatedAt: Foundation.Date,
-                version: Swift.Int32
-            ) {
-                self.createdAt = createdAt
-                self.dropOffDays = dropOffDays
-                self.effectiveRefundDays = effectiveRefundDays
-                self.id = id
-                self.name = name
-                self.openCases = openCases
-                self.refundDays = refundDays
-                self.spaceId = spaceId
-                self.updatedAt = updatedAt
-                self.version = version
-            }
-            public enum CodingKeys: String, CodingKey {
-                case createdAt = "created_at"
-                case dropOffDays = "drop_off_days"
-                case effectiveRefundDays = "effective_refund_days"
-                case id
-                case name
-                case openCases = "open_cases"
-                case refundDays = "refund_days"
-                case spaceId = "space_id"
-                case updatedAt = "updated_at"
-                case version
-            }
-        }
-        /// `POST /shops` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsShopCreate`.
-        public struct ReturnsShopCreate: Codable, Hashable, Sendable {
-            /// 1-365 (default: no deadline).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopCreate/drop_off_days`.
-            public var dropOffDays: Swift.Int32?
-            /// 1-80 characters, unique per space (ignoring case and accents).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopCreate/name`.
-            public var name: Swift.String
-            /// 1-365 (default 14).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopCreate/refund_days`.
-            public var refundDays: Swift.Int32?
-            /// The space.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopCreate/space_id`.
-            public var spaceId: Swift.String
-            /// Creates a new `ReturnsShopCreate`.
-            ///
-            /// - Parameters:
-            ///   - dropOffDays: 1-365 (default: no deadline).
-            ///   - name: 1-80 characters, unique per space (ignoring case and accents).
-            ///   - refundDays: 1-365 (default 14).
-            ///   - spaceId: The space.
-            public init(
-                dropOffDays: Swift.Int32? = nil,
-                name: Swift.String,
-                refundDays: Swift.Int32? = nil,
-                spaceId: Swift.String
-            ) {
-                self.dropOffDays = dropOffDays
-                self.name = name
-                self.refundDays = refundDays
-                self.spaceId = spaceId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case dropOffDays = "drop_off_days"
-                case name
-                case refundDays = "refund_days"
-                case spaceId = "space_id"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.dropOffDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .dropOffDays
-                )
-                self.name = try container.decode(
-                    Swift.String.self,
-                    forKey: .name
-                )
-                self.refundDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .refundDays
-                )
-                self.spaceId = try container.decode(
-                    Swift.String.self,
-                    forKey: .spaceId
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "drop_off_days",
-                    "name",
-                    "refund_days",
-                    "space_id"
-                ])
-            }
-        }
-        /// A shop field `clear` can set to `null`.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsShopField`.
-        @frozen public enum ReturnsShopField: String, Codable, Hashable, Sendable, CaseIterable {
-            case refundDays = "refund_days"
-            case dropOffDays = "drop_off_days"
-        }
-        /// A shop, as a case or template names it.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsShopRef`.
-        public struct ReturnsShopRef: Codable, Hashable, Sendable {
-            /// Shop id.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopRef/id`.
-            public var id: Swift.String
-            /// Its name.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopRef/name`.
-            public var name: Swift.String
-            /// Creates a new `ReturnsShopRef`.
-            ///
-            /// - Parameters:
-            ///   - id: Shop id.
-            ///   - name: Its name.
-            public init(
-                id: Swift.String,
-                name: Swift.String
-            ) {
-                self.id = id
-                self.name = name
-            }
-            public enum CodingKeys: String, CodingKey {
-                case id
-                case name
-            }
-        }
-        /// `PATCH /shops/{shop_id}` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsShopUpdate`.
-        public struct ReturnsShopUpdate: Codable, Hashable, Sendable {
-            /// Fields to set to `null`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopUpdate/clear`.
-            public var clear: [Components.Schemas.ReturnsShopField]?
-            /// 1-365.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopUpdate/drop_off_days`.
-            public var dropOffDays: Swift.Int32?
-            /// 1-80 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopUpdate/name`.
-            public var name: Swift.String?
-            /// 1-365.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsShopUpdate/refund_days`.
-            public var refundDays: Swift.Int32?
-            /// Creates a new `ReturnsShopUpdate`.
-            ///
-            /// - Parameters:
-            ///   - clear: Fields to set to `null`.
-            ///   - dropOffDays: 1-365.
-            ///   - name: 1-80 characters.
-            ///   - refundDays: 1-365.
-            public init(
-                clear: [Components.Schemas.ReturnsShopField]? = nil,
-                dropOffDays: Swift.Int32? = nil,
-                name: Swift.String? = nil,
-                refundDays: Swift.Int32? = nil
-            ) {
-                self.clear = clear
-                self.dropOffDays = dropOffDays
-                self.name = name
-                self.refundDays = refundDays
-            }
-            public enum CodingKeys: String, CodingKey {
-                case clear
-                case dropOffDays = "drop_off_days"
-                case name
-                case refundDays = "refund_days"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.clear = try container.decodeIfPresent(
-                    [Components.Schemas.ReturnsShopField].self,
-                    forKey: .clear
-                )
-                self.dropOffDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .dropOffDays
-                )
-                self.name = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .name
-                )
-                self.refundDays = try container.decodeIfPresent(
-                    Swift.Int32.self,
-                    forKey: .refundDays
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "clear",
-                    "drop_off_days",
-                    "name",
-                    "refund_days"
-                ])
-            }
-        }
-        /// Personal or shared.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsSpaceKind`.
-        @frozen public enum ReturnsSpaceKind: String, Codable, Hashable, Sendable, CaseIterable {
-            case personal = "personal"
-            case shared = "shared"
-        }
-        /// The summary of one space.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary`.
-        public struct ReturnsSpaceSummary: Codable, Hashable, Sendable {
-            /// Of those, without an expected amount (not in `totals`).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/cases_without_amount`.
-            public var casesWithoutAmount: Swift.Int64
-            /// Personal or shared.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/kind`.
-            public var kind: Components.Schemas.ReturnsSpaceKind
-            /// Open cases.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/open_cases`.
-            public var openCases: Swift.Int64
-            /// Of those, overdue.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/overdue_cases`.
-            public var overdueCases: Swift.Int64
-            /// The space.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/space_id`.
-            public var spaceId: Swift.String
-            /// Per currency.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSpaceSummary/totals`.
-            public var totals: [Components.Schemas.ReturnsMoney]
-            /// Creates a new `ReturnsSpaceSummary`.
-            ///
-            /// - Parameters:
-            ///   - casesWithoutAmount: Of those, without an expected amount (not in `totals`).
-            ///   - kind: Personal or shared.
-            ///   - openCases: Open cases.
-            ///   - overdueCases: Of those, overdue.
-            ///   - spaceId: The space.
-            ///   - totals: Per currency.
-            public init(
-                casesWithoutAmount: Swift.Int64,
-                kind: Components.Schemas.ReturnsSpaceKind,
-                openCases: Swift.Int64,
-                overdueCases: Swift.Int64,
-                spaceId: Swift.String,
-                totals: [Components.Schemas.ReturnsMoney]
-            ) {
-                self.casesWithoutAmount = casesWithoutAmount
-                self.kind = kind
-                self.openCases = openCases
-                self.overdueCases = overdueCases
-                self.spaceId = spaceId
-                self.totals = totals
-            }
-            public enum CodingKeys: String, CodingKey {
-                case casesWithoutAmount = "cases_without_amount"
-                case kind
-                case openCases = "open_cases"
-                case overdueCases = "overdue_cases"
-                case spaceId = "space_id"
-                case totals
-            }
-        }
-        /// Where a return case is.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsStatus`.
-        @frozen public enum ReturnsStatus: String, Codable, Hashable, Sendable, CaseIterable {
-            case imported = "imported"
-            case printed = "printed"
-            case droppedOff = "dropped_off"
-            case refunded = "refunded"
-            case partlyRefunded = "partly_refunded"
-            case disputed = "disputed"
-            case cancelled = "cancelled"
-        }
         /// Why a frame was suggested.
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsSuggestionReason`.
@@ -9781,78 +8112,37 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/ReturnsSummary`.
         public struct ReturnsSummary: Codable, Hashable, Sendable {
-            /// Open cases without an expected amount (not in `totals`).
+            /// Of those, without a refund amount (not in `totals`).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsSummary/cases_without_amount`.
             public var casesWithoutAmount: Swift.Int64
-            /// Of those, due within two days.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/drop_off_soon`.
-            public var dropOffSoon: Swift.Int64
-            /// The nearest drop-off deadline.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/next_drop_off_by`.
-            public var nextDropOffBy: Swift.String?
-            /// Open cases.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/open_cases`.
-            public var openCases: Swift.Int64
-            /// Of those, overdue.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/overdue_cases`.
-            public var overdueCases: Swift.Int64
-            /// Per space with open cases (personal first).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/spaces`.
-            public var spaces: [Components.Schemas.ReturnsSpaceSummary]
-            /// Still to hand in: not dropped off yet (imported, printed, or money
-            /// came first).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/to_drop_off`.
-            public var toDropOff: Swift.Int64
-            /// Per currency.
+            /// Per currency, of the cases with an amount.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsSummary/totals`.
             public var totals: [Components.Schemas.ReturnsMoney]
+            /// Cases whose refund is not marked as received.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ReturnsSummary/waiting_cases`.
+            public var waitingCases: Swift.Int64
             /// Creates a new `ReturnsSummary`.
             ///
             /// - Parameters:
-            ///   - casesWithoutAmount: Open cases without an expected amount (not in `totals`).
-            ///   - dropOffSoon: Of those, due within two days.
-            ///   - nextDropOffBy: The nearest drop-off deadline.
-            ///   - openCases: Open cases.
-            ///   - overdueCases: Of those, overdue.
-            ///   - spaces: Per space with open cases (personal first).
-            ///   - toDropOff: Still to hand in: not dropped off yet (imported, printed, or money
-            ///   - totals: Per currency.
+            ///   - casesWithoutAmount: Of those, without a refund amount (not in `totals`).
+            ///   - totals: Per currency, of the cases with an amount.
+            ///   - waitingCases: Cases whose refund is not marked as received.
             public init(
                 casesWithoutAmount: Swift.Int64,
-                dropOffSoon: Swift.Int64,
-                nextDropOffBy: Swift.String? = nil,
-                openCases: Swift.Int64,
-                overdueCases: Swift.Int64,
-                spaces: [Components.Schemas.ReturnsSpaceSummary],
-                toDropOff: Swift.Int64,
-                totals: [Components.Schemas.ReturnsMoney]
+                totals: [Components.Schemas.ReturnsMoney],
+                waitingCases: Swift.Int64
             ) {
                 self.casesWithoutAmount = casesWithoutAmount
-                self.dropOffSoon = dropOffSoon
-                self.nextDropOffBy = nextDropOffBy
-                self.openCases = openCases
-                self.overdueCases = overdueCases
-                self.spaces = spaces
-                self.toDropOff = toDropOff
                 self.totals = totals
+                self.waitingCases = waitingCases
             }
             public enum CodingKeys: String, CodingKey {
                 case casesWithoutAmount = "cases_without_amount"
-                case dropOffSoon = "drop_off_soon"
-                case nextDropOffBy = "next_drop_off_by"
-                case openCases = "open_cases"
-                case overdueCases = "overdue_cases"
-                case spaces
-                case toDropOff = "to_drop_off"
                 case totals
+                case waitingCases = "waiting_cases"
             }
         }
         /// A saved frame for a label layout.
@@ -9899,10 +8189,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplate/scale_percent`.
             public var scalePercent: Swift.Double
-            /// The shop it belongs to.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplate/shop`.
-            public var shop: Components.Schemas.ReturnsShopRef?
             /// Its space.
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplate/space_id`.
@@ -9932,7 +8218,6 @@ extension Components {
             ///   - rect: The frame.
             ///   - rotation: Clockwise degrees: 0, 90, 180 or 270.
             ///   - scalePercent: 100 = actual size.
-            ///   - shop: The shop it belongs to.
             ///   - spaceId: Its space.
             ///   - updatedAt: Last change.
             ///   - useCount: How often an import used it.
@@ -9948,7 +8233,6 @@ extension Components {
                 rect: Components.Schemas.ReturnsRect,
                 rotation: Swift.Int32,
                 scalePercent: Swift.Double,
-                shop: Components.Schemas.ReturnsShopRef? = nil,
                 spaceId: Swift.String,
                 updatedAt: Foundation.Date,
                 useCount: Swift.Int32,
@@ -9964,7 +8248,6 @@ extension Components {
                 self.rect = rect
                 self.rotation = rotation
                 self.scalePercent = scalePercent
-                self.shop = shop
                 self.spaceId = spaceId
                 self.updatedAt = updatedAt
                 self.useCount = useCount
@@ -9981,7 +8264,6 @@ extension Components {
                 case rect
                 case rotation
                 case scalePercent = "scale_percent"
-                case shop
                 case spaceId = "space_id"
                 case updatedAt = "updated_at"
                 case useCount = "use_count"
@@ -9996,43 +8278,26 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/label_id`.
             public var labelId: Swift.String
-            /// 1-80 characters. Default: the shop's name, else the case's title.
+            /// 1-80 characters. Default: the return's name (its note's first line,
+            /// else its title).
             ///
             /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/name`.
             public var name: Swift.String?
-            /// "Remember for <shop>": the shop's other positions for a page of this
-            /// size are removed in the same transaction, so the next label from
-            /// that shop opens here. Needs a shop. Default false (just add one).
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/replace_shop_positions`.
-            public var replaceShopPositions: Swift.Bool?
-            /// Default: the case's shop.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplateCreate/shop_name`.
-            public var shopName: Swift.String?
             /// Creates a new `ReturnsTemplateCreate`.
             ///
             /// - Parameters:
             ///   - labelId: The label whose frame and page become the template.
-            ///   - name: 1-80 characters. Default: the shop's name, else the case's title.
-            ///   - replaceShopPositions: "Remember for <shop>": the shop's other positions for a page of this
-            ///   - shopName: Default: the case's shop.
+            ///   - name: 1-80 characters. Default: the return's name (its note's first line,
             public init(
                 labelId: Swift.String,
-                name: Swift.String? = nil,
-                replaceShopPositions: Swift.Bool? = nil,
-                shopName: Swift.String? = nil
+                name: Swift.String? = nil
             ) {
                 self.labelId = labelId
                 self.name = name
-                self.replaceShopPositions = replaceShopPositions
-                self.shopName = shopName
             }
             public enum CodingKeys: String, CodingKey {
                 case labelId = "label_id"
                 case name
-                case replaceShopPositions = "replace_shop_positions"
-                case shopName = "shop_name"
             }
             public init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -10044,140 +8309,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .name
                 )
-                self.replaceShopPositions = try container.decodeIfPresent(
-                    Swift.Bool.self,
-                    forKey: .replaceShopPositions
-                )
-                self.shopName = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .shopName
-                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "label_id",
-                    "name",
-                    "replace_shop_positions",
-                    "shop_name"
+                    "name"
                 ])
-            }
-        }
-        /// A template field `clear` can set to `null`.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsTemplateField`.
-        @frozen public enum ReturnsTemplateField: String, Codable, Hashable, Sendable, CaseIterable {
-            case shop = "shop"
-        }
-        /// `PATCH /templates/{template_id}` body.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsTemplateUpdate`.
-        public struct ReturnsTemplateUpdate: Codable, Hashable, Sendable {
-            /// Fields to set to `null`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplateUpdate/clear`.
-            public var clear: [Components.Schemas.ReturnsTemplateField]?
-            /// 1-80 characters.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplateUpdate/name`.
-            public var name: Swift.String?
-            /// Found or created by name; empty clears it.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTemplateUpdate/shop_name`.
-            public var shopName: Swift.String?
-            /// Creates a new `ReturnsTemplateUpdate`.
-            ///
-            /// - Parameters:
-            ///   - clear: Fields to set to `null`.
-            ///   - name: 1-80 characters.
-            ///   - shopName: Found or created by name; empty clears it.
-            public init(
-                clear: [Components.Schemas.ReturnsTemplateField]? = nil,
-                name: Swift.String? = nil,
-                shopName: Swift.String? = nil
-            ) {
-                self.clear = clear
-                self.name = name
-                self.shopName = shopName
-            }
-            public enum CodingKeys: String, CodingKey {
-                case clear
-                case name
-                case shopName = "shop_name"
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.clear = try container.decodeIfPresent(
-                    [Components.Schemas.ReturnsTemplateField].self,
-                    forKey: .clear
-                )
-                self.name = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .name
-                )
-                self.shopName = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .shopName
-                )
-                try decoder.ensureNoAdditionalProperties(knownKeys: [
-                    "clear",
-                    "name",
-                    "shop_name"
-                ])
-            }
-        }
-        /// What happened to a case.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsTimelineKind`.
-        @frozen public enum ReturnsTimelineKind: String, Codable, Hashable, Sendable, CaseIterable {
-            case imported = "imported"
-            case created = "created"
-            case labelAdded = "label_added"
-            case cropChanged = "crop_changed"
-            case printRequested = "print_requested"
-            case printed = "printed"
-            case printFailed = "print_failed"
-            case droppedOff = "dropped_off"
-            case refunded = "refunded"
-            case partlyRefunded = "partly_refunded"
-            case disputed = "disputed"
-            case cancelled = "cancelled"
-            case reopened = "reopened"
-            case edited = "edited"
-            case reminderSent = "reminder_sent"
-        }
-        /// A guessed tracking number.
-        ///
-        /// - Remark: Generated from `#/components/schemas/ReturnsTrackingGuess`.
-        public struct ReturnsTrackingGuess: Codable, Hashable, Sendable {
-            /// The carrier, when known.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTrackingGuess/carrier`.
-            public var carrier: Components.Schemas.ReturnsCarrier?
-            /// 0.0-1.0.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTrackingGuess/confidence`.
-            public var confidence: Swift.Float
-            /// Upper case, no spaces.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReturnsTrackingGuess/number`.
-            public var number: Swift.String
-            /// Creates a new `ReturnsTrackingGuess`.
-            ///
-            /// - Parameters:
-            ///   - carrier: The carrier, when known.
-            ///   - confidence: 0.0-1.0.
-            ///   - number: Upper case, no spaces.
-            public init(
-                carrier: Components.Schemas.ReturnsCarrier? = nil,
-                confidence: Swift.Float,
-                number: Swift.String
-            ) {
-                self.carrier = carrier
-                self.confidence = confidence
-                self.number = number
-            }
-            public enum CodingKeys: String, CodingKey {
-                case carrier
-                case confidence
-                case number
             }
         }
         /// Something to know before printing.

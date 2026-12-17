@@ -1,4 +1,4 @@
 # What openapi/thuis.json was made from (scripts/openapi/generate.sh writes this file).
-made: 2026-12-15 05:34 +0100
-from: thuis binary /home/walid/thuis-dev/src/backend/target/debug/thuis, built 2026-12-15 05:30 +0100, backend at 173828c (exported)
-document sha256: 2f0c0fa1e22304ad573c21688bc5db8be4fa49d0789d134491eee57bfe359582
+made: 2026-12-17 22:33 +0100
+from: saved document thuis-returns-simple-by-hand.json
+document sha256: 916cef43db18458daa459a75f1b1711e3e024242d44b3864f987133b0a54c2a8

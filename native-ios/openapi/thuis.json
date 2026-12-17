@@ -4223,330 +4223,6 @@
         ],
         "type": "object"
       },
-      "Page_ReturnsShop": {
-        "description": "One page of a list.",
-        "properties": {
-          "items": {
-            "description": "The rows, in order.",
-            "items": {
-              "description": "A shop's settings in one space.",
-              "properties": {
-                "created_at": {
-                  "description": "When.",
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "drop_off_days": {
-                  "description": "Days after the request to hand the parcel in (`null`: no deadline).",
-                  "format": "int32",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "effective_refund_days": {
-                  "description": "`refund_days`, else 14.",
-                  "format": "int32",
-                  "type": "integer"
-                },
-                "id": {
-                  "description": "Shop id.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "name": {
-                  "description": "Its name.",
-                  "type": "string"
-                },
-                "open_cases": {
-                  "description": "Open cases of this shop.",
-                  "format": "int64",
-                  "type": "integer"
-                },
-                "refund_days": {
-                  "description": "Days the shop takes to refund (`null`: 14).",
-                  "format": "int32",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "space_id": {
-                  "description": "Its space.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "updated_at": {
-                  "description": "Last change.",
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "version": {
-                  "description": "Row version (the `ETag`).",
-                  "format": "int32",
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "space_id",
-                "name",
-                "effective_refund_days",
-                "open_cases",
-                "created_at",
-                "updated_at",
-                "version"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "next_after": {
-            "description": "Pass as `after` for the next page; `null` on the last page.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "type": "object"
-      },
-      "Page_ReturnsTemplate": {
-        "description": "One page of a list.",
-        "properties": {
-          "items": {
-            "description": "The rows, in order.",
-            "items": {
-              "description": "A saved frame for a label layout.",
-              "properties": {
-                "created_at": {
-                  "description": "When.",
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "created_by": {
-                  "description": "Who made it.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "id": {
-                  "description": "Template id.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "last_used_at": {
-                  "description": "When an import last used it.",
-                  "format": "date-time",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "name": {
-                  "description": "\"Zalando A4\".",
-                  "type": "string"
-                },
-                "page_height": {
-                  "description": "The page it was made on, in points.",
-                  "format": "double",
-                  "type": "number"
-                },
-                "page_width": {
-                  "description": "The page it was made on, in points.",
-                  "format": "double",
-                  "type": "number"
-                },
-                "rect": {
-                  "$ref": "#/components/schemas/ReturnsRect",
-                  "description": "The frame."
-                },
-                "rotation": {
-                  "description": "Clockwise degrees: 0, 90, 180 or 270.",
-                  "format": "int32",
-                  "maximum": 270,
-                  "minimum": 0,
-                  "multipleOf": 90,
-                  "type": "integer"
-                },
-                "scale_percent": {
-                  "description": "100 = actual size.",
-                  "format": "double",
-                  "type": "number"
-                },
-                "shop": {
-                  "$ref": "#/components/schemas/ReturnsShopRef",
-                  "description": "The shop it belongs to."
-                },
-                "space_id": {
-                  "description": "Its space.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "updated_at": {
-                  "description": "Last change.",
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "use_count": {
-                  "description": "How often an import used it.",
-                  "format": "int32",
-                  "type": "integer"
-                },
-                "version": {
-                  "description": "Row version (the `ETag`).",
-                  "format": "int32",
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "id",
-                "space_id",
-                "name",
-                "page_width",
-                "page_height",
-                "rect",
-                "rotation",
-                "scale_percent",
-                "use_count",
-                "created_by",
-                "created_at",
-                "updated_at",
-                "version"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "next_after": {
-            "description": "Pass as `after` for the next page; `null` on the last page.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "type": "object"
-      },
-      "Page_ReturnsTimelineEntry": {
-        "description": "One page of a list.",
-        "properties": {
-          "items": {
-            "description": "The rows, in order.",
-            "items": {
-              "description": "One thing that happened to a case.",
-              "properties": {
-                "actor": {
-                  "$ref": "#/components/schemas/ReturnsPerson",
-                  "description": "The same person with their name; `null` for automatic entries\n(reminders, the printer)."
-                },
-                "actor_id": {
-                  "description": "Who did it (the system identity for automatic entries).",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "amount_cents": {
-                  "description": "A refund's amount.",
-                  "format": "int64",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "case_id": {
-                  "description": "Its case.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "currency": {
-                  "description": "Its currency.",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "date": {
-                  "description": "The day it happened.",
-                  "format": "date",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "from_status": {
-                  "$ref": "#/components/schemas/ReturnsStatus",
-                  "description": "The status before."
-                },
-                "id": {
-                  "description": "Entry id.",
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "kind": {
-                  "$ref": "#/components/schemas/ReturnsTimelineKind",
-                  "description": "What happened."
-                },
-                "note": {
-                  "description": "A note.",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "occurred_at": {
-                  "description": "When.",
-                  "format": "date-time",
-                  "type": "string"
-                },
-                "print_job_id": {
-                  "description": "The kernel print job.",
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "reminder_kind": {
-                  "$ref": "#/components/schemas/ReturnsReminderKind",
-                  "description": "Which reminder."
-                },
-                "to_status": {
-                  "$ref": "#/components/schemas/ReturnsStatus",
-                  "description": "The status after."
-                }
-              },
-              "required": [
-                "id",
-                "case_id",
-                "kind",
-                "occurred_at",
-                "actor_id"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "next_after": {
-            "description": "Pass as `after` for the next page; `null` on the last page.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "type": "object"
-      },
       "Page_SessionInfo": {
         "description": "One page of a list.",
         "properties": {
@@ -5315,64 +4991,20 @@
       "ReturnsAction": {
         "description": "Something the person asking may do with a case now\n(`ReturnsCase.actions`).",
         "enum": [
-          "drop_off",
-          "refund",
-          "dispute",
-          "cancel",
-          "reopen",
+          "edit",
           "print"
         ],
         "type": "string"
       },
-      "ReturnsCancel": {
-        "additionalProperties": false,
-        "description": "`POST /cases/{case_id}/cancel` body.",
-        "properties": {
-          "note": {
-            "description": "At most 500 characters, for the timeline.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsCarrier": {
-        "description": "The parcel's carrier.",
-        "enum": [
-          "bpost",
-          "postnl",
-          "dhl",
-          "dpd",
-          "gls",
-          "ups",
-          "fedex",
-          "other"
-        ],
-        "type": "string"
-      },
       "ReturnsCase": {
-        "description": "One return parcel.",
+        "description": "One return: a label to print, a note, a refund amount and the\nrefund-received mark.",
         "properties": {
           "actions": {
-            "description": "What the person asking may do now: the status table, their\npermissions (`returns.write`; `returns.print` and `printing.print`\nfor `print`) and their role in the space (editor or owner; the admin\nalways). Empty for a viewer. The apps show these buttons and no\nothers; the server still checks each one.",
+            "description": "What the person asking may do now: `edit` with `returns.write` and\nwrite access to the space, `print` with `returns.print` and\n`printing.print` too, when the case has a label. Empty for a viewer.",
             "items": {
               "$ref": "#/components/schemas/ReturnsAction"
             },
             "type": "array"
-          },
-          "cancelled_at": {
-            "description": "When it was cancelled.",
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "carrier": {
-            "$ref": "#/components/schemas/ReturnsCarrier",
-            "description": "The carrier."
           },
           "created_at": {
             "description": "When.",
@@ -5385,16 +5017,8 @@
             "type": "string"
           },
           "currency": {
-            "description": "ISO 4217, upper case.",
+            "description": "ISO 4217, upper case (`EUR`). Read-only.",
             "type": "string"
-          },
-          "days_overdue": {
-            "description": "How many days late, when overdue.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
           },
           "deleted_at": {
             "description": "Soft-deleted when set.",
@@ -5404,36 +5028,8 @@
               "null"
             ]
           },
-          "disputed_on": {
-            "description": "The day the dispute started.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "drop_off_by": {
-            "description": "Deadline to hand the parcel in.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "drop_off_by_set": {
-            "description": "A person chose `drop_off_by`; otherwise it is the request day plus\nthe shop's drop-off days, and moves when either changes.",
-            "type": "boolean"
-          },
-          "dropped_off_on": {
-            "description": "The day it was handed in.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "expected_amount_cents": {
-            "description": "The money expected back.",
+            "description": "The refund the person expects, in cents of `currency`; `null`: not\nfilled in.",
             "format": "int64",
             "type": [
               "integer",
@@ -5461,36 +5057,12 @@
             "description": "`last_print` was of the label and frame this return has now: a new\nPrint within ten minutes of it asks first (\"Print it again?\" once\n`printed`, \"Send it again?\" while on its way). False after a new\nlabel or a moved frame.",
             "type": "boolean"
           },
-          "needs_drop_off": {
-            "description": "The parcel still has to be handed in: imported, printed, or partly\nrefunded before the drop-off.",
-            "type": "boolean"
-          },
           "notes": {
-            "description": "Free text.",
+            "description": "The person's note: what the return is. Its first line that is not\nblank names the return.",
             "type": [
               "string",
               "null"
             ]
-          },
-          "order_ref": {
-            "description": "The shop's order or return reference.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "overdue": {
-            "description": "Dropped off or partly refunded, and the refund is late (Brussels day).",
-            "type": "boolean"
-          },
-          "owner": {
-            "$ref": "#/components/schemas/ReturnsPerson",
-            "description": "The same person, with their name."
-          },
-          "owner_id": {
-            "description": "Who handles the parcel (in a personal space: its owner).",
-            "format": "uuid",
-            "type": "string"
           },
           "printed_at": {
             "description": "First time a label of it came out of the printer.",
@@ -5500,76 +5072,22 @@
               "null"
             ]
           },
-          "receipt_file_id": {
-            "description": "The drop-off receipt (a linked file).",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "refund_days": {
-            "description": "Refund days that apply (the case's, else the shop's, else 14).",
-            "format": "int32",
-            "type": "integer"
-          },
-          "refund_days_override": {
-            "description": "The case's own refund days.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "refund_due_on": {
-            "description": "When the refund is due (after drop-off).",
+          "refund_received_on": {
+            "description": "The day (Europe/Brussels) the person marked the refund as received;\n`null`: still waiting.",
             "format": "date",
             "type": [
               "string",
               "null"
             ]
-          },
-          "refunded_amount_cents": {
-            "description": "The money received so far.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "refunded_on": {
-            "description": "The last refund's day.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "requested_on": {
-            "description": "The day the return was requested.",
-            "format": "date",
-            "type": "string"
-          },
-          "shop": {
-            "$ref": "#/components/schemas/ReturnsShopRef",
-            "description": "The shop it goes back to."
           },
           "space_id": {
             "description": "The space it lives in (a personal space or a shared one like Home).",
             "format": "uuid",
             "type": "string"
           },
-          "status": {
-            "$ref": "#/components/schemas/ReturnsStatus",
-            "description": "Where it is."
-          },
           "title": {
-            "description": "\"Blue lamp\", \"Zalando order\".",
+            "description": "The name the import gave (the shop the label names, else the file\nname). Read-only.",
             "type": "string"
-          },
-          "tracking_number": {
-            "description": "Upper case, no spaces.",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "updated_at": {
             "description": "Last change.",
@@ -5580,135 +5098,19 @@
             "description": "Row version (the `ETag`).",
             "format": "int32",
             "type": "integer"
-          },
-          "waiting_amount_cents": {
-            "description": "Still to come back (at least 0); `null` when the amount is unknown.",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
           }
         },
         "required": [
           "id",
           "space_id",
-          "owner_id",
-          "owner",
           "title",
-          "status",
-          "actions",
-          "needs_drop_off",
-          "overdue",
-          "requested_on",
-          "drop_off_by_set",
-          "refund_days",
-          "refunded_amount_cents",
           "currency",
           "last_print_current",
+          "actions",
           "created_by",
           "created_at",
           "updated_at",
           "version"
-        ],
-        "type": "object"
-      },
-      "ReturnsCaseCreate": {
-        "additionalProperties": false,
-        "description": "`POST /cases` body.",
-        "properties": {
-          "carrier": {
-            "$ref": "#/components/schemas/ReturnsCarrier",
-            "description": "The carrier."
-          },
-          "currency": {
-            "description": "Default EUR.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "drop_off_by": {
-            "description": "Default: from the shop's drop-off days.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "expected_amount_cents": {
-            "description": "At least 0.",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "notes": {
-            "description": "At most 2000 characters.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "order_ref": {
-            "description": "1-80 characters.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "owner_id": {
-            "description": "Shared spaces: who handles it (default: you).",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "refund_days": {
-            "description": "1-365 (default: the shop's, else 14).",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "requested_on": {
-            "description": "Default: today.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "shop_name": {
-            "description": "Found or created by name.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "space_id": {
-            "description": "The space it goes in.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "title": {
-            "description": "1-120 characters.",
-            "type": "string"
-          },
-          "tracking_number": {
-            "description": "Letters and digits (spaces are removed).",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "space_id",
-          "title"
         ],
         "type": "object"
       },
@@ -5737,31 +5139,16 @@
       "ReturnsCaseField": {
         "description": "A field `clear` can set to `null`.",
         "enum": [
-          "shop",
-          "order_ref",
-          "tracking_number",
-          "carrier",
-          "drop_off_by",
-          "refund_days",
-          "expected_amount_cents",
-          "notes"
+          "notes",
+          "expected_amount_cents"
         ],
         "type": "string"
       },
       "ReturnsCaseFilter": {
         "description": "Which cases a list shows.",
         "enum": [
-          "open",
-          "done",
-          "overdue",
-          "all",
-          "imported",
-          "printed",
-          "dropped_off",
-          "refunded",
-          "partly_refunded",
-          "disputed",
-          "cancelled"
+          "waiting",
+          "all"
         ],
         "type": "string"
       },
@@ -5788,22 +5175,10 @@
         ],
         "type": "object"
       },
-      "ReturnsCaseSort": {
-        "description": "How `GET /cases` orders its pages.",
-        "enum": [
-          "id",
-          "due"
-        ],
-        "type": "string"
-      },
       "ReturnsCaseUpdate": {
         "additionalProperties": false,
         "description": "`PATCH /cases/{case_id}` body: only the fields present change.",
         "properties": {
-          "carrier": {
-            "$ref": "#/components/schemas/ReturnsCarrier",
-            "description": "The carrier."
-          },
           "clear": {
             "description": "Fields to set to `null`.",
             "items": {
@@ -5811,31 +5186,8 @@
             },
             "type": "array"
           },
-          "currency": {
-            "description": "Only while nothing was refunded.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "drop_off_by": {
-            "description": "The drop-off deadline.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "dropped_off_on": {
-            "description": "A correction, only when the case has one.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "expected_amount_cents": {
-            "description": "At least 0.",
+            "description": "The refund amount in cents, at least 0.",
             "format": "int64",
             "type": [
               "integer",
@@ -5843,69 +5195,16 @@
             ]
           },
           "notes": {
-            "description": "Empty clears it.",
+            "description": "At most 2000 characters, trimmed; empty clears it.",
             "type": [
               "string",
               "null"
             ]
           },
-          "order_ref": {
-            "description": "Empty clears it.",
+          "refund_received": {
+            "description": "`true` marks the refund as received today (Brussels; a day already\nset stays), `false` takes the mark off.",
             "type": [
-              "string",
-              "null"
-            ]
-          },
-          "owner_id": {
-            "description": "Shared spaces only.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "refund_days": {
-            "description": "1-365.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "refunded_on": {
-            "description": "A correction, only when the case has one.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "requested_on": {
-            "description": "The day the return was requested.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "shop_name": {
-            "description": "Found or created by name; empty clears it.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "description": "1-120 characters.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tracking_number": {
-            "description": "Empty clears it.",
-            "type": [
-              "string",
+              "boolean",
               "null"
             ]
           }
@@ -5995,93 +5294,11 @@
         ],
         "type": "string"
       },
-      "ReturnsDispute": {
-        "additionalProperties": false,
-        "description": "`POST /cases/{case_id}/dispute` body.",
-        "properties": {
-          "disputed_on": {
-            "description": "Default: today; not in the future.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "note": {
-            "description": "At most 500 characters, for the timeline.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsDropOff": {
-        "additionalProperties": false,
-        "description": "`POST /cases/{case_id}/drop-off` body.",
-        "properties": {
-          "dropped_off_on": {
-            "description": "Default: today; not in the future.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "receipt_file_id": {
-            "description": "A photo or PDF of the receipt, uploaded first to `/api/v1/files`.",
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsFields": {
-        "description": "What the label's text suggests.",
-        "properties": {
-          "order_ref": {
-            "$ref": "#/components/schemas/ReturnsGuess",
-            "description": "The order or return reference."
-          },
-          "shop": {
-            "$ref": "#/components/schemas/ReturnsGuess",
-            "description": "The shop."
-          },
-          "tracking": {
-            "$ref": "#/components/schemas/ReturnsTrackingGuess",
-            "description": "The tracking number."
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsGuess": {
-        "description": "A guessed value.",
-        "properties": {
-          "confidence": {
-            "description": "0.0-1.0; the app fills a field in at 0.6 or more.",
-            "format": "float",
-            "type": "number"
-          },
-          "value": {
-            "description": "As printed.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "value",
-          "confidence"
-        ],
-        "type": "object"
-      },
       "ReturnsLabel": {
         "description": "A label file of a case, with its frame.",
         "properties": {
-          "at_shop_position": {
-            "description": "The frame is the case's shop's saved position: one of the shop's\nlive templates placed it and it has not moved since. \"Remember for\n<shop>\" is then on by default, and Next without moving the frame\nsaves nothing (the position is already saved). False for a frame a\ntemplate of another shop, or of no shop, placed.",
+          "at_saved_position": {
+            "description": "A live saved position placed the frame and it has not moved since:\nNext without moving the frame saves nothing.",
             "type": "boolean"
           },
           "case_id": {
@@ -6098,10 +5315,6 @@
             "$ref": "#/components/schemas/ReturnsCrop",
             "description": "The frame that prints."
           },
-          "fields": {
-            "$ref": "#/components/schemas/ReturnsFields",
-            "description": "What the text suggested at import."
-          },
           "file_id": {
             "description": "The file as imported (`/api/v1/files/{id}`).",
             "format": "uuid",
@@ -6110,6 +5323,10 @@
           "file_name": {
             "description": "That file's name.",
             "type": "string"
+          },
+          "has_saved_position": {
+            "description": "A saved position of the space matches the page the frame is on:\n\"Replace the saved position\" (default off unless the label is at it).",
+            "type": "boolean"
           },
           "id": {
             "description": "Label id.",
@@ -6129,10 +5346,6 @@
           },
           "rendered": {
             "description": "The printable picture is ready (the preview needs no rendering).",
-            "type": "boolean"
-          },
-          "shop_has_position": {
-            "description": "The case's shop already has a saved position for a page of this\nsize: \"Remember for <shop>\" replaces it (default off), else saves\nthe first one (default on).",
             "type": "boolean"
           },
           "space_id": {
@@ -6176,9 +5389,8 @@
           "pages",
           "crop",
           "warnings",
-          "fields",
-          "shop_has_position",
-          "at_shop_position",
+          "has_saved_position",
+          "at_saved_position",
           "rendered",
           "created_at",
           "updated_at",
@@ -6193,21 +5405,15 @@
             "description": "ISO 4217.",
             "type": "string"
           },
-          "overdue_cents": {
-            "description": "Of that, overdue.",
-            "format": "int64",
-            "type": "integer"
-          },
           "waiting_cents": {
-            "description": "Still expected back (open cases with an amount).",
+            "description": "Still expected back (waiting cases with an amount).",
             "format": "int64",
             "type": "integer"
           }
         },
         "required": [
           "currency",
-          "waiting_cents",
-          "overdue_cents"
+          "waiting_cents"
         ],
         "type": "object"
       },
@@ -6289,25 +5495,6 @@
           "rect",
           "rotation",
           "reason"
-        ],
-        "type": "object"
-      },
-      "ReturnsPerson": {
-        "description": "A person, as a case or a timeline entry names them.",
-        "properties": {
-          "display_name": {
-            "description": "\"Sara\".",
-            "type": "string"
-          },
-          "id": {
-            "description": "User id.",
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "display_name"
         ],
         "type": "object"
       },
@@ -6449,21 +5636,6 @@
         ],
         "type": "string"
       },
-      "ReturnsReceipt": {
-        "additionalProperties": false,
-        "description": "`PUT /cases/{case_id}/receipt` body.",
-        "properties": {
-          "file_id": {
-            "description": "A photo or PDF in the case's space.",
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file_id"
-        ],
-        "type": "object"
-      },
       "ReturnsRect": {
         "description": "A rectangle in crop space (points, origin top left, y down).",
         "properties": {
@@ -6496,282 +5668,6 @@
         ],
         "type": "object"
       },
-      "ReturnsRefund": {
-        "additionalProperties": false,
-        "description": "`POST /cases/{case_id}/refund` body.",
-        "properties": {
-          "amount_cents": {
-            "description": "More than 0; added to what came back before.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "currency": {
-            "description": "Default: the case's.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "refunded_on": {
-            "description": "Default: today; not in the future.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "amount_cents"
-        ],
-        "type": "object"
-      },
-      "ReturnsReminderKind": {
-        "description": "Which reminder.",
-        "enum": [
-          "drop_off_due",
-          "refund_due",
-          "refund_overdue"
-        ],
-        "type": "string"
-      },
-      "ReturnsShop": {
-        "description": "A shop's settings in one space.",
-        "properties": {
-          "created_at": {
-            "description": "When.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "drop_off_days": {
-            "description": "Days after the request to hand the parcel in (`null`: no deadline).",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "effective_refund_days": {
-            "description": "`refund_days`, else 14.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "id": {
-            "description": "Shop id.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "name": {
-            "description": "Its name.",
-            "type": "string"
-          },
-          "open_cases": {
-            "description": "Open cases of this shop.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "refund_days": {
-            "description": "Days the shop takes to refund (`null`: 14).",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "space_id": {
-            "description": "Its space.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "updated_at": {
-            "description": "Last change.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "version": {
-            "description": "Row version (the `ETag`).",
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "space_id",
-          "name",
-          "effective_refund_days",
-          "open_cases",
-          "created_at",
-          "updated_at",
-          "version"
-        ],
-        "type": "object"
-      },
-      "ReturnsShopCreate": {
-        "additionalProperties": false,
-        "description": "`POST /shops` body.",
-        "properties": {
-          "drop_off_days": {
-            "description": "1-365 (default: no deadline).",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "name": {
-            "description": "1-80 characters, unique per space (ignoring case and accents).",
-            "type": "string"
-          },
-          "refund_days": {
-            "description": "1-365 (default 14).",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "space_id": {
-            "description": "The space.",
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "space_id",
-          "name"
-        ],
-        "type": "object"
-      },
-      "ReturnsShopField": {
-        "description": "A shop field `clear` can set to `null`.",
-        "enum": [
-          "refund_days",
-          "drop_off_days"
-        ],
-        "type": "string"
-      },
-      "ReturnsShopRef": {
-        "description": "A shop, as a case or template names it.",
-        "properties": {
-          "id": {
-            "description": "Shop id.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "name": {
-            "description": "Its name.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object"
-      },
-      "ReturnsShopUpdate": {
-        "additionalProperties": false,
-        "description": "`PATCH /shops/{shop_id}` body.",
-        "properties": {
-          "clear": {
-            "description": "Fields to set to `null`.",
-            "items": {
-              "$ref": "#/components/schemas/ReturnsShopField"
-            },
-            "type": "array"
-          },
-          "drop_off_days": {
-            "description": "1-365.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "name": {
-            "description": "1-80 characters.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "refund_days": {
-            "description": "1-365.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsSpaceKind": {
-        "description": "Personal or shared.",
-        "enum": [
-          "personal",
-          "shared"
-        ],
-        "type": "string"
-      },
-      "ReturnsSpaceSummary": {
-        "description": "The summary of one space.",
-        "properties": {
-          "cases_without_amount": {
-            "description": "Of those, without an expected amount (not in `totals`).",
-            "format": "int64",
-            "type": "integer"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/ReturnsSpaceKind",
-            "description": "Personal or shared."
-          },
-          "open_cases": {
-            "description": "Open cases.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "overdue_cases": {
-            "description": "Of those, overdue.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "space_id": {
-            "description": "The space.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "totals": {
-            "description": "Per currency.",
-            "items": {
-              "$ref": "#/components/schemas/ReturnsMoney"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "space_id",
-          "kind",
-          "totals",
-          "open_cases",
-          "overdue_cases",
-          "cases_without_amount"
-        ],
-        "type": "object"
-      },
-      "ReturnsStatus": {
-        "description": "Where a return case is.",
-        "enum": [
-          "imported",
-          "printed",
-          "dropped_off",
-          "refunded",
-          "partly_refunded",
-          "disputed",
-          "cancelled"
-        ],
-        "type": "string"
-      },
       "ReturnsSuggestionReason": {
         "description": "Why a frame was suggested.",
         "enum": [
@@ -6785,61 +5681,27 @@
         "description": "\"Money waiting\": the home card and the top of Returns.",
         "properties": {
           "cases_without_amount": {
-            "description": "Open cases without an expected amount (not in `totals`).",
-            "format": "int64",
-            "type": "integer"
-          },
-          "drop_off_soon": {
-            "description": "Of those, due within two days.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "next_drop_off_by": {
-            "description": "The nearest drop-off deadline.",
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "open_cases": {
-            "description": "Open cases.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "overdue_cases": {
-            "description": "Of those, overdue.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "spaces": {
-            "description": "Per space with open cases (personal first).",
-            "items": {
-              "$ref": "#/components/schemas/ReturnsSpaceSummary"
-            },
-            "type": "array"
-          },
-          "to_drop_off": {
-            "description": "Still to hand in: not dropped off yet (imported, printed, or money\ncame first).",
+            "description": "Of those, without a refund amount (not in `totals`).",
             "format": "int64",
             "type": "integer"
           },
           "totals": {
-            "description": "Per currency.",
+            "description": "Per currency, of the cases with an amount.",
             "items": {
               "$ref": "#/components/schemas/ReturnsMoney"
             },
             "type": "array"
+          },
+          "waiting_cases": {
+            "description": "Cases whose refund is not marked as received.",
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
           "totals",
-          "open_cases",
-          "overdue_cases",
-          "to_drop_off",
-          "drop_off_soon",
-          "cases_without_amount",
-          "spaces"
+          "waiting_cases",
+          "cases_without_amount"
         ],
         "type": "object"
       },
@@ -6900,10 +5762,6 @@
             "format": "double",
             "type": "number"
           },
-          "shop": {
-            "$ref": "#/components/schemas/ReturnsShopRef",
-            "description": "The shop it belongs to."
-          },
           "space_id": {
             "description": "Its space.",
             "format": "uuid",
@@ -6952,18 +5810,7 @@
             "type": "string"
           },
           "name": {
-            "description": "1-80 characters. Default: the shop's name, else the case's title.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "replace_shop_positions": {
-            "description": "\"Remember for <shop>\": the shop's other positions for a page of this\nsize are removed in the same transaction, so the next label from\nthat shop opens here. Needs a shop. Default false (just add one).",
-            "type": "boolean"
-          },
-          "shop_name": {
-            "description": "Default: the case's shop.",
+            "description": "1-80 characters. Default: the return's name (its note's first line,\nelse its title).",
             "type": [
               "string",
               "null"
@@ -6972,85 +5819,6 @@
         },
         "required": [
           "label_id"
-        ],
-        "type": "object"
-      },
-      "ReturnsTemplateField": {
-        "description": "A template field `clear` can set to `null`.",
-        "enum": [
-          "shop"
-        ],
-        "type": "string"
-      },
-      "ReturnsTemplateUpdate": {
-        "additionalProperties": false,
-        "description": "`PATCH /templates/{template_id}` body.",
-        "properties": {
-          "clear": {
-            "description": "Fields to set to `null`.",
-            "items": {
-              "$ref": "#/components/schemas/ReturnsTemplateField"
-            },
-            "type": "array"
-          },
-          "name": {
-            "description": "1-80 characters.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "shop_name": {
-            "description": "Found or created by name; empty clears it.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "ReturnsTimelineKind": {
-        "description": "What happened to a case.",
-        "enum": [
-          "imported",
-          "created",
-          "label_added",
-          "crop_changed",
-          "print_requested",
-          "printed",
-          "print_failed",
-          "dropped_off",
-          "refunded",
-          "partly_refunded",
-          "disputed",
-          "cancelled",
-          "reopened",
-          "edited",
-          "reminder_sent"
-        ],
-        "type": "string"
-      },
-      "ReturnsTrackingGuess": {
-        "description": "A guessed tracking number.",
-        "properties": {
-          "carrier": {
-            "$ref": "#/components/schemas/ReturnsCarrier",
-            "description": "The carrier, when known."
-          },
-          "confidence": {
-            "description": "0.0-1.0.",
-            "format": "float",
-            "type": "number"
-          },
-          "number": {
-            "description": "Upper case, no spaces.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "number",
-          "confidence"
         ],
         "type": "object"
       },
@@ -15440,21 +14208,12 @@
             }
           },
           {
-            "description": "Default `open`.",
+            "description": "`waiting` (the refund is not marked as received) or `all` (default).",
             "in": "query",
-            "name": "status",
+            "name": "filter",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/ReturnsCaseFilter"
-            }
-          },
-          {
-            "description": "`id` (default) or `due`.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/ReturnsCaseSort"
             }
           },
           {
@@ -15469,7 +14228,7 @@
             }
           },
           {
-            "description": "The previous page's `next_after`, exactly as it came (with the same\n`sort`). Anything else is 422 `returns.list_restart`: load the first\npage again.",
+            "description": "The previous page's `next_after`, exactly as it came. Anything else is\n422 `returns.list_restart`: load the first page again.",
             "in": "query",
             "name": "after",
             "required": false,
@@ -15517,7 +14276,7 @@
                 }
               }
             },
-            "description": "A bad filter, or an `after` that is not where a page of this order ended (`returns.list_restart`: load the first page again)"
+            "description": "A bad filter, or an `after` that is not a case id (`returns.list_restart`: load the first page again)"
           }
         },
         "security": [
@@ -15528,92 +14287,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Cases in scope, by id. Default `status=open`.",
-        "tags": [
-          "returns"
-        ]
-      },
-      "post": {
-        "operationId": "returns_case_create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsCaseCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Made",
-            "headers": {
-              "ETag": {
-                "description": "The case version, for If-Match",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor of the space"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such space"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A field breaks its rule"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Make a case by hand (no label yet).",
+        "summary": "Cases in scope, newest first. Default `filter=all`.",
         "tags": [
           "returns"
         ]
@@ -15634,7 +14308,7 @@
             }
           },
           {
-            "description": "The case's title (default: the shop, the order reference, or the\nfile's name).",
+            "description": "The case's title (default: the shop the label names, else the file's\nname).",
             "in": "query",
             "name": "title",
             "required": false,
@@ -16089,421 +14763,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Change a case's fields.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/cancel": {
-      "post": {
-        "operationId": "returns_case_cancel",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The case version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsCancel"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Cancelled",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Already closed"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A long note"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Not returning after all.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/dispute": {
-      "post": {
-        "operationId": "returns_case_dispute",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The case version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsDispute"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Disputed",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not possible in this status"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A future day or a long note"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Argue with the shop about the refund.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/drop-off": {
-      "post": {
-        "operationId": "returns_case_drop_off",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The case version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsDropOff"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Dropped off",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not possible in this status"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A future day, or a bad receipt file"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "The parcel was handed in.",
+        "summary": "Change a case's note, refund amount or refund-received mark.",
         "tags": [
           "returns"
         ]
@@ -16763,7 +15023,7 @@
                 }
               }
             },
-            "description": "Closed, no label, no printer, or printed in the last ten minutes (type `/problems/recently-printed`: send again with `confirm` and a new key)"
+            "description": "No label, no printer, or printed in the last ten minutes (type `/problems/recently-printed`: send again with `confirm` and a new key)"
           },
           "422": {
             "content": {
@@ -16866,423 +15126,6 @@
           }
         ],
         "summary": "A case's prints, newest first (at most 20).",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/receipt": {
-      "delete": {
-        "operationId": "returns_case_receipt_delete",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No receipt any more"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Remove the receipt link (the file stays).",
-        "tags": [
-          "returns"
-        ]
-      },
-      "put": {
-        "operationId": "returns_case_receipt_set",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsReceipt"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Linked",
-            "headers": {
-              "ETag": {
-                "description": "The case version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not a photo or PDF of this space, or not a new upload of yours (`returns.receipt_in_use`)"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Set or replace the drop-off receipt (a file uploaded first).",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/refund": {
-      "post": {
-        "operationId": "returns_case_refund",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The case version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsRefund"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Recorded",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not possible in this status"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A bad amount, currency or day"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Money came back (several part payments add up).",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/reopen": {
-      "post": {
-        "operationId": "returns_case_reopen",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The case version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsCaseDetail"
-                }
-              }
-            },
-            "description": "Open again",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Still open"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Open a cancelled or refunded case again.",
         "tags": [
           "returns"
         ]
@@ -17401,98 +15244,6 @@
           }
         ],
         "summary": "Bring a deleted case back.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/cases/{case_id}/timeline": {
-      "get": {
-        "operationId": "returns_case_timeline",
-        "parameters": [
-          {
-            "description": "Case id",
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page size, 1-200 (default 50).",
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Return rows after this id (the previous page's `next_after`).",
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_ReturnsTimelineEntry"
-                }
-              }
-            },
-            "description": "A page of entries"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.read"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such case"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "What happened to a case, oldest first.",
         "tags": [
           "returns"
         ]
@@ -18168,421 +15919,6 @@
         ]
       }
     },
-    "/api/v1/returns/shops": {
-      "get": {
-        "operationId": "returns_shop_list",
-        "parameters": [
-          {
-            "description": "`mine`, `shared` or `all`.",
-            "in": "query",
-            "name": "scope",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/SpaceScope"
-            }
-          },
-          {
-            "description": "Only this space.",
-            "in": "query",
-            "name": "space_id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page size, 1-200 (default 50).",
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The previous page's `next_after`.",
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_ReturnsShop"
-                }
-              }
-            },
-            "description": "A page of shops"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.read"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Shops in scope, by id.",
-        "tags": [
-          "returns"
-        ]
-      },
-      "post": {
-        "operationId": "returns_shop_create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsShopCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsShop"
-                }
-              }
-            },
-            "description": "Added",
-            "headers": {
-              "ETag": {
-                "description": "The shop version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such space"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A shop of this name exists"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A field breaks its rule"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Add a shop with its refund and drop-off days.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/shops/{shop_id}": {
-      "delete": {
-        "operationId": "returns_shop_delete",
-        "parameters": [
-          {
-            "description": "Shop id",
-            "in": "path",
-            "name": "shop_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The shop version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such shop"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Delete a shop (cases keep their link).",
-        "tags": [
-          "returns"
-        ]
-      },
-      "patch": {
-        "operationId": "returns_shop_update",
-        "parameters": [
-          {
-            "description": "Shop id",
-            "in": "path",
-            "name": "shop_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The shop version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsShopUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsShop"
-                }
-              }
-            },
-            "description": "Changed",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such shop"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A shop of this name exists"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A field breaks its rule"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Change a shop.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
     "/api/v1/returns/summary": {
       "get": {
         "operationId": "returns_summary_get",
@@ -18657,102 +15993,13 @@
             "session_cookie": []
           }
         ],
-        "summary": "Money waiting, per currency and per space; with `space_id`, of that\nspace only.",
+        "summary": "Money waiting for a refund, per currency; with `space_id`, of that\nspace only.",
         "tags": [
           "returns"
         ]
       }
     },
     "/api/v1/returns/templates": {
-      "get": {
-        "operationId": "returns_template_list",
-        "parameters": [
-          {
-            "description": "`mine`, `shared` or `all`.",
-            "in": "query",
-            "name": "scope",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/SpaceScope"
-            }
-          },
-          {
-            "description": "Only this space.",
-            "in": "query",
-            "name": "space_id",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page size, 1-200 (default 50).",
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The previous page's `next_after`.",
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_ReturnsTemplate"
-                }
-              }
-            },
-            "description": "A page of templates"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.read"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Saved frames in scope, by id.",
-        "tags": [
-          "returns"
-        ]
-      },
       "post": {
         "operationId": "returns_template_create",
         "requestBody": {
@@ -18833,226 +16080,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Save a label's frame for its layout.",
-        "tags": [
-          "returns"
-        ]
-      }
-    },
-    "/api/v1/returns/templates/{template_id}": {
-      "delete": {
-        "operationId": "returns_template_delete",
-        "parameters": [
-          {
-            "description": "Template id",
-            "in": "path",
-            "name": "template_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The template version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such template"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Delete a template.",
-        "tags": [
-          "returns"
-        ]
-      },
-      "patch": {
-        "operationId": "returns_template_update",
-        "parameters": [
-          {
-            "description": "Template id",
-            "in": "path",
-            "name": "template_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The template version",
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReturnsTemplateUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReturnsTemplate"
-                }
-              }
-            },
-            "description": "Changed",
-            "headers": {
-              "ETag": {
-                "description": "The new version",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No valid session"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No returns.write, or not an editor"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "No such template"
-          },
-          "412": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Changed by someone else"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "A bad name"
-          },
-          "428": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "If-Match missing"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session_cookie": []
-          }
-        ],
-        "summary": "Rename a template or change its shop.",
+        "summary": "Save a label's frame for its layout (replacing older positions of\nthat layout).",
         "tags": [
           "returns"
         ]
