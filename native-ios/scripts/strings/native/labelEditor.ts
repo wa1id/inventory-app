@@ -126,16 +126,14 @@ export const strings = {
 
     /** "Remember this position" (as the console's editor). */
     remember: {
-      /** The switch when the shop has no saved position yet. */
-      on: (shop: string) => `Remember this position for ${shop}`,
-      /** The switch when the shop has one. */
-      replace: (shop: string) => `Replace the saved position for ${shop}`,
+      /** The switch when no position is saved for labels like this one. */
+      on: 'Remember this position for labels like this one',
+      /** The switch when one is saved. */
+      replace: 'Replace the saved position for labels like this one',
       /** Under the switch. */
-      hint: (shop: string) => `The next label from ${shop} opens here.`,
-      /** Under the switch when the shop has a saved position. */
-      saved: (shop: string) => `${shop} has a saved position for labels like this one.`,
-      /** The return has no shop: no switch. */
-      needsShop: 'Add the shop to this return to remember the position for its next label.',
+      hint: 'The next label with the same layout opens here.',
+      /** Under the switch when a position is saved (before the hint). */
+      saved: 'A position is saved for labels like this one.',
     },
 
     /** The 1-bit preview after Next. */

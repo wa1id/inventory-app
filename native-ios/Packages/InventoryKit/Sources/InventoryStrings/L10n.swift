@@ -3482,33 +3482,21 @@ public enum L10n {
 
         /// "Remember this position" (as the console's editor).
         public enum Remember {
-            /// The switch when the shop has no saved position yet. Native only (native/labelEditor.ts).
-            /// "Remember this position for {shop}"
-            public static func on(shop: String) -> String {
-                L10nRuntime.format("labelEditor.remember.on", "Remember this position for %@", [shop])
-            }
+            /// The switch when no position is saved for labels like this one. Native only (native/labelEditor.ts).
+            /// "Remember this position for labels like this one"
+            public static var on: String { L10nRuntime.text("labelEditor.remember.on", "Remember this position for labels like this one") }
 
-            /// The switch when the shop has one. Native only (native/labelEditor.ts).
-            /// "Replace the saved position for {shop}"
-            public static func replace(shop: String) -> String {
-                L10nRuntime.format("labelEditor.remember.replace", "Replace the saved position for %@", [shop])
-            }
+            /// The switch when one is saved. Native only (native/labelEditor.ts).
+            /// "Replace the saved position for labels like this one"
+            public static var replace: String { L10nRuntime.text("labelEditor.remember.replace", "Replace the saved position for labels like this one") }
 
             /// Under the switch. Native only (native/labelEditor.ts).
-            /// "The next label from {shop} opens here."
-            public static func hint(shop: String) -> String {
-                L10nRuntime.format("labelEditor.remember.hint", "The next label from %@ opens here.", [shop])
-            }
+            /// "The next label with the same layout opens here."
+            public static var hint: String { L10nRuntime.text("labelEditor.remember.hint", "The next label with the same layout opens here.") }
 
-            /// Under the switch when the shop has a saved position. Native only (native/labelEditor.ts).
-            /// "{shop} has a saved position for labels like this one."
-            public static func saved(shop: String) -> String {
-                L10nRuntime.format("labelEditor.remember.saved", "%@ has a saved position for labels like this one.", [shop])
-            }
-
-            /// The return has no shop: no switch. Native only (native/labelEditor.ts).
-            /// "Add the shop to this return to remember the position for its next label."
-            public static var needsShop: String { L10nRuntime.text("labelEditor.remember.needsShop", "Add the shop to this return to remember the position for its next label.") }
+            /// Under the switch when a position is saved (before the hint). Native only (native/labelEditor.ts).
+            /// "A position is saved for labels like this one."
+            public static var saved: String { L10nRuntime.text("labelEditor.remember.saved", "A position is saved for labels like this one.") }
         }
 
         /// The 1-bit preview after Next.
@@ -3776,158 +3764,115 @@ public enum L10n {
 
         /// The Returns tab: the money on top, then the list of returns.
         public enum List {
-            /// The screen's title. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Returns"
             public static var title: String { L10nRuntime.text("returns.list.title", "Returns") }
 
-            /// The "+" button's spoken name. Native only (native/returns.ts).
-            /// "Add a return"
-            public static var add: String { L10nRuntime.text("returns.list.add", "Add a return") }
-
-            /// "+" menu: a new return from the label the shop sent (the import flow). Native only (native/returns.ts).
+            /// The "+" button's spoken name: it opens the label import. Native only (native/returns.ts).
             /// "Import a label"
-            public static var importLabel: String { L10nRuntime.text("returns.list.importLabel", "Import a label") }
-
-            /// "+" menu: a new return typed in, without a label file. Native only (native/returns.ts).
-            /// "Without a label"
-            public static var withoutLabel: String { L10nRuntime.text("returns.list.withoutLabel", "Without a label") }
+            public static var add: String { L10nRuntime.text("returns.list.add", "Import a label") }
 
             /// The filter's spoken name. Native only (native/returns.ts).
             /// "Show"
             public static var filter: String { L10nRuntime.text("returns.list.filter", "Show") }
 
-            /// The list's filters, as the console's.
             public enum Filters {
                 /// Native only (native/returns.ts).
-                /// "Open"
-                public static var `open`: String { L10nRuntime.text("returns.list.filters.open", "Open") }
-
-                /// Native only (native/returns.ts).
-                /// "Late"
-                public static var late: String { L10nRuntime.text("returns.list.filters.late", "Late") }
-
-                /// Native only (native/returns.ts).
-                /// "Done"
-                public static var done: String { L10nRuntime.text("returns.list.filters.done", "Done") }
+                /// "Waiting for a refund"
+                public static var waiting: String { L10nRuntime.text("returns.list.filters.waiting", "Waiting for a refund") }
 
                 /// Native only (native/returns.ts).
                 /// "All"
                 public static var all: String { L10nRuntime.text("returns.list.filters.all", "All") }
             }
 
-            /// No returns at all (filter Open or All). Native only (native/returns.ts).
+            /// No returns at all (filter All). Native only (native/returns.ts).
             /// "No returns yet"
             public static var emptyTitle: String { L10nRuntime.text("returns.list.emptyTitle", "No returns yet") }
 
-            /// Under the empty title, for someone who may add returns. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Share a return label to Thuis or tap +."
             public static var emptyHint: String { L10nRuntime.text("returns.list.emptyHint", "Share a return label to Thuis or tap +.") }
 
-            /// Under the empty title, for someone who may only look. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Returns added in your spaces show up here."
             public static var emptyHintViewer: String { L10nRuntime.text("returns.list.emptyHintViewer", "Returns added in your spaces show up here.") }
 
-            /// Filter Open with returns elsewhere. Native only (native/returns.ts).
-            /// "No open returns"
-            public static var noOpen: String { L10nRuntime.text("returns.list.noOpen", "No open returns") }
+            /// Filter "Waiting for a refund" with nothing in it. Native only (native/returns.ts).
+            /// "Nothing is waiting for a refund"
+            public static var noWaiting: String { L10nRuntime.text("returns.list.noWaiting", "Nothing is waiting for a refund") }
 
-            /// Filter Late, nothing late. Native only (native/returns.ts).
-            /// "Nothing is late"
-            public static var noLate: String { L10nRuntime.text("returns.list.noLate", "Nothing is late") }
+            /// Native only (native/returns.ts).
+            /// "Returns whose refund you marked as received are under All."
+            public static var noWaitingHint: String { L10nRuntime.text("returns.list.noWaitingHint", "Returns whose refund you marked as received are under All.") }
 
-            /// Under "Nothing is late". Native only (native/returns.ts).
-            /// "Every refund still has time."
-            public static var noLateHint: String { L10nRuntime.text("returns.list.noLateHint", "Every refund still has time.") }
-
-            /// Filter Done, nothing done. Native only (native/returns.ts).
-            /// "Nothing done yet"
-            public static var noDone: String { L10nRuntime.text("returns.list.noDone", "Nothing done yet") }
-
-            /// The list could not be loaded and nothing is on the phone. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "The returns could not be loaded."
             public static var loadFailed: String { L10nRuntime.text("returns.list.loadFailed", "The returns could not be loaded.") }
 
-            /// The next page could not be loaded: the button under the list. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "More returns could not be loaded. Tap to try again."
             public static var loadMoreFailed: String { L10nRuntime.text("returns.list.loadMoreFailed", "More returns could not be loaded. Tap to try again.") }
 
-            /// Shown offline over data from the phone: when it was loaded ("Last updated 5 minutes ago"). Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Last updated {when}"
             public static func lastUpdated(when: String) -> String {
                 L10nRuntime.format("returns.list.lastUpdated", "Last updated %@", [when])
             }
 
-            /// Over the list while a file is dragged onto it. Native only (native/returns.ts).
-            /// "Drop the label here"
-            public static var dropHere: String { L10nRuntime.text("returns.list.dropHere", "Drop the label here") }
+            /// A row whose label has not come out of the printer yet. Native only (native/returns.ts).
+            /// "Not printed yet"
+            public static var notPrinted: String { L10nRuntime.text("returns.list.notPrinted", "Not printed yet") }
 
-            /// A return with no shop. Native only (native/returns.ts).
-            /// "No shop yet"
-            public static var noShop: String { L10nRuntime.text("returns.list.noShop", "No shop yet") }
+            /// A row whose label printed ("Printed today", "Printed Fri 12 Dec"). Native only (native/returns.ts).
+            /// "Printed {day}"
+            public static func printedOn(day: String) -> String {
+                L10nRuntime.format("returns.list.printedOn", "Printed %@", [day])
+            }
 
-            /// A return whose amount is not known. Native only (native/returns.ts).
+            /// Under a row's amount when the refund came. Native only (native/returns.ts).
+            /// "Received"
+            public static var received: String { L10nRuntime.text("returns.list.received", "Received") }
+
+            /// The summary when no waiting return has an amount. Native only (native/returns.ts).
             /// "Amount not known"
             public static var amountUnknown: String { L10nRuntime.text("returns.list.amountUnknown", "Amount not known") }
 
-            /// After deleting a return, with an Undo button. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "The return is deleted."
             public static var deleted: String { L10nRuntime.text("returns.list.deleted", "The return is deleted.") }
 
-            /// The button that brings a deleted return back. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Undo"
             public static var undo: String { L10nRuntime.text("returns.list.undo", "Undo") }
         }
 
-        /// The money summary over the list (returns_summary_get).
+        /// The money summary over the list and on Home (returns_summary_get).
         public enum Summary {
-            /// The card's title. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Money waiting"
             public static var title: String { L10nRuntime.text("returns.summary.title", "Money waiting") }
 
-            /// No open returns. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Nothing is waiting."
             public static var nothingWaiting: String { L10nRuntime.text("returns.summary.nothingWaiting", "Nothing is waiting.") }
 
-            /// Under the amount: how many returns it comes from. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "from {count} returns"
             public static func fromReturns(count: Int) -> String {
                 L10nRuntime.plural("returns.summary.fromReturns", one: "from %lld return", other: "from %lld returns", count)
             }
 
-            /// Under the amount when no open return has an amount. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "{count} returns have no amount yet"
             public static func noAmountYet(count: Int) -> String {
                 L10nRuntime.plural("returns.summary.noAmountYet", one: "%lld return has no amount yet", other: "%lld returns have no amount yet", count)
             }
 
-            /// Under the amount when some returns have an amount and some do not. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "from {count} returns · {without} more have no amount yet"
             public static func fromReturnsAndNoAmount(count: Int, without: Int) -> String {
                 L10nRuntime.substitutions("returns.summary.fromReturnsAndNoAmount", "from %1$#@count@ · %2$#@without@ no amount yet", [.init("count", 1, one: "%arg return", other: "%arg returns"), .init("without", 2, one: "%arg more has", other: "%arg more have")], [count, without])
-            }
-
-            /// How much of the money is late, and on how many returns. Native only (native/returns.ts).
-            /// "{amount} of it is late, on {count} returns."
-            public static func lateMoney(amount: String, count: Int) -> String {
-                L10nRuntime.substitutions("returns.summary.lateMoney", "%1$@ of it is late, on %2$#@count@.", [.init("count", 2, one: "%arg return", other: "%arg returns")], [amount, count])
-            }
-
-            /// Parcels still to take to the post. Native only (native/returns.ts).
-            /// "{count} parcels to drop off."
-            public static func toDropOff(count: Int) -> String {
-                L10nRuntime.plural("returns.summary.toDropOff", one: "%lld parcel to drop off.", other: "%lld parcels to drop off.", count)
-            }
-
-            /// Of those, how many must go within two days. Native only (native/returns.ts).
-            /// "{count} of them must go within two days."
-            public static func dropOffSoon(count: Int) -> String {
-                L10nRuntime.format("returns.summary.dropOffSoon", "%lld of them must go within two days.", [count])
-            }
-
-            /// The earliest drop-off day ("The first by tomorrow."). Native only (native/returns.ts).
-            /// "The first by {day}."
-            public static func firstDropOff(day: String) -> String {
-                L10nRuntime.format("returns.summary.firstDropOff", "The first by %@.", [day])
             }
 
             /// The Home card's line: "€84.50 waiting in 3 returns". Native only (native/returns.ts).
@@ -3936,89 +3881,15 @@ public enum L10n {
                 L10nRuntime.substitutions("returns.summary.waitingIn", "%1$@ waiting in %2$#@count@", [.init("count", 2, one: "%arg return", other: "%arg returns")], [amount, count])
             }
 
-            /// The Home card when nothing has an amount yet. Native only (native/returns.ts).
-            /// "{count} open returns"
-            public static func openReturns(count: Int) -> String {
-                L10nRuntime.plural("returns.summary.openReturns", one: "%lld open return", other: "%lld open returns", count)
+            /// The Home card when no waiting return has an amount. Native only (native/returns.ts).
+            /// "{count} returns waiting for a refund"
+            public static func waitingReturns(count: Int) -> String {
+                L10nRuntime.plural("returns.summary.waitingReturns", one: "%lld return waiting for a refund", other: "%lld returns waiting for a refund", count)
             }
 
-            /// The Home card's button to the tab. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Show returns"
             public static var show: String { L10nRuntime.text("returns.summary.show", "Show returns") }
-        }
-
-        /// A return's status in words, as the console's.
-        public enum Status {
-            /// Native only (native/returns.ts).
-            /// "Not printed yet"
-            public static var imported: String { L10nRuntime.text("returns.status.imported", "Not printed yet") }
-
-            /// Native only (native/returns.ts).
-            /// "Printed"
-            public static var printed: String { L10nRuntime.text("returns.status.printed", "Printed") }
-
-            /// Native only (native/returns.ts).
-            /// "Dropped off"
-            public static var droppedOff: String { L10nRuntime.text("returns.status.droppedOff", "Dropped off") }
-
-            /// Native only (native/returns.ts).
-            /// "Partly refunded"
-            public static var partlyRefunded: String { L10nRuntime.text("returns.status.partlyRefunded", "Partly refunded") }
-
-            /// Native only (native/returns.ts).
-            /// "Disputed"
-            public static var disputed: String { L10nRuntime.text("returns.status.disputed", "Disputed") }
-
-            /// Native only (native/returns.ts).
-            /// "Refunded"
-            public static var refunded: String { L10nRuntime.text("returns.status.refunded", "Refunded") }
-
-            /// Native only (native/returns.ts).
-            /// "Cancelled"
-            public static var cancelled: String { L10nRuntime.text("returns.status.cancelled", "Cancelled") }
-
-            /// Next to the status when the refund is late. Native only (native/returns.ts).
-            /// "Refund late"
-            public static var refundLate: String { L10nRuntime.text("returns.status.refundLate", "Refund late") }
-        }
-
-        /// The next date of a return, in the list and on its screen.
-        public enum Due {
-            /// The refund is late. Native only (native/returns.ts).
-            /// "Refund {count} days late"
-            public static func daysLate(count: Int) -> String {
-                L10nRuntime.plural("returns.due.daysLate", one: "Refund %lld day late", other: "Refund %lld days late", count)
-            }
-
-            /// The refund's due day ("Refund due Mon 5 Jan"). Native only (native/returns.ts).
-            /// "Refund due {day}"
-            public static func refundDue(day: String) -> String {
-                L10nRuntime.format("returns.due.refundDue", "Refund due %@", [day])
-            }
-
-            /// The drop-off deadline ("Drop off by Fri 12 Dec"). Native only (native/returns.ts).
-            /// "Drop off by {day}"
-            public static func dropOffBy(day: String) -> String {
-                L10nRuntime.format("returns.due.dropOffBy", "Drop off by %@", [day])
-            }
-
-            /// The drop-off deadline has passed. Native only (native/returns.ts).
-            /// "Drop-off day passed ({day})"
-            public static func dropOffPassed(day: String) -> String {
-                L10nRuntime.format("returns.due.dropOffPassed", "Drop-off day passed (%@)", [day])
-            }
-
-            /// When the money came back. Native only (native/returns.ts).
-            /// "Refunded {day}"
-            public static func refunded(day: String) -> String {
-                L10nRuntime.format("returns.due.refunded", "Refunded %@", [day])
-            }
-
-            /// When the return was cancelled. Native only (native/returns.ts).
-            /// "Cancelled {day}"
-            public static func cancelled(day: String) -> String {
-                L10nRuntime.format("returns.due.cancelled", "Cancelled %@", [day])
-            }
         }
 
         /// Days near today, inside the sentences above.
@@ -4038,204 +3909,62 @@ public enum L10n {
 
         /// One return's screen.
         public enum Detail {
-            /// Who handles the return, under its title. Native only (native/returns.ts).
-            /// "handled by {name}"
-            public static func handledBy(name: String) -> String {
-                L10nRuntime.format("returns.detail.handledBy", "handled by %@", [name])
-            }
-
-            /// The return was not found (deleted, or no longer shared with you). Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This return is no longer here."
             public static var gone: String { L10nRuntime.text("returns.detail.gone", "This return is no longer here.") }
 
-            /// The return could not be loaded and is not on the phone. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This return could not be loaded."
             public static var loadFailed: String { L10nRuntime.text("returns.detail.loadFailed", "This return could not be loaded.") }
 
-            /// The "more" menu's spoken name. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "More"
             public static var more: String { L10nRuntime.text("returns.detail.more", "More") }
 
-            /// "More" menu: change the details. Native only (native/returns.ts).
-            /// "Edit details"
-            public static var edit: String { L10nRuntime.text("returns.detail.edit", "Edit details") }
+            /// "More" menu: the note and the refund amount. Native only (native/returns.ts).
+            /// "Edit"
+            public static var edit: String { L10nRuntime.text("returns.detail.edit", "Edit") }
 
-            /// "More" menu: delete the return. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Delete return"
             public static var delete: String { L10nRuntime.text("returns.detail.delete", "Delete return") }
 
-            /// The delete question. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Delete this return?"
             public static var deleteTitle: String { L10nRuntime.text("returns.detail.deleteTitle", "Delete this return?") }
 
-            /// Under the delete question. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "It goes from every list. You can undo it right after."
             public static var deleteText: String { L10nRuntime.text("returns.detail.deleteText", "It goes from every list. You can undo it right after.") }
-
-            /// The details card. Native only (native/returns.ts).
-            /// "Details"
-            public static var details: String { L10nRuntime.text("returns.detail.details", "Details") }
-
-            /// The space a return is in. Native only (native/returns.ts).
-            /// "Space"
-            public static var space: String { L10nRuntime.text("returns.detail.space", "Space") }
-
-            /// The tracking link. Native only (native/returns.ts).
-            /// "Track the parcel"
-            public static var trackParcel: String { L10nRuntime.text("returns.detail.trackParcel", "Track the parcel") }
-
-            /// The money card. Native only (native/returns.ts).
-            /// "Money"
-            public static var money: String { L10nRuntime.text("returns.detail.money", "Money") }
-
-            /// What the shop should pay back. Native only (native/returns.ts).
-            /// "Expected back"
-            public static var expected: String { L10nRuntime.text("returns.detail.expected", "Expected back") }
-
-            /// What came back so far. Native only (native/returns.ts).
-            /// "Received"
-            public static var received: String { L10nRuntime.text("returns.detail.received", "Received") }
-
-            /// What is still to come. Native only (native/returns.ts).
-            /// "Still waiting"
-            public static var stillWaiting: String { L10nRuntime.text("returns.detail.stillWaiting", "Still waiting") }
-
-            /// When the refund is due (today or later), and how it is counted. Native only (native/returns.ts).
-            /// "The refund is due {day} ({days} days after the return was asked for, or the drop-off day if that is later)."
-            public static func refundDueLine(day: String, days: Int) -> String {
-                L10nRuntime.format("returns.detail.refundDueLine", "The refund is due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later).", [day, days])
-            }
-
-            /// The same once the day has passed and the money has not come. Native only (native/returns.ts).
-            /// "The refund was due {day} ({days} days after the return was asked for, or the drop-off day if that is later)."
-            public static func refundWasDueLine(day: String, days: Int) -> String {
-                L10nRuntime.format("returns.detail.refundWasDueLine", "The refund was due %1$@ (%2$lld days after the return was asked for, or the drop-off day if that is later).", [day, days])
-            }
-
-            /// Before the drop-off: how the due day will be counted. Native only (native/returns.ts).
-            /// "The refund is due {days} days after the return was asked for, counted once the parcel is dropped off."
-            public static func refundDueAfterDropOff(days: Int) -> String {
-                L10nRuntime.format("returns.detail.refundDueAfterDropOff", "The refund is due %lld days after the return was asked for, counted once the parcel is dropped off.", [days])
-            }
-        }
-
-        /// The case's fields, on its screen and in Edit.
-        public enum Fields {
-            /// Native only (native/returns.ts).
-            /// "Name"
-            public static var title: String { L10nRuntime.text("returns.fields.title", "Name") }
-
-            /// Native only (native/returns.ts).
-            /// "Shop"
-            public static var shop: String { L10nRuntime.text("returns.fields.shop", "Shop") }
-
-            /// Native only (native/returns.ts).
-            /// "Order number"
-            public static var order: String { L10nRuntime.text("returns.fields.order", "Order number") }
-
-            /// Native only (native/returns.ts).
-            /// "Tracking number"
-            public static var tracking: String { L10nRuntime.text("returns.fields.tracking", "Tracking number") }
-
-            /// Native only (native/returns.ts).
-            /// "Carrier"
-            public static var carrier: String { L10nRuntime.text("returns.fields.carrier", "Carrier") }
-
-            /// Native only (native/returns.ts).
-            /// "Amount expected back"
-            public static var expected: String { L10nRuntime.text("returns.fields.expected", "Amount expected back") }
-
-            /// Native only (native/returns.ts).
-            /// "Return asked for on"
-            public static var requestedOn: String { L10nRuntime.text("returns.fields.requestedOn", "Return asked for on") }
-
-            /// Native only (native/returns.ts).
-            /// "Drop off by"
-            public static var dropOffBy: String { L10nRuntime.text("returns.fields.dropOffBy", "Drop off by") }
-
-            /// Native only (native/returns.ts).
-            /// "Refund within (days)"
-            public static var refundDays: String { L10nRuntime.text("returns.fields.refundDays", "Refund within (days)") }
-
-            /// Native only (native/returns.ts).
-            /// "Dropped off on"
-            public static var droppedOffOn: String { L10nRuntime.text("returns.fields.droppedOffOn", "Dropped off on") }
-
-            /// Native only (native/returns.ts).
-            /// "Last money received on"
-            public static var refundedOn: String { L10nRuntime.text("returns.fields.refundedOn", "Last money received on") }
-
-            /// Native only (native/returns.ts).
-            /// "Notes"
-            public static var notes: String { L10nRuntime.text("returns.fields.notes", "Notes") }
-        }
-
-        /// Carriers by the server's key.
-        public enum Carriers {
-            /// Native only (native/returns.ts).
-            /// "Not known"
-            public static var none: String { L10nRuntime.text("returns.carriers.none", "Not known") }
-
-            /// Native only (native/returns.ts).
-            /// "Another carrier"
-            public static var other: String { L10nRuntime.text("returns.carriers.other", "Another carrier") }
-
-            /// Native only (native/returns.ts).
-            /// "bpost"
-            public static var bpost: String { L10nRuntime.text("returns.carriers.bpost", "bpost") }
-
-            /// Native only (native/returns.ts).
-            /// "PostNL"
-            public static var postnl: String { L10nRuntime.text("returns.carriers.postnl", "PostNL") }
-
-            /// Native only (native/returns.ts).
-            /// "DHL"
-            public static var dhl: String { L10nRuntime.text("returns.carriers.dhl", "DHL") }
-
-            /// Native only (native/returns.ts).
-            /// "DPD"
-            public static var dpd: String { L10nRuntime.text("returns.carriers.dpd", "DPD") }
-
-            /// Native only (native/returns.ts).
-            /// "GLS"
-            public static var gls: String { L10nRuntime.text("returns.carriers.gls", "GLS") }
-
-            /// Native only (native/returns.ts).
-            /// "UPS"
-            public static var ups: String { L10nRuntime.text("returns.carriers.ups", "UPS") }
-
-            /// Native only (native/returns.ts).
-            /// "FedEx"
-            public static var fedex: String { L10nRuntime.text("returns.carriers.fedex", "FedEx") }
         }
 
         /// The label on a return's screen.
         public enum Label {
-            /// The card's title. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Label"
             public static var title: String { L10nRuntime.text("returns.label.title", "Label") }
 
-            /// The preview's spoken name. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "The label exactly as it prints"
             public static var previewA11y: String { L10nRuntime.text("returns.label.previewA11y", "The label exactly as it prints") }
 
-            /// No label yet. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "No label yet"
             public static var none: String { L10nRuntime.text("returns.label.none", "No label yet") }
 
-            /// Under "No label yet". Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Add the label the shop sent."
             public static var noneHint: String { L10nRuntime.text("returns.label.noneHint", "Add the label the shop sent.") }
 
-            /// Opens the crop editor for the label. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Edit label"
             public static var edit: String { L10nRuntime.text("returns.label.edit", "Edit label") }
 
-            /// Imports another file as this return's label. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Add a new label"
             public static var addNew: String { L10nRuntime.text("returns.label.addNew", "Add a new label") }
 
-            /// The preview could not be loaded. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "The label can’t be shown right now."
             public static var previewFailed: String { L10nRuntime.text("returns.label.previewFailed", "The label can’t be shown right now.") }
         }
@@ -4254,39 +3983,39 @@ public enum L10n {
             /// "Send again"
             public static var sendAgain: String { L10nRuntime.text("returns.print.sendAgain", "Send again") }
 
-            /// The print went to the printer. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Sent to the printer."
             public static var sent: String { L10nRuntime.text("returns.print.sent", "Sent to the printer.") }
 
-            /// The "recently printed" question when it came out. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Print again?"
             public static var againPrintedTitle: String { L10nRuntime.text("returns.print.againPrintedTitle", "Print again?") }
 
-            /// The "recently printed" question when it has not come out yet. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Send it again?"
             public static var againSentTitle: String { L10nRuntime.text("returns.print.againSentTitle", "Send it again?") }
 
-            /// It came out less than a minute ago. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This label was printed less than a minute ago. Print it again?"
             public static var printedJustNow: String { L10nRuntime.text("returns.print.printedJustNow", "This label was printed less than a minute ago. Print it again?") }
 
-            /// It came out some minutes ago. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This label was printed {count} minutes ago. Print it again?"
             public static func printedMinutesAgo(count: Int) -> String {
                 L10nRuntime.plural("returns.print.printedMinutesAgo", one: "This label was printed %lld minute ago. Print it again?", other: "This label was printed %lld minutes ago. Print it again?", count)
             }
 
-            /// Sent less than a minute ago, not out yet. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This label was sent to the printer less than a minute ago and hasn’t come out yet. Send it again?"
             public static var sentJustNow: String { L10nRuntime.text("returns.print.sentJustNow", "This label was sent to the printer less than a minute ago and hasn’t come out yet. Send it again?") }
 
-            /// Sent some minutes ago, not out yet. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "This label was sent to the printer {count} minutes ago and hasn’t come out yet. Send it again?"
             public static func sentMinutesAgo(count: Int) -> String {
                 L10nRuntime.plural("returns.print.sentMinutesAgo", one: "This label was sent to the printer %lld minute ago and hasn’t come out yet. Send it again?", other: "This label was sent to the printer %lld minutes ago and hasn’t come out yet. Send it again?", count)
             }
 
-            /// The printer is not ready, under Print and after sending. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "The printer’s computer is off. It will print when it’s back."
             public static var computerOff: String { L10nRuntime.text("returns.print.computerOff", "The printer’s computer is off. It will print when it’s back.") }
 
@@ -4298,15 +4027,10 @@ public enum L10n {
             /// "No label printer is set up yet."
             public static var notSetUp: String { L10nRuntime.text("returns.print.notSetUp", "No label printer is set up yet.") }
 
-            /// Why a closed return has no Print button. Native only (native/returns.ts).
-            /// "This return is closed, so its label isn’t printed any more."
-            public static var closed: String { L10nRuntime.text("returns.print.closed", "This return is closed, so its label isn’t printed any more.") }
-
-            /// The last print, on the return's screen. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Last print"
             public static var lastPrint: String { L10nRuntime.text("returns.print.lastPrint", "Last print") }
 
-            /// A print's state in words.
             public enum States {
                 /// Native only (native/returns.ts).
                 /// "Sending to the printer"
@@ -4338,331 +4062,83 @@ public enum L10n {
             }
         }
 
-        /// What can happen next, on a return's screen: the buttons ReturnsCase.actions lists.
-        public enum Actions {
-            /// The card's title. Native only (native/returns.ts).
-            /// "What happened next"
-            public static var title: String { L10nRuntime.text("returns.actions.title", "What happened next") }
-
-            /// No actions (closed for good, or the person may only look). Native only (native/returns.ts).
-            /// "Nothing more to do for this return."
-            public static var nothing: String { L10nRuntime.text("returns.actions.nothing", "Nothing more to do for this return.") }
-
-            /// Native only (native/returns.ts).
-            /// "Dropped off"
-            public static var dropOff: String { L10nRuntime.text("returns.actions.dropOff", "Dropped off") }
-
-            /// Native only (native/returns.ts).
-            /// "Money received"
-            public static var refund: String { L10nRuntime.text("returns.actions.refund", "Money received") }
-
-            /// Native only (native/returns.ts).
-            /// "Dispute"
-            public static var dispute: String { L10nRuntime.text("returns.actions.dispute", "Dispute") }
-
-            /// Native only (native/returns.ts).
-            /// "Cancel return"
-            public static var cancel: String { L10nRuntime.text("returns.actions.cancel", "Cancel return") }
-
-            /// Native only (native/returns.ts).
-            /// "Reopen"
-            public static var reopen: String { L10nRuntime.text("returns.actions.reopen", "Reopen") }
-
-            /// Saves an action's form. Native only (native/returns.ts).
-            /// "Save"
-            public static var save: String { L10nRuntime.text("returns.actions.save", "Save") }
-
-            /// Leaves an action's form. Native only (native/returns.ts).
-            /// "Cancel"
-            public static var close: String { L10nRuntime.text("returns.actions.close", "Cancel") }
-        }
-
-        /// Marking the parcel as dropped off.
-        public enum DropOff {
-            /// Native only (native/returns.ts).
-            /// "Dropped off"
-            public static var title: String { L10nRuntime.text("returns.dropOff.title", "Dropped off") }
-
-            /// Native only (native/returns.ts).
-            /// "The day you handed the parcel in. Add a photo of the receipt if you have one."
-            public static var text: String { L10nRuntime.text("returns.dropOff.text", "The day you handed the parcel in. Add a photo of the receipt if you have one.") }
-
-            /// Native only (native/returns.ts).
-            /// "Day"
-            public static var day: String { L10nRuntime.text("returns.dropOff.day", "Day") }
-
-            /// Native only (native/returns.ts).
-            /// "Receipt (optional)"
-            public static var receipt: String { L10nRuntime.text("returns.dropOff.receipt", "Receipt (optional)") }
-
-            /// Native only (native/returns.ts).
-            /// "A photo or a PDF."
-            public static var receiptHint: String { L10nRuntime.text("returns.dropOff.receiptHint", "A photo or a PDF.") }
-
-            /// Native only (native/returns.ts).
-            /// "Marked as dropped off."
-            public static var done: String { L10nRuntime.text("returns.dropOff.done", "Marked as dropped off.") }
-        }
-
-        /// Noting money that came back.
+        /// The refund on a return's screen.
         public enum Refund {
             /// Native only (native/returns.ts).
-            /// "Money received"
-            public static var title: String { L10nRuntime.text("returns.refund.title", "Money received") }
+            /// "Refund"
+            public static var title: String { L10nRuntime.text("returns.refund.title", "Refund") }
 
             /// Native only (native/returns.ts).
-            /// "How much the shop paid back, and when. Part payments add up."
-            public static var text: String { L10nRuntime.text("returns.refund.text", "How much the shop paid back, and when. Part payments add up.") }
+            /// "Refund amount"
+            public static var amount: String { L10nRuntime.text("returns.refund.amount", "Refund amount") }
+
+            /// No amount filled in. Native only (native/returns.ts).
+            /// "Not filled in"
+            public static var noAmount: String { L10nRuntime.text("returns.refund.noAmount", "Not filled in") }
 
             /// Native only (native/returns.ts).
-            /// "Amount"
-            public static var amount: String { L10nRuntime.text("returns.refund.amount", "Amount") }
+            /// "Mark refund as received"
+            public static var markReceived: String { L10nRuntime.text("returns.refund.markReceived", "Mark refund as received") }
 
-            /// Native only (native/returns.ts).
-            /// "Day"
-            public static var day: String { L10nRuntime.text("returns.refund.day", "Day") }
-
-            /// Under the amount: what is still waiting ("€59.95 still waiting"). Native only (native/returns.ts).
-            /// "{amount} still waiting"
-            public static func waitingHint(amount: String) -> String {
-                L10nRuntime.format("returns.refund.waitingHint", "%@ still waiting", [amount])
+            /// When the refund came ("Refund received on Friday 12 December"). Native only (native/returns.ts).
+            /// "Refund received on {day}"
+            public static func receivedOn(day: String) -> String {
+                L10nRuntime.format("returns.refund.receivedOn", "Refund received on %@", [day])
             }
 
             /// Native only (native/returns.ts).
-            /// "The money is noted."
-            public static var done: String { L10nRuntime.text("returns.refund.done", "The money is noted.") }
+            /// "Undo"
+            public static var undo: String { L10nRuntime.text("returns.refund.undo", "Undo") }
+
+            /// The Undo button's spoken name. Native only (native/returns.ts).
+            /// "Undo refund received"
+            public static var undoA11y: String { L10nRuntime.text("returns.refund.undoA11y", "Undo refund received") }
+
+            /// Native only (native/returns.ts).
+            /// "The refund is marked as received."
+            public static var markedReceived: String { L10nRuntime.text("returns.refund.markedReceived", "The refund is marked as received.") }
+
+            /// Native only (native/returns.ts).
+            /// "The refund is waiting again."
+            public static var markedWaiting: String { L10nRuntime.text("returns.refund.markedWaiting", "The refund is waiting again.") }
         }
 
-        /// Disputing the refund.
-        public enum Dispute {
+        /// The note on a return's screen.
+        public enum Note {
             /// Native only (native/returns.ts).
-            /// "Dispute the refund"
-            public static var title: String { L10nRuntime.text("returns.dispute.title", "Dispute the refund") }
+            /// "Note"
+            public static var title: String { L10nRuntime.text("returns.note.title", "Note") }
 
             /// Native only (native/returns.ts).
-            /// "When the shop won’t pay, or pays too little. Reminders stop until you mark money as received."
-            public static var text: String { L10nRuntime.text("returns.dispute.text", "When the shop won’t pay, or pays too little. Reminders stop until you mark money as received.") }
+            /// "No note yet."
+            public static var none: String { L10nRuntime.text("returns.note.none", "No note yet.") }
 
-            /// Native only (native/returns.ts).
-            /// "Note (optional)"
-            public static var note: String { L10nRuntime.text("returns.dispute.note", "Note (optional)") }
-
-            /// Native only (native/returns.ts).
-            /// "Dispute"
-            public static var confirm: String { L10nRuntime.text("returns.dispute.confirm", "Dispute") }
-
-            /// Native only (native/returns.ts).
-            /// "Marked as disputed."
-            public static var done: String { L10nRuntime.text("returns.dispute.done", "Marked as disputed.") }
+            /// For someone who may edit, in place of "No note yet.". Native only (native/returns.ts).
+            /// "Add a note"
+            public static var add: String { L10nRuntime.text("returns.note.add", "Add a note") }
         }
 
-        /// Cancelling the return.
-        public enum Cancel {
-            /// Native only (native/returns.ts).
-            /// "Cancel this return?"
-            public static var title: String { L10nRuntime.text("returns.cancel.title", "Cancel this return?") }
-
-            /// Native only (native/returns.ts).
-            /// "For when you keep the item after all. You can reopen it later."
-            public static var text: String { L10nRuntime.text("returns.cancel.text", "For when you keep the item after all. You can reopen it later.") }
-
-            /// Native only (native/returns.ts).
-            /// "Note (optional)"
-            public static var note: String { L10nRuntime.text("returns.cancel.note", "Note (optional)") }
-
-            /// Native only (native/returns.ts).
-            /// "Cancel return"
-            public static var confirm: String { L10nRuntime.text("returns.cancel.confirm", "Cancel return") }
-
-            /// Native only (native/returns.ts).
-            /// "Keep it open"
-            public static var keep: String { L10nRuntime.text("returns.cancel.keep", "Keep it open") }
-
-            /// Native only (native/returns.ts).
-            /// "The return is cancelled. You can reopen it below."
-            public static var done: String { L10nRuntime.text("returns.cancel.done", "The return is cancelled. You can reopen it below.") }
-        }
-
-        /// Reopening a cancelled or refunded return.
-        public enum Reopen {
-            /// Native only (native/returns.ts).
-            /// "The return is open again."
-            public static var done: String { L10nRuntime.text("returns.reopen.done", "The return is open again.") }
-        }
-
-        /// The drop-off receipt.
-        public enum Receipt {
-            /// Native only (native/returns.ts).
-            /// "Drop-off receipt"
-            public static var title: String { L10nRuntime.text("returns.receipt.title", "Drop-off receipt") }
-
-            /// Native only (native/returns.ts).
-            /// "Open the receipt"
-            public static var `open`: String { L10nRuntime.text("returns.receipt.open", "Open the receipt") }
-
-            /// Native only (native/returns.ts).
-            /// "Remove"
-            public static var remove: String { L10nRuntime.text("returns.receipt.remove", "Remove") }
-
-            /// Native only (native/returns.ts).
-            /// "Remove the receipt?"
-            public static var removeTitle: String { L10nRuntime.text("returns.receipt.removeTitle", "Remove the receipt?") }
-
-            /// Native only (native/returns.ts).
-            /// "The receipt is taken off this return."
-            public static var removeText: String { L10nRuntime.text("returns.receipt.removeText", "The receipt is taken off this return.") }
-
-            /// Native only (native/returns.ts).
-            /// "Add a receipt"
-            public static var add: String { L10nRuntime.text("returns.receipt.add", "Add a receipt") }
-
-            /// Native only (native/returns.ts).
-            /// "No receipt added."
-            public static var none: String { L10nRuntime.text("returns.receipt.none", "No receipt added.") }
-
-            /// Native only (native/returns.ts).
-            /// "The receipt is added."
-            public static var added: String { L10nRuntime.text("returns.receipt.added", "The receipt is added.") }
-
-            /// Native only (native/returns.ts).
-            /// "The receipt is removed."
-            public static var removed: String { L10nRuntime.text("returns.receipt.removed", "The receipt is removed.") }
-
-            /// Where the receipt comes from. Native only (native/returns.ts).
-            /// "Take a photo"
-            public static var camera: String { L10nRuntime.text("returns.receipt.camera", "Take a photo") }
-
-            /// Native only (native/returns.ts).
-            /// "Choose a photo"
-            public static var photos: String { L10nRuntime.text("returns.receipt.photos", "Choose a photo") }
-
-            /// Native only (native/returns.ts).
-            /// "Choose a file"
-            public static var files: String { L10nRuntime.text("returns.receipt.files", "Choose a file") }
-
-            /// A chosen receipt, before saving. Native only (native/returns.ts).
-            /// "Receipt added. It is sent when you save."
-            public static var chosen: String { L10nRuntime.text("returns.receipt.chosen", "Receipt added. It is sent when you save.") }
-
-            /// Takes a chosen receipt off the form. Native only (native/returns.ts).
-            /// "Remove the receipt"
-            public static var discard: String { L10nRuntime.text("returns.receipt.discard", "Remove the receipt") }
-
-            /// The receipt could not be opened. Native only (native/returns.ts).
-            /// "The receipt can’t be opened right now."
-            public static var openFailed: String { L10nRuntime.text("returns.receipt.openFailed", "The receipt can’t be opened right now.") }
-
-            /// The file name of a receipt photo (no extension). Native only (native/returns.ts).
-            /// "Receipt"
-            public static var photoFileName: String { L10nRuntime.text("returns.receipt.photoFileName", "Receipt") }
-
-            /// The chosen file can't be a receipt (not a photo or PDF, or too large). Native only (native/returns.ts).
-            /// "This file can’t be a receipt. Use a photo or a PDF of up to 20 MB."
-            public static var unusable: String { L10nRuntime.text("returns.receipt.unusable", "This file can’t be a receipt. Use a photo or a PDF of up to 20 MB.") }
-        }
-
-        /// The return's history.
-        public enum Timeline {
-            /// Native only (native/returns.ts).
-            /// "What happened"
-            public static var title: String { L10nRuntime.text("returns.timeline.title", "What happened") }
-
-            /// Who did it: Thuis itself (reminders, the printer). Native only (native/returns.ts).
-            /// "Thuis"
-            public static var system: String { L10nRuntime.text("returns.timeline.system", "Thuis") }
-
-            /// Who did it: a person Thuis no longer knows. Native only (native/returns.ts).
-            /// "Someone"
-            public static var someone: String { L10nRuntime.text("returns.timeline.someone", "Someone") }
-
-            /// Native only (native/returns.ts).
-            /// "Uploaded the label"
-            public static var imported: String { L10nRuntime.text("returns.timeline.imported", "Uploaded the label") }
-
-            /// Native only (native/returns.ts).
-            /// "Added the return"
-            public static var created: String { L10nRuntime.text("returns.timeline.created", "Added the return") }
-
-            /// Native only (native/returns.ts).
-            /// "Added a new label"
-            public static var labelAdded: String { L10nRuntime.text("returns.timeline.labelAdded", "Added a new label") }
-
-            /// Native only (native/returns.ts).
-            /// "Moved the frame"
-            public static var cropChanged: String { L10nRuntime.text("returns.timeline.cropChanged", "Moved the frame") }
-
-            /// Native only (native/returns.ts).
-            /// "Sent the label to the printer"
-            public static var printRequested: String { L10nRuntime.text("returns.timeline.printRequested", "Sent the label to the printer") }
-
-            /// Native only (native/returns.ts).
-            /// "The label came out of the printer"
-            public static var printed: String { L10nRuntime.text("returns.timeline.printed", "The label came out of the printer") }
-
-            /// Native only (native/returns.ts).
-            /// "The label didn’t print"
-            public static var printFailed: String { L10nRuntime.text("returns.timeline.printFailed", "The label didn’t print") }
-
-            /// Native only (native/returns.ts).
-            /// "Dropped off the parcel ({day})"
-            public static func droppedOff(day: String) -> String {
-                L10nRuntime.format("returns.timeline.droppedOff", "Dropped off the parcel (%@)", [day])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Received {amount}: all of it"
-            public static func refunded(amount: String) -> String {
-                L10nRuntime.format("returns.timeline.refunded", "Received %@: all of it", [amount])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Received {amount}"
-            public static func partlyRefunded(amount: String) -> String {
-                L10nRuntime.format("returns.timeline.partlyRefunded", "Received %@", [amount])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Disputed the refund"
-            public static var disputed: String { L10nRuntime.text("returns.timeline.disputed", "Disputed the refund") }
-
-            /// Native only (native/returns.ts).
-            /// "Cancelled the return"
-            public static var cancelled: String { L10nRuntime.text("returns.timeline.cancelled", "Cancelled the return") }
-
-            /// Native only (native/returns.ts).
-            /// "Reopened the return"
-            public static var reopened: String { L10nRuntime.text("returns.timeline.reopened", "Reopened the return") }
-
-            /// Native only (native/returns.ts).
-            /// "Changed the details"
-            public static var edited: String { L10nRuntime.text("returns.timeline.edited", "Changed the details") }
-
-            /// Native only (native/returns.ts).
-            /// "Reminded: drop off by tomorrow"
-            public static var reminderDropOff: String { L10nRuntime.text("returns.timeline.reminderDropOff", "Reminded: drop off by tomorrow") }
-
-            /// Native only (native/returns.ts).
-            /// "Reminded: the refund is due tomorrow"
-            public static var reminderRefundDue: String { L10nRuntime.text("returns.timeline.reminderRefundDue", "Reminded: the refund is due tomorrow") }
-
-            /// Native only (native/returns.ts).
-            /// "Reminded: the refund is late"
-            public static var reminderRefundLate: String { L10nRuntime.text("returns.timeline.reminderRefundLate", "Reminded: the refund is late") }
-
-            /// Native only (native/returns.ts).
-            /// "Sent a reminder"
-            public static var reminder: String { L10nRuntime.text("returns.timeline.reminder", "Sent a reminder") }
-
-            /// More history than one page. Native only (native/returns.ts).
-            /// "Show more"
-            public static var showMore: String { L10nRuntime.text("returns.timeline.showMore", "Show more") }
-        }
-
-        /// Changing a return's details.
+        /// Changing the note and the refund amount.
         public enum Edit {
             /// Native only (native/returns.ts).
-            /// "Edit details"
-            public static var title: String { L10nRuntime.text("returns.edit.title", "Edit details") }
+            /// "Edit return"
+            public static var title: String { L10nRuntime.text("returns.edit.title", "Edit return") }
+
+            /// Native only (native/returns.ts).
+            /// "Note"
+            public static var note: String { L10nRuntime.text("returns.edit.note", "Note") }
+
+            /// Native only (native/returns.ts).
+            /// "What is in the parcel, so you know which return this is."
+            public static var noteHint: String { L10nRuntime.text("returns.edit.noteHint", "What is in the parcel, so you know which return this is.") }
+
+            /// Native only (native/returns.ts).
+            /// "Refund amount"
+            public static var amount: String { L10nRuntime.text("returns.edit.amount", "Refund amount") }
+
+            /// Native only (native/returns.ts).
+            /// "Like 59,95. Leave empty when you don’t know yet."
+            public static var amountHint: String { L10nRuntime.text("returns.edit.amountHint", "Like 59,95. Leave empty when you don’t know yet.") }
 
             /// Native only (native/returns.ts).
             /// "Save"
@@ -4676,25 +4152,7 @@ public enum L10n {
             /// "Saved."
             public static var saved: String { L10nRuntime.text("returns.edit.saved", "Saved.") }
 
-            /// Under the amount. Native only (native/returns.ts).
-            /// "Like 59,95. Leave empty when you don’t know yet."
-            public static var expectedHint: String { L10nRuntime.text("returns.edit.expectedHint", "Like 59,95. Leave empty when you don’t know yet.") }
-
-            /// Under "Drop off by" while it follows the shop's days. Native only (native/returns.ts).
-            /// "From the shop’s drop-off days: it moves when the shop or the day the return was asked for changes. Pick another day to keep one."
-            public static var dropOffByFromShop: String { L10nRuntime.text("returns.edit.dropOffByFromShop", "From the shop’s drop-off days: it moves when the shop or the day the return was asked for changes. Pick another day to keep one.") }
-
-            /// The switch that gives the return a drop-off day. Native only (native/returns.ts).
-            /// "Drop-off deadline"
-            public static var hasDropOffBy: String { L10nRuntime.text("returns.edit.hasDropOffBy", "Drop-off deadline") }
-
-            /// Under "Refund within (days)". Native only (native/returns.ts).
-            /// "Leave empty to use the shop’s: {days} days after the return was asked for."
-            public static func refundDaysHint(days: Int) -> String {
-                L10nRuntime.format("returns.edit.refundDaysHint", "Leave empty to use the shop’s: %lld days after the return was asked for.", [days])
-            }
-
-            /// Leaving with changes. Native only (native/returns.ts).
+            /// Native only (native/returns.ts).
             /// "Discard your changes?"
             public static var discardTitle: String { L10nRuntime.text("returns.edit.discardTitle", "Discard your changes?") }
 
@@ -4712,212 +4170,6 @@ public enum L10n {
             /// Native only (native/returns.ts).
             /// "Type an amount like 59,95."
             public static var amountInvalid: String { L10nRuntime.text("returns.input.amountInvalid", "Type an amount like 59,95.") }
-
-            /// Native only (native/returns.ts).
-            /// "Type an amount above zero."
-            public static var amountZero: String { L10nRuntime.text("returns.input.amountZero", "Type an amount above zero.") }
-
-            /// Native only (native/returns.ts).
-            /// "Use a number of days from 1 to 365."
-            public static var daysInvalid: String { L10nRuntime.text("returns.input.daysInvalid", "Use a number of days from 1 to 365.") }
-
-            /// Native only (native/returns.ts).
-            /// "Give the return a name."
-            public static var titleEmpty: String { L10nRuntime.text("returns.input.titleEmpty", "Give the return a name.") }
-        }
-
-        /// A new return without a label file.
-        public enum NewCase {
-            /// Native only (native/returns.ts).
-            /// "New return"
-            public static var title: String { L10nRuntime.text("returns.newCase.title", "New return") }
-
-            /// Native only (native/returns.ts).
-            /// "Add"
-            public static var create: String { L10nRuntime.text("returns.newCase.create", "Add") }
-
-            /// Native only (native/returns.ts).
-            /// "Cancel"
-            public static var close: String { L10nRuntime.text("returns.newCase.close", "Cancel") }
-
-            /// Where it goes, when there is a choice. Native only (native/returns.ts).
-            /// "Where does this return go?"
-            public static var space: String { L10nRuntime.text("returns.newCase.space", "Where does this return go?") }
-
-            /// Under the space choice. Native only (native/returns.ts).
-            /// "Thuis remembers your choice for the next return."
-            public static var spaceHint: String { L10nRuntime.text("returns.newCase.spaceHint", "Thuis remembers your choice for the next return.") }
-
-            /// A personal space in the choice. Native only (native/returns.ts).
-            /// "Only you"
-            public static var personal: String { L10nRuntime.text("returns.newCase.personal", "Only you") }
-
-            /// A shared space in the choice. Native only (native/returns.ts).
-            /// "Shared"
-            public static var shared: String { L10nRuntime.text("returns.newCase.shared", "Shared") }
-        }
-
-        /// Shops and their saved label positions (Account > Shops).
-        public enum Shops {
-            /// Native only (native/returns.ts).
-            /// "Shops"
-            public static var title: String { L10nRuntime.text("returns.shops.title", "Shops") }
-
-            /// Native only (native/returns.ts).
-            /// "How long each shop takes to pay back, and the label positions Thuis remembers."
-            public static var lead: String { L10nRuntime.text("returns.shops.lead", "How long each shop takes to pay back, and the label positions Thuis remembers.") }
-
-            /// The account row. Native only (native/returns.ts).
-            /// "Shops"
-            public static var accountRow: String { L10nRuntime.text("returns.shops.accountRow", "Shops") }
-
-            /// Native only (native/returns.ts).
-            /// "Refund within"
-            public static var refundWithin: String { L10nRuntime.text("returns.shops.refundWithin", "Refund within") }
-
-            /// Native only (native/returns.ts).
-            /// "Drop off within"
-            public static var dropOffWithin: String { L10nRuntime.text("returns.shops.dropOffWithin", "Drop off within") }
-
-            /// After a number of days. Native only (native/returns.ts).
-            /// "days"
-            public static var daysSuffix: String { L10nRuntime.text("returns.shops.daysSuffix", "days") }
-
-            /// An empty refund field. Native only (native/returns.ts).
-            /// "Empty: the usual {days} days."
-            public static func usualDays(days: Int) -> String {
-                L10nRuntime.format("returns.shops.usualDays", "Empty: the usual %lld days.", [days])
-            }
-
-            /// An empty drop-off field. Native only (native/returns.ts).
-            /// "Empty: no drop-off day."
-            public static var noDropOffLimit: String { L10nRuntime.text("returns.shops.noDropOffLimit", "Empty: no drop-off day.") }
-
-            /// Native only (native/returns.ts).
-            /// "Days count from the day the return was asked for. A change moves the due days of open returns too, unless a return has its own."
-            public static var hint: String { L10nRuntime.text("returns.shops.hint", "Days count from the day the return was asked for. A change moves the due days of open returns too, unless a return has its own.") }
-
-            /// Native only (native/returns.ts).
-            /// "No shops yet"
-            public static var none: String { L10nRuntime.text("returns.shops.none", "No shops yet") }
-
-            /// Native only (native/returns.ts).
-            /// "A shop is added when a return names it."
-            public static var noneHint: String { L10nRuntime.text("returns.shops.noneHint", "A shop is added when a return names it.") }
-
-            /// Native only (native/returns.ts).
-            /// "{count} open returns"
-            public static func openReturns(count: Int) -> String {
-                L10nRuntime.plural("returns.shops.openReturns", one: "%lld open return", other: "%lld open returns", count)
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Save"
-            public static var save: String { L10nRuntime.text("returns.shops.save", "Save") }
-
-            /// Native only (native/returns.ts).
-            /// "Saved."
-            public static var saved: String { L10nRuntime.text("returns.shops.saved", "Saved.") }
-
-            /// Native only (native/returns.ts).
-            /// "The shops could not be loaded."
-            public static var loadFailed: String { L10nRuntime.text("returns.shops.loadFailed", "The shops could not be loaded.") }
-
-            /// Native only (native/returns.ts).
-            /// "Saved positions"
-            public static var positions: String { L10nRuntime.text("returns.shops.positions", "Saved positions") }
-
-            /// Native only (native/returns.ts).
-            /// "Labels whose page matches open with the saved position."
-            public static var positionsHint: String { L10nRuntime.text("returns.shops.positionsHint", "Labels whose page matches open with the saved position.") }
-
-            /// Native only (native/returns.ts).
-            /// "No saved positions"
-            public static var noPositions: String { L10nRuntime.text("returns.shops.noPositions", "No saved positions") }
-
-            /// Native only (native/returns.ts).
-            /// "Turn on “Remember this position” when you place a label."
-            public static var noPositionsHint: String { L10nRuntime.text("returns.shops.noPositionsHint", "Turn on “Remember this position” when you place a label.") }
-
-            /// Native only (native/returns.ts).
-            /// "Used once"
-            public static var usedOnce: String { L10nRuntime.text("returns.shops.usedOnce", "Used once") }
-
-            /// Native only (native/returns.ts).
-            /// "Used twice"
-            public static var usedTwice: String { L10nRuntime.text("returns.shops.usedTwice", "Used twice") }
-
-            /// Native only (native/returns.ts).
-            /// "Used {count} times"
-            public static func usedTimes(count: Int) -> String {
-                L10nRuntime.format("returns.shops.usedTimes", "Used %lld times", [count])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Not used yet"
-            public static var notUsed: String { L10nRuntime.text("returns.shops.notUsed", "Not used yet") }
-
-            /// When it was last used ("last used 2 days ago"). Native only (native/returns.ts).
-            /// "last used {when}"
-            public static func lastUsed(when: String) -> String {
-                L10nRuntime.format("returns.shops.lastUsed", "last used %@", [when])
-            }
-
-            /// A position's print size. Native only (native/returns.ts).
-            /// "Print size {percent} %"
-            public static func printSize(percent: String) -> String {
-                L10nRuntime.format("returns.shops.printSize", "Print size %@ %%", [percent])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "A4"
-            public static var pageA4: String { L10nRuntime.text("returns.shops.pageA4", "A4") }
-
-            /// Native only (native/returns.ts).
-            /// "Letter"
-            public static var pageLetter: String { L10nRuntime.text("returns.shops.pageLetter", "Letter") }
-
-            /// Native only (native/returns.ts).
-            /// "A5"
-            public static var pageA5: String { L10nRuntime.text("returns.shops.pageA5", "A5") }
-
-            /// Native only (native/returns.ts).
-            /// "A6"
-            public static var pageA6: String { L10nRuntime.text("returns.shops.pageA6", "A6") }
-
-            /// Native only (native/returns.ts).
-            /// "4 × 6 in"
-            public static var pageLabel: String { L10nRuntime.text("returns.shops.pageLabel", "4 × 6 in") }
-
-            /// Native only (native/returns.ts).
-            /// "{width} × {height} cm"
-            public static func pageCm(width: String, height: String) -> String {
-                L10nRuntime.format("returns.shops.pageCm", "%1$@ × %2$@ cm", [width, height])
-            }
-
-            /// A page in landscape ("A4, sideways"). Native only (native/returns.ts).
-            /// "{page}, sideways"
-            public static func sideways(page: String) -> String {
-                L10nRuntime.format("returns.shops.sideways", "%@, sideways", [page])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "Delete"
-            public static var delete: String { L10nRuntime.text("returns.shops.delete", "Delete") }
-
-            /// Native only (native/returns.ts).
-            /// "Delete “{name}”?"
-            public static func deleteTitle(name: String) -> String {
-                L10nRuntime.format("returns.shops.deleteTitle", "Delete “%@”?", [name])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "The next label from this shop opens with a suggested frame again."
-            public static var deleteText: String { L10nRuntime.text("returns.shops.deleteText", "The next label from this shop opens with a suggested frame again.") }
-
-            /// Native only (native/returns.ts).
-            /// "The position is deleted."
-            public static var deleted: String { L10nRuntime.text("returns.shops.deleted", "The position is deleted.") }
         }
 
         /// The texts for the server's returns.* and printing.* reasons.
@@ -4931,140 +4183,26 @@ public enum L10n {
             public static var nameInvalid: String { L10nRuntime.text("returns.problems.nameInvalid", "Give it a name on one line.") }
 
             /// Native only (native/returns.ts).
-            /// "Give the shop a name on one line."
-            public static var shopNameInvalid: String { L10nRuntime.text("returns.problems.shopNameInvalid", "Give the shop a name on one line.") }
-
-            /// Native only (native/returns.ts).
             /// "That’s too long: at most {max} characters."
             public static func tooLong(max: String) -> String {
                 L10nRuntime.format("returns.problems.tooLong", "That’s too long: at most %@ characters.", [max])
             }
 
             /// Native only (native/returns.ts).
-            /// "That isn’t a tracking number. Use letters and digits only."
-            public static var trackingInvalid: String { L10nRuntime.text("returns.problems.trackingInvalid", "That isn’t a tracking number. Use letters and digits only.") }
-
-            /// Native only (native/returns.ts).
-            /// "That isn’t a currency code like EUR."
-            public static var currencyInvalid: String { L10nRuntime.text("returns.problems.currencyInvalid", "That isn’t a currency code like EUR.") }
-
-            /// Native only (native/returns.ts).
             /// "An amount can’t be below zero."
             public static var amountNegative: String { L10nRuntime.text("returns.problems.amountNegative", "An amount can’t be below zero.") }
-
-            /// Native only (native/returns.ts).
-            /// "Type an amount above zero."
-            public static var amountNotPositive: String { L10nRuntime.text("returns.problems.amountNotPositive", "Type an amount above zero.") }
-
-            /// Native only (native/returns.ts).
-            /// "That amount is too large."
-            public static var amountTooLarge: String { L10nRuntime.text("returns.problems.amountTooLarge", "That amount is too large.") }
-
-            /// Native only (native/returns.ts).
-            /// "Use a number of days from {min} to {max}."
-            public static func daysOutOfRange(min: String, max: String) -> String {
-                L10nRuntime.format("returns.problems.daysOutOfRange", "Use a number of days from %1$@ to %2$@.", [min, max])
-            }
-
-            /// Native only (native/returns.ts).
-            /// "That day hasn’t come yet. Pick today or an earlier day."
-            public static var dayInFuture: String { L10nRuntime.text("returns.problems.dayInFuture", "That day hasn’t come yet. Pick today or an earlier day.") }
 
             /// Native only (native/returns.ts).
             /// "A field was both changed and emptied. Try again."
             public static var setAndCleared: String { L10nRuntime.text("returns.problems.setAndCleared", "A field was both changed and emptied. Try again.") }
 
             /// Native only (native/returns.ts).
-            /// "Money already came back, so the currency stays as it is."
-            public static var currencyFixed: String { L10nRuntime.text("returns.problems.currencyFixed", "Money already came back, so the currency stays as it is.") }
-
-            /// Native only (native/returns.ts).
-            /// "That person can’t handle returns in this space."
-            public static var ownerInvalid: String { L10nRuntime.text("returns.problems.ownerInvalid", "That person can’t handle returns in this space.") }
-
-            /// Native only (native/returns.ts).
-            /// "A return in a personal space is always handled by its owner."
-            public static var personalOwner: String { L10nRuntime.text("returns.problems.personalOwner", "A return in a personal space is always handled by its owner.") }
-
-            /// Native only (native/returns.ts).
-            /// "Only the person who manages Thuis can hand a return to someone else."
-            public static var ownerAdminOnly: String { L10nRuntime.text("returns.problems.ownerAdminOnly", "Only the person who manages Thuis can hand a return to someone else.") }
-
-            /// Native only (native/returns.ts).
-            /// "The parcel hasn’t been dropped off, so there is no drop-off day to change."
-            public static var notDroppedOff: String { L10nRuntime.text("returns.problems.notDroppedOff", "The parcel hasn’t been dropped off, so there is no drop-off day to change.") }
-
-            /// Native only (native/returns.ts).
-            /// "No money came back yet, so there is no day to change."
-            public static var notRefunded: String { L10nRuntime.text("returns.problems.notRefunded", "No money came back yet, so there is no day to change.") }
-
-            /// Native only (native/returns.ts).
             /// "The list changed meanwhile. It is loaded again from the top."
             public static var listRestart: String { L10nRuntime.text("returns.problems.listRestart", "The list changed meanwhile. It is loaded again from the top.") }
 
             /// Native only (native/returns.ts).
-            /// "The receipt didn’t arrive. Add it again."
-            public static var receiptMissing: String { L10nRuntime.text("returns.problems.receiptMissing", "The receipt didn’t arrive. Add it again.") }
-
-            /// Native only (native/returns.ts).
-            /// "The receipt belongs to another space. Add it again."
-            public static var receiptOtherSpace: String { L10nRuntime.text("returns.problems.receiptOtherSpace", "The receipt belongs to another space. Add it again.") }
-
-            /// Native only (native/returns.ts).
-            /// "A receipt must be a photo or a PDF."
-            public static var receiptType: String { L10nRuntime.text("returns.problems.receiptType", "A receipt must be a photo or a PDF.") }
-
-            /// Native only (native/returns.ts).
-            /// "That receipt is already used. Add a new photo of it."
-            public static var receiptInUse: String { L10nRuntime.text("returns.problems.receiptInUse", "That receipt is already used. Add a new photo of it.") }
-
-            /// Native only (native/returns.ts).
-            /// "There is already a shop with that name."
-            public static var shopExists: String { L10nRuntime.text("returns.problems.shopExists", "There is already a shop with that name.") }
-
-            /// Native only (native/returns.ts).
-            /// "The shop changed meanwhile. Try again."
-            public static var shopChanged: String { L10nRuntime.text("returns.problems.shopChanged", "The shop changed meanwhile. Try again.") }
-
-            /// Native only (native/returns.ts).
-            /// "Add the shop to this return first, so the position can be remembered for it."
-            public static var templateNeedsShop: String { L10nRuntime.text("returns.problems.templateNeedsShop", "Add the shop to this return first, so the position can be remembered for it.") }
-
-            /// Native only (native/returns.ts).
-            /// "This return is already refunded."
-            public static var alreadyRefunded: String { L10nRuntime.text("returns.problems.alreadyRefunded", "This return is already refunded.") }
-
-            /// Native only (native/returns.ts).
-            /// "This parcel is already dropped off."
-            public static var alreadyDroppedOff: String { L10nRuntime.text("returns.problems.alreadyDroppedOff", "This parcel is already dropped off.") }
-
-            /// Native only (native/returns.ts).
-            /// "This refund is already disputed."
-            public static var alreadyDisputed: String { L10nRuntime.text("returns.problems.alreadyDisputed", "This refund is already disputed.") }
-
-            /// Native only (native/returns.ts).
-            /// "Drop the parcel off before disputing the refund."
-            public static var dropOffFirst: String { L10nRuntime.text("returns.problems.dropOffFirst", "Drop the parcel off before disputing the refund.") }
-
-            /// Native only (native/returns.ts).
-            /// "This return is cancelled. Reopen it first."
-            public static var cancelled: String { L10nRuntime.text("returns.problems.cancelled", "This return is cancelled. Reopen it first.") }
-
-            /// Native only (native/returns.ts).
-            /// "This return is still open."
-            public static var stillOpen: String { L10nRuntime.text("returns.problems.stillOpen", "This return is still open.") }
-
-            /// Native only (native/returns.ts).
-            /// "That can’t be done with this return now."
-            public static var notAllowed: String { L10nRuntime.text("returns.problems.notAllowed", "That can’t be done with this return now.") }
-
-            /// Native only (native/returns.ts).
             /// "This return isn’t deleted."
             public static var notDeleted: String { L10nRuntime.text("returns.problems.notDeleted", "This return isn’t deleted.") }
-
-            /// Native only (native/returns.ts).
-            /// "This return is closed, so its label isn’t printed any more."
-            public static var closed: String { L10nRuntime.text("returns.problems.closed", "This return is closed, so its label isn’t printed any more.") }
 
             /// Native only (native/returns.ts).
             /// "Add a label first."
@@ -5336,56 +4474,6 @@ public enum L10n {
                     /// Native only (native/thuis.ts).
                     /// "Check the printer and try again."
                     public static var body: String { L10nRuntime.text("thuis.notifications.printing.jobFailed.body", "Check the printer and try again.") }
-                }
-            }
-
-            public enum Returns {
-                public enum DropOffDue {
-                    /// Native only (native/thuis.ts).
-                    /// "Drop off by tomorrow"
-                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.dropOffDue.title", "Drop off by tomorrow") }
-
-                    /// Native only (native/thuis.ts).
-                    /// "{display}"
-                    public static func body(display: String) -> String {
-                        L10nRuntime.format("thuis.notifications.returns.dropOffDue.body", "%@", [display])
-                    }
-                }
-
-                public enum RefundDue {
-                    /// Native only (native/thuis.ts).
-                    /// "Refund due tomorrow"
-                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundDue.title", "Refund due tomorrow") }
-
-                    /// Native only (native/thuis.ts).
-                    /// "{display}"
-                    public static func body(display: String) -> String {
-                        L10nRuntime.format("thuis.notifications.returns.refundDue.body", "%@", [display])
-                    }
-                }
-
-                public enum RefundDueYesterday {
-                    /// Native only (native/thuis.ts).
-                    /// "Refund overdue"
-                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundDueYesterday.title", "Refund overdue") }
-
-                    /// Native only (native/thuis.ts).
-                    /// "{display} · due yesterday"
-                    public static func body(display: String) -> String {
-                        L10nRuntime.format("thuis.notifications.returns.refundDueYesterday.body", "%@ · due yesterday", [display])
-                    }
-                }
-
-                public enum RefundOverdue {
-                    /// Native only (native/thuis.ts).
-                    /// "Refund overdue"
-                    public static var title: String { L10nRuntime.text("thuis.notifications.returns.refundOverdue.title", "Refund overdue") }
-
-                    /// Native only (native/thuis.ts).
-                    /// "{display} · {daysLate} days late"
-                    public static func body(display: String, daysLate: String) -> String {
-                        L10nRuntime.format("thuis.notifications.returns.refundOverdue.body", "%1$@ · %2$@ days late", [display, daysLate])
-                    }
                 }
             }
 

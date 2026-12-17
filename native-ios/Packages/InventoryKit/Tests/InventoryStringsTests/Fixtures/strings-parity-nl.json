@@ -51090,591 +51090,41 @@
   },
   {
    "path": "labelEditor.remember.on",
-   "kind": "function",
-   "params": [
-    "shop: string"
-   ],
+   "kind": "text",
    "cases": [
     {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Onthoud deze positie voor Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Onthoud deze positie voor "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Onthoud deze positie voor Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Onthoud deze positie voor %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Onthoud deze positie voor Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Onthoud deze positie voor 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Onthoud deze positie voor two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Onthoud deze positie voor   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Onthoud deze positie voor שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Onthoud deze positie voor مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Onthoud deze positie voor Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Onthoud deze positie voor nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Onthoud deze positie voor line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Onthoud deze positie voor ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Onthoud deze positie voor ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Onthoud deze positie voor back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Onthoud deze positie voor %n%s%x%p %"
+     "args": [],
+     "expected": "Onthoud deze positie voor labels zoals dit"
     }
    ]
   },
   {
    "path": "labelEditor.remember.replace",
-   "kind": "function",
-   "params": [
-    "shop: string"
-   ],
+   "kind": "text",
    "cases": [
     {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Vervang de bewaarde positie voor %n%s%x%p %"
+     "args": [],
+     "expected": "Vervang de bewaarde positie voor labels zoals dit"
     }
    ]
   },
   {
    "path": "labelEditor.remember.hint",
-   "kind": "function",
-   "params": [
-    "shop: string"
-   ],
+   "kind": "text",
    "cases": [
     {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Het volgende label van Garage opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Het volgende label van  opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Het volgende label van Spare “keys” — 100% & <b>*bold*</b> opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Het volgende label van %@ %1$@ %lld %d %% opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Het volgende label van Ünïcödé ß İ opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Het volgende label van 🛋️ Sofa opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Het volgende label van two\nlines opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Het volgende label van   padded   opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Het volgende label van שלום עולם opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Het volgende label van مرحبا opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Het volgende label van Box שלום 12 opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Het volgende label van nul\u0000inside opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Het volgende label van line para end opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Het volgende label van ‮right-to-left‬ opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Het volgende label van ́leading mark opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Het volgende label van back\\slash \"double\" 'single' opent hier."
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Het volgende label van %n%s%x%p % opent hier."
+     "args": [],
+     "expected": "Het volgende label met dezelfde opmaak opent hier."
     }
    ]
   },
   {
    "path": "labelEditor.remember.saved",
-   "kind": "function",
-   "params": [
-    "shop: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": " heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %% heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded   heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12 heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬ heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single' heeft een bewaarde positie voor labels zoals dit."
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p % heeft een bewaarde positie voor labels zoals dit."
-    }
-   ]
-  },
-  {
-   "path": "labelEditor.remember.needsShop",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Voeg de winkel toe aan deze retour om de positie te onthouden voor het volgende label."
+     "expected": "Er is een positie bewaard voor labels zoals dit."
     }
    ]
   },
@@ -54598,27 +54048,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Retour toevoegen"
-    }
-   ]
-  },
-  {
-   "path": "returns.list.importLabel",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
      "expected": "Label importeren"
-    }
-   ]
-  },
-  {
-   "path": "returns.list.withoutLabel",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Zonder label"
     }
    ]
   },
@@ -54633,32 +54063,12 @@
    ]
   },
   {
-   "path": "returns.list.filters.open",
+   "path": "returns.list.filters.waiting",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Open"
-    }
-   ]
-  },
-  {
-   "path": "returns.list.filters.late",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Te laat"
-    }
-   ]
-  },
-  {
-   "path": "returns.list.filters.done",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Klaar"
+     "expected": "Wacht op terugbetaling"
     }
    ]
   },
@@ -54703,42 +54113,22 @@
    ]
   },
   {
-   "path": "returns.list.noOpen",
+   "path": "returns.list.noWaiting",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Geen open retouren"
+     "expected": "Niets wacht op een terugbetaling"
     }
    ]
   },
   {
-   "path": "returns.list.noLate",
+   "path": "returns.list.noWaitingHint",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Niets is te laat"
-    }
-   ]
-  },
-  {
-   "path": "returns.list.noLateHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Elke terugbetaling heeft nog tijd."
-    }
-   ]
-  },
-  {
-   "path": "returns.list.noDone",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nog niets klaar"
+     "expected": "Retouren waarvan je de terugbetaling als ontvangen markeerde, staan bij Alle."
     }
    ]
   },
@@ -54908,22 +54298,167 @@
    ]
   },
   {
-   "path": "returns.list.dropHere",
+   "path": "returns.list.notPrinted",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Zet het label hier neer"
+     "expected": "Nog niet afgedrukt"
     }
    ]
   },
   {
-   "path": "returns.list.noShop",
+   "path": "returns.list.printedOn",
+   "kind": "function",
+   "params": [
+    "day: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Afgedrukt Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Afgedrukt "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Afgedrukt Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Afgedrukt %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Afgedrukt Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Afgedrukt 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Afgedrukt two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Afgedrukt   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Afgedrukt שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Afgedrukt مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Afgedrukt Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Afgedrukt nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Afgedrukt line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Afgedrukt ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Afgedrukt ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Afgedrukt back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Afgedrukt %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "returns.list.received",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Nog geen winkel"
+     "expected": "Ontvangen"
     }
    ]
   },
@@ -55537,655 +55072,6 @@
    ]
   },
   {
-   "path": "returns.summary.lateMoney",
-   "kind": "function",
-   "params": [
-    "amount: string",
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "Garage daarvan is te laat, bij 0 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "Garage daarvan is te laat, bij 1 retour."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "Garage daarvan is te laat, bij 2 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "Garage daarvan is te laat, bij 21 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "Garage daarvan is te laat, bij 1234 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": " daarvan is te laat, bij 0 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": " daarvan is te laat, bij 1 retour."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": " daarvan is te laat, bij 2 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": " daarvan is te laat, bij 21 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": " daarvan is te laat, bij 1234 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "100% %@ *x* daarvan is te laat, bij 0 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "100% %@ *x* daarvan is te laat, bij 1 retour."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "100% %@ *x* daarvan is te laat, bij 2 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "100% %@ *x* daarvan is te laat, bij 21 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "100% %@ *x* daarvan is te laat, bij 1234 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "שלום daarvan is te laat, bij 0 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "שלום daarvan is te laat, bij 1 retour."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "שלום daarvan is te laat, bij 2 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "שלום daarvan is te laat, bij 21 retouren."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "שלום daarvan is te laat, bij 1234 retouren."
-    }
-   ]
-  },
-  {
-   "path": "returns.summary.toDropOff",
-   "kind": "function",
-   "params": [
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "0 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "1 pakje om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "2 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "3 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "5 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "11 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "21 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "99 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "100 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "101 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "1000 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "1234 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "9999 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "1000000 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "2147483648 pakjes om af te geven."
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "9007199254740991 pakjes om af te geven."
-    }
-   ]
-  },
-  {
-   "path": "returns.summary.dropOffSoon",
-   "kind": "function",
-   "params": [
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "Daarvan moeten er 0 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "Daarvan moet er 1 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "Daarvan moeten er 2 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "Daarvan moeten er 3 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "Daarvan moeten er 5 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "Daarvan moeten er 11 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "Daarvan moeten er 21 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "Daarvan moeten er 99 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "Daarvan moeten er 100 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "Daarvan moeten er 101 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "Daarvan moeten er 1000 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "Daarvan moeten er 1234 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "Daarvan moeten er 9999 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "Daarvan moeten er 1000000 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "Daarvan moeten er 2147483648 binnen twee dagen weg."
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "Daarvan moeten er 9007199254740991 binnen twee dagen weg."
-    }
-   ]
-  },
-  {
-   "path": "returns.summary.firstDropOff",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Het eerste uiterlijk Garage."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Het eerste uiterlijk ."
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Het eerste uiterlijk Spare “keys” — 100% & <b>*bold*</b>."
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Het eerste uiterlijk %@ %1$@ %lld %d %%."
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Het eerste uiterlijk Ünïcödé ß İ."
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Het eerste uiterlijk 🛋️ Sofa."
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Het eerste uiterlijk two\nlines."
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Het eerste uiterlijk   padded  ."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Het eerste uiterlijk שלום עולם."
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Het eerste uiterlijk مرحبا."
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Het eerste uiterlijk Box שלום 12."
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Het eerste uiterlijk nul\u0000inside."
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Het eerste uiterlijk line para end."
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Het eerste uiterlijk ‮right-to-left‬."
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Het eerste uiterlijk ́leading mark."
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Het eerste uiterlijk back\\slash \"double\" 'single'."
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Het eerste uiterlijk %n%s%x%p %."
-    }
-   ]
-  },
-  {
    "path": "returns.summary.waitingIn",
    "kind": "function",
    "params": [
@@ -56416,7 +55302,7 @@
    ]
   },
   {
-   "path": "returns.summary.openReturns",
+   "path": "returns.summary.waitingReturns",
    "kind": "function",
    "params": [
     "count: number"
@@ -56428,7 +55314,7 @@
        "int": 0
       }
      ],
-     "expected": "0 open retouren"
+     "expected": "0 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56436,7 +55322,7 @@
        "int": 1
       }
      ],
-     "expected": "1 open retour"
+     "expected": "1 retour wacht op terugbetaling"
     },
     {
      "args": [
@@ -56444,7 +55330,7 @@
        "int": 2
       }
      ],
-     "expected": "2 open retouren"
+     "expected": "2 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56452,7 +55338,7 @@
        "int": 3
       }
      ],
-     "expected": "3 open retouren"
+     "expected": "3 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56460,7 +55346,7 @@
        "int": 5
       }
      ],
-     "expected": "5 open retouren"
+     "expected": "5 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56468,7 +55354,7 @@
        "int": 11
       }
      ],
-     "expected": "11 open retouren"
+     "expected": "11 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56476,7 +55362,7 @@
        "int": 21
       }
      ],
-     "expected": "21 open retouren"
+     "expected": "21 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56484,7 +55370,7 @@
        "int": 99
       }
      ],
-     "expected": "99 open retouren"
+     "expected": "99 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56492,7 +55378,7 @@
        "int": 100
       }
      ],
-     "expected": "100 open retouren"
+     "expected": "100 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56500,7 +55386,7 @@
        "int": 101
       }
      ],
-     "expected": "101 open retouren"
+     "expected": "101 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56508,7 +55394,7 @@
        "int": 1000
       }
      ],
-     "expected": "1000 open retouren"
+     "expected": "1000 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56516,7 +55402,7 @@
        "int": 1234
       }
      ],
-     "expected": "1234 open retouren"
+     "expected": "1234 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56524,7 +55410,7 @@
        "int": 9999
       }
      ],
-     "expected": "9999 open retouren"
+     "expected": "9999 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56532,7 +55418,7 @@
        "int": 1000000
       }
      ],
-     "expected": "1000000 open retouren"
+     "expected": "1000000 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56540,7 +55426,7 @@
        "int": 2147483648
       }
      ],
-     "expected": "2147483648 open retouren"
+     "expected": "2147483648 retouren wachten op terugbetaling"
     },
     {
      "args": [
@@ -56548,7 +55434,7 @@
        "int": 9007199254740991
       }
      ],
-     "expected": "9007199254740991 open retouren"
+     "expected": "9007199254740991 retouren wachten op terugbetaling"
     }
    ]
   },
@@ -56559,948 +55445,6 @@
     {
      "args": [],
      "expected": "Retouren tonen"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.imported",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nog niet afgedrukt"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.printed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgedrukt"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.droppedOff",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgegeven"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.partlyRefunded",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deels terugbetaald"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.disputed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Betwist"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.refunded",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaald"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.cancelled",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geannuleerd"
-    }
-   ]
-  },
-  {
-   "path": "returns.status.refundLate",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling te laat"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.daysLate",
-   "kind": "function",
-   "params": [
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "Terugbetaling 0 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "Terugbetaling 1 dag te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "Terugbetaling 2 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "Terugbetaling 3 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "Terugbetaling 5 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "Terugbetaling 11 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "Terugbetaling 21 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "Terugbetaling 99 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "Terugbetaling 100 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "Terugbetaling 101 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "Terugbetaling 1000 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "Terugbetaling 1234 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "Terugbetaling 9999 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "Terugbetaling 1000000 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "Terugbetaling 2147483648 dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "Terugbetaling 9007199254740991 dagen te laat"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.refundDue",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Terugbetaling uiterlijk %n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.dropOffBy",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Afgeven uiterlijk Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Afgeven uiterlijk "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Afgeven uiterlijk Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Afgeven uiterlijk %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Afgeven uiterlijk Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Afgeven uiterlijk 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Afgeven uiterlijk two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Afgeven uiterlijk   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Afgeven uiterlijk שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Afgeven uiterlijk مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Afgeven uiterlijk Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Afgeven uiterlijk nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Afgeven uiterlijk line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Afgeven uiterlijk ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Afgeven uiterlijk ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Afgeven uiterlijk back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Afgeven uiterlijk %n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.dropOffPassed",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (Garage)"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Afgeefdag voorbij ()"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (Spare “keys” — 100% & <b>*bold*</b>)"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (%@ %1$@ %lld %d %%)"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (Ünïcödé ß İ)"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (🛋️ Sofa)"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (two\nlines)"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Afgeefdag voorbij (  padded  )"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (שלום עולם)"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (مرحبا)"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (Box שלום 12)"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (nul\u0000inside)"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (line para end)"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (‮right-to-left‬)"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (́leading mark)"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (back\\slash \"double\" 'single')"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Afgeefdag voorbij (%n%s%x%p %)"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.refunded",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Terugbetaald Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Terugbetaald "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Terugbetaald Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Terugbetaald %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Terugbetaald Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Terugbetaald 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Terugbetaald two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Terugbetaald   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Terugbetaald שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Terugbetaald مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Terugbetaald Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Terugbetaald nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Terugbetaald line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Terugbetaald ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Terugbetaald ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Terugbetaald back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Terugbetaald %n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "returns.due.cancelled",
-   "kind": "function",
-   "params": [
-    "day: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Geannuleerd Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Geannuleerd "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Geannuleerd Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Geannuleerd %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Geannuleerd Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Geannuleerd 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Geannuleerd two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Geannuleerd   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Geannuleerd שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Geannuleerd مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Geannuleerd Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Geannuleerd nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Geannuleerd line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Geannuleerd ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Geannuleerd ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Geannuleerd back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Geannuleerd %n%s%x%p %"
     }
    ]
   },
@@ -57531,151 +55475,6 @@
     {
      "args": [],
      "expected": "gisteren"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.handledBy",
-   "kind": "function",
-   "params": [
-    "name: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "geregeld door Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "geregeld door "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "geregeld door Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "geregeld door %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "geregeld door Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "geregeld door 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "geregeld door two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "geregeld door   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "geregeld door שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "geregeld door مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "geregeld door Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "geregeld door nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "geregeld door line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "geregeld door ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "geregeld door ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "geregeld door back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "geregeld door %n%s%x%p %"
     }
    ]
   },
@@ -57715,7 +55514,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Gegevens wijzigen"
+     "expected": "Wijzigen"
     }
    ]
   },
@@ -57746,883 +55545,6 @@
     {
      "args": [],
      "expected": "Hij verdwijnt uit elke lijst. Je kunt het meteen daarna ongedaan maken."
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.details",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Gegevens"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.space",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Ruimte"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.trackParcel",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Volg het pakje"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.money",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geld"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.expected",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Verwacht terug"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.received",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.stillWaiting",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nog te ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.refundDueLine",
-   "kind": "function",
-   "params": [
-    "day: string",
-    "days: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk Garage binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk  binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk  binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk  binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk  binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk  binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk 100% %@ *x* binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling moet uiterlijk שלום binnen zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.refundWasDueLine",
-   "kind": "function",
-   "params": [
-    "day: string",
-    "days: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling had Garage binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling had Garage binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling had Garage binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling had Garage binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling had Garage binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling had  binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling had  binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling had  binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling had  binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling had  binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling had 100% %@ *x* binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling had שלום binnen moeten zijn (0 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling had שלום binnen moeten zijn (1 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling had שלום binnen moeten zijn (2 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling had שלום binnen moeten zijn (21 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling had שלום binnen moeten zijn (1234 dagen na de retouraanvraag, of na de afgeefdag als die later is)."
-    }
-   ]
-  },
-  {
-   "path": "returns.detail.refundDueAfterDropOff",
-   "kind": "function",
-   "params": [
-    "days: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 0 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 1 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 2 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 3 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 5 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 11 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 21 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 99 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 100 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 101 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 1000 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 1234 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 9999 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 1000000 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 2147483648 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "De terugbetaling moet binnen 9007199254740991 dagen na de retouraanvraag komen, geteld vanaf het moment dat het pakje is afgegeven."
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Naam"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.shop",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Winkel"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.order",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bestelnummer"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.tracking",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Trackingnummer"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.carrier",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Vervoerder"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.expected",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Verwacht bedrag terug"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.requestedOn",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Retour aangevraagd op"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.dropOffBy",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgeven uiterlijk"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.refundDays",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling binnen (dagen)"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.droppedOffOn",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgegeven op"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.refundedOn",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Laatst geld ontvangen op"
-    }
-   ]
-  },
-  {
-   "path": "returns.fields.notes",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Notities"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.none",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Niet bekend"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.other",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Andere vervoerder"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.bpost",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "bpost"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.postnl",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "PostNL"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.dhl",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "DHL"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.dpd",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "DPD"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.gls",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "GLS"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.ups",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "UPS"
-    }
-   ]
-  },
-  {
-   "path": "returns.carriers.fedex",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "FedEx"
     }
    ]
   },
@@ -59081,16 +56003,6 @@
    ]
   },
   {
-   "path": "returns.print.closed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour is afgesloten, dus het label wordt niet meer afgedrukt."
-    }
-   ]
-  },
-  {
    "path": "returns.print.lastPrint",
    "kind": "text",
    "cases": [
@@ -59171,172 +56083,12 @@
    ]
   },
   {
-   "path": "returns.actions.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Wat er daarna gebeurde"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.nothing",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Voor deze retour is er niets meer te doen."
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.dropOff",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgegeven"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.refund",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geld ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.dispute",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Betwisten"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.cancel",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Retour annuleren"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.reopen",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Heropenen"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.save",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewaren"
-    }
-   ]
-  },
-  {
-   "path": "returns.actions.close",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Annuleren"
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgegeven"
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.text",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De dag waarop je het pakje afgaf. Voeg een foto van het bewijs toe als je er een hebt."
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.day",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dag"
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.receipt",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgiftebewijs (optioneel)"
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.receiptHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Een foto of een pdf."
-    }
-   ]
-  },
-  {
-   "path": "returns.dropOff.done",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Gemarkeerd als afgegeven."
-    }
-   ]
-  },
-  {
    "path": "returns.refund.title",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Geld ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.refund.text",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Hoeveel de winkel terugbetaalde, en wanneer. Deelbetalingen worden opgeteld."
+     "expected": "Terugbetaling"
     }
    ]
   },
@@ -59346,567 +56098,32 @@
    "cases": [
     {
      "args": [],
-     "expected": "Bedrag"
+     "expected": "Terug te krijgen bedrag"
     }
    ]
   },
   {
-   "path": "returns.refund.day",
+   "path": "returns.refund.noAmount",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Dag"
+     "expected": "Niet ingevuld"
     }
    ]
   },
   {
-   "path": "returns.refund.waitingHint",
-   "kind": "function",
-   "params": [
-    "amount: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "nog Garage te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "nog  te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "nog Spare “keys” — 100% & <b>*bold*</b> te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "nog %@ %1$@ %lld %d %% te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "nog Ünïcödé ß İ te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "nog 🛋️ Sofa te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "nog two\nlines te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "nog   padded   te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "nog שלום עולם te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "nog مرحبا te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "nog Box שלום 12 te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nog nul\u0000inside te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "nog line para end te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "nog ‮right-to-left‬ te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "nog ́leading mark te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "nog back\\slash \"double\" 'single' te ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "nog %n%s%x%p % te ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.refund.done",
+   "path": "returns.refund.markReceived",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Het geld is genoteerd."
+     "expected": "Terugbetaling als ontvangen markeren"
     }
    ]
   },
   {
-   "path": "returns.dispute.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling betwisten"
-    }
-   ]
-  },
-  {
-   "path": "returns.dispute.text",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Als de winkel niet of te weinig betaalt. Herinneringen stoppen tot je geld als ontvangen markeert."
-    }
-   ]
-  },
-  {
-   "path": "returns.dispute.note",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Notitie (optioneel)"
-    }
-   ]
-  },
-  {
-   "path": "returns.dispute.confirm",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Betwisten"
-    }
-   ]
-  },
-  {
-   "path": "returns.dispute.done",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Gemarkeerd als betwist."
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour annuleren?"
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.text",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Als je het artikel toch houdt. Je kunt de retour later heropenen."
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.note",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Notitie (optioneel)"
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.confirm",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Retour annuleren"
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.keep",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Open laten"
-    }
-   ]
-  },
-  {
-   "path": "returns.cancel.done",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De retour is geannuleerd. Je kunt hem hieronder heropenen."
-    }
-   ]
-  },
-  {
-   "path": "returns.reopen.done",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De retour is weer open."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgiftebewijs"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.open",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewijs openen"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.remove",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Verwijderen"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.removeTitle",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewijs verwijderen?"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.removeText",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs wordt van deze retour gehaald."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.add",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewijs toevoegen"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.none",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geen bewijs toegevoegd."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.added",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs is toegevoegd."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.removed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs is verwijderd."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.camera",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Maak een foto"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.photos",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Kies een foto"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.files",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Kies een bestand"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.chosen",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewijs toegevoegd. Het wordt verstuurd als je bewaart."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.discard",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewijs weghalen"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.openFailed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs kan nu niet worden geopend."
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.photoFileName",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgiftebewijs"
-    }
-   ]
-  },
-  {
-   "path": "returns.receipt.unusable",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dit bestand kan geen bewijs zijn. Gebruik een foto of een pdf van hoogstens 20 MB."
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Wat er gebeurde"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.system",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Thuis"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.someone",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Iemand"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.imported",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Label geüpload"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.created",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Retour toegevoegd"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.labelAdded",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nieuw label toegevoegd"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.cropChanged",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Kader verplaatst"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.printRequested",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Label naar de printer gestuurd"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.printed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het label kwam uit de printer"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.printFailed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het label werd niet afgedrukt"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.droppedOff",
+   "path": "returns.refund.receivedOn",
    "kind": "function",
    "params": [
     "day: string"
@@ -59918,7 +56135,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Pakje afgegeven (Garage)"
+     "expected": "Terugbetaling ontvangen op Garage"
     },
     {
      "args": [
@@ -59926,7 +56143,7 @@
        "string": ""
       }
      ],
-     "expected": "Pakje afgegeven ()"
+     "expected": "Terugbetaling ontvangen op "
     },
     {
      "args": [
@@ -59934,7 +56151,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Pakje afgegeven (Spare “keys” — 100% & <b>*bold*</b>)"
+     "expected": "Terugbetaling ontvangen op Spare “keys” — 100% & <b>*bold*</b>"
     },
     {
      "args": [
@@ -59942,7 +56159,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "Pakje afgegeven (%@ %1$@ %lld %d %%)"
+     "expected": "Terugbetaling ontvangen op %@ %1$@ %lld %d %%"
     },
     {
      "args": [
@@ -59950,7 +56167,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Pakje afgegeven (Ünïcödé ß İ)"
+     "expected": "Terugbetaling ontvangen op Ünïcödé ß İ"
     },
     {
      "args": [
@@ -59958,7 +56175,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "Pakje afgegeven (🛋️ Sofa)"
+     "expected": "Terugbetaling ontvangen op 🛋️ Sofa"
     },
     {
      "args": [
@@ -59966,7 +56183,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "Pakje afgegeven (two\nlines)"
+     "expected": "Terugbetaling ontvangen op two\nlines"
     },
     {
      "args": [
@@ -59974,7 +56191,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "Pakje afgegeven (  padded  )"
+     "expected": "Terugbetaling ontvangen op   padded  "
     },
     {
      "args": [
@@ -59982,7 +56199,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "Pakje afgegeven (שלום עולם)"
+     "expected": "Terugbetaling ontvangen op שלום עולם"
     },
     {
      "args": [
@@ -59990,7 +56207,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "Pakje afgegeven (مرحبا)"
+     "expected": "Terugbetaling ontvangen op مرحبا"
     },
     {
      "args": [
@@ -59998,7 +56215,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Pakje afgegeven (Box שלום 12)"
+     "expected": "Terugbetaling ontvangen op Box שלום 12"
     },
     {
      "args": [
@@ -60006,7 +56223,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "Pakje afgegeven (nul\u0000inside)"
+     "expected": "Terugbetaling ontvangen op nul\u0000inside"
     },
     {
      "args": [
@@ -60014,7 +56231,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "Pakje afgegeven (line para end)"
+     "expected": "Terugbetaling ontvangen op line para end"
     },
     {
      "args": [
@@ -60022,7 +56239,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "Pakje afgegeven (‮right-to-left‬)"
+     "expected": "Terugbetaling ontvangen op ‮right-to-left‬"
     },
     {
      "args": [
@@ -60030,7 +56247,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "Pakje afgegeven (́leading mark)"
+     "expected": "Terugbetaling ontvangen op ́leading mark"
     },
     {
      "args": [
@@ -60038,7 +56255,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "Pakje afgegeven (back\\slash \"double\" 'single')"
+     "expected": "Terugbetaling ontvangen op back\\slash \"double\" 'single'"
     },
     {
      "args": [
@@ -60046,387 +56263,77 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "Pakje afgegeven (%n%s%x%p %)"
+     "expected": "Terugbetaling ontvangen op %n%s%x%p %"
     }
    ]
   },
   {
-   "path": "returns.timeline.refunded",
-   "kind": "function",
-   "params": [
-    "amount: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": " ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %% ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded   ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12 ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬ ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single' ontvangen: alles"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p % ontvangen: alles"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.partlyRefunded",
-   "kind": "function",
-   "params": [
-    "amount: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": " ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %% ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded   ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12 ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬ ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single' ontvangen"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p % ontvangen"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.disputed",
+   "path": "returns.refund.undo",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Terugbetaling betwist"
+     "expected": "Ongedaan maken"
     }
    ]
   },
   {
-   "path": "returns.timeline.cancelled",
+   "path": "returns.refund.undoA11y",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Retour geannuleerd"
+     "expected": "Terugbetaling ontvangen ongedaan maken"
     }
    ]
   },
   {
-   "path": "returns.timeline.reopened",
+   "path": "returns.refund.markedReceived",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Retour heropend"
+     "expected": "De terugbetaling is als ontvangen gemarkeerd."
     }
    ]
   },
   {
-   "path": "returns.timeline.edited",
+   "path": "returns.refund.markedWaiting",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Gegevens gewijzigd"
+     "expected": "De terugbetaling staat weer open."
     }
    ]
   },
   {
-   "path": "returns.timeline.reminderDropOff",
+   "path": "returns.note.title",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Herinnerd: morgen afgeven"
+     "expected": "Notitie"
     }
    ]
   },
   {
-   "path": "returns.timeline.reminderRefundDue",
+   "path": "returns.note.none",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Herinnerd: de terugbetaling moet er morgen zijn"
+     "expected": "Nog geen notitie."
     }
    ]
   },
   {
-   "path": "returns.timeline.reminderRefundLate",
+   "path": "returns.note.add",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Herinnerd: de terugbetaling is te laat"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.reminder",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Herinnering gestuurd"
-    }
-   ]
-  },
-  {
-   "path": "returns.timeline.showMore",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Meer tonen"
+     "expected": "Notitie toevoegen"
     }
    ]
   },
@@ -60436,7 +56343,47 @@
    "cases": [
     {
      "args": [],
-     "expected": "Wijzigen"
+     "expected": "Retour wijzigen"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.note",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Notitie"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.noteHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Wat er in het pakje zit, zodat je weet welke retour dit is."
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.amount",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Terug te krijgen bedrag"
+    }
+   ]
+  },
+  {
+   "path": "returns.edit.amountHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Zoals 59,95. Laat leeg als je het nog niet weet."
     }
    ]
   },
@@ -60467,173 +56414,6 @@
     {
      "args": [],
      "expected": "Bewaard."
-    }
-   ]
-  },
-  {
-   "path": "returns.edit.expectedHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Zoals 59,95. Laat leeg als je het nog niet weet."
-    }
-   ]
-  },
-  {
-   "path": "returns.edit.dropOffByFromShop",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Volgens de afgeefdagen van de winkel: de dag schuift mee als de winkel of de aanvraagdag verandert. Kies een andere dag om er een vast te zetten."
-    }
-   ]
-  },
-  {
-   "path": "returns.edit.hasDropOffBy",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Uiterste afgeefdag"
-    }
-   ]
-  },
-  {
-   "path": "returns.edit.refundDaysHint",
-   "kind": "function",
-   "params": [
-    "days: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 0 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 1 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 2 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 3 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 5 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 11 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 21 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 99 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 100 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 101 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 1000 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 1234 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 9999 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 1000000 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 2147483648 dagen na de retouraanvraag."
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "Laat leeg voor die van de winkel: 9007199254740991 dagen na de retouraanvraag."
     }
    ]
   },
@@ -60678,1563 +56458,6 @@
    ]
   },
   {
-   "path": "returns.input.amountZero",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Typ een bedrag boven nul."
-    }
-   ]
-  },
-  {
-   "path": "returns.input.daysInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Gebruik een aantal dagen van 1 tot 365."
-    }
-   ]
-  },
-  {
-   "path": "returns.input.titleEmpty",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geef de retour een naam."
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nieuwe retour"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.create",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Toevoegen"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.close",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Annuleren"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.space",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Waar komt deze retour?"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.spaceHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Thuis onthoudt je keuze voor de volgende retour."
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.personal",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Alleen jij"
-    }
-   ]
-  },
-  {
-   "path": "returns.newCase.shared",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Gedeeld"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Winkels"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.lead",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Hoe lang elke winkel nodig heeft om terug te betalen, en de labelposities die Thuis onthoudt."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.accountRow",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Winkels"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.refundWithin",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling binnen"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.dropOffWithin",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Afgeven binnen"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.daysSuffix",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "dagen"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.usualDays",
-   "kind": "function",
-   "params": [
-    "days: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "Leeg: de gewone 0 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "Leeg: de gewone 1 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "Leeg: de gewone 2 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "Leeg: de gewone 3 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "Leeg: de gewone 5 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "Leeg: de gewone 11 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "Leeg: de gewone 21 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "Leeg: de gewone 99 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "Leeg: de gewone 100 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "Leeg: de gewone 101 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "Leeg: de gewone 1000 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "Leeg: de gewone 1234 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "Leeg: de gewone 9999 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "Leeg: de gewone 1000000 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "Leeg: de gewone 2147483648 dagen."
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "Leeg: de gewone 9007199254740991 dagen."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.noDropOffLimit",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Leeg: geen afgeefdag."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.hint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dagen tellen vanaf de dag van de retouraanvraag. Een wijziging verschuift ook de dagen van open retouren, behalve als een retour zijn eigen heeft."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.none",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nog geen winkels"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.noneHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Een winkel wordt toegevoegd zodra een retour hem noemt."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.openReturns",
-   "kind": "function",
-   "params": [
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "0 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "1 open retour"
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "2 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "3 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "5 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "11 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "21 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "99 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "100 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "101 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "1000 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "1234 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "9999 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "1000000 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "2147483648 open retouren"
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "9007199254740991 open retouren"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.save",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewaren"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.saved",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewaard."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.loadFailed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De winkels konden niet worden geladen."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.positions",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Bewaarde posities"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.positionsHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Labels met een passende pagina openen met de bewaarde positie."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.noPositions",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geen bewaarde posities"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.noPositionsHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Zet “Onthoud deze positie” aan als je een label plaatst."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.usedOnce",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Eén keer gebruikt"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.usedTwice",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Twee keer gebruikt"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.usedTimes",
-   "kind": "function",
-   "params": [
-    "count: number"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "int": 0
-      }
-     ],
-     "expected": "0 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 1
-      }
-     ],
-     "expected": "1 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 2
-      }
-     ],
-     "expected": "2 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 3
-      }
-     ],
-     "expected": "3 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 5
-      }
-     ],
-     "expected": "5 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 11
-      }
-     ],
-     "expected": "11 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 21
-      }
-     ],
-     "expected": "21 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 99
-      }
-     ],
-     "expected": "99 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 100
-      }
-     ],
-     "expected": "100 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 101
-      }
-     ],
-     "expected": "101 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 1000
-      }
-     ],
-     "expected": "1000 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 1234
-      }
-     ],
-     "expected": "1234 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 9999
-      }
-     ],
-     "expected": "9999 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 1000000
-      }
-     ],
-     "expected": "1000000 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 2147483648
-      }
-     ],
-     "expected": "2147483648 keer gebruikt"
-    },
-    {
-     "args": [
-      {
-       "int": 9007199254740991
-      }
-     ],
-     "expected": "9007199254740991 keer gebruikt"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.notUsed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Nog niet gebruikt"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.lastUsed",
-   "kind": "function",
-   "params": [
-    "when: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "laatst Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "laatst "
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "laatst Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "laatst %@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "laatst Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "laatst 🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "laatst two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "laatst   padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "laatst שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "laatst مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "laatst Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "laatst nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "laatst line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "laatst ‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "laatst ́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "laatst back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "laatst %n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.printSize",
-   "kind": "function",
-   "params": [
-    "percent: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Afdrukgrootte Garage %"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Afdrukgrootte  %"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Afdrukgrootte Spare “keys” — 100% & <b>*bold*</b> %"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "Afdrukgrootte %@ %1$@ %lld %d %% %"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Afdrukgrootte Ünïcödé ß İ %"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "Afdrukgrootte 🛋️ Sofa %"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "Afdrukgrootte two\nlines %"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "Afdrukgrootte   padded   %"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "Afdrukgrootte שלום עולם %"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "Afdrukgrootte مرحبا %"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Afdrukgrootte Box שלום 12 %"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "Afdrukgrootte nul\u0000inside %"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "Afdrukgrootte line para end %"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "Afdrukgrootte ‮right-to-left‬ %"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "Afdrukgrootte ́leading mark %"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "Afdrukgrootte back\\slash \"double\" 'single' %"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "Afdrukgrootte %n%s%x%p % %"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageA4",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "A4"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageLetter",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Letter"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageA5",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "A5"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageA6",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "A6"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageLabel",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "4 × 6 inch"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.pageCm",
-   "kind": "function",
-   "params": [
-    "width: string",
-    "height: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage × Garage cm"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Garage ×  cm"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Garage × 100% %@ *x* cm"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Garage × שלום cm"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": " × Garage cm"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": " ×  cm"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": " × 100% %@ *x* cm"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": " × שלום cm"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "100% %@ *x* × Garage cm"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "100% %@ *x* ×  cm"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "100% %@ *x* × 100% %@ *x* cm"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "100% %@ *x* × שלום cm"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "שלום × Garage cm"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "שלום ×  cm"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "שלום × 100% %@ *x* cm"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "שלום × שלום cm"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.sideways",
-   "kind": "function",
-   "params": [
-    "page: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": ", liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b>, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %%, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded  , liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark, liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single', liggend"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p %, liggend"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.delete",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Verwijderen"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.deleteTitle",
-   "kind": "function",
-   "params": [
-    "name: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "“Garage” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": "“” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "“Spare “keys” — 100% & <b>*bold*</b>” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "“%@ %1$@ %lld %d %%” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "“Ünïcödé ß İ” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "“🛋️ Sofa” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "“two\nlines” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "“  padded  ” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "“שלום עולם” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "“مرحبا” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "“Box שלום 12” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "“nul\u0000inside” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "“line para end” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "“‮right-to-left‬” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "“́leading mark” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "“back\\slash \"double\" 'single'” verwijderen?"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "“%n%s%x%p %” verwijderen?"
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.deleteText",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het volgende label van deze winkel opent weer met een voorgesteld kader."
-    }
-   ]
-  },
-  {
-   "path": "returns.shops.deleted",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De positie is verwijderd."
-    }
-   ]
-  },
-  {
    "path": "returns.problems.titleInvalid",
    "kind": "text",
    "cases": [
@@ -62251,16 +56474,6 @@
     {
      "args": [],
      "expected": "Geef het een naam op één regel."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.shopNameInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geef de winkel een naam op één regel."
     }
    ]
   },
@@ -62410,248 +56623,12 @@
    ]
   },
   {
-   "path": "returns.problems.trackingInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dat is geen trackingnummer. Gebruik alleen letters en cijfers."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.currencyInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dat is geen muntcode zoals EUR."
-    }
-   ]
-  },
-  {
    "path": "returns.problems.amountNegative",
    "kind": "text",
    "cases": [
     {
      "args": [],
      "expected": "Een bedrag kan niet onder nul zijn."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.amountNotPositive",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Typ een bedrag boven nul."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.amountTooLarge",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dat bedrag is te groot."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.daysOutOfRange",
-   "kind": "function",
-   "params": [
-    "min: string",
-    "max: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van Garage tot Garage."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van Garage tot ."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van Garage tot 100% %@ *x*."
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van Garage tot שלום."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van  tot Garage."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van  tot ."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van  tot 100% %@ *x*."
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van  tot שלום."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van 100% %@ *x* tot Garage."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van 100% %@ *x* tot ."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van 100% %@ *x* tot 100% %@ *x*."
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van 100% %@ *x* tot שלום."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van שלום tot Garage."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van שלום tot ."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van שלום tot 100% %@ *x*."
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Gebruik een aantal dagen van שלום tot שלום."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.dayInFuture",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Die dag is er nog niet. Kies vandaag of een eerdere dag."
     }
    ]
   },
@@ -62666,66 +56643,6 @@
    ]
   },
   {
-   "path": "returns.problems.currencyFixed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Er kwam al geld terug, dus de munt blijft zoals hij is."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.ownerInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Die persoon kan geen retouren regelen in deze ruimte."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.personalOwner",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Een retour in een persoonlijke ruimte wordt altijd door de eigenaar geregeld."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.ownerAdminOnly",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Alleen wie Thuis beheert, kan een retour aan iemand anders geven."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.notDroppedOff",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het pakje is nog niet afgegeven, dus er is geen afgeefdag om te wijzigen."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.notRefunded",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Er kwam nog geen geld terug, dus er is geen dag om te wijzigen."
-    }
-   ]
-  },
-  {
    "path": "returns.problems.listRestart",
    "kind": "text",
    "cases": [
@@ -62736,162 +56653,12 @@
    ]
   },
   {
-   "path": "returns.problems.receiptMissing",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs is niet aangekomen. Voeg het opnieuw toe."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.receiptOtherSpace",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Het bewijs hoort bij een andere ruimte. Voeg het opnieuw toe."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.receiptType",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Een bewijs moet een foto of een pdf zijn."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.receiptInUse",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dat bewijs is al gebruikt. Voeg er een nieuwe foto van toe."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.shopExists",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Er is al een winkel met die naam."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.shopChanged",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "De winkel is intussen veranderd. Probeer opnieuw."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.templateNeedsShop",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Voeg eerst de winkel toe aan deze retour, zodat de positie ervoor kan worden onthouden."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.alreadyRefunded",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour is al terugbetaald."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.alreadyDroppedOff",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dit pakje is al afgegeven."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.alreadyDisputed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze terugbetaling is al betwist."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.dropOffFirst",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Geef het pakje eerst af voor je de terugbetaling betwist."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.cancelled",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour is geannuleerd. Heropen hem eerst."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.stillOpen",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour is nog open."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.notAllowed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Dat kan nu niet met deze retour."
-    }
-   ]
-  },
-  {
    "path": "returns.problems.notDeleted",
    "kind": "text",
    "cases": [
     {
      "args": [],
      "expected": "Deze retour is niet verwijderd."
-    }
-   ]
-  },
-  {
-   "path": "returns.problems.closed",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Deze retour is afgesloten, dus het label wordt niet meer afgedrukt."
     }
    ]
   },
@@ -63920,667 +57687,6 @@
     {
      "args": [],
      "expected": "Kijk de printer na en probeer opnieuw."
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.dropOffDue.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Morgen afgeven"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.dropOffDue.body",
-   "kind": "function",
-   "params": [
-    "display: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": ""
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundDue.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling morgen verwacht"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundDue.body",
-   "kind": "function",
-   "params": [
-    "display: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": ""
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b>"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %%"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded  "
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single'"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p %"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundDueYesterday.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling te laat"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundDueYesterday.body",
-   "kind": "function",
-   "params": [
-    "display: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      }
-     ],
-     "expected": " · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "Spare “keys” — 100% & <b>*bold*</b>"
-      }
-     ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "%@ %1$@ %lld %d %%"
-      }
-     ],
-     "expected": "%@ %1$@ %lld %d %% · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "Ünïcödé ß İ"
-      }
-     ],
-     "expected": "Ünïcödé ß İ · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "🛋️ Sofa"
-      }
-     ],
-     "expected": "🛋️ Sofa · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "two\nlines"
-      }
-     ],
-     "expected": "two\nlines · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "  padded  "
-      }
-     ],
-     "expected": "  padded   · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום עולם"
-      }
-     ],
-     "expected": "שלום עולם · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "مرحبا"
-      }
-     ],
-     "expected": "مرحبا · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "Box שלום 12"
-      }
-     ],
-     "expected": "Box שלום 12 · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "nul\u0000inside"
-      }
-     ],
-     "expected": "nul\u0000inside · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "line para end"
-      }
-     ],
-     "expected": "line para end · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "‮right-to-left‬"
-      }
-     ],
-     "expected": "‮right-to-left‬ · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "́leading mark"
-      }
-     ],
-     "expected": "́leading mark · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "back\\slash \"double\" 'single'"
-      }
-     ],
-     "expected": "back\\slash \"double\" 'single' · gisteren verwacht"
-    },
-    {
-     "args": [
-      {
-       "string": "%n%s%x%p %"
-      }
-     ],
-     "expected": "%n%s%x%p % · gisteren verwacht"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundOverdue.title",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Terugbetaling te laat"
-    }
-   ]
-  },
-  {
-   "path": "thuis.notifications.returns.refundOverdue.body",
-   "kind": "function",
-   "params": [
-    "display: string",
-    "daysLate: string"
-   ],
-   "cases": [
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "Garage · Garage dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "Garage ·  dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "Garage · 100% %@ *x* dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "Garage"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "Garage · שלום dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": " · Garage dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": " ·  dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": " · 100% %@ *x* dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": ""
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": " · שלום dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "100% %@ *x* · Garage dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "100% %@ *x* ·  dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "100% %@ *x* · 100% %@ *x* dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "100% %@ *x*"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "100% %@ *x* · שלום dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "Garage"
-      }
-     ],
-     "expected": "שלום · Garage dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": ""
-      }
-     ],
-     "expected": "שלום ·  dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "100% %@ *x*"
-      }
-     ],
-     "expected": "שלום · 100% %@ *x* dagen te laat"
-    },
-    {
-     "args": [
-      {
-       "string": "שלום"
-      },
-      {
-       "string": "שלום"
-      }
-     ],
-     "expected": "שלום · שלום dagen te laat"
     }
    ]
   },

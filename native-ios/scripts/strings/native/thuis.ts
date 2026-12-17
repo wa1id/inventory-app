@@ -108,15 +108,6 @@ export const strings = {
         jobExpired: { title: 'Not printed', body: 'The printer was off. Print again when it’s on.' },
         jobFailed: { title: 'The label didn’t print', body: 'Check the printer and try again.' },
       },
-      returns: {
-        dropOffDue: { title: 'Drop off by tomorrow', body: (display: string) => `${display}` },
-        refundDue: { title: 'Refund due tomorrow', body: (display: string) => `${display}` },
-        refundDueYesterday: { title: 'Refund overdue', body: (display: string) => `${display} · due yesterday` },
-        refundOverdue: {
-          title: 'Refund overdue',
-          body: (display: string, daysLate: string) => `${display} · ${daysLate} days late`,
-        },
-      },
       identity: {
         personJoined: {
           title: (name: string) => `${name} joined Thuis`,
