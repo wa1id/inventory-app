@@ -38,7 +38,7 @@ migrations/kernel/       core schema (versions 1000-1999)
 modules/inventory/       thuis_inventory: the inventory module (/api/v1/inventory, migrations
                          3000-3999, `thuis admin inventory ...` imports)
 modules/recognize/       thuis_recognize: photo suggestions (name, category, tags) via Claude
-modules/returns/         thuis_returns: return parcels from label to refund (migrations 4000-4999)
+modules/returns/         thuis_returns: return labels to print, and the refund still to come (migrations 4000-4999)
 deploy/                  Docker images, thuis-backup, TrueNAS compose, print agent install, runbook
 scripts/                 dev-db.sh, dev-seed.sh, sqlx-prepare.sh, ci.sh, db-bootstrap.sh,
                          fetch-pdfium.sh
@@ -266,7 +266,7 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | GET | `/api/openapi.json` | OpenAPI 3.1 document |
 | GET | `/` | redirects to `/admin` |
 | GET, POST | `/admin`, `/admin/...` | the admin web console (HTML for the household admin's web session; CONVENTIONS.md §13): overview, people and invites, spaces, presets, system, printing, returns (module pages), my account |
-| GET, POST | `/admin/returns`, `/admin/returns/...` | the returns module's console pages: money waiting and the returns (`?show=open\|late\|done\|all`, `space=`), upload a label (drop or pick a file), a return with its exact label, Print, what happened next and its timeline, "Position the label" (`/{id}/label`, the 4 × 6 frame editor), shops and saved positions (`/shops`) |
+| GET, POST | `/admin/returns`, `/admin/returns/...` | the returns module's console pages: money waiting and the returns, newest first (`?show=waiting\|all`, `space=`), upload a label (drop or pick a file), a return with its exact label, Print, the refund (mark it received, undo) and the note and amount, "Position the label" (`/{id}/label`, the 4 × 6 frame editor), saved positions (`/positions`) |
 | GET | `/admin/sign-in` | the console's sign-in page: one button to `/auth/login` that comes back to the page asked for (without Pocket ID: how to get a login link instead) |
 | POST | `/admin/sign-out` | ends this browser's console session (`_csrf` form field) and goes to the sign-in page; a session that already ended just clears the cookie |
 | GET | `/admin/assets/{file}` | the console's CSS, scripts (`console.js`, the returns frame editor `label-editor.js`) and vendored htmx (hashed names, cached for a year) |
@@ -332,23 +332,18 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | POST | `/api/v1/inventory/imports` | copy the phone's inventory into a space (ids kept; safe to send again; 16 MiB) |
 | GET | `/api/v1/recognize/status` | whether photo suggestions are set up, the largest photo and the accepted types (`inventory.write`) |
 | POST | `/api/v1/recognize[?name_hint=&language=nl\|en]` | the photo as the body (JPEG, PNG, WebP or GIF, at most 5 MB): a suggested name, category and tags in the person's language (Dutch for locale `nl`, else English; `language` overrides), or `unrecognized` (`inventory.write`; 6 a minute and 60 an hour per person, 500 a day per household) |
-| GET, POST | `/api/v1/returns/cases` | return cases (`?scope`, `space_id`, `status=open\|done\|overdue\|all\|<status>`, `sort=id\|due`, paged); add one by hand (`returns.read` / `returns.write`) |
-| POST | `/api/v1/returns/cases/import?space_id=` | a return label (PDF, PNG or JPEG, raw body, name in `X-File-Name`, at most 20 MB) becomes a case with its label, frame and guessed fields; the same file again answers 200 with `already_imported` |
-| GET, PATCH, DELETE | `/api/v1/returns/cases/{id}` | a case with its label; edit fields (`clear` to empty them); delete (kept 30 days) |
-| POST | `/api/v1/returns/cases/{id}/restore`, `/drop-off`, `/refund`, `/dispute`, `/cancel`, `/reopen` | bring back a deleted case; move it through its states (409 with the reason when a step isn't possible) |
-| PUT, DELETE | `/api/v1/returns/cases/{id}/receipt` | link or unlink the drop-off receipt (a file of the same space) |
-| GET | `/api/v1/returns/cases/{id}/timeline` | what happened to a case, and who did it |
+| GET | `/api/v1/returns/cases` | returns, newest first (`?filter=waiting\|all`, `scope`, `space_id`, paged) (`returns.read`) |
+| POST | `/api/v1/returns/cases/import?space_id=` | a return label (PDF, PNG or JPEG, raw body, name in `X-File-Name`, at most 20 MB) becomes a case with its label and frame, named after the shop on the label (else the file); the same file again answers 200 with `already_imported` |
+| GET, PATCH, DELETE | `/api/v1/returns/cases/{id}` | a case with its label; change the note, the refund amount and the refund-received mark (`clear` to empty a field); delete (kept 30 days) |
+| POST | `/api/v1/returns/cases/{id}/restore` | bring back a deleted case |
 | POST | `/api/v1/returns/cases/{id}/print` | print its label (`Idempotency-Key`; `returns.print` and `printing.print`); 409 `/problems/recently-printed` within 10 minutes of a print of the same label and frame unless `confirm: true` |
 | GET | `/api/v1/returns/cases/{id}/prints`, `/api/v1/returns/prints?print_job_id=` | a case's prints; the print (and case) behind a printing notification |
 | POST | `/api/v1/returns/cases/{id}/labels` | a new label for a case (becomes its label) |
-| GET | `/api/v1/returns/labels/{id}` | a label: pages, frame, warnings, fields |
+| GET | `/api/v1/returns/labels/{id}` | a label: pages, frame, warnings, whether a saved position matches it |
 | PUT | `/api/v1/returns/labels/{id}/crop` | move the frame (If-Match); the label is rendered again |
 | GET | `/api/v1/returns/labels/{id}/pages/{index}/preview`, `/labels/{id}/preview` | a page as PNG (`?max_px=64..2048`); the label as it prints (812×1218, 1-bit) |
-| GET, POST | `/api/v1/returns/templates` | saved frames per page layout; save one from a label (`replace_shop_positions` replaces the shop's older one) |
-| PATCH, DELETE | `/api/v1/returns/templates/{id}` | rename or move to another shop; delete |
-| GET, POST | `/api/v1/returns/shops` | shops and their refund and drop-off days; add one |
-| PATCH, DELETE | `/api/v1/returns/shops/{id}` | change (open cases follow new refund days); delete |
-| GET | `/api/v1/returns/summary` | money waiting per currency and space, what to drop off, what is overdue (the home card); `?scope`, and `space_id` for one space of it (all zeros for a space outside it, as the case list shows none) |
+| POST | `/api/v1/returns/templates` | save a label's frame as the position for labels like it (replaces the older positions of that layout) |
+| GET | `/api/v1/returns/summary` | the refunds still to come per currency, and how many returns wait without an amount (the home card); `?scope`, and `space_id` for one space of it (all zeros for a space outside it, as the case list shows none) |
 
 Authentication uses `Authorization: Bearer <token>` for app and agent
 sessions, and the `__Host-thuis_session` cookie for web-console sessions
@@ -357,21 +352,17 @@ refuse `__Host-` cookies).
 Agent tokens (print agent, backup) work only on agent routes. A request
 that changes something with the cookie needs `X-CSRF-Token` and our
 `Origin`. Errors are RFC 9457 `application/problem+json` with a stable
-`code`; refusals the apps show also carry a `reason` (`returns.closed`)
+`code`; refusals the apps show also carry a `reason` (`returns.no_label`)
 and `params`, which the apps translate (CONVENTIONS.md §5).
 
 **Returns** (`modules/returns`, contract `docs/contracts/returns.md`): a
-return label from a shop becomes a case that is printed on the label
-printer, dropped off (with a photo of the receipt) and refunded, in part
-or in full. Labels are rendered by `thuis-render` (pdfium in a
-`thuis render-worker` child process, `THUIS_PDFIUM_LIBRARY`). Every day at
-09:00 Brussels the `returns.reminders` job reminds the person handling a
-case and the person who added it (in a personal space: its owner) the day
-before its drop-off deadline, the day before its refund is due, the day
-after it was due and weekly after that (`returns.drop_off_due`,
-`returns.refund_due`, `returns.refund_due_yesterday`,
-`returns.refund_overdue`). Permissions
-`returns.read`, `returns.write` and `returns.print`; no CLI commands.
+return label from a shop becomes a return that is printed on the label
+printer; printing it is returning it. A return also has an optional note,
+an optional refund amount and a "refund received" mark the person sets
+and can undo. Labels are rendered by `thuis-render` (pdfium in a
+`thuis render-worker` child process, `THUIS_PDFIUM_LIBRARY`). No jobs and
+no notifications of its own. Permissions `returns.read`, `returns.write`
+and `returns.print`; no CLI commands.
 
 `/api/openapi.json` is the full contract (`thuis openapi` prints it
 without a server). Who owns what, and how the areas call each other, is in

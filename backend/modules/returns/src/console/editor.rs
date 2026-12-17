@@ -84,7 +84,7 @@ fn number(n: f64) -> String {
 pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Response> {
     let t = words(&cx);
     let case_id = id(&raw)?;
-    let detail = get_case(cx.db(), cx.actor(), cx.now(), case_id)
+    let detail = get_case(cx.db(), cx.actor(), case_id)
         .await
         .map_err(plain)?;
     let c = &detail.case;
@@ -92,12 +92,8 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
     let Some(label) = &detail.label else {
         return Ok(cx.redirect(&format!("{back}#label")));
     };
-    if !rules::is_open(c.status) {
-        return Ok(cx.redirect(&format!("{back}#label")));
-    }
     let is_pdf = label.media_type == "application/pdf";
     let pages = label.pages.len();
-    let shop = c.shop.as_ref().map(|s| s.name.as_str());
     let editor_words = json!({
         "smaller": t.scale_smaller,
         "blurry": t.scale_blurry,
@@ -115,17 +111,19 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
         t.scale_blurry
     };
     let crop = &label.crop;
-    // On for a shop's first position, and for a label that opened at the
-    // shop's own position (it only saves when the frame moves); a one-off
-    // label of a shop that has a position (placed by hand, found on the
-    // page, or by another shop's position) leaves it alone unless asked.
-    let has_position = label.shop_has_position;
-    let remember_on = !has_position || label.at_shop_position;
+    // On for the first position of this layout, and for a label that
+    // opened at its saved position (it only saves when the frame moves); a
+    // label whose layout has a position it did not open at (placed by hand
+    // or found on the page) leaves that position alone unless asked. A
+    // picture label never matches a position: no switch then.
+    let has_position = label.has_saved_position;
+    let remember_on = !has_position || label.at_saved_position;
+    let can_remember = label.pages.iter().any(|p| p.has_text);
     Ok(show(
         &cx,
         t.editor_title,
         html! {
-            p.crumbs { a href=(back) { (c.title) } }
+            p.crumbs { a href=(back) { (rules::display_name(&c.title, c.notes.as_deref())) } }
             (thuis_api::console::layout::page_head(t.editor_title, Some(t.editor_lead), html! {}))
             div.editor data-label-editor
                 data-pages=(pages_json(label))
@@ -178,21 +176,18 @@ pub async fn page(cx: Console, Path(raw): Path<String>) -> ConsoleResult<Respons
                 input type="hidden" name="width" value=(number(crop.rect.width));
                 input type="hidden" name="height" value=(number(crop.rect.height));
                 input type="hidden" name="rotation" value=(crop.rotation);
-                @match shop {
-                    Some(shop) => {
-                        div.field.switch {
-                            input #remember type="checkbox" role="switch" name="remember" value="1"
-                                checked[remember_on] aria-describedby="remember-hint";
-                            label for="remember" {
-                                @if has_position { ((t.replace_for)(shop)) } @else { ((t.remember_for)(shop)) }
-                            }
-                            p.hint #remember-hint {
-                                @if has_position { ((t.remembered_for)(shop)) " " }
-                                ((t.remember_hint)(shop))
-                            }
+                @if can_remember {
+                    div.field.switch {
+                        input #remember type="checkbox" role="switch" name="remember" value="1"
+                            checked[remember_on] aria-describedby="remember-hint";
+                        label for="remember" {
+                            @if has_position { (t.replace) } @else { (t.remember) }
+                        }
+                        p.hint #remember-hint {
+                            @if has_position { (t.remembered) " " }
+                            (t.remember_hint)
                         }
                     }
-                    None => { p.hint { (t.remember_needs_shop) } }
                 }
                 div.form-actions {
                     button.button type="submit" { (t.next) }
@@ -227,7 +222,8 @@ fn frame(form: &Fields) -> Result<ReturnsCropInput, ConsoleError> {
 }
 
 /// `POST /admin/returns/{id}/label`: saves the frame (and remembers it for
-/// the shop when asked), then the case with the exact preview and Print.
+/// labels like this one when asked), then the case with the exact preview
+/// and Print.
 pub async fn save(
     State(state): State<AppState>,
     Extension(renderer): Extension<SharedRenderer>,
@@ -239,7 +235,7 @@ pub async fn save(
     let case_id = id(&raw)?;
     let version = form.version()?;
     let input = frame(&form)?;
-    let detail = get_case(cx.db(), cx.actor(), cx.now(), case_id)
+    let detail = get_case(cx.db(), cx.actor(), case_id)
         .await
         .map_err(plain)?;
     let label = detail
@@ -262,38 +258,27 @@ pub async fn save(
         other => plain(other),
     })?;
     // The same frame again changes nothing (`set_crop` keeps the label as
-    // it is); a frame the case's own shop's position placed is then
-    // already the saved one. Any other frame is saved as the switch says,
-    // even unmoved (a position of another shop, or of none, placed it).
+    // it is); a frame its saved position placed is then already the saved
+    // one. Any other frame is saved as the switch says, even unmoved (it
+    // was placed by hand or found on the page).
     let moved = saved.version != label.version;
     let mut done = "frame-saved";
-    if form.has("remember")
-        && let Some(shop) = &detail.case.shop
-        && (moved || !label.at_shop_position)
-    {
-        remember(&cx, &saved, &shop.name).await?;
+    if form.has("remember") && (moved || !label.at_saved_position) {
+        // Replaces the older positions of this layout (one step in the
+        // module, as the app's switch).
+        create_template(
+            cx.db(),
+            cx.actor(),
+            ReturnsTemplateCreate {
+                label_id: saved.id,
+                name: None,
+            },
+        )
+        .await
+        .map_err(plain)?;
         done = "frame-remembered";
     }
     Ok(cx.redirect(&format!("{BASE}/{case_id}?done={done}#label")))
-}
-
-/// Saves the label's frame as the shop's position, in place of the shop's
-/// earlier ones for the same page size (one step in the module, as the
-/// app's switch).
-async fn remember(cx: &Console, label: &ReturnsLabel, shop: &str) -> Result<(), ConsoleError> {
-    create_template(
-        cx.db(),
-        cx.actor(),
-        ReturnsTemplateCreate {
-            label_id: label.id,
-            name: None,
-            shop_name: Some(shop.to_owned()),
-            replace_shop_positions: true,
-        },
-    )
-    .await
-    .map_err(plain)?;
-    Ok(())
 }
 
 /// `GET /admin/returns/labels/{id}/pages/{page}`: a page of the label file

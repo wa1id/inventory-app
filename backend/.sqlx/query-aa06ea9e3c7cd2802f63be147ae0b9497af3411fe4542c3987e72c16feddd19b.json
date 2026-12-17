@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT space_id, version, status, deleted_at IS NOT NULL AS \"deleted!\"\n           FROM returns.cases WHERE id = $1",
+  "query": "SELECT space_id, version, deleted_at IS NOT NULL AS \"deleted!\"\n           FROM returns.cases WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -27,17 +27,6 @@
       },
       {
         "ordinal": 2,
-        "name": "status",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "returns.cases",
-            "name": "status"
-          }
-        }
-      },
-      {
-        "ordinal": 3,
         "name": "deleted!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -51,9 +40,8 @@
     "nullable": [
       false,
       false,
-      false,
       null
     ]
   },
-  "hash": "6f1b10fd0a65e1d57b526ba3c6d0784e961f7056a2562a4e508d73ca9e9545d3"
+  "hash": "aa06ea9e3c7cd2802f63be147ae0b9497af3411fe4542c3987e72c16feddd19b"
 }

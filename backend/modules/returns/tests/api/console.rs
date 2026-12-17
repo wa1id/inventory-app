@@ -1,6 +1,7 @@
 //! The returns pages of the admin console (`/admin/returns`): every page
 //! and action as the admin, the plain 403 for members, CSRF on every post,
-//! uploads, the frame's checks, printing, and escaping.
+//! uploads, the frame's checks and the remember switch, printing, the note
+//! and the refund, saved positions, and escaping.
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
@@ -169,6 +170,16 @@ impl Console {
         version(&self.case(id).await).to_string()
     }
 
+    /// The live saved positions of every space: id, name, version.
+    async fn positions(&self) -> Vec<(Uuid, String, i32)> {
+        sqlx::query_as(
+            "SELECT id, name, version FROM returns.templates WHERE deleted_at IS NULL ORDER BY id",
+        )
+        .fetch_all(self.h.app.db.superuser())
+        .await
+        .unwrap()
+    }
+
     async fn jobs(&self) -> i64 {
         sqlx::query_scalar("SELECT count(*) FROM printing.print_jobs")
             .fetch_one(self.h.app.db.superuser())
@@ -184,33 +195,57 @@ fn assert_redirect(r: &TestResponse, to: &str) {
     assert!(location.starts_with(to), "{location} is not {to}");
 }
 
+/// The editor's form for `label`'s current frame (Next without moving),
+/// with the switch on when `remember`.
+fn unmoved(label: &Value, remember: bool) -> Vec<(&'static str, String)> {
+    let crop = &label["crop"];
+    let mut fields = vec![
+        ("version", label["version"].to_string()),
+        ("page_index", crop["page_index"].to_string()),
+        ("x", crop["rect"]["x"].to_string()),
+        ("y", crop["rect"]["y"].to_string()),
+        ("width", crop["rect"]["width"].to_string()),
+        ("height", crop["rect"]["height"].to_string()),
+        ("rotation", crop["rotation"].to_string()),
+    ];
+    if remember {
+        fields.push(("remember", "1".to_owned()));
+    }
+    fields
+}
+
+fn pairs<'a>(fields: &'a [(&'static str, String)]) -> Vec<(&'static str, &'a str)> {
+    fields.iter().map(|(n, v)| (*n, v.as_str())).collect()
+}
+
 #[tokio::test]
 async fn every_page_works_for_the_admin() {
     let c = Console::new().await;
+    let app = &c.h.app;
     let id = c.upload_label(LABEL_PDF, "zalando-retour.pdf").await;
-    // A second return with a shop, a tracking number and an amount, late.
-    let other = created(
-        &c.h.app,
-        &c.h.admin_token,
-        c.h.home,
-        json!({
-            "title": "Winter coat",
-            "shop_name": "Bol.com",
-            "tracking_number": "JJD000390007735",
-            "carrier": "dhl",
-            "expected_amount_cents": 8995,
-            "requested_on": "2026-01-02",
-        }),
-    )
-    .await;
+    // A second return with a note and an amount, and a third whose refund
+    // came.
+    let other = new_case(app, &c.h.admin_token, c.h.home).await;
     let other_id = case_id(&other);
     let r = act(
-        &c.h.app,
+        app,
         &c.h.admin_token,
-        Method::POST,
-        &format!("/cases/{other_id}/drop-off"),
+        Method::PATCH,
+        &format!("/cases/{other_id}"),
         version(&other),
-        Some(json!({ "dropped_off_on": "2026-01-03" })),
+        Some(json!({ "notes": "Winter coat\nsize M", "expected_amount_cents": 8995 })),
+    )
+    .await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+    let came = new_case(app, &c.h.admin_token, c.h.home).await;
+    let came_id = case_id(&came);
+    let r = act(
+        app,
+        &c.h.admin_token,
+        Method::PATCH,
+        &format!("/cases/{came_id}"),
+        version(&came),
+        Some(json!({ "notes": "Rain boots", "refund_received": true })),
     )
     .await;
     assert_eq!(r.status, StatusCode::OK, "{}", r.text());
@@ -218,42 +253,59 @@ async fn every_page_works_for_the_admin() {
     let home = c.h.home;
     for path in [
         BASE.to_owned(),
-        format!("{BASE}?show=late"),
-        format!("{BASE}?show=done"),
+        format!("{BASE}?show=waiting"),
         format!("{BASE}?show=all"),
-        format!("{BASE}?show=open&space={home}"),
+        format!("{BASE}?show=all&space={home}"),
         format!("{BASE}?show=nonsense&space=nonsense"),
-        format!("{BASE}/shops"),
+        format!("{BASE}/positions"),
         format!("{BASE}/{id}"),
         format!("{BASE}/{id}/label"),
         format!("{BASE}/{other_id}"),
+        format!("{BASE}/{came_id}"),
     ] {
         let r = c.get(&path).await;
         assert_page(&r, &path);
     }
 
-    // The list: money waiting, late first, words for the statuses.
-    let list = c.get(&format!("{BASE}?show=all")).await.text();
+    // The list: the money waiting, newest first, named by the note.
+    let list = c.get(BASE).await.text();
+    assert!(list.contains("Money waiting"), "{list}");
     assert!(list.contains("€89.95"), "{list}");
-    assert!(list.contains("Money waiting"));
-    assert!(list.contains("Refund late"));
+    assert!(
+        list.contains("from 1 return · 1 more has no amount yet"),
+        "{list}"
+    );
     assert!(list.contains("Not printed yet"));
-    let late = list.find("Winter coat").unwrap();
-    let new = list.find(&format!("href=\"{BASE}/{id}\"")).unwrap();
-    assert!(late < new, "the late return comes first");
+    assert!(list.contains("Winter coat"));
+    assert!(!list.contains("Rain boots"), "the refund came: not waiting");
+    let newer = list.find("Winter coat").unwrap();
+    let older = list.find(&format!("href=\"{BASE}/{id}\"")).unwrap();
+    assert!(newer < older, "the newest return comes first");
     assert!(list.contains("data-drop"), "the upload takes dropped files");
     assert!(list.contains("hx-encoding=\"multipart/form-data\""));
+    let all = c.get(&format!("{BASE}?show=all")).await.text();
+    assert!(all.contains("Rain boots"), "{all}");
+    assert!(all.contains("Received"));
+    for gone in ["Refund late", "Drop off", "Shops", "Track the parcel"] {
+        assert!(!all.contains(gone), "{gone}");
+    }
 
-    // The late case: its carrier's tracking page, its money in euros.
+    // A return named by its note: the import's name next to the space.
     let page = c.get(&format!("{BASE}/{other_id}")).await.text();
-    assert!(
-        page.contains("https://www.dhl.com/be-en/home/tracking.html?tracking-id=JJD000390007735"),
-        "{page}"
-    );
-    assert!(page.contains("Track the parcel"));
+    let text = visible_text(&page);
+    assert!(text.contains("Winter coat"), "{text}");
+    assert!(text.contains("Zalando ·"), "{text}");
     assert!(page.contains("value=\"89.95\""));
-    assert!(page.contains("Money received"));
-    assert!(page.contains("What happened"));
+    assert!(text.contains("Refund amount €89.95"), "{text}");
+    assert!(text.contains("Mark refund as received"));
+    assert!(page.contains("id=\"refund\""));
+    assert!(page.contains("id=\"details\""));
+    for gone in ["What happened", "Money received", "Dropped off", "Receipt"] {
+        assert!(!text.contains(gone), "{gone}: {text}");
+    }
+    let page = c.get(&format!("{BASE}/{came_id}")).await.text();
+    assert!(page.contains("Refund received on"), "{page}");
+    assert!(page.contains(">Undo<"));
 
     // The editor: the hashed script, the frame in numbers, the controls.
     let editor = c.get(&format!("{BASE}/{id}/label")).await.text();
@@ -273,6 +325,7 @@ async fn every_page_works_for_the_admin() {
         "role=\"application\"",
         "Actual size",
         "Print size",
+        "Remember this position for labels like this one",
     ] {
         assert!(editor.contains(needle), "{needle}");
     }
@@ -285,20 +338,19 @@ async fn every_page_works_for_the_admin() {
     assert_eq!(r.header("content-type"), Some("image/png"));
     assert_eq!(r.header("cache-control"), Some("private, max-age=86400"));
     let tag = r.header("etag").unwrap().to_owned();
-    let again =
-        c.h.app
-            .request(
-                Request::builder()
-                    .uri(format!("{BASE}/labels/{label}/pages/0?v=1"))
-                    .header(
-                        "cookie",
-                        format!("{}={}", thuis_api::extract::SESSION_COOKIE, c.cookie),
-                    )
-                    .header("if-none-match", &tag)
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await;
+    let again = app
+        .request(
+            Request::builder()
+                .uri(format!("{BASE}/labels/{label}/pages/0?v=1"))
+                .header(
+                    "cookie",
+                    format!("{}={}", thuis_api::extract::SESSION_COOKIE, c.cookie),
+                )
+                .header("if-none-match", &tag)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
     assert_eq!(again.status, StatusCode::NOT_MODIFIED);
     let r = c.get(&format!("{BASE}/labels/{label}/pages/7")).await;
     assert_eq!(r.status, StatusCode::NOT_FOUND);
@@ -307,11 +359,14 @@ async fn every_page_works_for_the_admin() {
     assert_eq!(r.header("content-type"), Some("image/png"));
     assert!(r.body.starts_with(b"\x89PNG"));
 
-    // Ids that are not ids, and returns that don't exist: not found pages.
+    // Ids that are not ids, returns that don't exist, and the pages that
+    // are gone: not found.
     for path in [
         format!("{BASE}/not-an-id"),
         format!("{BASE}/{}", Uuid::new_v4()),
         format!("{BASE}/{}/label", Uuid::new_v4()),
+        format!("{BASE}/shops"),
+        format!("{BASE}/{id}/receipt"),
     ] {
         let r = c.get(&path).await;
         assert_eq!(r.status, StatusCode::NOT_FOUND, "{path}");
@@ -326,7 +381,7 @@ async fn members_get_the_plain_refusal() {
     let alice = c.h.app.db.web_session(c.h.owner.id).await;
     for path in [
         BASE.to_owned(),
-        format!("{BASE}/shops"),
+        format!("{BASE}/positions"),
         format!("{BASE}/{id}"),
         format!("{BASE}/{id}/label"),
     ] {
@@ -334,9 +389,14 @@ async fn members_get_the_plain_refusal() {
         assert_eq!(r.status, StatusCode::FORBIDDEN, "{path}");
         assert!(!r.text().contains("Money waiting"));
     }
+    let version = c.version(id).await;
     let r =
         c.h.app
-            .console_post(&format!("{BASE}/{id}/cancel"), &alice, &[("version", "1")])
+            .console_post(
+                &format!("{BASE}/{id}/refund-received"),
+                &alice,
+                &[("version", &version), ("received", "1")],
+            )
             .await;
     assert_eq!(r.status, StatusCode::FORBIDDEN);
     let home = c.h.home.to_string();
@@ -360,7 +420,7 @@ async fn members_get_the_plain_refusal() {
         "{:?}",
         r.header("location")
     );
-    assert_eq!(c.case(id).await["case"]["status"], "imported");
+    assert!(c.case(id).await["case"]["refund_received_on"].is_null());
 }
 
 #[tokio::test]
@@ -368,21 +428,16 @@ async fn every_post_needs_the_csrf_token() {
     let c = Console::new().await;
     let id = c.upload_label(LABEL_PDF, "label.pdf").await;
     let template = Uuid::new_v4();
-    let shop = Uuid::new_v4();
     let forms = [
         format!("{BASE}/{id}"),
         format!("{BASE}/{id}/label"),
         format!("{BASE}/{id}/print"),
-        format!("{BASE}/{id}/refund"),
-        format!("{BASE}/{id}/dispute"),
-        format!("{BASE}/{id}/cancel"),
-        format!("{BASE}/{id}/reopen"),
-        format!("{BASE}/{id}/receipt/remove"),
-        format!("{BASE}/shops/{shop}"),
+        format!("{BASE}/{id}/refund-received"),
         format!("{BASE}/templates/{template}/delete"),
     ];
     let jobs = c.jobs().await;
     let before = c.case(id).await;
+    let version = before["case"]["version"].to_string();
     for path in &forms {
         for (origin, csrf) in [
             (Some(ORIGIN), Csrf::Missing),
@@ -392,7 +447,14 @@ async fn every_post_needs_the_csrf_token() {
         ] {
             let r =
                 c.h.app
-                    .console_post_with(path, &c.cookie, &[("version", "1")], origin, csrf, false)
+                    .console_post_with(
+                        path,
+                        &c.cookie,
+                        &[("version", &version), ("received", "1"), ("notes", "x")],
+                        origin,
+                        csrf,
+                        false,
+                    )
                     .await;
             assert_eq!(
                 r.status,
@@ -401,12 +463,7 @@ async fn every_post_needs_the_csrf_token() {
             );
         }
     }
-    let files = [
-        format!("{BASE}/upload"),
-        format!("{BASE}/{id}/drop-off"),
-        format!("{BASE}/{id}/receipt"),
-        format!("{BASE}/{id}/labels"),
-    ];
+    let files = [format!("{BASE}/upload"), format!("{BASE}/{id}/labels")];
     let home = c.h.home.to_string();
     for path in &files {
         for csrf in [Csrf::Missing, Csrf::Wrong("not-the-token")] {
@@ -426,12 +483,13 @@ async fn every_post_needs_the_csrf_token() {
     // Nothing happened.
     assert_eq!(c.jobs().await, jobs);
     let case = c.case(id).await;
-    assert_eq!(case["case"]["status"], "imported");
+    assert!(case["case"]["refund_received_on"].is_null());
+    assert!(case["case"]["notes"].is_null());
     assert_eq!(case["case"]["version"], before["case"]["version"]);
     assert_eq!(case["label"]["version"], before["label"]["version"]);
     let list =
         c.h.app
-            .get_as(&api("/cases?status=all"), &c.h.admin_token)
+            .get_as(&api("/cases?filter=all"), &c.h.admin_token)
             .await
             .value();
     assert_eq!(list["items"].as_array().unwrap().len(), 1);
@@ -446,11 +504,10 @@ async fn uploading_a_label_file_makes_a_return() {
     let c = Console::new().await;
     let id = c.upload_label(LABEL_PDF, "zalando-retour.pdf").await;
     let case = c.case(id).await;
-    assert_eq!(case["case"]["status"], "imported");
     assert_eq!(case["case"]["space_id"], c.h.home.to_string());
     assert_eq!(case["label"]["file_name"], "zalando-retour.pdf");
-    // The renderer read the shop from the page.
-    assert_eq!(case["case"]["shop"]["name"], "Zalando");
+    // The renderer read the shop from the page: the return's name.
+    assert_eq!(case["case"]["title"], "Zalando");
 
     // The same file again: its return, with a word about it.
     let home = c.h.home.to_string();
@@ -638,16 +695,8 @@ async fn the_frame_is_checked() {
     let r = c.post(&path, &good).await;
     assert_eq!(r.status, StatusCode::PRECONDITION_FAILED, "{}", r.text());
 
-    // Remembered for the shop: one position per shop and page size.
-    let templates = || async {
-        c.h.app
-            .get_as(&api("/templates?scope=all"), &c.h.admin_token)
-            .await
-            .value()["items"]
-            .as_array()
-            .unwrap()
-            .clone()
-    };
+    // Remembered for labels like this one: one position per layout, named
+    // after the return.
     for round in 0..2 {
         let version = c.case(id).await["label"]["version"].to_string();
         let mut fields = frame("40", "210", "315", "0");
@@ -655,21 +704,21 @@ async fn the_frame_is_checked() {
         fields.push(("remember", "1"));
         let r = c.post(&path, &fields).await;
         assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
-        let saved = templates().await;
+        let saved = c.positions().await;
         assert_eq!(saved.len(), 1, "round {round}: {saved:?}");
-        assert_eq!(saved[0]["shop"]["name"], "Zalando");
-        assert_eq!(saved[0]["name"], "Zalando");
+        assert_eq!(saved[0].1, "Zalando");
     }
-    // The shop has a position now: the switch offers to replace it, off.
+    // This layout has a position now: the switch offers to replace it, off.
     let editor = c.get(&format!("{BASE}/{id}/label")).await.text();
     assert!(
-        editor.contains("Replace the saved position for Zalando"),
+        editor.contains("Replace the saved position for labels like this one"),
         "{editor}"
     );
+    assert!(editor.contains("A position is saved for labels like this one."));
     assert!(!editor.contains("checked"), "{editor}");
-    let shops = c.get(&format!("{BASE}/shops")).await;
-    assert_page(&shops, "shops with a position");
-    assert!(shops.text().contains("Zalando"));
+    let positions = c.get(&format!("{BASE}/positions")).await;
+    assert_page(&positions, "positions");
+    assert!(positions.text().contains("Zalando"));
 }
 
 #[tokio::test]
@@ -748,435 +797,261 @@ async fn print_sends_the_label_and_asks_before_printing_again() {
 }
 
 #[tokio::test]
-async fn the_details_and_what_happened_next() {
+async fn the_note_the_amount_and_the_refund_mark() {
     let c = Console::new().await;
     let id = c.upload_label(LABEL_PDF, "label.pdf").await;
     let base = format!("{BASE}/{id}");
 
-    // The details, as typed.
+    // The note and the amount, as typed (a comma works too).
     let v = c.version(id).await;
     let r = c
         .post(
             &base,
             &[
                 ("version", &v),
-                ("title", "Red shoes"),
-                ("shop", "Zalando"),
-                ("order_ref", "10203040506"),
-                ("tracking_number", "3s abcd 1234567"),
-                ("carrier", "postnl"),
-                ("expected", "€ 59,95"),
-                ("requested_on", "2026-12-01"),
-                ("drop_off_by", ""),
-                ("refund_days", "30"),
-                ("notes", "Size 42 was too small."),
+                ("notes", "  Winter coat\r\nsize M  "),
+                ("expected", "89,95"),
             ],
         )
         .await;
     assert_redirect(&r, &format!("{base}?done=saved"));
     let case = c.case(id).await["case"].clone();
-    assert_eq!(case["title"], "Red shoes");
-    assert_eq!(case["expected_amount_cents"], 5995);
-    assert_eq!(case["tracking_number"], "3SABCD1234567");
-    assert_eq!(case["carrier"], "postnl");
-    assert_eq!(case["refund_days"], 30);
+    assert_eq!(case["notes"], "Winter coat\nsize M");
+    assert_eq!(case["expected_amount_cents"], 8995);
     let page = c.get(&format!("{base}?done=saved")).await;
     assert_page(&page, "saved");
-    assert!(page.text().contains("Your changes are saved."));
+    let text = visible_text(&page.text());
+    assert!(text.contains("Your changes are saved."), "{text}");
+    assert!(text.contains("Winter coat"));
+    // The old form again: the return moved on meanwhile.
+    let r = c
+        .post(
+            &base,
+            &[("version", &v), ("notes", "Old"), ("expected", "")],
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::PRECONDITION_FAILED, "{}", r.text());
+
+    // Refusals, in words.
+    let v = c.version(id).await;
+    let long = "x".repeat(2001);
+    for (fields, words) in [
+        (
+            vec![
+                ("version", v.as_str()),
+                ("notes", "Coat"),
+                ("expected", "a lot"),
+            ],
+            "Write the amount in euros, like 59.95.",
+        ),
+        (
+            vec![
+                ("version", v.as_str()),
+                ("notes", long.as_str()),
+                ("expected", ""),
+            ],
+            "Notes can be at most 2,000 characters.",
+        ),
+    ] {
+        let r = c.post(&base, &fields).await;
+        assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", r.text());
+        assert!(r.text().contains(words), "{}", r.text());
+    }
+    // Both emptied: cleared.
+    let r = c
+        .post(&base, &[("version", &v), ("notes", " "), ("expected", "")])
+        .await;
+    assert_redirect(&r, &format!("{base}?done=saved"));
+    let case = c.case(id).await["case"].clone();
+    assert!(case["notes"].is_null());
+    assert!(case["expected_amount_cents"].is_null());
+    let page = c.get(&base).await.text();
     assert!(
-        page.text()
-            .contains("https://postnl.nl/tracktrace/?B=3SABCD1234567")
+        visible_text(&page).contains("Refund amount Not filled in"),
+        "{page}"
     );
 
-    // Refusals in plain words, not field names.
-    let v = c.version(id).await;
-    for (field, value, words) in [
-        (
-            "tracking_number",
-            "ab",
-            "A tracking number has 6 to 40 letters and digits.",
-        ),
-        ("expected", "lots", "Write the amount in euros, like 59.95."),
-        ("refund_days", "400", "Write a number of days from 1 to 365"),
-        ("title", "", "Give the return a name"),
-    ] {
-        let mut fields = vec![
-            ("version", v.as_str()),
-            ("title", "Red shoes"),
-            ("requested_on", "2026-12-01"),
-        ];
-        fields.retain(|(n, _)| *n != field);
-        fields.push((field, value));
-        let r = c.post(&base, &fields).await;
-        assert_eq!(
-            r.status,
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "{field}: {}",
-            r.text()
-        );
-        let text = r.text();
-        assert!(text.contains(words), "{field}: {text}");
-        assert!(!visible_text(&text).contains("tracking_number"), "{text}");
-        // "Go back" returns to the case.
-        assert!(text.contains(&format!("href=\"{base}\"")), "{text}");
-    }
-
-    // A drop-off day in the future (the clock says 13 December): refused,
-    // and the receipt sent with it is not kept.
-    let files = || async {
-        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM core.files WHERE deleted_at IS NULL")
-            .fetch_one(c.h.app.db.superuser())
-            .await
-            .unwrap()
-    };
-    let files_before = files().await;
+    // The refund came: marked, shown, out of the waiting list; then undone.
     let v = c.version(id).await;
     let r = c
-        .upload(
-            &format!("{base}/drop-off"),
-            &[("version", &v), ("dropped_off_on", "2026-12-20")],
-            &[("receipt", "receipt.png", "image/png", &photo(40, 60))],
+        .post(
+            &format!("{base}/refund-received"),
+            &[("version", &v), ("received", "1")],
+        )
+        .await;
+    assert_redirect(&r, &format!("{base}?done=refund-received#refund"));
+    assert_eq!(c.case(id).await["case"]["refund_received_on"], "2026-12-13");
+    let page = c.get(&format!("{base}?done=refund-received")).await;
+    assert_page(&page, "received");
+    let text = visible_text(&page.text());
+    assert!(text.contains("The refund is marked as received."), "{text}");
+    assert!(text.contains("Refund received on"), "{text}");
+    assert!(text.contains("Undo"));
+    assert!(!text.contains("Mark refund as received"));
+    let waiting = c.get(BASE).await.text();
+    assert!(!waiting.contains(&format!("href=\"{base}\"")), "{waiting}");
+    assert!(waiting.contains("Nothing is waiting for a refund"));
+    let all = c.get(&format!("{BASE}?show=all")).await.text();
+    assert!(all.contains(&format!("href=\"{base}\"")));
+    // Printing is still there.
+    assert!(page.text().contains(">Print<"), "{}", page.text());
+
+    let v = c.version(id).await;
+    let r = c
+        .post(
+            &format!("{base}/refund-received"),
+            &[("version", &v), ("received", "0")],
+        )
+        .await;
+    assert_redirect(&r, &format!("{base}?done=refund-waiting#refund"));
+    assert!(c.case(id).await["case"]["refund_received_on"].is_null());
+    let page = c.get(&format!("{base}?done=refund-waiting")).await.text();
+    assert!(page.contains("The refund is waiting again."), "{page}");
+    // Neither yes nor no: the page is out of date.
+    let v = c.version(id).await;
+    let r = c
+        .post(
+            &format!("{base}/refund-received"),
+            &[("version", &v), ("received", "maybe")],
         )
         .await;
     assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", r.text());
-    assert!(
-        r.text()
-            .contains("The drop-off day can&#39;t be in the future.")
-            || r.text()
-                .contains("The drop-off day can't be in the future."),
-        "{}",
-        r.text()
-    );
-    assert_eq!(files().await, files_before);
-
-    // Dropped off, with a receipt photo.
-    let v = c.version(id).await;
-    let receipt = photo(40, 60);
-    let r = c
-        .upload(
-            &format!("{base}/drop-off"),
-            &[("version", &v), ("dropped_off_on", "2026-12-10")],
-            &[("receipt", "receipt.png", "image/png", &receipt)],
-        )
-        .await;
-    assert_eq!(r.status, StatusCode::NO_CONTENT, "{}", r.text());
-    assert_eq!(
-        r.header("hx-redirect"),
-        Some(format!("{base}?done=dropped-off").as_str())
-    );
-    let case = c.case(id).await["case"].clone();
-    assert_eq!(case["status"], "dropped_off");
-    assert_eq!(case["dropped_off_on"], "2026-12-10");
-    assert!(case["receipt_file_id"].is_string());
-    let r = c.get(&format!("{base}/receipt")).await;
-    assert_eq!(r.status, StatusCode::OK);
-    assert_eq!(r.header("content-type"), Some("image/png"));
-    assert_eq!(r.body.as_ref(), receipt.as_slice());
-    let page = c.get(&base).await;
-    assert_page(&page, "dropped off");
-    assert!(page.text().contains("Drop-off receipt"));
-    assert!(page.text().contains(&format!("src=\"{base}/receipt\"")));
-
-    // Remove the receipt, then add one again.
-    let r = c.post(&format!("{base}/receipt/remove"), &[]).await;
-    assert_redirect(&r, &format!("{base}?done=receipt-removed"));
-    assert!(c.case(id).await["case"]["receipt_file_id"].is_null());
-    let r = c.get(&format!("{base}/receipt")).await;
-    assert_eq!(r.status, StatusCode::NOT_FOUND);
-    let r = c
-        .upload(
-            &format!("{base}/receipt"),
-            &[],
-            &[("receipt", "bon.pdf", "application/pdf", &samples_pdf("bon"))],
-        )
-        .await;
-    assert_eq!(r.status, StatusCode::NO_CONTENT, "{}", r.text());
-    let page = c.get(&base).await.text();
-    assert!(page.contains("Open the receipt"), "{page}");
-    assert!(page.contains("bon.pdf"));
-    let r = c.get(&format!("{base}/receipt")).await;
-    assert_eq!(r.header("content-type"), Some("application/pdf"));
-    assert!(
-        r.header("content-disposition")
-            .is_some_and(|d| d.starts_with("attachment")),
-        "{:?}",
-        r.header("content-disposition")
-    );
-    // The label, the first receipt (unlinked, kept) and the second one.
-    assert_eq!(files().await, files_before + 2);
-
-    // Part of the money, then a dispute, then the rest.
-    let v = c.version(id).await;
-    let r = c
-        .post(
-            &format!("{base}/refund"),
-            &[
-                ("version", &v),
-                ("amount", "20"),
-                ("refunded_on", "2026-12-12"),
-            ],
-        )
-        .await;
-    assert_redirect(&r, &format!("{base}?done=refunded"));
-    let case = c.case(id).await["case"].clone();
-    assert_eq!(case["status"], "partly_refunded");
-    assert_eq!(case["refunded_amount_cents"], 2000);
-    let v = c.version(id).await;
-    let r = c
-        .post(
-            &format!("{base}/refund"),
-            &[
-                ("version", &v),
-                ("amount", "0"),
-                ("refunded_on", "2026-12-12"),
-            ],
-        )
-        .await;
-    assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(r.text().contains("Write an amount above zero."));
-    let r = c
-        .post(
-            &format!("{base}/dispute"),
-            &[
-                ("version", &v),
-                ("disputed_on", "2026-12-13"),
-                ("note", "Only €20 came back."),
-            ],
-        )
-        .await;
-    assert_redirect(&r, &format!("{base}?done=disputed"));
-    assert_eq!(c.case(id).await["case"]["status"], "disputed");
-    let v = c.version(id).await;
-    let r = c
-        .post(
-            &format!("{base}/refund"),
-            &[
-                ("version", &v),
-                ("amount", "39.95"),
-                ("refunded_on", "2026-12-13"),
-            ],
-        )
-        .await;
-    assert_redirect(&r, &format!("{base}?done=refunded"));
-    assert_eq!(c.case(id).await["case"]["status"], "refunded");
-
-    // Reopen, then cancel; a stale form is refused.
-    let v = c.version(id).await;
-    let r = c.post(&format!("{base}/reopen"), &[("version", &v)]).await;
-    assert_redirect(&r, &format!("{base}?done=reopened"));
-    let r = c.post(&format!("{base}/cancel"), &[("version", &v)]).await;
-    assert_eq!(r.status, StatusCode::PRECONDITION_FAILED, "{}", r.text());
-    let v = c.version(id).await;
-    let r = c
-        .post(
-            &format!("{base}/cancel"),
-            &[("version", &v), ("note", "Kept it.")],
-        )
-        .await;
-    assert_redirect(&r, &format!("{base}?done=cancelled"));
-    assert_eq!(c.case(id).await["case"]["status"], "cancelled");
-
-    // The timeline says who did what.
-    let page = c.get(&base).await;
-    assert_page(&page, "cancelled");
-    let text = visible_text(&page.text());
-    for line in [
-        "Walid · Uploaded the label",
-        "Walid · Changed the details",
-        "Walid · Dropped off the parcel",
-        "Walid · Received €20.00",
-        "Walid · Disputed the refund",
-        "Walid · Cancelled the return",
-        "Kept it.",
-    ] {
-        assert!(text.contains(line), "{line}: {text}");
-    }
-    assert!(text.contains("This return is closed"));
-}
-
-/// The details form always holds the drop-off day it shows. Saved
-/// unchanged, a day from the shop stays one (it keeps following the shop and
-/// the request day); only a day the admin types, or empties, is sent.
-#[tokio::test]
-async fn saving_the_details_keeps_a_drop_off_day_from_the_shop() {
-    let c = Console::new().await;
-    let app = &c.h.app;
-    let shop = app
-        .send(
-            Method::POST,
-            &api("/shops"),
-            Some(&c.h.admin_token),
-            Some(&json!({ "space_id": c.h.home, "name": "Zalando", "drop_off_days": 7 })),
-        )
-        .await;
-    assert_eq!(shop.status, StatusCode::CREATED, "{}", shop.text());
-    let made = created(
-        app,
-        &c.h.admin_token,
-        c.h.home,
-        json!({ "title": "Boots", "shop_name": "Zalando", "requested_on": "2026-12-01" }),
-    )
-    .await;
-    let id = case_id(&made);
-    let base = format!("{BASE}/{id}");
-    assert_eq!(made["case"]["drop_off_by"], "2026-12-08");
-    assert_eq!(made["case"]["drop_off_by_set"], false);
-
-    // The page shows the day, where it comes from, and keeps what it showed.
-    let page = c.get(&base).await;
-    assert_page(&page, "a day from the shop");
-    let html = page.text();
-    assert!(
-        html.contains(r#"name="drop_off_by_was" value="2026-12-08""#),
-        "{html}"
-    );
-    assert!(
-        html.contains("From the shop&#39;s drop-off days")
-            || html.contains("From the shop's drop-off days")
-    );
-
-    // The form as the browser sends it, with the drop-off day as shown.
-    let (c, base) = (&c, base.as_str());
-    let save = |requested: &'static str,
-                drop_off: &'static str,
-                was: &'static str,
-                notes: &'static str| {
-        async move {
-            let v = c.version(id).await;
-            let r = c
-                .post(
-                    base,
-                    &[
-                        ("version", &v),
-                        ("title", "Boots"),
-                        ("shop", "Zalando"),
-                        ("order_ref", ""),
-                        ("tracking_number", ""),
-                        ("carrier", ""),
-                        ("expected", ""),
-                        ("requested_on", requested),
-                        ("drop_off_by", drop_off),
-                        ("drop_off_by_was", was),
-                        ("refund_days", ""),
-                        ("notes", notes),
-                    ],
-                )
-                .await;
-            assert_redirect(&r, &format!("{base}?done=saved"));
-            c.case(id).await["case"].clone()
-        }
-    };
-    // Only the notes changed: still the shop's day.
-    let case = save("2026-12-01", "2026-12-08", "2026-12-08", "Too small.").await;
-    assert_eq!(case["notes"], "Too small.");
-    assert_eq!(case["drop_off_by"], "2026-12-08");
-    assert_eq!(case["drop_off_by_set"], false);
-    // The request day corrected: the shop's day follows it.
-    let case = save("2026-12-03", "2026-12-08", "2026-12-08", "Too small.").await;
-    assert_eq!(case["drop_off_by"], "2026-12-10");
-    assert_eq!(case["drop_off_by_set"], false);
-    // A day typed in stays.
-    let case = save("2026-12-03", "2026-12-24", "2026-12-10", "Too small.").await;
-    assert_eq!(case["drop_off_by"], "2026-12-24");
-    assert_eq!(case["drop_off_by_set"], true);
-    let case = save("2026-12-04", "2026-12-24", "2026-12-24", "Too small.").await;
-    assert_eq!(case["drop_off_by"], "2026-12-24");
-    assert_eq!(case["drop_off_by_set"], true);
-    // Emptied: the shop's day again.
-    let case = save("2026-12-04", "", "2026-12-24", "Too small.").await;
-    assert_eq!(case["drop_off_by"], "2026-12-11");
-    assert_eq!(case["drop_off_by_set"], false);
+    assert_eq!(c.version(id).await, v);
 }
 
 #[tokio::test]
-async fn shops_and_positions() {
+async fn saved_positions_are_listed_and_deleted() {
     let c = Console::new().await;
     let id = c.upload_label(LABEL_PDF, "label.pdf").await;
-    let shops =
-        c.h.app
-            .get_as(&api("/shops?scope=all"), &c.h.admin_token)
-            .await
-            .value();
-    let shop = &shops["items"][0];
-    assert_eq!(shop["name"], "Zalando");
-    let shop_id = shop["id"].as_str().unwrap();
-    let path = format!("{BASE}/shops/{shop_id}");
-    let v = shop["version"].to_string();
-    let r = c
-        .post(
-            &path,
-            &[
-                ("version", &v),
-                ("refund_days", "30"),
-                ("drop_off_days", ""),
-            ],
-        )
-        .await;
-    assert_redirect(&r, &format!("{BASE}/shops?done=shop-saved"));
-    let case = c.case(id).await["case"].clone();
-    assert_eq!(case["refund_days"], 30);
-    let page = c.get(&format!("{BASE}/shops?done=shop-saved")).await;
-    assert_page(&page, "shops");
-    assert!(page.text().contains("The shop is saved."));
-    assert!(page.text().contains("value=\"30\""));
-    // Out of range.
-    let r = c
-        .post(&path, &[("version", "2"), ("refund_days", "0")])
-        .await;
-    assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(r.text().contains("Write a number of days from 1 to 365"));
-    // Back to the usual.
-    let r = c
-        .post(&path, &[("version", "2"), ("refund_days", "")])
-        .await;
-    assert_redirect(&r, &format!("{BASE}/shops"));
-    assert_eq!(c.case(id).await["case"]["refund_days"], 14);
-
-    // A remembered position, deleted.
+    let page = c.get(&format!("{BASE}/positions")).await;
+    assert_page(&page, "no positions");
+    assert!(page.text().contains("No saved positions"));
     let label = c.case(id).await["label"].clone();
     let r = c
         .post(
             &format!("{BASE}/{id}/label"),
-            &[
-                ("version", &label["version"].to_string()),
-                ("page_index", "0"),
-                ("x", "0"),
-                ("y", "0"),
-                ("width", "288"),
-                ("height", "432"),
-                ("rotation", "0"),
-                ("remember", "1"),
-            ],
+            &pairs(&unmoved(&label, true)),
         )
         .await;
     assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
-    let templates =
-        c.h.app
-            .get_as(&api("/templates?scope=all"), &c.h.admin_token)
-            .await
-            .value();
-    let template = &templates["items"][0];
-    let page = c.get(&format!("{BASE}/shops")).await.text();
-    assert!(page.contains("4 × 6 in"), "{page}");
-    assert!(page.contains("100 %"));
-    let delete = format!(
-        "{BASE}/templates/{}/delete",
-        template["id"].as_str().unwrap()
-    );
-    assert!(page.contains(&delete));
-    let r = c
-        .post(&delete, &[("version", &template["version"].to_string())])
-        .await;
-    assert_redirect(&r, &format!("{BASE}/shops?done=position-deleted"));
+    let positions = c.positions().await;
+    assert_eq!(positions.len(), 1);
+    let (template, name, version) = positions[0].clone();
+    assert_eq!(name, "Zalando");
+    let page = c.get(&format!("{BASE}/positions")).await;
+    assert_page(&page, "positions");
+    let text = page.text();
+    assert!(text.contains("Saved positions"), "{text}");
+    assert!(text.contains("4 × 6 in"), "{text}");
+    assert!(text.contains("100 %"));
+    assert!(text.contains("Zalando"));
+    let delete = format!("{BASE}/templates/{template}/delete");
+    assert!(text.contains(&delete));
+    let r = c.post(&delete, &[("version", &version.to_string())]).await;
+    assert_redirect(&r, &format!("{BASE}/positions?done=position-deleted"));
     let page = c
-        .get(&format!("{BASE}/shops?done=position-deleted"))
+        .get(&format!("{BASE}/positions?done=position-deleted"))
         .await
         .text();
+    assert!(page.contains("The position is deleted."), "{page}");
     assert!(page.contains("No saved positions"));
-    let r = c
-        .post(&delete, &[("version", &template["version"].to_string())])
-        .await;
+    let r = c.post(&delete, &[("version", &version.to_string())]).await;
     assert_eq!(r.status, StatusCode::NOT_FOUND);
+    // The label it placed now has no saved position.
+    let label = c.case(id).await["label"].clone();
+    assert_eq!(label["has_saved_position"], false);
+}
+
+/// The switch "Remember this position for labels like this one": on when
+/// the layout has no position yet, or when its position placed the label
+/// (Next then saves only a moved frame); off, as "Replace", when the
+/// layout has a position the label was not placed by. A picture has no
+/// switch: its position would match no other label.
+#[tokio::test]
+async fn the_remember_switch_goes_by_the_layout() {
+    let c = Console::new().await;
+    let app = &c.h.app;
+    let token = c.h.admin_token.as_str();
+    let id = c.upload_label(LABEL_PDF, "label.pdf").await;
+    let path = format!("{BASE}/{id}/label");
+    let add_label = |marker: &'static str| async move {
+        let r = upload(
+            app,
+            &api(&format!("/cases/{id}/labels")),
+            Some(token),
+            &samples::pdf(marker),
+            Some("label.pdf"),
+        )
+        .await;
+        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
+        r.value()
+    };
+
+    // No position for this layout yet: on.
+    let first = c.case(id).await["label"].clone();
+    assert_eq!(first["has_saved_position"], false);
+    let editor = c.get(&path).await.text();
+    assert!(
+        editor.contains("Remember this position for labels like this one"),
+        "{editor}"
+    );
+    assert!(editor.contains("checked"), "{editor}");
+    // Next without moving the frame: the layout gets its position.
+    let r = c.post(&path, &pairs(&unmoved(&first, true))).await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
+    let saved = c.positions().await;
+    assert_eq!(saved.len(), 1);
+    let now = c.case(id).await["label"].clone();
+    assert_eq!(now["version"], first["version"]);
+    assert_eq!(now["has_saved_position"], true);
+    assert_eq!(now["at_saved_position"], false);
+    // A position it was not placed by: "Replace", off.
+    let editor = c.get(&path).await.text();
+    assert!(
+        editor.contains("Replace the saved position for labels like this one"),
+        "{editor}"
+    );
+    assert!(!editor.contains("checked"), "{editor}");
+
+    // The next label of that layout opens at the position: on, and Next
+    // without moving keeps the position as it is.
+    let label = add_label("second").await;
+    assert_eq!(label["crop"]["source"], "template");
+    assert_eq!(label["at_saved_position"], true);
+    let editor = c.get(&path).await.text();
+    assert!(editor.contains("checked"), "{editor}");
+    let r = c.post(&path, &pairs(&unmoved(&label, true))).await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-saved"));
+    let ids = |positions: Vec<(Uuid, String, i32)>| -> Vec<Uuid> {
+        positions.into_iter().map(|(id, _, _)| id).collect()
+    };
+    assert_eq!(ids(c.positions().await), ids(saved.clone()));
+    // Moved and remembered: the new position replaces the old one.
+    let mut moved = unmoved(&label, true);
+    for (name, value) in &mut moved {
+        match *name {
+            "width" => *value = "200".to_owned(),
+            "height" => *value = "300".to_owned(),
+            _ => {}
+        }
+    }
+    let r = c.post(&path, &pairs(&moved)).await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
+    let replaced = c.positions().await;
+    assert_eq!(replaced.len(), 1);
+    assert_ne!(replaced[0].0, saved[0].0);
+
+    // A picture: no switch.
+    let picture = import(app, token, c.h.home, &photo(812, 1218), Some("label.png"))
+        .await
+        .value();
+    let editor = c.get(&format!("{BASE}/{}/label", case_id(&picture))).await;
+    assert_page(&editor, "a picture");
+    assert!(
+        !editor.text().contains("name=\"remember\""),
+        "{}",
+        editor.text()
+    );
 }
 
 #[tokio::test]
@@ -1191,35 +1066,42 @@ async fn hostile_names_are_shown_as_text() {
             &format!("{BASE}/{id}"),
             &[
                 ("version", &v),
-                ("title", "<script>alert('title')</script>"),
-                ("shop", "<script>alert('shop')</script>"),
-                ("requested_on", "2026-12-01"),
-                ("order_ref", "\"><b>order</b>"),
+                ("notes", "<script>alert('note')</script>\n\"><b>more</b>"),
+                ("expected", ""),
             ],
         )
         .await;
     assert_redirect(&r, &format!("{BASE}/{id}"));
+    // A position named after it.
+    let label = c.case(id).await["label"].clone();
+    let r = c
+        .post(
+            &format!("{BASE}/{id}/label"),
+            &pairs(&unmoved(&label, true)),
+        )
+        .await;
+    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
     for path in [
         BASE.to_owned(),
         format!("{BASE}?show=all"),
         format!("{BASE}/{id}"),
         format!("{BASE}/{id}/label"),
-        format!("{BASE}/shops"),
+        format!("{BASE}/positions"),
     ] {
         let r = c.get(&path).await;
         assert_page(&r, &path);
         let body = r.text();
         assert!(!body.contains("<script>alert"), "{path}: {body}");
         assert!(!body.contains("<img src=x"), "{path}");
-        assert!(!body.contains("<b>order"), "{path}");
+        assert!(!body.contains("<b>more"), "{path}");
         assert!(body.contains("&lt;script&gt;alert("), "{path}");
     }
     let page = c.get(&format!("{BASE}/{id}")).await.text();
     assert!(
-        page.contains("&lt;img src=x onerror=alert(1)&gt;.pdf"),
+        page.contains("&lt;img src=x onerror=alert(1)&gt;"),
         "{page}"
     );
-    assert!(page.contains("&quot;&gt;&lt;b&gt;order&lt;/b&gt;"));
+    assert!(page.contains("&quot;&gt;&lt;b&gt;more&lt;/b&gt;"));
 }
 
 /// Fit on a page the import did not look at (here the sixth) asks the
@@ -1252,133 +1134,4 @@ async fn fit_asks_where_the_label_is_on_later_pages() {
         .get(&format!("{BASE}/labels/{label_id}/pages/9/fit"))
         .await;
     assert!(r.status.is_client_error(), "{}", r.text());
-}
-
-/// "Remember for Zalando" goes by whose position placed the label: one of
-/// another shop (bol) leaves Zalando without a position, so the switch is
-/// on and Next saves it even when the frame did not move; once Zalando has
-/// one, bol's frame leaves it alone unless asked; Zalando's own frame is
-/// already saved.
-#[tokio::test]
-async fn remember_goes_by_whose_position_placed_the_label() {
-    let c = Console::new().await;
-    let app = &c.h.app;
-    let token = c.h.admin_token.as_str();
-    let id = c.upload_label(LABEL_PDF, "label.pdf").await;
-    let first = c.case(id).await["label"].clone();
-    let bol = app
-        .send(
-            Method::POST,
-            &api("/templates"),
-            Some(token),
-            Some(&json!({ "label_id": first["id"], "shop_name": "bol" })),
-        )
-        .await;
-    assert_eq!(bol.status, StatusCode::CREATED, "{}", bol.text());
-    let bol = bol.value()["id"].as_str().unwrap().parse::<Uuid>().unwrap();
-    let add_label = |marker: &'static str| async move {
-        let r = upload(
-            app,
-            &api(&format!("/cases/{id}/labels")),
-            Some(token),
-            &samples::pdf(marker),
-            Some("label.pdf"),
-        )
-        .await;
-        assert_eq!(r.status, StatusCode::CREATED, "{}", r.text());
-        r.value()
-    };
-    let zalando_positions = || async {
-        app.get_as(&api("/templates?scope=all"), token)
-            .await
-            .value()["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|t| t["shop"]["name"] == "Zalando")
-            .map(|t| t["id"].as_str().unwrap().to_owned())
-            .collect::<Vec<_>>()
-    };
-    let path = format!("{BASE}/{id}/label");
-    let next = |label: &Value, remember: bool| {
-        let crop = &label["crop"];
-        let mut fields = vec![
-            ("version", label["version"].to_string()),
-            ("page_index", crop["page_index"].to_string()),
-            ("x", crop["rect"]["x"].to_string()),
-            ("y", crop["rect"]["y"].to_string()),
-            ("width", crop["rect"]["width"].to_string()),
-            ("height", crop["rect"]["height"].to_string()),
-            ("rotation", crop["rotation"].to_string()),
-        ];
-        if remember {
-            fields.push(("remember", "1".to_owned()));
-        }
-        fields
-    };
-    let post = |fields: Vec<(&'static str, String)>| {
-        let path = path.clone();
-        let c = &c;
-        async move {
-            let fields: Vec<(&str, &str)> = fields.iter().map(|(n, v)| (*n, v.as_str())).collect();
-            c.post(&path, &fields).await
-        }
-    };
-
-    // bol's position placed the new label of this Zalando return.
-    let label = add_label("second").await;
-    assert_eq!(label["crop"]["source"], "template");
-    assert_eq!(label["template_id"], bol.to_string());
-    assert_eq!(label["shop_has_position"], false);
-    assert_eq!(label["at_shop_position"], false);
-    let editor = c.get(&path).await.text();
-    assert!(
-        editor.contains("Remember this position for Zalando"),
-        "{editor}"
-    );
-    assert!(editor.contains("checked"), "{editor}");
-    // Next without moving the frame: Zalando gets its position.
-    let r = post(next(&label, true)).await;
-    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-remembered"));
-    let saved = zalando_positions().await;
-    assert_eq!(saved.len(), 1);
-    let now = c.case(id).await["label"].clone();
-    assert_eq!(now["version"], label["version"]);
-    assert_eq!(now["shop_has_position"], true);
-
-    // Zalando has a position; bol's frame (used last) places the next
-    // label: the switch offers to replace Zalando's, off.
-    sqlx::query(
-        "UPDATE returns.templates SET last_used_at = now() + interval '1 day' WHERE id = $1",
-    )
-    .bind(bol)
-    .execute(app.db.superuser())
-    .await
-    .unwrap();
-    let label = add_label("third").await;
-    assert_eq!(label["template_id"], bol.to_string());
-    assert_eq!(label["shop_has_position"], true);
-    assert_eq!(label["at_shop_position"], false);
-    let editor = c.get(&path).await.text();
-    assert!(
-        editor.contains("Replace the saved position for Zalando"),
-        "{editor}"
-    );
-    assert!(!editor.contains("checked"), "{editor}");
-
-    // Zalando's own position places the next one: on, and Next without
-    // moving the frame keeps the position as it is.
-    sqlx::query("UPDATE returns.templates SET deleted_at = now() WHERE id = $1")
-        .bind(bol)
-        .execute(app.db.superuser())
-        .await
-        .unwrap();
-    let label = add_label("fourth").await;
-    assert_eq!(label["template_id"].as_str(), Some(saved[0].as_str()));
-    assert_eq!(label["at_shop_position"], true);
-    let editor = c.get(&path).await.text();
-    assert!(editor.contains("checked"), "{editor}");
-    let r = post(next(&label, true)).await;
-    assert_redirect(&r, &format!("{BASE}/{id}?done=frame-saved"));
-    assert_eq!(zalando_positions().await, saved);
 }

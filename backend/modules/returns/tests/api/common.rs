@@ -2,10 +2,11 @@
 //! needs, the returns module on a `FakeRenderer`, and request helpers.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
-use serde_json::{Value, json};
+use serde_json::Value;
 use thuis_kernel::acting::SYSTEM_USER_ID;
 use thuis_kernel::db::ScopedDb;
 use thuis_kernel::{ModuleRegistry, SpaceRole, printing};
@@ -36,8 +37,6 @@ pub struct Household {
     pub viewer: TestUser,
     /// Partner preset, not in Home.
     pub outsider: TestUser,
-    /// Editor of Home without any returns permission.
-    pub plain: TestUser,
     pub home: Uuid,
     pub printer: Uuid,
     pub admin_token: String,
@@ -101,7 +100,6 @@ pub async fn household_with(renderer: FakeRenderer) -> Household {
         editor,
         viewer,
         outsider,
-        plain,
         home,
         printer,
         agent_token,
@@ -169,19 +167,46 @@ pub async fn imported(app: &TestApp, token: &str, space: Uuid, marker: &str) -> 
     response.value()
 }
 
-/// `POST /cases` with a minimal body; the new case detail.
-pub async fn created(app: &TestApp, token: &str, space: Uuid, extra: Value) -> Value {
-    let mut body = json!({ "space_id": space, "title": "Blue lamp" });
-    if let (Some(body), Some(extra)) = (body.as_object_mut(), extra.as_object()) {
-        for (k, v) in extra {
-            body.insert(k.clone(), v.clone());
-        }
-    }
-    let response = app
-        .send(Method::POST, &api("/cases"), Some(token), Some(&body))
-        .await;
-    assert_eq!(response.status, StatusCode::CREATED, "{}", response.text());
-    response.value()
+/// A new return in `space`: an import of a PDF no other call imports, so
+/// the same-file rule never answers with an earlier case.
+pub async fn new_case(app: &TestApp, token: &str, space: Uuid) -> Value {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let marker = format!("case-{}", NEXT.fetch_add(1, Ordering::Relaxed));
+    imported(app, token, space, &marker).await
+}
+
+/// A case without a label, as only cases from before labels were required
+/// are (the API always makes one with its label), made by `user`. Its id.
+pub async fn without_label(app: &TestApp, user: Uuid, space: Uuid) -> Uuid {
+    let db = app.db.scoped(user, false);
+    let mut tx = db.begin().await.unwrap();
+    let id = sqlx::query_scalar(
+        "INSERT INTO returns.cases (space_id, title) VALUES ($1, 'Old') RETURNING id",
+    )
+    .bind(space)
+    .fetch_one(&mut *tx)
+    .await
+    .unwrap();
+    tx.commit().await.unwrap();
+    id
+}
+
+/// The events about `entity`, oldest first: their type and payload.
+pub async fn events_of(app: &TestApp, entity: Uuid) -> Vec<(String, Value)> {
+    sqlx::query_as("SELECT type, payload FROM core.events WHERE entity_id = $1 ORDER BY id")
+        .bind(entity)
+        .fetch_all(app.db.superuser())
+        .await
+        .unwrap()
+}
+
+/// The audit rows about `entity`, oldest first: their action and details.
+pub async fn audits_of(app: &TestApp, entity: Uuid) -> Vec<(String, Value)> {
+    sqlx::query_as("SELECT action, details FROM core.audit_log WHERE entity_id = $1 ORDER BY id")
+        .bind(entity)
+        .fetch_all(app.db.superuser())
+        .await
+        .unwrap()
 }
 
 /// The id of a case detail.

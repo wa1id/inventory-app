@@ -9,7 +9,7 @@ the main tree:
 | **render** | `crates/render` (package `thuis-render`): PDF and image inspection, page previews, the 812 x 1218 one-bit label, pdfium in a child process | [render.md](render.md) |
 | **inventory** | `modules/inventory` (package `thuis-inventory`): places, containers, items, photos, tags, QR labels, search, the read-cache sync, the three imports | [inventory.md](inventory.md) |
 | **recognize** | `modules/recognize` (package `thuis-recognize`): photo in, suggested name/category/tags out, through the Anthropic Messages API | [inventory.md](inventory.md#recognition-modulesrecognize), section "Recognition" |
-| **returns** | `modules/returns` (package `thuis-returns`): return cases, labels and their crop, printing, drop-off, refunds, reminders, templates, shop settings | [returns.md](returns.md) |
+| **returns** | `modules/returns` (package `thuis-returns`): return labels to print, their crop and saved positions, printing, and the refund still to come | [returns.md](returns.md) |
 
 The iPhone app (native SwiftUI, client generated from `/api/openapi.json`)
 is ported onto these APIs afterwards. Everything below is shared: when a
@@ -84,14 +84,14 @@ other module changes. No other builder edits `crates/kernel` or
 ## Kernel changes after the review (Phase 2 and 3 follow-up)
 
 * **Reasons on problems.** A refusal can carry a machine-readable reason
-  next to its English `detail`: `Error::invalid("..").reason("returns.closed")
-  .param("max", 80)` (`thuis_kernel::Error::Reasoned`). Problem documents
+  next to its English `detail`: `Error::invalid("..").reason("returns.too_long")
+  .param("max", 2000)` (`thuis_kernel::Error::Reasoned`). Problem documents
   gain two optional members:
 
   ```json
   {"type": "/problems/invalid", "title": "Invalid request", "status": 422,
-   "detail": "title must be at most 120 characters", "code": "invalid",
-   "reason": "returns.too_long", "params": {"field": "title", "max": "120"}}
+   "detail": "notes must be at most 2000 characters", "code": "invalid",
+   "reason": "returns.too_long", "params": {"field": "notes", "max": "2000"}}
   ```
 
   `reason` is `<module>.<words>`; `params` values are strings (numbers as
@@ -110,16 +110,15 @@ other module changes. No other builder edits `crates/kernel` or
   the entity kind a file belongs to (`"returns.case"`, `"inventory.item"`,
   or NULL for a plain upload); it is set once and never changes. The
   platform files API (`GET/PATCH/DELETE /api/v1/files..`) checks the owner
-  kind's module permission (`returns.read` to see a return's label or
-  receipt, `returns.write` to rename or delete it; `inventory.*` likewise)
+  kind's module permission (`returns.read` to see a return's label (or a
+  receipt linked before returns migration 4005), `returns.write` to rename
+  or delete it; `inventory.*` likewise)
   on top of space access, and lists only files the person may see. A
   file without an owner kind is checked on space access only. `File`
-  gains `owner_kind: string|null`. Modules pass `NewFile.owner`, and
-  `files::adopt` sets the kind on an upload made for a module's record (a
-  drop-off receipt): only the acting person's own live upload, plain or
-  already of that kind, with no live links. Another member's file or one
-  in use is refused (returns: 422 `returns.receipt_in_use`) and stays as
-  it was. Files stored before 1401 get their kind from the modules'
+  gains `owner_kind: string|null`. Modules pass `NewFile.owner` when they
+  store a file. (Returns also took over the person's own unused upload as
+  a drop-off receipt, through a kernel `files::adopt`, until its migration
+  4005; both went then.) Files stored before 1401 get their kind from the modules'
   migrations 3001 (item photos), 4002 (return labels, their pictures,
   linked receipts) and 4003 (receipts removed before then that were made
   for their case).
@@ -128,9 +127,8 @@ other module changes. No other builder edits `crates/kernel` or
   only for a person with the owner's read permission (otherwise 404, and
   they are left out of other entities' lists); the API never links or
   unlinks such a file (422 `invalid`, "link or unlink it through that
-  module"), so a receipt is set and removed through returns only. A
-  `receipt` link made here to a plain upload is not a receipt: returns
-  shows only a linked file it owns.
+  module"). A link made here to a plain upload leaves the file a plain
+  file of the space.
 
 ## Kernel changes the iPhone app asked for
 
@@ -147,8 +145,7 @@ other module changes. No other builder edits `crates/kernel` or
   person has a passkey. Test: `me_names_the_account_page_when_pocket_id_signs_in`
   (`crates/api/tests/identity.rs`).
 * **Money waiting for one space** (returns, `returns_summary_get`):
-  `?space_id=`, as on `GET /returns/cases`; see returns.md, "Money
-  waiting".
+  `?space_id=`, as on `GET /returns/cases`; see returns.md, "Summary".
 
 ## Event types (SSE and subscriptions)
 
@@ -171,12 +168,10 @@ screen"; the payloads only help them skip work.
 | `inventory.tag.created` / `.updated` / `.deleted` | `{id, version}` |
 | `inventory.qr.bound` / `inventory.qr.unbound` | `{id, container_id}` |
 | `inventory.import.completed` | `{import: "app" \| "household" \| "phone_backup", created, updated}` (row counts) |
-| `returns.case.created` / `.updated` / `.deleted` / `.restored` | `{id, version, status}` |
-| `returns.case.printed` / `.dropped_off` / `.refunded` / `.partly_refunded` / `.disputed` / `.cancelled` / `.reopened` | `{id, version, status}` |
+| `returns.case.created` / `.updated` / `.printed` / `.deleted` / `.restored` | `{id, version}` |
 | `returns.label.created` / `returns.label.crop_changed` | `{id, version, case_id}` |
 | `returns.print.queued` / `returns.print.updated` | `{id, case_id, print_job_id, status}` |
-| `returns.template.created` / `.updated` / `.deleted` | `{id, version}` |
-| `returns.shop.created` / `.updated` / `.deleted` | `{id, version}` |
+| `returns.template.created` / `.deleted` | `{id, version}` |
 
 Kernel events the modules rely on: `space.*` (gained or lost access: the
 inventory sync handles it), `printing.job_updated` (returns subscribes to
@@ -194,34 +189,13 @@ kind below.
 | `printing.job_printed` | kernel (exists) | the label came out | none | Label printed / Your label is ready at the printer. | Label afgedrukt / Je label ligt bij de printer. |
 | `printing.job_expired` | kernel (exists) | printer or computer off for 2 min | none | Not printed / The printer was off. Print again when it's on. | Niet afgedrukt / De printer stond uit. Druk opnieuw af als hij aan staat. |
 | `printing.job_failed` | kernel (exists) | the agent reported failure | none | The label didn't print / Check the printer and try again. | Label niet afgedrukt / Kijk de printer na en probeer opnieuw. |
-| `returns.drop_off_due` | returns | 09:00, the day before `drop_off_by` | `[display]` | Drop off by tomorrow / `%1$@` | Morgen afgeven / `%1$@` |
-| `returns.refund_due` | returns | 09:00, the day before `refund_due_on` | `[display]` | Refund due tomorrow / `%1$@` | Terugbetaling morgen verwacht / `%1$@` |
-| `returns.refund_due_yesterday` | returns | 09:00, the day after `refund_due_on` (the first overdue reminder) | `[display]` | Refund overdue / `%1$@` · due yesterday | Terugbetaling te laat / `%1$@` · gisteren verwacht |
-| `returns.refund_overdue` | returns | 09:00, 8, 15, 22, .. days after `refund_due_on` (every 7 days after the first) | `[display, days_late]` | Refund overdue / `%1$@` · `%2$@` days late | Terugbetaling te laat / `%1$@` · `%2$@` dagen te laat |
 
-`display` is `"<case title> · <shop name>"`; the title alone when the
-shop is unknown; and when the title is the shop's name (an imported
-label is titled after its shop), `"<title> · <order number>"`, or the
-title alone without one, never "Zalando · Zalando" (the server builds
-it; no words in it). `days_late` is digits, at least 8 (one day late is
-`returns.refund_due_yesterday`, so no "1 days late"). The day-after
-reminder used to be `returns.refund_overdue` with `days_late` 1: an app
-without the `returns.refund_due_yesterday` strings shows the server's
-English fallback for it.
-
-**Who gets a reminder.** A case in a personal space: the space's owner.
-A case in a shared space: the person handling it (`owner_id`) and the
-person who added it (`created_by`), when they are active, may read
-returns there (`returns.read`) and are still members with an unexpired
-membership, or are the admin. Not every member of the space, unless
-neither of those two can be told any more: then every member who may
-read returns there. A reminder nobody could get is not recorded (no
-"Reminder sent" on the case's timeline). `data` is `{"case_id", "space_id"}` for every returns kind; the
-printing kinds carry `{"job_id", "space_id"}` and the app finds the case
+Returns sends no notifications of its own (its reminders went with its
+migration 4005, which deleted the reminders already sent). The printing
+kinds carry `data` `{"job_id", "space_id"}`, and the app finds the case
 through `GET /api/v1/returns/prints?print_job_id=<job_id>` (the print
 carries `case_id`); the case's `last_print` and `GET
-/api/v1/returns/cases/{id}/prints` show the state on the case screen. "Label printed" and "Printer offline" are the printing
-notifications above: returns sends no copy of them.
+/api/v1/returns/cases/{id}/prints` show the state on the case screen.
 
 ## Jobs
 
@@ -229,7 +203,6 @@ notifications above: returns sends no copy of them.
 |---|---|---|---|
 | `inventory.prune_departures` | inventory | `10 4 * * *` | deletes `inventory.departures` rows older than 30 days |
 | `inventory.prune_request_keys` | inventory | `20 4 * * *` | deletes `inventory.request_keys` (item and photo `Idempotency-Key`s) older than 30 days |
-| `returns.reminders` | returns | `0 9 * * *` | drop-off and refund reminders (idempotent per case, kind and day) |
 
 All act as the system identity (`acting::system()`).
 
@@ -239,11 +212,11 @@ All act as the system identity (`acting::system()`).
   `<key>_`, so the published id is `<key>_<entity>_<verb>`
   (`inventory_item_create`, generated Swift `inventoryItemCreate`). Entity
   singular, verb from: `list`, `get`, `create`, `update`, `delete`,
-  `restore`, `move`, or a plain action word (`print`, `drop_off`,
-  `refund`, `pull`, `resolve`, `bind`). Each contract lists every id;
+  `restore`, `move`, or a plain action word (`print`, `import`,
+  `pull`, `resolve`, `bind`). Each contract lists every id;
   `thuis openapi` fails on duplicates.
 * **Every `$ref` in the document resolves**: a query enum used only in
-  `IntoParams` (`ReturnsCaseFilter`, `ReturnsCaseSort`) is published as a
+  `IntoParams` (`ReturnsCaseFilter`) is published as a
   component by the module's router (CONVENTIONS.md §6, "Every `$ref`
   resolves"); `thuis openapi` refuses a `$ref` to nothing.
 * **Operations the apps must not call carry `x-thuis-audience`**
@@ -282,14 +255,14 @@ All act as the system identity (`acting::system()`).
 | File | Who | What |
 |---|---|---|
 | `Cargo.toml` (root) `members` | inventory, returns, recognize | add `"modules/*"` (identical line in all three; keep one on merge) |
-| `Cargo.toml` (root) `[workspace.dependencies]` | all | `thuis-render` is already there. Add `thuis-inventory`, `thuis-returns`, `thuis-recognize` path entries for your own crate, and any new external crate (inventory: `rusqlite` with `bundled`, `unicode-normalization`, which returns uses too; render: `landlock`, `pdfium-render`, `rxing` for tests; recognize: none). Sorted, one line each. |
+| `Cargo.toml` (root) `[workspace.dependencies]` | all | `thuis-render` is already there. Add `thuis-inventory`, `thuis-returns`, `thuis-recognize` path entries for your own crate, and any new external crate (inventory: `rusqlite` with `bundled`, `unicode-normalization`; render: `landlock`, `pdfium-render`, `rxing` for tests; recognize: none). Sorted, one line each. |
 | `Cargo.lock` | all | regenerate on conflict |
 | `bins/thuis/Cargo.toml` | inventory, returns, recognize, render | your crate as a dependency |
 | `bins/thuis/src/registry.rs` | inventory, returns, recognize | one `.register(...)` line each, in the order inventory, returns, recognize; module configuration from the environment is built here, only for `serve` (`for_serving`); `modules()` reads no environment |
 | `bins/thuis/src/main.rs` | render | the hidden `render-worker` subcommand |
 | `bins/thuis/src/admin.rs` | inventory | one `Inventory(InventoryCommand)` variant (`thuis admin inventory import-household`, `import-r2-backup`) and its match arm; logic in the module crate |
 | `crates/kernel/src/module.rs` | recognize | `shows_in_apps` (above) |
-| `crates/api/src/console/strings.rs` | inventory, returns | words for every audit action (`en_action_name`) and job kind (`en_job_name`) the module writes; returns replaces the placeholders `returns.print_label` and `returns.remind_refunds` with `returns.reminders` ("Sending return reminders") |
+| `crates/api/src/console/strings.rs` | inventory, returns | words for every audit action (`en_action_name`) and job kind (`en_job_name`) the module writes; returns has no job since its migration 4005 (its `returns.reminders` words went with it) and keeps the words of every audit action it ever wrote |
 | `crates/db/tests/catalog.rs` | inventory, returns | add the module's migration set to the plan |
 | `CONVENTIONS.md` | all | a row in the AREA MAP and the module's notes; inventory, returns and recognize add their module row, render its crate row |
 | `README.md` (backend) | all | one paragraph each |

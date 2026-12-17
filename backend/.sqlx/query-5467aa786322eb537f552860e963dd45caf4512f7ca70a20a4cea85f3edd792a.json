@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE returns.templates SET name = $3, shop_id = $4 WHERE id = $1 AND version = $2 AND deleted_at IS NULL RETURNING version",
+  "query": "UPDATE returns.cases SET printed_at = $3 WHERE space_id = $1 AND id = $2 AND printed_at IS NULL RETURNING version",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Int4",
         "origin": {
           "Table": {
-            "table": "returns.templates",
+            "table": "returns.cases",
             "name": "version"
           }
         }
@@ -18,14 +18,13 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Int4",
-        "Text",
-        "Uuid"
+        "Uuid",
+        "Timestamptz"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "c244f9429d655f8fc60908fe895c0ca1e29dae583fd39d7e7d0676cd501ab050"
+  "hash": "5467aa786322eb537f552860e963dd45caf4512f7ca70a20a4cea85f3edd792a"
 }

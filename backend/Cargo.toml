@@ -54,8 +54,7 @@ chrono = { version = "0.4.46", default-features = false, features = ["clock", "s
 url = "2.5.9"
 
 # Inventory (modules/inventory): today's SQLite files for the imports
-# (SQLite bundled, opened read-only) and accent folding for search (also
-# returns: shop names compared with accents folded).
+# (SQLite bundled, opened read-only) and accent folding for search.
 # rusqlite 0.43 because its libsqlite3-sys (0.40) must be the one sqlx's
 # lock already carries: only one crate may link sqlite3.
 rusqlite = { version = "0.43.0", features = ["bundled"] }

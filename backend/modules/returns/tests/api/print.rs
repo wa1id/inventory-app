@@ -1,6 +1,7 @@
 //! Printing a case's label: the exact path to the printer, idempotency,
 //! the ten-minute question, concurrent taps, permissions, and following
-//! the kernel's job.
+//! the kernel's job (the first print that comes out marks the return as
+//! printed).
 
 use axum::http::{Method, StatusCode};
 use bytes::Bytes;
@@ -100,12 +101,12 @@ async fn the_label_that_prints_is_exactly_the_rendered_one() {
     // The agent reports it printed: the case follows.
     report(&h, job, "printed").await;
     eventually("the case to be printed", BACKGROUND, || async {
-        case_status(&h, id).await["case"]["status"] == "printed"
+        case_status(&h, id).await["case"]["printed_at"].is_string()
     })
     .await;
     let case = case_status(&h, id).await;
-    assert!(case["case"]["printed_at"].is_string());
     assert_eq!(case["case"]["last_print"]["status"], "printed");
+    assert_eq!(case["case"]["last_print_current"], true);
     let prints = app
         .get_as(&api(&format!("/cases/{id}/prints")), &h.viewer_token)
         .await
@@ -127,20 +128,21 @@ async fn the_label_that_prints_is_exactly_the_rendered_one() {
         )
         .await;
     assert_problem(&hidden, StatusCode::NOT_FOUND, "not_found");
-    let timeline = app
-        .get_as(&api(&format!("/cases/{id}/timeline")), &h.viewer_token)
-        .await
-        .value();
-    let kinds: Vec<&str> = timeline["items"]
-        .as_array()
-        .unwrap()
+    let audits = audits_of(app, id).await;
+    let actions: Vec<&str> = audits.iter().map(|(a, _)| a.as_str()).collect();
+    assert_eq!(
+        actions,
+        ["returns.case.imported", "returns.case.print_requested"]
+    );
+    let events = events_of(app, id).await;
+    let printed = events
         .iter()
-        .map(|e| e["kind"].as_str().unwrap())
-        .collect();
-    assert_eq!(kinds, ["imported", "print_requested", "printed"]);
-    assert_eq!(timeline["items"][1]["print_job_id"], job.to_string());
-    assert_eq!(timeline["items"][2]["from_status"], "imported");
-    assert_eq!(timeline["items"][2]["to_status"], "printed");
+        .find(|(kind, _)| kind == "returns.case.printed")
+        .expect("returns.case.printed");
+    assert_eq!(
+        printed.1,
+        json!({ "id": id, "version": case["case"]["version"] })
+    );
 }
 
 #[tokio::test]
@@ -307,7 +309,7 @@ async fn printing_again_within_ten_minutes_asks_first() {
 }
 
 /// A key whose print never reached the printer is sent again only while
-/// the case still allows it: not after the return was cancelled.
+/// the person may still print the case.
 #[tokio::test]
 async fn a_replayed_key_checks_the_case_again() {
     let h = household().await;
@@ -328,37 +330,8 @@ async fn a_replayed_key_checks_the_case_again() {
     .await
     .unwrap();
     tx.commit().await.unwrap();
-    let detail = case_status(&h, id).await;
-    let cancelled = act(
-        app,
-        &h.editor_token,
-        Method::POST,
-        &format!("/cases/{id}/cancel"),
-        version(&detail),
-        Some(json!({})),
-    )
-    .await;
-    assert_eq!(cancelled.status, StatusCode::OK, "{}", cancelled.text());
-    let replay = print(app, &h.editor_token, id, Some("crashed"), json!({})).await;
-    assert_problem(&replay, StatusCode::CONFLICT, "conflict");
-    assert_eq!(replay.value()["reason"], "returns.closed");
-    // Nothing went to the printer.
-    let jobs: i64 = sqlx::query_scalar("SELECT count(*) FROM printing.print_jobs")
-        .fetch_one(app.db.superuser())
-        .await
-        .unwrap();
-    assert_eq!(jobs, 0);
-    // Someone who may no longer print this case: refused as well.
-    let reopened = act(
-        app,
-        &h.editor_token,
-        Method::POST,
-        &format!("/cases/{id}/reopen"),
-        version(&cancelled.value()),
-        None,
-    )
-    .await;
-    assert_eq!(reopened.status, StatusCode::OK, "{}", reopened.text());
+    // Someone who may no longer print this case: refused, and nothing went
+    // to the printer.
     sqlx::query(
         "UPDATE core.space_members SET role = 'viewer' WHERE space_id = $1 AND user_id = $2",
     )
@@ -369,6 +342,23 @@ async fn a_replayed_key_checks_the_case_again() {
     .unwrap();
     let replay = print(app, &h.editor_token, id, Some("crashed"), json!({})).await;
     assert_problem(&replay, StatusCode::FORBIDDEN, "forbidden");
+    let jobs: i64 = sqlx::query_scalar("SELECT count(*) FROM printing.print_jobs")
+        .fetch_one(app.db.superuser())
+        .await
+        .unwrap();
+    assert_eq!(jobs, 0);
+    // An editor again: the same key sends it now.
+    sqlx::query(
+        "UPDATE core.space_members SET role = 'editor' WHERE space_id = $1 AND user_id = $2",
+    )
+    .bind(h.home)
+    .bind(h.editor.id)
+    .execute(app.db.superuser())
+    .await
+    .unwrap();
+    let replay = print(app, &h.editor_token, id, Some("crashed"), json!({})).await;
+    assert_eq!(replay.status, StatusCode::ACCEPTED, "{}", replay.text());
+    assert_eq!(replay.value()["replayed"], true);
 }
 
 #[tokio::test]
@@ -404,7 +394,7 @@ async fn of_two_concurrent_taps_one_prints() {
 }
 
 #[tokio::test]
-async fn printing_needs_both_permissions_an_open_case_and_a_label() {
+async fn printing_needs_both_permissions_and_a_label() {
     let h = household().await;
     let app = &h.app;
     let detail = imported(app, &h.editor_token, h.home, "perm").await;
@@ -437,24 +427,39 @@ async fn printing_needs_both_permissions_an_open_case_and_a_label() {
     let agent = print(app, &h.agent_token, id, Some("a1"), json!({})).await;
     assert_problem(&agent, StatusCode::FORBIDDEN, "forbidden");
 
-    let bare = created(app, &h.editor_token, h.home, json!({})).await;
-    let no_label = print(app, &h.editor_token, case_id(&bare), Some("n1"), json!({})).await;
+    // A case without a label (only from before labels were required).
+    let bare = without_label(app, h.editor.id, h.home).await;
+    let no_label = print(app, &h.editor_token, bare, Some("n1"), json!({})).await;
     assert_problem(&no_label, StatusCode::CONFLICT, "conflict");
     assert_eq!(no_label.value()["detail"], "Add a label first.");
-    let version = version(&detail);
-    let cancelled = act(
+    assert_eq!(no_label.value()["reason"], "returns.no_label");
+    let listed = case_status(&h, bare).await;
+    assert_eq!(listed["case"]["actions"], json!(["edit"]));
+}
+
+/// The refund-received mark changes nothing about printing.
+#[tokio::test]
+async fn a_return_whose_refund_came_still_prints() {
+    let h = household().await;
+    let app = &h.app;
+    let detail = imported(app, &h.editor_token, h.home, "received").await;
+    let id = case_id(&detail);
+    let received = act(
         app,
         &h.editor_token,
-        Method::POST,
-        &format!("/cases/{id}/cancel"),
-        version,
-        Some(json!({})),
+        Method::PATCH,
+        &format!("/cases/{id}"),
+        version(&detail),
+        Some(json!({ "refund_received": true })),
     )
     .await;
-    assert_eq!(cancelled.status, StatusCode::OK);
-    let closed = print(app, &h.editor_token, id, Some("c1"), json!({})).await;
-    assert_problem(&closed, StatusCode::CONFLICT, "conflict");
-    assert_eq!(closed.value()["detail"], "This return is closed.");
+    assert_eq!(received.status, StatusCode::OK, "{}", received.text());
+    assert_eq!(
+        received.value()["case"]["actions"],
+        json!(["edit", "print"])
+    );
+    let printed = print(app, &h.editor_token, id, Some("r1"), json!({})).await;
+    assert_eq!(printed.status, StatusCode::ACCEPTED, "{}", printed.text());
 }
 
 #[tokio::test]
@@ -470,7 +475,7 @@ async fn an_offline_printer_keeps_the_label_and_says_so() {
     assert_eq!(result["printer"]["ready"], false);
     assert_eq!(result["print"]["status"], "queued");
     let case = case_status(&h, id).await;
-    assert_eq!(case["case"]["status"], "imported");
+    assert!(case["case"]["printed_at"].is_null());
     assert_eq!(case["label"]["id"], detail["label"]["id"]);
 }
 
@@ -531,18 +536,6 @@ async fn job_updates_never_go_backwards_and_print_the_case_once() {
     let app = &h.app;
     let detail = imported(app, &h.editor_token, h.home, "updates").await;
     let id = case_id(&detail);
-    let version = version(&detail);
-    // Already dropped off: printing does not move the status back.
-    let dropped = act(
-        app,
-        &h.editor_token,
-        Method::POST,
-        &format!("/cases/{id}/drop-off"),
-        version,
-        Some(json!({})),
-    )
-    .await;
-    assert_eq!(dropped.status, StatusCode::OK);
     let result = print(app, &h.editor_token, id, Some("u1"), json!({}))
         .await
         .value();
@@ -560,8 +553,34 @@ async fn job_updates_never_go_backwards_and_print_the_case_once() {
         .value();
     assert_eq!(prints["prints"][0]["status"], "printed");
     let case = case_status(&h, id).await;
-    assert_eq!(case["case"]["status"], "dropped_off");
-    assert!(case["case"]["printed_at"].is_string());
+    let printed_at = case["case"]["printed_at"].clone();
+    assert!(printed_at.is_string());
+    // A second print that comes out later keeps the first time, and says
+    // nothing more.
+    let again = print(
+        app,
+        &h.editor_token,
+        id,
+        Some("u3"),
+        json!({ "confirm": true }),
+    )
+    .await
+    .value();
+    job_updated(
+        &db,
+        now + Duration::minutes(5),
+        &job_event(h.home, print_job(&again), "printed"),
+    )
+    .await
+    .unwrap();
+    let case = case_status(&h, id).await;
+    assert_eq!(case["case"]["printed_at"], printed_at);
+    let printed: Vec<_> = events_of(app, id)
+        .await
+        .into_iter()
+        .filter(|(kind, _)| kind == "returns.case.printed")
+        .collect();
+    assert_eq!(printed.len(), 1, "{printed:?}");
 
     // A job nobody here knows: nothing happens.
     job_updated(&db, now, &job_event(h.home, Uuid::now_v7(), "printed"))
@@ -584,7 +603,7 @@ async fn job_updates_never_go_backwards_and_print_the_case_once() {
     let pending = job_updated(&db, now, &job_event(h.home, Uuid::now_v7(), "queued")).await;
     assert!(matches!(pending, Err(Error::Unavailable(_))), "{pending:?}");
 
-    // A failed job: a timeline entry, the case stays.
+    // A failed job: only the print says so.
     let other = imported(app, &h.editor_token, h.home, "fails").await;
     let other_id = case_id(&other);
     let result = print(app, &h.editor_token, other_id, Some("u2"), json!({}))
@@ -594,26 +613,8 @@ async fn job_updates_never_go_backwards_and_print_the_case_once() {
     job_updated(&db, now, &job_event(h.home, job, "failed"))
         .await
         .unwrap();
-    let timeline = app
-        .get_as(
-            &api(&format!("/cases/{other_id}/timeline")),
-            &h.viewer_token,
-        )
-        .await
-        .value();
-    let last = timeline["items"]
-        .as_array()
-        .unwrap()
-        .last()
-        .unwrap()
-        .clone();
-    assert_eq!(last["kind"], "print_failed");
-    assert_eq!(
-        last["actor_id"],
-        thuis_kernel::acting::SYSTEM_USER_ID.to_string()
-    );
-    assert_eq!(
-        case_status(&h, other_id).await["case"]["status"],
-        "imported"
-    );
+    let case = case_status(&h, other_id).await;
+    assert!(case["case"]["printed_at"].is_null());
+    assert_eq!(case["case"]["last_print"]["status"], "failed");
+    assert_eq!(case["case"]["version"], other["case"]["version"]);
 }

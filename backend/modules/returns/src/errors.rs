@@ -75,12 +75,6 @@ pub fn print_in_progress() -> Error {
         .reason("returns.print_in_progress")
 }
 
-/// 409 when a shop of this name appeared and went again while it was
-/// being made (another request): try again.
-pub fn shop_changed() -> Error {
-    Error::conflict("The shop changed meanwhile. Try again.").reason("returns.shop_changed")
-}
-
 /// 422 for a page past the last one.
 pub fn no_such_page() -> Error {
     Error::invalid("That page doesn't exist.").reason("returns.no_such_page")
@@ -90,17 +84,6 @@ pub fn no_such_page() -> Error {
 /// the field's name for the apps.
 pub fn invalid(reason: &'static str, field: &str, detail: impl Into<String>) -> Error {
     Error::invalid(detail).reason(reason).param("field", field)
-}
-
-/// 422 for a number of days outside 1-365.
-pub fn days_out_of_range(field: &str) -> Error {
-    invalid(
-        "returns.days_out_of_range",
-        field,
-        format!("{field} must be 1 to 365 days"),
-    )
-    .param("min", 1)
-    .param("max", 365)
 }
 
 /// 422 for a field both given and listed in `clear`.
@@ -266,7 +249,6 @@ mod tests {
     fn module_refusals_have_reasons() {
         for (err, status, reason) in [
             (print_in_progress(), 503, "returns.print_in_progress"),
-            (shop_changed(), 409, "returns.shop_changed"),
             (too_large(), 413, "returns.file_too_large"),
             (unsupported_type(), 415, "returns.file_type"),
             (no_such_page(), 422, "returns.no_such_page"),

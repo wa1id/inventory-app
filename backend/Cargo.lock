@@ -3198,7 +3198,6 @@ dependencies = [
  "thuis-testkit",
  "tokio",
  "tracing",
- "unicode-normalization",
  "utoipa",
  "utoipa-axum",
  "uuid",

@@ -1,5 +1,5 @@
-//! Label import, the frame, previews, templates on the next import, and
-//! renderer errors in plain words.
+//! Label import and the name it gives the return, the frame, previews,
+//! saved positions on the next import, and renderer errors in plain words.
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -16,7 +16,7 @@ fn png_size(bytes: &[u8]) -> (u32, u32) {
 }
 
 #[tokio::test]
-async fn a_pdf_label_becomes_a_case_with_fields_and_a_suggested_frame() {
+async fn a_pdf_label_becomes_a_case_named_by_its_shop_with_a_suggested_frame() {
     let h = household().await;
     let app = &h.app;
     let response = import(
@@ -31,12 +31,25 @@ async fn a_pdf_label_becomes_a_case_with_fields_and_a_suggested_frame() {
     assert_eq!(response.header("etag"), Some("\"2\""));
     let detail = response.value();
     let case = &detail["case"];
-    assert_eq!(case["status"], "imported");
-    assert_eq!(case["shop"]["name"], "Zalando");
+    // The shop the label names, only as the name of the return.
     assert_eq!(case["title"], "Zalando");
-    assert_eq!(case["order_ref"], "10203040506");
-    assert_eq!(case["tracking_number"], "3SABCD1234567");
-    assert_eq!(case["carrier"], "postnl");
+    assert!(case["notes"].is_null());
+    assert!(case["expected_amount_cents"].is_null());
+    assert!(case["refund_received_on"].is_null());
+    assert!(case["printed_at"].is_null());
+    assert_eq!(case["currency"], "EUR");
+    assert_eq!(case["created_by"], h.editor.id.to_string());
+    assert_eq!(case["actions"], json!(["edit", "print"]));
+    for gone in [
+        "status",
+        "shop",
+        "order_ref",
+        "tracking_number",
+        "carrier",
+        "owner_id",
+    ] {
+        assert!(case.get(gone).is_none(), "{gone}: {case}");
+    }
     assert_eq!(detail["already_imported"], false);
     let label = &detail["label"];
     assert_eq!(case["label_id"], label["id"]);
@@ -49,7 +62,9 @@ async fn a_pdf_label_becomes_a_case_with_fields_and_a_suggested_frame() {
     assert_eq!(label["crop"]["suggestion_reason"], "whole_page");
     assert_eq!(label["crop"]["rotation"], 0);
     assert_eq!(label["crop"]["scale_percent"], 100.0);
-    assert_eq!(label["fields"]["shop"]["value"], "Zalando");
+    assert!(label.get("fields").is_none(), "{label}");
+    assert_eq!(label["has_saved_position"], false);
+    assert_eq!(label["at_saved_position"], false);
     assert_eq!(label["rendered"], true);
     assert!(label["warnings"].as_array().unwrap().is_empty());
     assert_eq!(h.renderer.label_renders(), 1);
@@ -62,13 +77,93 @@ async fn a_pdf_label_becomes_a_case_with_fields_and_a_suggested_frame() {
     assert_eq!(stored.status, StatusCode::OK);
     assert_eq!(stored.value()["mime"], "application/pdf");
 
-    let id = case_id(&detail);
-    let timeline = app
-        .get_as(&api(&format!("/cases/{id}/timeline")), &h.viewer_token)
+    // Nothing of the shop is kept but the name.
+    let kept: Option<serde_json::Value> =
+        sqlx::query_scalar("SELECT to_jsonb(c) FROM returns.cases c WHERE id = $1")
+            .bind(case_id(&detail))
+            .fetch_optional(app.db.superuser())
+            .await
+            .unwrap();
+    let kept = kept.unwrap();
+    for gone in [
+        "shop_id",
+        "order_ref",
+        "tracking_number",
+        "carrier",
+        "status",
+    ] {
+        assert!(kept.get(gone).is_none(), "{gone}: {kept}");
+    }
+}
+
+/// The name of a new return: `?title`, else the shop the label names,
+/// else the file name, else "Return" (or "Retour" in Dutch).
+#[tokio::test]
+async fn the_name_comes_from_the_title_the_shop_the_file_or_a_word() {
+    let h = household_with(FakeRenderer::new().with_pdf_pages(vec![FakePage::new(
+        LABEL_PAGE,
+        "Bestelnummer: 10203040506\n3S ABCD 1234567",
+    )]))
+    .await;
+    let app = &h.app;
+    // No shop on the page: the file name without its extension.
+    let named = import(
+        app,
+        &h.editor_token,
+        h.home,
+        &samples::pdf("file"),
+        Some("winter-coat.pdf"),
+    )
+    .await;
+    assert_eq!(named.status, StatusCode::CREATED, "{}", named.text());
+    assert_eq!(named.value()["case"]["title"], "winter-coat");
+    // No file name either: a word in the person's language.
+    let dutch = import(app, &h.editor_token, h.home, &samples::pdf("dutch"), None).await;
+    assert_eq!(dutch.status, StatusCode::CREATED, "{}", dutch.text());
+    assert_eq!(dutch.value()["case"]["title"], "Retour");
+    sqlx::query("UPDATE core.users SET locale = 'en' WHERE id = $1")
+        .bind(h.editor.id)
+        .execute(app.db.superuser())
         .await
-        .value();
-    assert_eq!(timeline["items"][0]["kind"], "imported");
-    assert_eq!(timeline["items"][0]["actor_id"], h.editor.id.to_string());
+        .unwrap();
+    let english = import(app, &h.editor_token, h.home, &samples::pdf("english"), None).await;
+    assert_eq!(english.value()["case"]["title"], "Return");
+    // A title wins; it is one line of at most 120 characters.
+    let titled = upload(
+        app,
+        &api(&format!(
+            "/cases/import?space_id={}&title=My%20lamp",
+            h.home
+        )),
+        Some(&h.editor_token),
+        &samples::pdf("titled"),
+        Some("winter-coat.pdf"),
+    )
+    .await;
+    assert_eq!(titled.value()["case"]["title"], "My lamp");
+    // Only spaces: no title asked for.
+    let blank = upload(
+        app,
+        &api(&format!("/cases/import?space_id={}&title=%20%20", h.home)),
+        Some(&h.editor_token),
+        &samples::pdf("blank"),
+        Some("winter-coat.pdf"),
+    )
+    .await;
+    assert_eq!(blank.status, StatusCode::CREATED, "{}", blank.text());
+    assert_eq!(blank.value()["case"]["title"], "winter-coat");
+    for bad in ["two%0Alines", &"x".repeat(121)] {
+        let refused = upload(
+            app,
+            &api(&format!("/cases/import?space_id={}&title={bad}", h.home)),
+            Some(&h.editor_token),
+            &samples::pdf(bad),
+            None,
+        )
+        .await;
+        assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+        assert_eq!(refused.value()["reason"], "returns.title_invalid", "{bad}");
+    }
 }
 
 #[tokio::test]
@@ -146,7 +241,6 @@ async fn an_image_label_gets_its_pixel_size_and_a_low_resolution_warning() {
     let detail = response.value();
     let label = &detail["label"];
     assert_eq!(detail["case"]["title"], "photo");
-    assert!(detail["case"]["shop"].is_null());
     assert_eq!(label["media_type"], "image/png");
     assert_eq!(label["pages"][0]["source_width_px"], 406);
     assert_eq!(label["pages"][0]["has_text"], false);
@@ -237,7 +331,7 @@ async fn render_errors_are_said_plainly() {
         // Nothing was stored.
         let list = h
             .app
-            .get_as(&api("/cases?status=all"), &h.editor_token)
+            .get_as(&api("/cases?filter=all"), &h.editor_token)
             .await;
         assert!(list.value()["items"].as_array().unwrap().is_empty());
     }
@@ -369,12 +463,14 @@ async fn the_frame_moves_and_previews_show_it() {
         .await;
     assert_eq!(read.value()["crop"]["rotation"], 90);
 
-    let id = case_id(&detail);
-    let timeline = app
-        .get_as(&api(&format!("/cases/{id}/timeline")), &h.viewer_token)
-        .await
-        .value();
-    assert_eq!(timeline["items"][1]["kind"], "crop_changed");
+    // The frame moved: the label remembers when.
+    let framed: Option<chrono::DateTime<chrono::Utc>> =
+        sqlx::query_scalar("SELECT framed_at FROM returns.labels WHERE id = $1")
+            .bind(label)
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert!(framed.is_some());
 }
 
 #[tokio::test]
@@ -403,7 +499,8 @@ async fn a_saved_template_frames_the_next_label_of_that_layout() {
         .await;
     assert_eq!(template.status, StatusCode::CREATED, "{}", template.text());
     let template = template.value();
-    assert_eq!(template["shop"]["name"], "Zalando");
+    assert!(template.get("shop").is_none(), "{template}");
+    assert_eq!(template["name"], "Zalando A6");
     assert_eq!(template["page_width"], 288.0);
     assert_eq!(template["rect"]["width"], 200.0);
     assert_eq!(template["use_count"], 0);
@@ -414,20 +511,47 @@ async fn a_saved_template_frames_the_next_label_of_that_layout() {
     assert_eq!(crop["source"], "template");
     assert_eq!(crop["rect"]["width"], 200.0);
     assert_eq!(next["label"]["template_id"], template["id"]);
-    assert_eq!(next["case"]["shop"]["name"], "Zalando");
-    // The shop's own position placed it.
-    assert_eq!(next["label"]["at_shop_position"], true);
-    assert_eq!(first["label"]["at_shop_position"], false);
+    // A saved position placed it.
+    assert_eq!(next["label"]["at_saved_position"], true);
+    assert_eq!(next["label"]["has_saved_position"], true);
+    assert_eq!(first["label"]["at_saved_position"], false);
+    assert_eq!(first["label"]["has_saved_position"], false);
     // A saved position decides the frame: nothing was asked of the
     // renderer about where the label is (Fit asks when it is pressed).
     assert_eq!(h.renderer.suggest_calls(), 1);
     assert!(next["label"]["pages"][0]["suggested"].is_null());
-    let list = app
-        .get_as(&api("/templates"), &h.viewer_token)
+    let (uses, last_used): (i32, Option<chrono::DateTime<chrono::Utc>>) =
+        sqlx::query_as("SELECT use_count, last_used_at FROM returns.templates WHERE id = $1")
+            .bind(template["id"].as_str().unwrap().parse::<Uuid>().unwrap())
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert_eq!(uses, 1);
+    assert_eq!(
+        last_used.map(|t| t.to_rfc3339()),
+        Some("2026-12-13T09:00:00+00:00".to_owned())
+    );
+    // Moved by hand, the label is no longer at its saved position, but
+    // its layout still has one.
+    let moved = act(
+        app,
+        &h.owner_token,
+        Method::PUT,
+        &format!("/labels/{}/crop", label_id(&next)),
+        i32::try_from(next["label"]["version"].as_i64().unwrap()).unwrap(),
+        Some(json!({ "page_index": 0, "rect": { "x": 10, "y": 10, "width": 200, "height": 300 }, "rotation": 0 })),
+    )
+    .await
+    .value();
+    assert_eq!(moved["at_saved_position"], false);
+    assert_eq!(moved["has_saved_position"], true);
+    // The first label now matches the saved position too.
+    let first_now = app
+        .get_as(&api(&format!("/labels/{label}")), &h.viewer_token)
         .await
         .value();
-    assert_eq!(list["items"][0]["use_count"], 1);
-    assert_eq!(list["items"][0]["last_used_at"], "2026-12-13T09:00:00Z");
+    assert_eq!(first_now["has_saved_position"], true);
+    assert_eq!(first_now["at_saved_position"], false);
 
     // Another space does not see it.
     let elsewhere = imported(app, &h.editor_token, h.editor.personal_space, "third").await;
@@ -438,7 +562,7 @@ async fn a_saved_template_frames_the_next_label_of_that_layout() {
 async fn a_new_label_for_a_case_becomes_its_label() {
     let h = household().await;
     let app = &h.app;
-    let made = created(app, &h.editor_token, h.home, json!({})).await;
+    let made = new_case(app, &h.editor_token, h.home).await;
     let id = case_id(&made);
     let path = api(&format!("/cases/{id}/labels"));
     let added = upload(
@@ -484,17 +608,6 @@ async fn a_new_label_for_a_case_becomes_its_label() {
     assert_eq!(case["case"]["label_id"], second.value()["id"]);
     let viewer = upload(app, &path, Some(&h.viewer_token), &samples::pdf("v"), None).await;
     assert_problem(&viewer, StatusCode::FORBIDDEN, "forbidden");
-    let timeline = app
-        .get_as(&api(&format!("/cases/{id}/timeline")), &h.viewer_token)
-        .await
-        .value();
-    let kinds: Vec<&str> = timeline["items"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|e| e["kind"].as_str().unwrap())
-        .collect();
-    assert_eq!(kinds, ["created", "label_added", "label_added"]);
 }
 
 /// A shop's file with the instructions first and the label on page two:
@@ -524,8 +637,8 @@ async fn the_label_page_is_found_after_an_instructions_page() {
     assert_eq!(pages[1]["suggested"]["rect"]["width"], 288.0);
 }
 
-/// Saving the frame it already has changes nothing: same version, no
-/// timeline entry, the template it came from stays credited.
+/// Saving the frame it already has changes nothing: same version, the
+/// frame's time stays unset.
 #[tokio::test]
 async fn the_same_frame_again_changes_nothing() {
     let h = household().await;
@@ -551,47 +664,35 @@ async fn the_same_frame_again_changes_nothing() {
     let same = same.value();
     assert_eq!(same["version"], label["version"]);
     assert_eq!(same["crop"]["source"], "suggested");
-    let timeline = app
-        .get_as(
-            &api(&format!("/cases/{}/timeline", case_id(&detail))),
-            &h.editor_token,
-        )
-        .await
-        .value();
-    assert!(
-        timeline["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|e| e["kind"] != "crop_changed")
-    );
+    let framed: Option<chrono::DateTime<chrono::Utc>> =
+        sqlx::query_scalar("SELECT framed_at FROM returns.labels WHERE id = $1")
+            .bind(label_id(&detail))
+            .fetch_one(app.db.superuser())
+            .await
+            .unwrap();
+    assert!(framed.is_none());
 }
 
-/// "Remember for Zalando" from the app: one request replaces the shop's
-/// older position for the same page size, the name defaults to the shop,
-/// and the label says the shop has a position (the switch's default).
+/// "Remember this position" from the app: the new position replaces the
+/// older ones of the same layout (whatever their uses), the name defaults
+/// to the return's name, and the next label of that layout opens with it.
 #[tokio::test]
-async fn saving_a_shop_position_replaces_the_older_one() {
+async fn a_saved_position_replaces_the_older_ones_of_its_layout() {
     let h = household().await;
     let app = &h.app;
     let first = imported(app, &h.editor_token, h.home, "pos-one").await;
-    assert_eq!(first["label"]["shop_has_position"], false);
+    assert_eq!(first["label"]["has_saved_position"], false);
     let token = h.editor_token.as_str();
-    let save = |label: Uuid, replace: bool| async move {
+    let save = |body: serde_json::Value| async move {
         let response = app
-            .send(
-                Method::POST,
-                &api("/templates"),
-                Some(token),
-                Some(&json!({ "label_id": label, "replace_shop_positions": replace })),
-            )
+            .send(Method::POST, &api("/templates"), Some(token), Some(&body))
             .await;
         assert_eq!(response.status, StatusCode::CREATED, "{}", response.text());
         response.value()
     };
-    let older = save(label_id(&first), false).await;
+    let older = save(json!({ "label_id": label_id(&first) })).await;
     assert_eq!(older["name"], "Zalando");
-    // An older position with uses: a fresh save still wins the next import.
+    // An older position with uses: a fresh save still replaces it.
     sqlx::query(
         "UPDATE returns.templates SET use_count = 5, last_used_at = now() - interval '1 day' \
          WHERE id = $1",
@@ -601,7 +702,19 @@ async fn saving_a_shop_position_replaces_the_older_one() {
     .await
     .unwrap();
     let second = imported(app, &h.editor_token, h.home, "pos-two").await;
-    assert_eq!(second["label"]["shop_has_position"], true);
+    assert_eq!(second["label"]["has_saved_position"], true);
+    assert_eq!(second["label"]["at_saved_position"], true);
+    // A note names the return; the position takes that name.
+    let noted = act(
+        app,
+        &h.editor_token,
+        Method::PATCH,
+        &format!("/cases/{}", case_id(&second)),
+        version(&second),
+        Some(json!({ "notes": "\n  Winter coat  \nsize M" })),
+    )
+    .await;
+    assert_eq!(noted.status, StatusCode::OK, "{}", noted.text());
     let moved = act(
         app,
         &h.editor_token,
@@ -612,39 +725,105 @@ async fn saving_a_shop_position_replaces_the_older_one() {
     )
     .await;
     assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
-    let newer = save(label_id(&second), true).await;
-    let list = app
-        .get_as(&api("/templates?scope=all"), &h.editor_token)
-        .await
-        .value();
-    let items = list["items"].as_array().unwrap();
-    assert_eq!(items.len(), 1, "{items:?}");
-    assert_eq!(items[0]["id"], newer["id"]);
+    let newer = save(json!({ "label_id": label_id(&second) })).await;
+    assert_eq!(newer["name"], "Winter coat");
+    let live: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM returns.templates WHERE space_id = $1 AND deleted_at IS NULL",
+    )
+    .bind(h.home)
+    .fetch_all(app.db.superuser())
+    .await
+    .unwrap();
+    assert_eq!(
+        live,
+        [newer["id"].as_str().unwrap().parse::<Uuid>().unwrap()]
+    );
     let third = imported(app, &h.owner_token, h.home, "pos-three").await;
     assert_eq!(third["label"]["template_id"], newer["id"]);
     assert_eq!(third["label"]["crop"]["rect"]["width"], 200.0);
-    // Without a shop there is nothing to replace.
-    let cleared = act(
-        app,
-        &h.editor_token,
-        Method::PATCH,
-        &format!("/cases/{}", case_id(&third)),
-        version(&third),
-        Some(json!({ "clear": ["shop"] })),
-    )
-    .await;
-    assert_eq!(cleared.status, StatusCode::OK, "{}", cleared.text());
-    let refused = app
+    // A name is one line of at most 80 characters.
+    for bad in [json!("  "), json!("two\nlines"), json!("x".repeat(81))] {
+        let refused = app
+            .send(
+                Method::POST,
+                &api("/templates"),
+                Some(token),
+                Some(&json!({ "label_id": label_id(&third), "name": bad })),
+            )
+            .await;
+        assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
+        assert_eq!(refused.value()["reason"], "returns.name_invalid", "{bad}");
+    }
+    // The shop fields are gone from the request.
+    let old = app
+        .send(
+            Method::POST,
+            &api("/templates"),
+            Some(token),
+            Some(&json!({ "label_id": label_id(&third), "replace_shop_positions": true })),
+        )
+        .await;
+    assert_eq!(
+        old.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        old.text()
+    );
+}
+
+/// A picture has no words: its position matches no other label, so saving
+/// it replaces nothing, and its label never has a saved position.
+#[tokio::test]
+async fn a_picture_position_replaces_nothing() {
+    let h = household().await;
+    let app = &h.app;
+    let pdf = imported(app, &h.editor_token, h.home, "words").await;
+    let kept = app
         .send(
             Method::POST,
             &api("/templates"),
             Some(&h.editor_token),
-            Some(&json!({ "label_id": label_id(&third), "replace_shop_positions": true })),
+            Some(&json!({ "label_id": label_id(&pdf) })),
         )
         .await;
-    assert_problem(&refused, StatusCode::UNPROCESSABLE_ENTITY, "invalid");
-    assert_eq!(refused.value()["reason"], "returns.template_needs_shop");
-    assert_eq!(refused.value()["params"]["field"], "shop_name");
+    assert_eq!(kept.status, StatusCode::CREATED, "{}", kept.text());
+    let picture = import(
+        app,
+        &h.editor_token,
+        h.home,
+        &photo(812, 1218),
+        Some("label.png"),
+    )
+    .await
+    .value();
+    assert_eq!(picture["label"]["has_saved_position"], false);
+    for _ in 0..2 {
+        let saved = app
+            .send(
+                Method::POST,
+                &api("/templates"),
+                Some(&h.editor_token),
+                Some(&json!({ "label_id": label_id(&picture) })),
+            )
+            .await;
+        assert_eq!(saved.status, StatusCode::CREATED, "{}", saved.text());
+    }
+    let live: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM returns.templates WHERE space_id = $1 AND deleted_at IS NULL",
+    )
+    .bind(h.home)
+    .fetch_one(app.db.superuser())
+    .await
+    .unwrap();
+    assert_eq!(live, 3, "the PDF's position and both of the picture's stay");
+    let again = app
+        .get_as(
+            &api(&format!("/labels/{}", label_id(&picture))),
+            &h.viewer_token,
+        )
+        .await
+        .value();
+    assert_eq!(again["has_saved_position"], false);
 }
 
 /// GET `/labels/{id}/pages/{i}/suggestion` as `token`.
@@ -822,7 +1001,7 @@ async fn a_slow_page_stops_the_asking_and_a_busy_renderer_the_import() {
     assert_eq!(refused.value()["reason"], "returns.render_busy");
     let list = h
         .app
-        .get_as(&api("/cases?status=all"), &h.editor_token)
+        .get_as(&api("/cases?filter=all"), &h.editor_token)
         .await;
     assert!(list.value()["items"].as_array().unwrap().is_empty());
 }

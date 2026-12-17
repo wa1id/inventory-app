@@ -8,5 +8,4 @@ mod common;
 mod console;
 mod labels;
 mod print;
-mod reminders;
 mod settings;

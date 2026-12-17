@@ -1,7 +1,7 @@
 //! The returns pages of the admin web console, under `/admin/returns`
 //! (CONVENTIONS.md §13, "Modules adding pages"): the list with the money
-//! waiting and the upload, a case with its label, details, actions and
-//! timeline, the frame editor, and the shops with their saved positions.
+//! waiting and the upload, a case with its label, its refund and its note,
+//! the frame editor, and the saved positions.
 //!
 //! Every page calls the same functions as the JSON handlers, with the
 //! admin's `ScopedDb` (`cx.db()`); nothing here writes SQL. Words are in
@@ -11,7 +11,7 @@
 mod case;
 mod editor;
 mod list;
-mod shops;
+mod positions;
 pub mod strings;
 
 use std::collections::HashMap;
@@ -21,10 +21,8 @@ use axum::extract::{DefaultBodyLimit, Extension};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Router, body::Bytes};
-use chrono::NaiveDate;
 use maud::{Html, html};
 use thuis_api::AppState;
-use thuis_api::console::layout::{self, Tone};
 use thuis_api::console::{Console, ConsoleError, Section, all_pages};
 use thuis_kernel::authz::{people, spaces};
 use thuis_kernel::{ConsolePages, Error, Reason, SpaceKind, SpaceScope};
@@ -32,7 +30,6 @@ use thuis_render::limits::MAX_DOCUMENT_BYTES;
 use uuid::Uuid;
 
 use crate::labels::SharedRenderer;
-use crate::model::ReturnsStatus;
 use strings::Strings;
 
 /// Where the pages live.
@@ -41,8 +38,8 @@ pub const BASE: &str = "/admin/returns";
 /// The navigation entry of these pages.
 pub const SECTION: Section = Section::Module("returns");
 
-/// The largest upload (label file or receipt) a page takes: the label
-/// limit plus room for the form around it.
+/// The largest upload (a label file) a page takes: the label limit plus
+/// room for the form around it.
 const UPLOAD_LIMIT: usize = MAX_DOCUMENT_BYTES + 256 * 1024;
 
 /// The pages, for [`crate::ReturnsModule`]'s `console()`.
@@ -53,9 +50,11 @@ pub fn pages(renderer: SharedRenderer) -> ConsolePages<AppState> {
         router: Router::new()
             .route("/", get(list::page))
             .route("/upload", post(list::upload).layer(upload()))
-            .route("/shops", get(shops::page))
-            .route("/shops/{id}", post(shops::update))
-            .route("/templates/{id}/delete", post(shops::delete_template_post))
+            .route("/positions", get(positions::page))
+            .route(
+                "/templates/{id}/delete",
+                post(positions::delete_template_post),
+            )
             .route("/labels/{id}/pages/{page}", get(editor::page_picture))
             .route("/labels/{id}/pages/{page}/fit", get(editor::page_fit))
             .route("/labels/{id}/preview", get(case::label_picture))
@@ -63,16 +62,7 @@ pub fn pages(renderer: SharedRenderer) -> ConsolePages<AppState> {
             .route("/{id}/label", get(editor::page).post(editor::save))
             .route("/{id}/labels", post(case::add_label).layer(upload()))
             .route("/{id}/print", post(case::print))
-            .route("/{id}/drop-off", post(case::drop_off).layer(upload()))
-            .route(
-                "/{id}/receipt",
-                get(case::receipt).post(case::add_receipt).layer(upload()),
-            )
-            .route("/{id}/receipt/remove", post(case::remove_receipt))
-            .route("/{id}/refund", post(case::refund))
-            .route("/{id}/dispute", post(case::dispute))
-            .route("/{id}/cancel", post(case::cancel))
-            .route("/{id}/reopen", post(case::reopen))
+            .route("/{id}/refund-received", post(case::refund_received))
             .layer(Extension(renderer)),
     }
 }
@@ -95,7 +85,7 @@ fn id(raw: &str) -> Result<Uuid, ConsoleError> {
 }
 
 /// A kernel or module refusal in plain words, chosen by its reason
-/// (`returns.title_invalid`, the key the apps translate), never by its
+/// (`returns.amount_negative`, the key the apps translate), never by its
 /// English text; a reason without words of its own keeps the module's
 /// sentence, and a bare message that names API fields gets a general one.
 fn plain(err: Error) -> ConsoleError {
@@ -142,20 +132,8 @@ fn reason_words(t: &Strings, reason: &Reason) -> Option<String> {
         .find(|(name, _)| name == "field")
         .map(|(_, value)| value.as_str());
     let words = match (reason.key.as_str(), field) {
-        ("returns.title_invalid", _) => t.err_title,
-        ("returns.too_long", Some("order_ref")) => t.err_order,
         ("returns.too_long", Some("notes")) => t.err_notes,
-        ("returns.too_long", Some("note")) => t.err_note,
         ("returns.too_long", _) => t.err_other,
-        ("returns.tracking_invalid", _) => t.err_tracking,
-        ("returns.days_out_of_range", _) => t.err_days,
-        ("returns.shop_name_invalid", _) => t.err_shop_name,
-        ("returns.day_in_future", Some("dropped_off_on")) => t.err_future_drop_off,
-        ("returns.day_in_future", Some("refunded_on")) => t.err_future_refund,
-        ("returns.day_in_future", Some("disputed_on")) => t.err_future_dispute,
-        ("returns.day_in_future", _) => t.err_day,
-        ("returns.amount_not_positive", _) => t.err_amount_zero,
-        ("returns.amount_too_large", _) => t.err_amount,
         ("returns.amount_negative", _) => t.err_amount_negative,
         ("returns.name_invalid", _) => t.err_name,
         ("returns.frame_invalid" | "returns.no_such_page", _) => t.err_frame,
@@ -255,29 +233,6 @@ fn amount_input(cents: i64) -> String {
     format!("{}.{:02}", cents / 100, cents % 100)
 }
 
-/// A `YYYY-MM-DD` date input; `Ok(None)` when empty.
-fn parse_day(raw: &str) -> Result<Option<NaiveDate>, ()> {
-    let raw = raw.trim();
-    if raw.is_empty() {
-        return Ok(None);
-    }
-    NaiveDate::parse_from_str(raw, "%Y-%m-%d")
-        .map(Some)
-        .map_err(|_| ())
-}
-
-/// A number of days 1-365; `Ok(None)` when empty.
-fn parse_days(raw: &str) -> Result<Option<i32>, ()> {
-    let raw = raw.trim();
-    if raw.is_empty() {
-        return Ok(None);
-    }
-    match raw.parse::<i32>() {
-        Ok(days) if (1..=365).contains(&days) => Ok(Some(days)),
-        _ => Err(()),
-    }
-}
-
 /// A form value that must be there (a hidden field the page rendered).
 fn required<T: std::str::FromStr>(raw: &str) -> Result<T, ConsoleError> {
     raw.trim().parse().map_err(|_| ConsoleError::stale_form())
@@ -285,38 +240,6 @@ fn required<T: std::str::FromStr>(raw: &str) -> Result<T, ConsoleError> {
 
 fn refused(message: &str) -> ConsoleError {
     ConsoleError::new(StatusCode::UNPROCESSABLE_ENTITY, message)
-}
-
-/// A case's status in words.
-fn status_words(t: &Strings, status: ReturnsStatus) -> &'static str {
-    match status {
-        ReturnsStatus::Imported => t.status_imported,
-        ReturnsStatus::Printed => t.status_printed,
-        ReturnsStatus::DroppedOff => t.status_dropped_off,
-        ReturnsStatus::PartlyRefunded => t.status_partly_refunded,
-        ReturnsStatus::Disputed => t.status_disputed,
-        ReturnsStatus::Refunded => t.status_refunded,
-        ReturnsStatus::Cancelled => t.status_cancelled,
-    }
-}
-
-fn status_tone(status: ReturnsStatus) -> Tone {
-    match status {
-        ReturnsStatus::Refunded => Tone::Good,
-        ReturnsStatus::PartlyRefunded | ReturnsStatus::Disputed => Tone::Warn,
-        ReturnsStatus::Imported
-        | ReturnsStatus::Printed
-        | ReturnsStatus::DroppedOff
-        | ReturnsStatus::Cancelled => Tone::Neutral,
-    }
-}
-
-/// A case's status as pills: its status, and "Refund late" when it is.
-fn status_pills(t: &Strings, status: ReturnsStatus, overdue: bool) -> Html {
-    html! {
-        (layout::pill(status_tone(status), status_words(t, status)))
-        @if overdue { " " (layout::pill(Tone::Bad, t.refund_late)) }
-    }
 }
 
 /// A space the admin can see, with what people call it.
@@ -329,10 +252,9 @@ struct SpaceName {
     label: String,
 }
 
-/// Who and where, for naming people and spaces on a page.
+/// The spaces the admin can see, for naming them on a page.
 #[derive(Debug, Default)]
 struct Household {
-    people: HashMap<Uuid, String>,
     spaces: Vec<SpaceName>,
 }
 
@@ -378,17 +300,7 @@ impl Household {
                 .cmp(&rank(b))
                 .then_with(|| a.label.to_lowercase().cmp(&b.label.to_lowercase()))
         });
-        Ok(Self { people, spaces })
-    }
-
-    fn person(&self, t: &Strings, id: Uuid) -> String {
-        if id == thuis_kernel::acting::SYSTEM_USER_ID {
-            return t.the_system.to_owned();
-        }
-        self.people
-            .get(&id)
-            .cloned()
-            .unwrap_or_else(|| t.someone.to_owned())
+        Ok(Self { spaces })
     }
 
     fn space(&self, id: Uuid) -> Option<&SpaceName> {
@@ -409,11 +321,13 @@ impl Household {
 }
 
 /// The two pages of the section, as tabs.
-fn tabs(t: &Strings, shops: bool) -> Html {
+fn tabs(t: &Strings, positions: bool) -> Html {
     html! {
         nav.tabs aria-label=(t.returns_title) {
-            a href=(BASE) aria-current=[(!shops).then_some("page")] { (t.tab_returns) }
-            a href={ (BASE) "/shops" } aria-current=[shops.then_some("page")] { (t.tab_shops) }
+            a href=(BASE) aria-current=[(!positions).then_some("page")] { (t.tab_returns) }
+            a href={ (BASE) "/positions" } aria-current=[positions.then_some("page")] {
+                (t.tab_positions)
+            }
         }
     }
 }
@@ -508,20 +422,6 @@ mod tests {
     }
 
     #[test]
-    fn days_and_dates() {
-        assert_eq!(parse_days("14"), Ok(Some(14)));
-        assert_eq!(parse_days(""), Ok(None));
-        assert_eq!(parse_days("0"), Err(()));
-        assert_eq!(parse_days("366"), Err(()));
-        assert_eq!(parse_days("x"), Err(()));
-        assert_eq!(
-            parse_day("2026-12-14"),
-            Ok(NaiveDate::from_ymd_opt(2026, 12, 14))
-        );
-        assert_eq!(parse_day("14/12/2026"), Err(()));
-    }
-
-    #[test]
     fn refusals_in_plain_words() {
         let t = &strings::EN;
         let said = |err: Error| {
@@ -530,11 +430,19 @@ mod tests {
         };
         assert_eq!(
             said(crate::errors::invalid(
-                "returns.tracking_invalid",
-                "tracking_number",
-                "tracking_number must be 6 to 40 letters and digits"
+                "returns.too_long",
+                "notes",
+                "notes must be at most 2000 characters"
             )),
-            (422, t.err_tracking.to_owned())
+            (422, t.err_notes.to_owned())
+        );
+        assert_eq!(
+            said(crate::errors::invalid(
+                "returns.amount_negative",
+                "expected_amount_cents",
+                "expected_amount_cents must be 0 or more"
+            )),
+            (422, t.err_amount_negative.to_owned())
         );
         assert_eq!(
             said(crate::errors::render_error(
@@ -542,23 +450,18 @@ mod tests {
             )),
             (422, t.err_frame.to_owned())
         );
-        assert_eq!(
-            said(crate::errors::invalid(
-                "returns.day_in_future",
-                "refunded_on",
-                "refunded_on can't be in the future"
-            )),
-            (422, t.err_future_refund.to_owned())
-        );
         // A reason without words of its own: the module's sentence, unless
         // it names a field.
         assert_eq!(
             said(crate::errors::invalid(
-                "returns.receipt_type",
-                "receipt_file_id",
-                "the receipt must be a photo or a PDF"
+                "returns.title_invalid",
+                "title",
+                "the name must be 1 to 120 characters on one line"
             )),
-            (422, "The receipt must be a photo or a PDF.".to_owned())
+            (
+                422,
+                "The name must be 1 to 120 characters on one line.".to_owned()
+            )
         );
         assert_eq!(
             said(Error::invalid("something_new happened")),
@@ -566,8 +469,8 @@ mod tests {
         );
         assert_eq!(said(crate::errors::unsupported_type()).0, 415);
         assert_eq!(
-            said(Error::conflict("This return is closed.").reason("returns.closed")),
-            (409, "This return is closed.".to_owned())
+            said(Error::conflict("Add a label first.").reason("returns.no_label")),
+            (409, "Add a label first.".to_owned())
         );
     }
 }

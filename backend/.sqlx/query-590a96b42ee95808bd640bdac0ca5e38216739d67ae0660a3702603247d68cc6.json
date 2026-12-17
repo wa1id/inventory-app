@@ -1,0 +1,294 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.id, c.space_id, c.title, c.notes, c.expected_amount_cents, c.currency,\n               c.refund_received_on, c.printed_at, c.label_id,\n               p.id AS \"print_id?\", p.label_id AS \"print_label_id?\",\n               p.print_job_id AS \"print_job_id?\", p.status AS \"print_status?\",\n               p.copies AS \"print_copies?\", p.created_by AS \"print_created_by?\",\n               p.created_at AS \"print_created_at?\", p.updated_at AS \"print_updated_at?\",\n               -- Of the label and frame the case has now: the frame has not\n               -- moved since the print was asked for.\n               (p.label_id = c.label_id AND EXISTS (\n                    SELECT 1 FROM returns.labels l\n                    WHERE l.space_id = c.space_id AND l.id = p.label_id\n                      AND (l.framed_at IS NULL OR l.framed_at <= p.created_at)\n               )) AS \"print_current?\",\n               c.created_by, c.created_at, c.updated_at, c.deleted_at, c.version,\n               core.can_access(c.space_id, true) AS \"can_write!\"\n        FROM returns.cases c\n        LEFT JOIN LATERAL (\n            SELECT pr.id, pr.label_id, pr.print_job_id, pr.status, pr.copies, pr.created_by,\n                   pr.created_at, pr.updated_at\n            FROM returns.prints pr\n            WHERE pr.space_id = c.space_id AND pr.case_id = c.id\n            ORDER BY pr.created_at DESC, pr.id DESC\n            LIMIT 1\n        ) p ON true\n        WHERE c.id = ANY($1) AND c.deleted_at IS NULL\n        ORDER BY array_position($1, c.id)\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "space_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "space_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "notes",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "notes"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expected_amount_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "expected_amount_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency",
+        "type_info": "Bpchar",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "refund_received_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "refund_received_on"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "printed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "printed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "label_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "print_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "print_label_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "label_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "print_job_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "print_job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "print_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "print_copies?",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "copies"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "print_created_by?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "print_created_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "print_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.prints",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "print_current?",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "deleted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "can_write!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "590a96b42ee95808bd640bdac0ca5e38216739d67ae0660a3702603247d68cc6"
+}

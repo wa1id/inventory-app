@@ -1,10 +1,9 @@
 //! `GET /admin/returns`: the money waiting, the upload, and the returns,
-//! late ones first, then by the next day something is due.
+//! newest first.
 
 use axum::extract::multipart::{Multipart, MultipartRejection};
 use axum::extract::{Extension, RawQuery, State};
 use axum::response::Response;
-use chrono::NaiveDate;
 use maud::{Html, html};
 use serde::Deserialize;
 use thuis_api::AppState;
@@ -15,51 +14,40 @@ use thuis_kernel::files::FileStore;
 use uuid::Uuid;
 
 use super::strings::Strings;
-use super::{BASE, Household, Parts, plain, refused, show, status_pills, tabs, words};
+use super::{BASE, Household, Parts, plain, refused, show, tabs, words};
 use crate::cases::list_cases;
 use crate::labels::{LabelUpload, SharedRenderer, import_case};
-use crate::model::{
-    CaseListQuery, ReturnsCase, ReturnsCaseFilter, ReturnsCaseSort, ReturnsMoney, ReturnsStatus,
-    ReturnsSummary, SummaryQuery,
-};
+use crate::model::{CaseListQuery, ReturnsCase, ReturnsCaseFilter, ReturnsSummary, SummaryQuery};
 use crate::rules;
 use crate::summary::summary;
 
 /// What the list shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Show {
-    Open,
-    Late,
-    Done,
+    Waiting,
     All,
 }
 
 impl Show {
-    const ALL: [Self; 4] = [Self::Open, Self::Late, Self::Done, Self::All];
+    const ALL: [Self; 2] = [Self::Waiting, Self::All];
 
     fn key(self) -> &'static str {
         match self {
-            Self::Open => "open",
-            Self::Late => "late",
-            Self::Done => "done",
+            Self::Waiting => "waiting",
             Self::All => "all",
         }
     }
 
     fn label(self, t: &Strings) -> &'static str {
         match self {
-            Self::Open => t.show_open,
-            Self::Late => t.show_late,
-            Self::Done => t.show_done,
+            Self::Waiting => t.show_waiting,
             Self::All => t.show_all,
         }
     }
 
     fn filter(self) -> ReturnsCaseFilter {
         match self {
-            Self::Open => ReturnsCaseFilter::Open,
-            Self::Late => ReturnsCaseFilter::Overdue,
-            Self::Done => ReturnsCaseFilter::Done,
+            Self::Waiting => ReturnsCaseFilter::Waiting,
             Self::All => ReturnsCaseFilter::All,
         }
     }
@@ -71,50 +59,7 @@ struct ListQuery {
     space: Option<String>,
 }
 
-/// Late first (most days late first), then open returns by the next day
-/// something is due (refund, else drop-off), then open ones without a
-/// day, then closed ones, newest change first.
-/// What is due, in words, and whether it needs attention.
-pub(super) fn due_words(cx: &Console, t: &Strings, c: &ReturnsCase) -> (String, Tone) {
-    let today = time::today(cx.now());
-    let day = |d: NaiveDate| time::day(cx.t(), d, today);
-    if c.overdue {
-        return (
-            (t.days_late)(i64::from(c.days_overdue.unwrap_or(1))),
-            Tone::Bad,
-        );
-    }
-    if c.needs_drop_off {
-        // Imported or printed, or money came before the drop-off.
-        return match c.drop_off_by {
-            Some(d) if d < today => ((t.drop_off_passed)(&day(d)), Tone::Warn),
-            Some(d) => ((t.drop_off_by)(&day(d)), Tone::Neutral),
-            None => (String::new(), Tone::Neutral),
-        };
-    }
-    match c.status {
-        ReturnsStatus::Imported | ReturnsStatus::Printed => (String::new(), Tone::Neutral),
-        ReturnsStatus::DroppedOff | ReturnsStatus::PartlyRefunded | ReturnsStatus::Disputed => {
-            match c.refund_due_on {
-                Some(d) => ((t.refund_due)(&day(d)), Tone::Neutral),
-                None => (String::new(), Tone::Neutral),
-            }
-        }
-        ReturnsStatus::Refunded => match c.refunded_on {
-            Some(d) => ((t.refunded_on)(&day(d)), Tone::Good),
-            None => (String::new(), Tone::Good),
-        },
-        ReturnsStatus::Cancelled => match c.cancelled_at {
-            Some(at) => (
-                (t.cancelled_on)(&time::date(cx.t(), at, cx.now())),
-                Tone::Neutral,
-            ),
-            None => (String::new(), Tone::Neutral),
-        },
-    }
-}
-
-/// `GET /admin/returns?show=open|late|done|all&space=<id>`.
+/// `GET /admin/returns?show=waiting|all&space=<id>`.
 pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Response> {
     let t = words(&cx);
     let query: ListQuery = query
@@ -124,7 +69,7 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
     let which = Show::ALL
         .into_iter()
         .find(|s| query.show.as_deref() == Some(s.key()))
-        .unwrap_or(Show::Open);
+        .unwrap_or(Show::Waiting);
     let house = Household::load(&cx).await?;
     let space = query
         .space
@@ -132,32 +77,29 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
         .and_then(|s| s.parse::<Uuid>().ok())
         .filter(|id| house.space(*id).is_some());
 
-    let (db, actor, now) = (cx.db(), cx.actor(), cx.now());
+    let (db, actor) = (cx.db(), cx.actor());
+    // A chosen space: its own money; otherwise the household's.
     let money = summary(
         db,
         actor,
-        now,
         SummaryQuery {
             scope: Some(SpaceScope::All),
-            space_id: None,
+            space_id: space,
         },
     )
     .await
     .map_err(plain)?;
-    // Every page in `sort=due` order (as `all_pages`, with the list's own
-    // cursor).
+    // Every page, newest first (as `all_pages`, with the list's own cursor).
     let mut cases = Vec::new();
     let mut after: Option<String> = None;
     for _ in 0..20 {
         let page = list_cases(
             db,
             actor,
-            now,
             &CaseListQuery {
                 scope: Some(SpaceScope::All),
                 space_id: space,
-                status: Some(which.filter()),
-                sort: Some(ReturnsCaseSort::Due),
+                filter: Some(which.filter()),
                 limit: Some(100),
                 after: after.take(),
             },
@@ -170,15 +112,6 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
             None => break,
         }
     }
-    // With sort=due a case that changed between two pages can come back at
-    // its new place: keep only its last copy, the newest.
-    let mut seen = std::collections::HashSet::new();
-    let mut cases: Vec<_> = cases
-        .into_iter()
-        .rev()
-        .filter(|c| seen.insert(c.id))
-        .collect();
-    cases.reverse();
 
     let link = |s: Show, sp: Option<Uuid>| {
         let mut out = format!("{BASE}?show={}", s.key());
@@ -188,9 +121,7 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
         out
     };
     let (empty_title, empty_hint) = match which {
-        Show::Open => (t.no_open, t.no_open_hint),
-        Show::Late => (t.no_late, t.no_late_hint),
-        Show::Done => (t.no_done, ""),
+        Show::Waiting => (t.no_waiting, t.no_waiting_hint),
         Show::All => (t.no_cases, t.no_cases_hint),
     };
 
@@ -201,7 +132,7 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
             (layout::page_head(t.returns_title, Some(t.returns_lead), html! {}))
             (tabs(t, false))
             div.columns.returns-top {
-                (money_card(&cx, t, &money, space))
+                (money_card(t, &money))
                 (upload_card(&cx, t, &house, space))
             }
             section.card aria-labelledby="cases-h" {
@@ -232,9 +163,8 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
                     table.list.cases {
                         thead { tr {
                             th scope="col" { (t.col_return) }
-                            th scope="col" { (t.col_status) }
-                            th scope="col" { (t.col_due) }
-                            th scope="col" { (t.col_waiting) }
+                            th scope="col" { (t.col_refund) }
+                            th scope="col" { (t.col_printed) }
                             th scope="col" { (t.col_space) }
                         } }
                         tbody {
@@ -250,32 +180,28 @@ pub async fn page(cx: Console, RawQuery(query): RawQuery) -> ConsoleResult<Respo
 }
 
 fn case_row(cx: &Console, t: &Strings, house: &Household, c: &ReturnsCase) -> Html {
-    let (due, tone) = due_words(cx, t, c);
+    let name = rules::display_name(&c.title, c.notes.as_deref());
     html! {
         tr {
             td data-label=(t.col_return) {
-                a.case-title href={ (BASE) "/" (c.id) } { (c.title) }
-                @match &c.shop {
-                    Some(shop) if shop.name != c.title => { br; span.muted { (shop.name) } }
-                    Some(_) => {}
-                    None => { br; span.muted { (t.no_shop) } }
+                a.case-title href={ (BASE) "/" (c.id) } { (name) }
+                @if name != c.title {
+                    br; span.muted { (c.title) }
                 }
             }
-            td data-label=(t.col_status) { (status_pills(t, c.status, c.overdue)) }
-            td data-label=(t.col_due) {
-                @if due.is_empty() {
-                    span.muted { "—" }
-                } @else if tone == Tone::Bad {
-                    span.problem { (due) }
-                } @else {
-                    (due)
+            td data-label=(t.col_refund) {
+                @match c.expected_amount_cents {
+                    Some(cents) => { (super::money(cents, &c.currency)) }
+                    None => { span.muted { "—" } }
+                }
+                @if c.refund_received_on.is_some() {
+                    " " (layout::pill(Tone::Good, t.received))
                 }
             }
-            td data-label=(t.col_waiting) {
-                @match c.waiting_amount_cents {
-                    Some(cents) if rules::is_open(c.status) => { (super::money(cents, &c.currency)) }
-                    None if rules::is_open(c.status) => { span.muted { (t.amount_unknown) } }
-                    _ => { span.muted { "—" } }
+            td data-label=(t.col_printed) {
+                @match c.printed_at {
+                    Some(at) => { (time::date(cx.t(), at, cx.now())) }
+                    None => { span.muted { (t.not_printed) } }
                 }
             }
             td data-label=(t.col_space) { (house.space_label(c.space_id)) }
@@ -283,73 +209,24 @@ fn case_row(cx: &Console, t: &Strings, house: &Household, c: &ReturnsCase) -> Ht
     }
 }
 
-fn totals_line(totals: &[ReturnsMoney], overdue: bool) -> String {
-    let parts: Vec<String> = totals
+fn money_card(t: &Strings, money: &ReturnsSummary) -> Html {
+    let totals: Vec<String> = money
+        .totals
         .iter()
-        .map(|m| {
-            let cents = if overdue {
-                m.overdue_cents
-            } else {
-                m.waiting_cents
-            };
-            super::money(cents, &m.currency)
-        })
+        .map(|m| super::money(m.waiting_cents, &m.currency))
         .collect();
-    parts.join(" + ")
-}
-
-fn money_card(cx: &Console, t: &Strings, money: &ReturnsSummary, space: Option<Uuid>) -> Html {
-    let _ = cx;
-    // A chosen space: its own totals; otherwise the household's.
-    let (totals, open, late, without) =
-        match space.and_then(|id| money.spaces.iter().find(|s| s.space_id == id)) {
-            Some(s) => (
-                s.totals.clone(),
-                s.open_cases,
-                s.overdue_cases,
-                s.cases_without_amount,
-            ),
-            None if space.is_some() => (Vec::new(), 0, 0, 0),
-            None => (
-                money.totals.clone(),
-                money.open_cases,
-                money.overdue_cases,
-                money.cases_without_amount,
-            ),
-        };
-    let waiting: Vec<ReturnsMoney> = totals
-        .iter()
-        .filter(|m| m.waiting_cents > 0)
-        .cloned()
-        .collect();
-    let late_money: Vec<ReturnsMoney> = totals
-        .iter()
-        .filter(|m| m.overdue_cents > 0)
-        .cloned()
-        .collect();
+    let without = money.cases_without_amount;
     html! {
         section.card.money aria-labelledby="money-h" {
             h2 #money-h { (t.money_waiting) }
-            @if open == 0 {
+            @if money.waiting_cases == 0 {
                 p.big { (t.nothing_waiting) }
             } @else {
                 p.amount {
-                    @if !waiting.is_empty() { (totals_line(&waiting, false)) }
-                    @else if without > 0 { (t.amount_unknown) }
-                    @else { (super::money(0, "EUR")) }
+                    @if !totals.is_empty() { (totals.join(" + ")) }
+                    @else { (t.amount_unknown) }
                 }
-                p.muted { ((t.from_returns)(open - without, without)) }
-                @if late > 0 {
-                    p.problem { ((t.late_money)(&totals_line(&late_money, true), late)) }
-                }
-                @if space.is_none() {
-                    @if money.to_drop_off > 0 {
-                        p {
-                            ((t.to_drop_off)(money.to_drop_off))
-                            @if money.drop_off_soon > 0 { " " ((t.drop_off_soon)(money.drop_off_soon)) }
-                        }
-                    }
-                }
+                p.muted { ((t.from_returns)(money.waiting_cases - without, without)) }
             }
         }
     }

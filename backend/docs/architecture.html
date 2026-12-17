@@ -263,7 +263,7 @@ footer{font-size:14px;color:var(--muted)}
     fn migrations(&amp;self) -&gt; Migrator;
     /// Routes under /api/v1/&lt;key&gt;. Handlers get a ScopedDb, never the pool.
     fn routes(&amp;self) -&gt; OpenApiRouter&lt;AppState&gt;;
-    /// Background work: "remind refunds due tomorrow, 09:00 Brussels".
+    /// Background work: "prune old departures, 04:10 Brussels".
     fn jobs(&amp;self) -&gt; Vec&lt;JobSpec&gt; { vec![] }
     /// Events from other modules it reacts to.
     fn subscriptions(&amp;self) -&gt; Vec&lt;Subscription&gt; { vec![] }
@@ -390,7 +390,7 @@ CREATE POLICY by_space_write ON returns.cases FOR ALL
 <ul>
 <li><b>IDs are UUIDs.</b> Existing inventory IDs are already UUID v4, so they move over unchanged and printed QR labels keep working. New rows use Postgres 18's <code>uuidv7()</code>, which sorts by time.</li>
 <li><b>Every module table</b> has <code>space_id</code>, <code>created_by</code>, <code>created_at</code>, <code>updated_at</code>, <code>deleted_at</code> and <code>version</code>. Soft-deleted rows are purged after 30 days. <code>version</code> backs <code>If-Match</code>, so two phones editing the same row get a conflict instead of a silent overwrite.</li>
-<li><b>Links between modules live in the core.</b> <code>core.entity_links</code> joins any two records with a relation: a return to its label file, a return to the photo of your drop-off receipt, an item to its receipt, later a warranty. New modules link without new tables.</li>
+<li><b>Links between modules live in the core.</b> <code>core.entity_links</code> joins any two records with a relation: a return to its label file, an item to its receipt, later a warranty. New modules link without new tables.</li>
 <li><b>Schemas:</b> <code>core</code>, <code>printing</code>, <code>inventory</code>, <code>returns</code>. Migrations live with their module and run at start-up under an advisory lock, after an automatic dump.</li>
 <li><b>Money</b> is stored as <code>amount_cents bigint</code> plus <code>currency char(3)</code>.</li>
 </ul>
@@ -418,16 +418,13 @@ printing.jobs      printer_id, space_id, source_file_id,
                    output_file_id, idempotency_key, status,
                    expires_at, last_error, requested_by,
                    printed_at
-returns.cases      shop, order_ref, note, status,
-                   requested_on, drop_off_by, dropped_off_at,
-                   refund_due_on, expected_cents,
-                   refunded_cents, currency, refunded_at
+returns.cases      title, notes, expected_cents, currency,
+                   refund_received_on, printed_at, label_id
 returns.labels     case_id, file_id, page, crop_x, crop_y,
                    crop_w, crop_h (PDF points), rotation,
-                   template_id
-returns.templates  name, shop, page_w, page_h, page,
-                   crop, rotation
-returns.timeline   case_id, at, kind, details</pre></div>
+                   template_id, framed_at
+returns.templates  name, page_w, page_h, page,
+                   crop, rotation</pre></div>
 </div>
 </div>
 </div>
@@ -447,7 +444,7 @@ returns.timeline   case_id, at, kind, details</pre></div>
 <div>
 <ul>
 <li><b>Offline.</b> Each feature keeps a GRDB cache of what was last seen, so the app opens and reads without a connection. Writes need a connection at first.</li>
-<li><b>Live updates.</b> SSE while the app is open. Apple push for “Label printed”, “Printer offline”, “Drop off by tomorrow”, “Refund overdue” and, for you, “Backup failed”.</li>
+<li><b>Live updates.</b> SSE while the app is open. Apple push for “Label printed”, “Printer offline” and, for you, “Backup failed”.</li>
 <li><b>Web console.</b> Served by the same binary and rendered on the server with htmx, so there's no second runtime. Everyone in the house is on iPhone, so the console is for you: people, permissions, spaces, the audit log, printers, backup status, and uploading and printing labels from this computer.</li>
 <li><b>Photo recognition</b> moves behind <code>/api/v1/recognize</code>. The provider key stays on the server, and the shared key in the app bundle goes away.</li>
 </ul>
@@ -515,7 +512,7 @@ returns.timeline   case_id, at, kind, details</pre></div>
 <text x="700" y="140" font-weight="600">Rendered from the PDF</text><text x="700" y="160" opacity=".75">from its vectors, not a screenshot,</text><text x="700" y="178" opacity=".75">so barcodes stay sharp</text>
 <text x="700" y="228" font-weight="600">Sent as ZPL</text><text x="700" y="248" opacity=".75">one ^GF image, via the print agent</text>
 <text x="700" y="298" font-weight="600">Shown before printing</text><text x="700" y="318" opacity=".75">this exact image is the preview</text>
-<text x="700" y="368" font-weight="600">Remembered per shop</text><text x="700" y="388" opacity=".75">next time the frame starts here</text>
+<text x="700" y="368" font-weight="600">Remembered per layout</text><text x="700" y="388" opacity=".75">next time the frame starts here</text>
 </g>
 </svg>
 </div>
@@ -526,11 +523,11 @@ returns.timeline   case_id, at, kind, details</pre></div>
 <div>
 <h3>How the editor behaves</h3>
 <ul>
-<li><b>Where it starts.</b> First, the template saved for this shop, matched by page size and text on the page. Otherwise, the label's outline found on the page. Otherwise, the top-left quarter. After the first label from a shop, it's usually open, check, print.</li>
+<li><b>Where it starts.</b> First, the position saved for labels like this one, matched by page size and text on the page. Otherwise, the label's outline found on the page. Otherwise, the top-left quarter. After the first label of a layout, it's usually open, check, print.</li>
 <li><b>Moving.</b> Drag the page and pinch to zoom the view. Rotate turns the page in 90° steps, for labels printed sideways on A4. Page picks the page of a multi-page PDF.</li>
 <li><b>Scale.</b> <b>Actual size</b> sets 100 %: a 288 × 432 pt crop, exactly 4×6 in. <b>Fit</b> fits the frame to the label found on the page; for the usual A6 quarter of A4 (105 × 148 mm) that prints at about 97 %. Below 90 % the percentage turns orange, because thin barcode bars may stop scanning.</li>
 <li><b>Plain words on every button.</b> Controls say what happens, never which printer, protocol or paper size is behind it: Print, Fit, Rotate. Printer details live in the console's settings.</li>
-<li><b>Preview.</b> Next shows the exact 1-bit image from the server, then Print. Saving the position as the shop's template is one switch.</li>
+<li><b>Preview.</b> Next shows the exact 1-bit image from the server, then Print. Remembering the position for labels like this one is one switch.</li>
 </ul>
 </div>
 <div>
@@ -538,7 +535,7 @@ returns.timeline   case_id, at, kind, details</pre></div>
 <ul>
 <li><b>Stores the original</b> in <code>core.files</code>, and the crop as data: page, rectangle in PDF points, rotation. Reprints and templates reuse it, and nothing is re-cropped by hand.</li>
 <li><b>Renders that rectangle</b> straight from the PDF with pdfium at 203 dpi to 812 × 1218, then thresholds it to black and white without dithering, so barcode edges stay hard. Photos and screenshots are scaled the same way, with a warning when they have fewer than 812 pixels across the frame.</li>
-<li><b>Fills in the case</b> from the PDF's text where it can: shop, order number, tracking number. You confirm or type the shop and amount.</li>
+<li><b>Names the case</b> after the shop the PDF's text names, else the file name. Your note, when you add one, names it instead.</li>
 <li><b>One renderer for everything.</b> The phone and the console both send a crop, and the server makes every print.</li>
 </ul>
 </div>
@@ -581,54 +578,21 @@ returns.timeline   case_id, at, kind, details</pre></div>
 
 <section class="band" id="refunds">
 <div class="wrap">
-<h2>Refunds: every open return has a due date and a reminder</h2>
+<h2>Refunds: what is still to come, and nothing more</h2>
 <div class="grid2">
 <div>
 <ul>
-<li><b>One case per return.</b> It holds the shop, the order number, the amount you expect, the label, and the date you asked for the return (the day you imported the label, unless you change it).</li>
-<li><b>Dropped off.</b> One tap, with an optional photo of the drop-off receipt, linked to the case as proof of sending.</li>
-<li><b>Due date.</b> By default, the later of two dates: 14 days after you asked for the return, or the drop-off date. Under EU rules the shop has 14 days from your withdrawal notice, but may hold the refund until it has the parcel or your proof of sending. If a shop promises something else, you can change the default for that shop.</li>
-<li><b>Refunded.</b> You enter the amount and date. If it's less than expected, the case stays open as partly refunded.</li>
+<li><b>One case per return.</b> It holds the label, an optional note (what is in the parcel; its first line names the return) and an optional refund amount. Printing the label is returning the parcel: there are no states, deadlines or history to keep up.</li>
+<li><b>Refund received.</b> One tap marks the refund as received, with today's date. Another tap undoes it.</li>
 </ul>
 </div>
 <div>
 <ul>
-<li><b>Reminders</b> are pushed at 09:00 Brussels time: the day before the drop-off deadline, the day before the refund is due, the day after it's overdue, then weekly.</li>
-<li><b>At a glance.</b> The top of Returns shows how much money you're waiting for and across how many returns. The list is sorted by due date, with overdue ones first.</li>
-<li><b>Whose returns.</b> A personal return lives in that person's space. A household return lives in Home, so anyone can drop off the box or mark the refund. You see all of them with the All switch.</li>
-<li><b>No carrier tracking.</b> The tracking number is kept as a link to the carrier's page. Polling tracking APIs can come later if it turns out to be missed.</li>
+<li><b>At a glance.</b> The top of Returns shows how much money you're waiting for and across how many returns, and how many have no amount yet. The list is newest first: Waiting, or All.</li>
+<li><b>Whose returns.</b> A personal return lives in that person's space. A household return lives in Home, so anyone can print the label or mark the refund. You see all of them with the All switch.</li>
 </ul>
 </div>
 </div>
-<figure>
-<div class="dia mid">
-<svg viewBox="0 0 1000 230" role="img" aria-label="Return states: imported, printed, dropped off, refunded; a dropped-off return whose due date passes becomes overdue, which ends in refunded or disputed; imported or printed returns can be cancelled.">
-<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<g font-size="13" fill="currentColor" text-anchor="middle">
-<g fill="none" stroke="currentColor" stroke-width="1.4">
-<rect x="20" y="30" width="150" height="44" rx="22"/><rect x="250" y="30" width="150" height="44" rx="22"/><rect x="480" y="30" width="150" height="44" rx="22"/>
-<rect x="250" y="160" width="150" height="44" rx="22" stroke-dasharray="4 3"/><rect x="480" y="160" width="150" height="44" rx="22"/><rect x="830" y="160" width="150" height="44" rx="22"/>
-</g>
-<rect x="830" y="30" width="150" height="44" rx="22" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
-<text x="95" y="57">Imported</text><text x="325" y="57">Printed</text><text x="555" y="57">Dropped off</text><text x="905" y="57" font-weight="600">Refunded</text>
-<text x="325" y="187">Cancelled</text><text x="555" y="187">Overdue</text><text x="905" y="187">Disputed</text>
-<g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#b1)">
-<line x1="170" y1="52" x2="248" y2="52"/><line x1="400" y1="52" x2="478" y2="52"/><line x1="630" y1="52" x2="828" y2="52"/>
-<line x1="555" y1="74" x2="555" y2="158"/>
-<line x1="630" y1="172" x2="850" y2="78"/>
-<line x1="630" y1="192" x2="828" y2="192"/>
-<path d="M95 74V182H248"/><line x1="325" y1="74" x2="325" y2="158"/>
-</g>
-<g font-size="11.5" opacity=".8" text-anchor="start">
-<text x="640" y="44">refund arrives</text>
-<text x="563" y="112">due date passes,</text><text x="563" y="126">push to you</text>
-<text x="700" y="210">you dispute</text>
-</g>
-</g>
-</svg>
-</div>
-<figcaption>Every change of state is a timeline entry with who did it. An overdue return isn't a dead end: the shop pays, or you open a dispute.</figcaption>
-</figure>
 </div>
 </section>
 
@@ -790,7 +754,7 @@ networks:
 <div class="now"><h3>Phase 0 · Prepare</h3><ul><li>R2 bucket and restic repository, for Thuis data only</li><li>Datasets, Pocket ID, hostnames</li><li>Test label from this computer to the Zebra (printed on 13 December)</li></ul><p><b>Done when:</b> a restic backup to R2 has been restored once.</p></div>
 <div><h3>Phase 1 · Core</h3><ul><li>Workspace, Postgres, migrations, RLS</li><li>Sign-in, QR invites, people, presets, spaces, audit</li><li>Jobs, events, files, printing, OpenAPI</li><li>thuis-backup, System page, failure pushes</li><li>Console, CI to GHCR</li></ul><p><b>Done when:</b> you and one member sign in on iPhone, you grant a permission, and a restore test passes.</p></div>
 <div><h3>Phase 2 · Inventory moves in</h3><ul><li>Inventory module and import</li><li>The app, renamed Thuis, on the new API with a read cache</li><li>Photos to files, recognition behind the API</li></ul><p><b>Done when:</b> all inventory is on the server, and the Node household server and the Worker are off.</p></div>
-<div><h3>Phase 3 · Returns</h3><ul><li>Open in Thuis, share extension, import</li><li>Label editor, templates per shop</li><li>Render, ZPL, print agent</li><li>Cases, due dates, reminders</li></ul><p><b>Done when:</b> a real A4 label goes from Mail to a scannable 4×6 label off the Zebra, and its refund is tracked until it's paid.</p></div>
+<div><h3>Phase 3 · Returns</h3><ul><li>Open in Thuis, share extension, import</li><li>Label editor, saved positions per layout</li><li>Render, ZPL, print agent</li><li>Cases, the refund still to come</li></ul><p><b>Done when:</b> a real A4 label goes from Mail to a scannable 4×6 label off the Zebra, and its refund is tracked until it's paid.</p></div>
 </div>
 <p>Phases 2 and 3 can swap if you want returns sooner: the core is their only prerequisite. <b>Later, on the same foundation:</b> Paperless (connection, links from items and returns, archiving labels and refund proof), warranties, subscriptions, maintenance schedules, shopping lists, importing labels from email, and carrier tracking.</p>
 </div>

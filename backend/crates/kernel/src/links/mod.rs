@@ -1,6 +1,6 @@
 //! Entity links: joins between any two records of one space
-//! (`core.entity_links`): a return to its label file, a return to the photo
-//! of its drop-off receipt, an item to its receipt.
+//! (`core.entity_links`): a return to its label file, an item to its
+//! receipt.
 //!
 //! **Owner: platform workstream** (see `CONVENTIONS.md`, AREA MAP).
 //!
@@ -307,9 +307,9 @@ fn require_kind_permission(actor: &Actor, permission: Option<&String>) -> Result
 }
 
 /// The API's rule for a file that belongs to a module (`owner_kind`, a
-/// return's label or receipt, an item photo): it is that kind's, so the
-/// links API neither links nor unlinks it. Its module does, through its own
-/// routes and rules (a receipt through `PUT /returns/cases/{id}/receipt`).
+/// return's label, an item photo): it is that kind's, so the links API
+/// neither links nor unlinks it. Only its module does, through its own
+/// routes and rules.
 /// 404 for someone who may not see the kind (as `/files` answers), 422 for
 /// the others. A plain file and every other record pass.
 async fn refuse_module_file(tx: &mut ScopedTx, actor: &Actor, end: &EntityRef) -> Result<()> {

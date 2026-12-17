@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.id\n        FROM returns.cases c\n        JOIN core.spaces sp ON sp.id = c.space_id AND sp.deleted_at IS NULL\n        WHERE c.deleted_at IS NULL\n          AND core.space_in_scope(c.space_id, $1)\n          AND ($2::uuid IS NULL OR c.space_id = $2)\n          AND ($3::text = 'all' OR c.refund_received_on IS NULL)\n          AND ($4::uuid IS NULL OR c.id < $4)\n        ORDER BY c.id DESC\n        LIMIT $5\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "returns.cases",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "33c8f148eec526f1805ae322a2acb0613b6291aa2a8bc1b0032f828df72926dd"
+}
