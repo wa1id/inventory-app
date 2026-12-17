@@ -1,0 +1,27 @@
+{
+ "items": [
+  {
+   "id": "019b2c4e-7a10-7c3e-9a51-6b2f1d0c7a12",
+   "space_id": "01a2763b-239f-783e-9c1e-7cb948e57582",
+   "title": "Zalando",
+   "notes": "Winter coat, size M",
+   "expected_amount_cents": 8995,
+   "currency": "EUR",
+   "refund_received_on": null,
+   "printed_at": null,
+   "label_id": "019b2c4e-7a2e-7d11-8f0a-3c5e2b1d9f00",
+   "last_print": null,
+   "last_print_current": false,
+   "actions": [
+    "edit",
+    "print"
+   ],
+   "created_by": "01a2763c-3a5b-725d-93e2-391636f6160b",
+   "created_at": "2026-12-17T09:38:12Z",
+   "updated_at": "2026-12-17T09:39:02Z",
+   "deleted_at": null,
+   "version": 2
+  }
+ ],
+ "next_after": null
+}

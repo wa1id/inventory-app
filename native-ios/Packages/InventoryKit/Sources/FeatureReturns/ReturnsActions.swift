@@ -1,7 +1,6 @@
 import AppCore
 import Foundation
 import InventoryStrings
-import LabelEditor
 import ThuisAPI
 
 /// How an action ended, in words for the screen.
@@ -38,17 +37,9 @@ public enum ReturnsActionOutcome: Sendable, Equatable {
     }
 }
 
-/// How adding a return without a label ended.
-public enum ReturnsCreateOutcome: Sendable, Equatable {
-    case created(caseID: String)
-    case refused(message: String)
-    /// The server refused one field of the form (`params.field`).
-    case invalid(field: ReturnsFormField, message: String)
-}
-
 /// What a person does to a case (returns.md, "Screens"): each call sends `If-Match` with the
-/// version the screen showed, puts the answer in the store, and maps 412 to a refetch. Dates are
-/// sent only when the person changed them (nil here), so the server's Brussels today applies.
+/// version the screen showed, puts the answer in the store, and maps 412 to a refetch. The
+/// refund-received day is the server's (today in Brussels), never the phone's.
 @MainActor
 public final class ReturnsActions {
     let api: ReturnsAPI
@@ -63,42 +54,6 @@ public final class ReturnsActions {
         self.account = account
     }
 
-    /// The parcel went: `day` nil means today (left to the server); `receipt` is uploaded fresh
-    /// for this drop-off and nothing else.
-    public func dropOff(_ c: ReturnsCase, day: ReturnsDay?, receipt: LabelUpload?) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.DropOff.done) { api in
-            var fileID: String?
-            if let receipt { fileID = try await api.upload(receipt, spaceID: c.spaceId) }
-            return try await api.dropOff(caseID: c.id, version: c.version, .init(droppedOffOn: day?.description, receiptFileId: fileID))
-        }
-    }
-
-    /// Money came back: `amountCents` (all that is waiting by default, a part leaves it open);
-    /// `day` nil means today.
-    public func refund(_ c: ReturnsCase, amountCents: Int64, day: ReturnsDay?) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Refund.done) { api in
-            try await api.refund(caseID: c.id, version: c.version, .init(amountCents: amountCents, refundedOn: day?.description))
-        }
-    }
-
-    public func dispute(_ c: ReturnsCase, note: String) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Dispute.done) { api in
-            try await api.dispute(caseID: c.id, version: c.version, note: ReturnsCaseForm.trimmed(note))
-        }
-    }
-
-    public func cancel(_ c: ReturnsCase, note: String) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Cancel.done) { api in
-            try await api.cancel(caseID: c.id, version: c.version, note: ReturnsCaseForm.trimmed(note))
-        }
-    }
-
-    public func reopen(_ c: ReturnsCase) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Reopen.done) { api in
-            try await api.reopen(caseID: c.id, version: c.version)
-        }
-    }
-
     /// Saves the Edit form: only the changed fields (an untouched form sends `{}`), against the
     /// case the form opened on and with its version, so a change made meanwhile is a 412.
     public func update(_ form: ReturnsCaseForm) async -> ReturnsActionOutcome {
@@ -110,19 +65,12 @@ public final class ReturnsActions {
         }
     }
 
-    /// Adds or replaces the receipt with a fresh upload of the person's own.
-    public func setReceipt(_ c: ReturnsCase, upload: LabelUpload) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Receipt.added) { api in
-            let fileID = try await api.upload(upload, spaceID: c.spaceId)
-            return try await api.setReceipt(caseID: c.id, fileID: fileID)
-        }
-    }
-
-    /// Takes the receipt off (the file stays the server's).
-    public func removeReceipt(_ c: ReturnsCase) async -> ReturnsActionOutcome {
-        await run(c, done: L10n.Returns.Receipt.removed) { api in
-            try await api.removeReceipt(caseID: c.id)
-            return try await api.detail(caseID: c.id)
+    /// Marks the refund as received (`true`: the server's today in Brussels; a day already set
+    /// stays) or takes the mark off (`false`), with the version the screen showed.
+    public func setRefundReceived(_ c: ReturnsCase, _ received: Bool) async -> ReturnsActionOutcome {
+        let done = received ? L10n.Returns.Refund.markedReceived : L10n.Returns.Refund.markedWaiting
+        return await run(c, done: done) { api in
+            try await api.update(caseID: c.id, version: c.version, .init(refundReceived: received))
         }
     }
 
@@ -148,22 +96,6 @@ public final class ReturnsActions {
             store.changed(caseIDs: [c.id])
             return .done(message: "")
         } catch {
-            return .refused(message: error.text(texts))
-        }
-    }
-
-    /// A new return without a label, in `spaceID`.
-    public func create(_ form: ReturnsNewCaseForm, spaceID: String) async -> ReturnsCreateOutcome {
-        let body: Components.Schemas.ReturnsCaseCreate
-        do { body = try form.body(spaceID: spaceID) } catch { return .invalid(field: error.field, message: error.text) }
-        guard account.isOnline else { return .refused(message: L10n.Thuis.needsInternet) }
-        do {
-            let detail = try await api.create(body)
-            store.apply(detail, timeline: [])
-            store.changed()
-            return .created(caseID: detail._case.id)
-        } catch {
-            if let field = Self.formField(error) { return .invalid(field: field, message: error.text(texts)) }
             return .refused(message: error.text(texts))
         }
     }

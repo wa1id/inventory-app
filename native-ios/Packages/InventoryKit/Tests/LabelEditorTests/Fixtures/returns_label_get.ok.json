@@ -1,1 +1,49 @@
-{"id":"01a276c6-f102-7c48-8e65-d251bcde1813","case_id":"01a276c6-f0fa-75d6-8f2c-96bb26751b79","space_id":"01a2763c-3ad1-7a7b-b4fb-ceadd715e35c","file_id":"01a276c6-f0fb-70bd-ba3b-8e35214590c8","file_name":"return-label-a4.pdf","media_type":"application/pdf","pages":[{"index":0,"width":595.276,"height":841.89,"has_text":true,"source_width_px":null,"source_height_px":null,"suggested":{"rect":{"x":19.333333333333343,"y":5.666666666666657,"width":298.6666666666667,"height":448.0},"rotation":0,"reason":"label_outline"}}],"crop":{"page_index":0,"rect":{"x":19.333333333333343,"y":5.666666666666657,"width":298.6666666666667,"height":448.0},"rotation":0,"scale_percent":96.42857142857142,"source":"suggested","suggestion_reason":"label_outline"},"warnings":[],"fields":{"shop":{"value":"Zalando","confidence":0.8},"order_ref":{"value":"10203040506","confidence":0.7},"tracking":{"number":"3SABCD1234567","carrier":"postnl","confidence":0.9}},"template_id":null,"shop_has_position":false,"at_shop_position":false,"rendered":true,"created_at":"2026-12-14T22:57:59.032051Z","updated_at":"2026-12-14T22:57:59.032051Z","version":1}
+{
+ "id": "01a276c6-f102-7c48-8e65-d251bcde1813",
+ "case_id": "01a276c6-f0fa-75d6-8f2c-96bb26751b79",
+ "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
+ "file_id": "01a276c6-f0fb-70bd-ba3b-8e35214590c8",
+ "file_name": "return-label-a4.pdf",
+ "media_type": "application/pdf",
+ "pages": [
+  {
+   "index": 0,
+   "width": 595.276,
+   "height": 841.89,
+   "has_text": true,
+   "source_width_px": null,
+   "source_height_px": null,
+   "suggested": {
+    "rect": {
+     "x": 19.333333333333343,
+     "y": 5.666666666666657,
+     "width": 298.6666666666667,
+     "height": 448
+    },
+    "rotation": 0,
+    "reason": "label_outline"
+   }
+  }
+ ],
+ "crop": {
+  "page_index": 0,
+  "rect": {
+   "x": 19.333333333333343,
+   "y": 5.666666666666657,
+   "width": 298.6666666666667,
+   "height": 448
+  },
+  "rotation": 0,
+  "scale_percent": 96.42857142857142,
+  "source": "suggested",
+  "suggestion_reason": "label_outline"
+ },
+ "warnings": [],
+ "template_id": null,
+ "has_saved_position": false,
+ "at_saved_position": false,
+ "rendered": true,
+ "created_at": "2026-12-14T22:57:59.032051Z",
+ "updated_at": "2026-12-14T22:57:59.032051Z",
+ "version": 1
+}

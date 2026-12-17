@@ -26,8 +26,8 @@ public final class ReturnsNavigation {
     }
 }
 
-/// The returns area for core (README, "How the areas meet"): its store, actions, printer and
-/// shops, the event refresh, and links and notifications to a case.
+/// The returns area for core (README, "How the areas meet"): its store, actions and printer, the
+/// event refresh, and links and print notifications to a case.
 @MainActor
 public final class ReturnsFeature: ThuisFeature {
     public let key: ThuisModuleKey = .returns
@@ -35,7 +35,6 @@ public final class ReturnsFeature: ThuisFeature {
     public let store: ReturnsStore
     public let actions: ReturnsActions
     public let printer: ReturnsPrinter
-    public let shops: ReturnsShopsModel
     public let navigation = ReturnsNavigation()
 
     init(dependencies: ThuisDependencies, store: ReturnsStore, printer: ReturnsPrinter) {
@@ -43,7 +42,6 @@ public final class ReturnsFeature: ThuisFeature {
         self.store = store
         self.actions = ReturnsActions(store: store, texts: dependencies.problemTexts, account: dependencies.account)
         self.printer = printer
-        self.shops = ReturnsShopsModel(api: store.api, texts: dependencies.problemTexts, account: dependencies.account)
         printer.onSent = { [weak store] caseID in store?.changed(caseIDs: [caseID]) }
     }
 
@@ -83,15 +81,11 @@ public final class ReturnsFeature: ThuisFeature {
                 if event.entity == "returns.case", let id = event.entityID { ids.insert(id) }
                 if let id = Self.caseID(inPayload: event.payload) { ids.insert(id) }
                 store.changed(caseIDs: ids)
-                if event.entity == "returns.shop" || event.entity == "returns.template", shops.state != .idle {
-                    Task { await shops.load() }
-                }
             } else if event.type == "printing.job_updated" {
                 store.changed()
             }
         case .reset:
             store.changed()
-            if shops.state != .idle { Task { await shops.load() } }
         case .closed:
             break
         }
@@ -119,14 +113,9 @@ public final class ReturnsFeature: ThuisFeature {
         return parts[1]
     }
 
-    /// A reminder (`returns.*`, data `case_id`) opens its case; a print outcome (`printing.*`,
-    /// data `job_id`) finds its case through `returns_print_find` first.
+    /// A print outcome (`printing.*`, data `job_id`) opens its case, found through
+    /// `returns_print_find`. Returns sends no notifications of its own any more.
     public func open(notification: ThuisNotificationRef) -> Bool {
-        if notification.kind.hasPrefix("returns.") {
-            guard let id = notification.string("case_id") else { return true }
-            navigation.open(caseID: id)
-            return true
-        }
         if notification.kind.hasPrefix("printing.") {
             guard let job = notification.string("job_id") else { return true }
             openTask = Task { await self.openPrintJob(job) }

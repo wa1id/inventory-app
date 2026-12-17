@@ -52,10 +52,6 @@ import ThuisAPI
         #expect(text("printing.job_printed", []).title == "Label printed")
         #expect(text("printing.job_expired", []).body == "The printer was off. Print again when it’s on.")
         #expect(text("printing.job_failed", []).title == "The label didn’t print")
-        #expect(text("returns.drop_off_due", ["Zalando · €20"]).body == "Zalando · €20")
-        #expect(text("returns.refund_due", ["Bol"]).title == "Refund due tomorrow")
-        #expect(text("returns.refund_due_yesterday", ["Bol"]).body == "Bol · due yesterday")
-        #expect(text("returns.refund_overdue", ["Bol", "4"]).body == "Bol · 4 days late")
         #expect(text("identity.person_joined", ["Robin"]).title == "Robin joined Thuis")
         #expect(text("system.backup_failed", ["dump"]).body == "The database backup did not finish.")
         #expect(text("system.backup_failed", ["check"]).body == "The backup check found a problem.")
@@ -70,7 +66,8 @@ import ThuisAPI
     func unknownKind() {
         #expect(text("garden.watered", []) == NotificationText(kind: "x", locArgs: [], title: "Server title", body: "Server body", language: "en"))
         #expect(text("garden.watered", [], language: "nl").body == "")
-        #expect(text("returns.refund_overdue", []).body == " ·  days late")
+        // Returns sends no notifications any more; an old one still in the list reads as the server wrote it.
+        #expect(text("returns.refund_overdue", []) == NotificationText(kind: "x", locArgs: [], title: "Server title", body: "Server body", language: "en"))
     }
 
     @Test("notifications from the recorded list read as the app's text, unread first")

@@ -47,16 +47,17 @@ struct FeatureReturnsFeatureTests {
         #expect(feature.navigation.caseToOpen == nil)
     }
 
-    @Test("a reminder opens its case; other kinds are not returns'")
-    func reminders() throws {
-        let feature = try feature(FeatureReturnsReplayTransport())
+    @Test("the old reminder kinds open nothing any more; other kinds are not returns'")
+    func noReminders() throws {
+        let transport = FeatureReturnsReplayTransport()
+        let feature = try feature(transport)
         let data = try JSONSerialization.data(withJSONObject: ["case_id": FeatureReturnsFixtures.winterCoat, "space_id": FeatureReturnsFixtures.house])
         for kind in ["returns.drop_off_due", "returns.refund_due", "returns.refund_due_yesterday", "returns.refund_overdue"] {
-            feature.navigation.caseToOpen = nil
-            #expect(feature.open(notification: ThuisNotificationRef(id: kind, kind: kind, data: data)))
-            #expect(feature.navigation.caseToOpen == FeatureReturnsFixtures.winterCoat)
+            #expect(!feature.open(notification: ThuisNotificationRef(id: kind, kind: kind, data: data)), "\(kind)")
+            #expect(feature.navigation.caseToOpen == nil)
         }
         #expect(!feature.open(notification: ThuisNotificationRef(id: "x", kind: "system.backup_failed")))
+        #expect(transport.sent.isEmpty)
     }
 
     @Test("thuis://returns/case/<id> opens the case; other links are not returns'")
@@ -98,8 +99,8 @@ struct FeatureReturnsFeatureTests {
     func cacheSchema() async throws {
         let cache = try ThuisCache.inMemory(schemas: [ReturnsCacheSchema.self])
         let store = ReturnsCacheStore(writer: cache.writer)
-        let c = try FeatureReturnsFixtures.detail("returns_case_get.seed_zalando")
-        await store.storeDetail(c._case, label: c.label, timeline: [], at: Date())
+        let c = try FeatureReturnsFixtures.detail("returns_case_get.seed_winter_coat")
+        await store.storeDetail(c._case, label: c.label, at: Date())
         #expect(await store.caseRow(id: c._case.id)?.label?.id == c.label?.id)
         var older = c._case
         older.version -= 1

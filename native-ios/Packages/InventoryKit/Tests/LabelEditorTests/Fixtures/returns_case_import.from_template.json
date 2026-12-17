@@ -1,1 +1,65 @@
-{"case":{"id":"01a276c6-f253-77c8-8016-05ccdb56bdd5","space_id":"01a2763c-3ad1-7a7b-b4fb-ceadd715e35c","owner_id":"01a2763c-3ad1-7292-a900-4d3d15c2e938","owner":{"id":"01a2763c-3ad1-7292-a900-4d3d15c2e938","display_name":"Dev Labels"},"title":"Zalando","shop":{"id":"01a276bf-8d2a-7b89-a47e-990afd1192b8","name":"Zalando"},"order_ref":"10203040506","tracking_number":"3SABCD1234567","carrier":"postnl","status":"imported","actions":["drop_off","refund","cancel","print"],"needs_drop_off":true,"overdue":false,"days_overdue":null,"requested_on":"2026-12-14","drop_off_by":null,"drop_off_by_set":false,"printed_at":null,"dropped_off_on":null,"refund_days":14,"refund_days_override":null,"refund_due_on":null,"expected_amount_cents":null,"refunded_amount_cents":0,"waiting_amount_cents":null,"currency":"EUR","refunded_on":null,"disputed_on":null,"cancelled_at":null,"label_id":"01a276c6-f25c-73fb-818e-a3d1d1becf57","receipt_file_id":null,"notes":null,"last_print":null,"last_print_current":false,"created_by":"01a2763c-3ad1-7292-a900-4d3d15c2e938","created_at":"2026-12-14T22:57:59.377821Z","updated_at":"2026-12-14T22:57:59.377821Z","deleted_at":null,"version":2},"label":{"id":"01a276c6-f25c-73fb-818e-a3d1d1becf57","case_id":"01a276c6-f253-77c8-8016-05ccdb56bdd5","space_id":"01a2763c-3ad1-7a7b-b4fb-ceadd715e35c","file_id":"01a276c6-f254-7182-9d48-bd3a99c6cae4","file_name":"return-label-a4.pdf","media_type":"application/pdf","pages":[{"index":0,"width":595.276,"height":841.89,"has_text":true,"source_width_px":null,"source_height_px":null,"suggested":null}],"crop":{"page_index":0,"rect":{"x":30.0,"y":20.0,"width":288.0,"height":432.0},"rotation":0,"scale_percent":100.0,"source":"template","suggestion_reason":null},"warnings":[],"fields":{"shop":{"value":"Zalando","confidence":0.8},"order_ref":{"value":"10203040506","confidence":0.7},"tracking":{"number":"3SABCD1234567","carrier":"postnl","confidence":0.9}},"template_id":"01a276c6-f1e2-7a6b-96b9-4db39012a85d","shop_has_position":true,"at_shop_position":true,"rendered":true,"created_at":"2026-12-14T22:57:59.377821Z","updated_at":"2026-12-14T22:57:59.377821Z","version":1},"already_imported":false}
+{
+ "case": {
+  "id": "01a276c6-f253-77c8-8016-05ccdb56bdd5",
+  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
+  "title": "Zalando",
+  "notes": null,
+  "expected_amount_cents": null,
+  "currency": "EUR",
+  "refund_received_on": null,
+  "printed_at": null,
+  "label_id": "01a276c6-f25c-73fb-818e-a3d1d1becf57",
+  "last_print": null,
+  "last_print_current": false,
+  "actions": [
+   "edit",
+   "print"
+  ],
+  "created_by": "01a2763c-3ad1-7292-a900-4d3d15c2e938",
+  "created_at": "2026-12-14T22:57:59.377821Z",
+  "updated_at": "2026-12-14T22:57:59.377821Z",
+  "deleted_at": null,
+  "version": 2
+ },
+ "label": {
+  "id": "01a276c6-f25c-73fb-818e-a3d1d1becf57",
+  "case_id": "01a276c6-f253-77c8-8016-05ccdb56bdd5",
+  "space_id": "01a2763c-3ad1-7a7b-b4fb-ceadd715e35c",
+  "file_id": "01a276c6-f254-7182-9d48-bd3a99c6cae4",
+  "file_name": "return-label-a4.pdf",
+  "media_type": "application/pdf",
+  "pages": [
+   {
+    "index": 0,
+    "width": 595.276,
+    "height": 841.89,
+    "has_text": true,
+    "source_width_px": null,
+    "source_height_px": null,
+    "suggested": null
+   }
+  ],
+  "crop": {
+   "page_index": 0,
+   "rect": {
+    "x": 30,
+    "y": 20,
+    "width": 288,
+    "height": 432
+   },
+   "rotation": 0,
+   "scale_percent": 100,
+   "source": "template",
+   "suggestion_reason": null
+  },
+  "warnings": [],
+  "template_id": "01a276c6-f1e2-7a6b-96b9-4db39012a85d",
+  "has_saved_position": true,
+  "at_saved_position": true,
+  "rendered": true,
+  "created_at": "2026-12-14T22:57:59.377821Z",
+  "updated_at": "2026-12-14T22:57:59.377821Z",
+  "version": 1
+ },
+ "already_imported": false
+}

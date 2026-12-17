@@ -79,7 +79,7 @@ import ThuisAPI
     @Test func choosingAPageFitsOnItFrameAndTurn() async throws {
         let transport = LabelEditorReplayTransport()
         let label = try LabelEditorFixtures.label("returns_label_create.created")
-        let model = LabelEditorModel(labelID: label.id, api: LabelEditorFixtures.api(transport), texts: LabelEditorFixtures.texts(), previews: LabelPagePreviews(), label: label, caseInfo: LabelCaseInfo(id: label.caseId, title: "Zalando", shopName: "Zalando", actions: [.print]))
+        let model = LabelEditorModel(labelID: label.id, api: LabelEditorFixtures.api(transport), texts: LabelEditorFixtures.texts(), previews: LabelPagePreviews(), label: label, caseInfo: LabelCaseInfo(id: label.caseId, title: "Zalando", actions: [.edit, .print]))
         #expect(model.pages.count == 2)
         #expect(model.crop.pageIndex == 1)
         await model.selectPage(0)
@@ -137,29 +137,47 @@ import ThuisAPI
 
     // MARK: Remember
 
-    /// On when the shop has no position yet or the label opened at it; off for a one-off label of
-    /// a shop that has one (the console's rule).
+    /// On when nothing is saved for this layout yet or the label opened at the saved position; off
+    /// for a one-off label whose layout has one (the console's rule).
     @Test(arguments: [(false, false, true), (false, true, true), (true, true, true), (true, false, false)])
-    func rememberDefault(shopHasPosition: Bool, atShopPosition: Bool, on: Bool) throws {
+    func rememberDefault(hasSavedPosition: Bool, atSavedPosition: Bool, on: Bool) throws {
         let model = try editor("returns_case_import.created", transport: LabelEditorReplayTransport()) { label in
-            label.shopHasPosition = shopHasPosition
-            label.atShopPosition = atShopPosition
+            label.hasSavedPosition = hasSavedPosition
+            label.atSavedPosition = atSavedPosition
         }
+        #expect(model.canRemember)
         #expect(model.remembers == on)
-        #expect(model.rememberTitle == (shopHasPosition ? L10n.LabelEditor.Remember.replace(shop: "Zalando") : L10n.LabelEditor.Remember.on(shop: "Zalando")))
-        #expect(model.rememberHint.hasSuffix(L10n.LabelEditor.Remember.hint(shop: "Zalando")))
-        #expect(model.rememberHint.hasPrefix(L10n.LabelEditor.Remember.saved(shop: "Zalando")) == shopHasPosition)
+        #expect(model.rememberTitle == (hasSavedPosition ? L10n.LabelEditor.Remember.replace : L10n.LabelEditor.Remember.on))
+        #expect(model.rememberHint == (hasSavedPosition ? "\(L10n.LabelEditor.Remember.saved) \(L10n.LabelEditor.Remember.hint)" : L10n.LabelEditor.Remember.hint))
     }
 
-    @Test func withoutAShopThereIsNoSwitch() async throws {
+    @Test func theWordsAreThePlainOnes() {
+        #expect(L10n.LabelEditor.Remember.on == "Remember this position for labels like this one")
+        #expect(L10n.LabelEditor.Remember.replace == "Replace the saved position for labels like this one")
+        #expect(L10n.LabelEditor.Remember.hint == "The next label with the same layout opens here.")
+        #expect(L10n.LabelEditor.Remember.saved == "A position is saved for labels like this one.")
+    }
+
+    @Test func withoutTextOnAnyPageThereIsNoSwitch() async throws {
+        // A picture label: no page has text, so it never matches a saved position.
         let transport = LabelEditorReplayTransport()
         let model = try editor("returns_case_import.picture", transport: transport)
-        #expect(model.shopName == nil)
+        #expect(model.label?.pages.allSatisfy { !$0.hasText } == true)
+        #expect(!model.canRemember)
         #expect(model.rememberTitle == nil)
-        #expect(model.rememberHint == L10n.LabelEditor.Remember.needsShop)
-        model.remembers = true
+        #expect(model.rememberHint == nil)
+        #expect(model.remembers, "the default follows the rule; without the switch it is never used")
         #expect(await model.save())
         #expect(transport.sent("returns_template_create").isEmpty)
+
+        // The same for a PDF whose pages carry no text.
+        let scanned = LabelEditorReplayTransport()
+        let pdf = try editor("returns_case_import.created", transport: scanned) { label in
+            for index in label.pages.indices { label.pages[index].hasText = false }
+        }
+        #expect(pdf.rememberTitle == nil)
+        #expect(await pdf.save())
+        #expect(scanned.sent("returns_template_create").isEmpty)
     }
 
     // MARK: Next
@@ -180,20 +198,21 @@ import ThuisAPI
         #expect(sent == frame.input)
         #expect(model.label?.version == 2)
         #expect(!model.isDirty)
-        // On by default (Zalando had no position): remembered, as the shop's position from now on.
+        // On by default (nothing saved for this layout yet): remembered, {label_id} and nothing else.
         let template = try #require(transport.sent("returns_template_create").first)
-        let input = try JSONDecoder().decode(Components.Schemas.ReturnsTemplateCreate.self, from: try #require(template.body))
-        #expect(input.labelId == model.labelID)
-        #expect(input.replaceShopPositions == true)
-        #expect(input.name == nil)
+        let templateBody = try #require(template.body)
+        let input = try JSONDecoder().decode(Components.Schemas.ReturnsTemplateCreate.self, from: templateBody)
+        #expect(input == Components.Schemas.ReturnsTemplateCreate(labelId: model.labelID))
+        let json = try JSONSerialization.jsonObject(with: templateBody) as? [String: Any]
+        #expect(json.map { Set($0.keys) } == ["label_id"])
         // Next again without a change saves nothing.
         #expect(await model.save())
         #expect(transport.sent("returns_label_crop_set").count == 1)
         #expect(transport.sent("returns_template_create").count == 1)
     }
 
-    @Test func anUnmovedFrameIsRememberedUnlessItCameFromTheShop() async throws {
-        // Opened at a suggestion (no shop position): Next remembers it even unmoved.
+    @Test func anUnmovedFrameIsRememberedUnlessItOpenedAtTheSavedPosition() async throws {
+        // Opened at a suggestion (nothing saved yet): Next remembers it even unmoved.
         let fresh = LabelEditorReplayTransport()
         fresh.answer("returns_template_create", with: try .fixture("returns_template_create.created", status: .created))
         let suggested = try editor("returns_case_import.created", transport: fresh)
@@ -201,11 +220,13 @@ import ThuisAPI
         #expect(fresh.sent("returns_label_crop_set").isEmpty)
         #expect(fresh.sent("returns_template_create").count == 1)
 
-        // Opened at the shop's own position, not moved: nothing to save.
+        // Opened at the saved position, not moved: nothing to save.
         let placed = LabelEditorReplayTransport()
-        let atShop = try editor("returns_case_import.from_template", transport: placed)
-        #expect(atShop.remembers)
-        #expect(await atShop.save())
+        let atSaved = try editor("returns_case_import.from_template", transport: placed)
+        #expect(atSaved.label?.atSavedPosition == true)
+        #expect(atSaved.remembers)
+        #expect(atSaved.rememberTitle == L10n.LabelEditor.Remember.replace)
+        #expect(await atSaved.save())
         #expect(placed.sent.isEmpty)
 
         // The same, moved: saved and remembered again.
@@ -227,6 +248,20 @@ import ThuisAPI
         #expect(await one.save())
         #expect(off.sent("returns_label_crop_set").count == 1)
         #expect(off.sent("returns_template_create").isEmpty)
+
+        // A one-off label whose layout has a saved position elsewhere: off by default, so moving it
+        // saves the frame and leaves the saved position alone.
+        let oneOff = LabelEditorReplayTransport()
+        oneOff.answer("returns_label_crop_set", with: try .fixture("returns_label_crop_set.ok"))
+        let other = try editor("returns_case_import.created", transport: oneOff) { label in
+            label.hasSavedPosition = true
+            label.atSavedPosition = false
+        }
+        #expect(!other.remembers)
+        other.actualSize()
+        #expect(await other.save())
+        #expect(oneOff.sent("returns_label_crop_set").count == 1)
+        #expect(oneOff.sent("returns_template_create").isEmpty)
     }
 
     @Test func a412ReloadsAndKeepsThePersonsFrame() async throws {
@@ -288,7 +323,8 @@ import ThuisAPI
         #expect(model.phase == .failed(LabelEditorProblems.offlineText))
         await model.load()
         #expect(model.phase == .ready)
-        #expect(model.caseInfo?.shopName == "Zalando")
+        #expect(model.caseInfo?.title == "Zalando")
+        #expect(model.caseInfo?.actions == [.edit, .print])
         #expect(model.crop == LabelCrop(label.crop))
         #expect(model.remembers)
     }

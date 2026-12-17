@@ -41,7 +41,7 @@ public struct IdempotencyKey: Sendable, Hashable, CustomStringConvertible {
     public var description: String { value }
 }
 
-/// `X-File-Name` for raw uploads (labels, receipts, photos): the server reads it as percent-encoded
+/// `X-File-Name` for raw uploads (labels, files, photos): the server reads it as percent-encoded
 /// UTF-8 and refuses anything else (422 `returns.file_name_invalid`). Every byte outside the
 /// unreserved set is encoded, so "Retour é.pdf" is sent as `Retour%20%C3%A9.pdf`.
 public enum FileNameHeader {
@@ -61,7 +61,7 @@ public enum FileNameHeader {
 
 /// A PATCH body helper's rule, shared by every edit form (docs/thuis/api-client.md, "Edits"):
 /// send a field only when the person changed it, and put a field they emptied in `clear`. Sending
-/// an unchanged value is not harmless (returns' `drop_off_by` sent unchanged pins the deadline).
+/// an unchanged value is not harmless: it can overwrite a change made meanwhile on another phone.
 public enum FieldChange<Value: Equatable & Sendable>: Sendable, Equatable {
     /// Not changed: leave it out of the body.
     case unchanged

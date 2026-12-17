@@ -7,10 +7,10 @@ import ThuisAPI
 /// server sent it, so the tab opens instantly and shows read-only data offline. Nothing here is
 /// the only copy of anything: every row can be loaded again.
 ///
-/// - `returns_cases`: each case seen in a list or opened, with its label and timeline once opened.
+/// - `returns_cases`: each case seen in a list or opened, with its label once opened.
 /// - `returns_summary`: the money summary per selection (one space's own since `returns.2`).
-/// - `returns_lists`: the last loaded first page of each list (filter and selection): the ids in
-///   order and `next_after`.
+/// - `returns_lists`: the pages shown of each list (`waiting|<selection>`, `all|<selection>`): the
+///   ids in order and `next_after`.
 public enum ReturnsCacheSchema: CacheSchema {
     public static let area = "returns"
 
@@ -43,6 +43,14 @@ public enum ReturnsCacheSchema: CacheSchema {
         migrator.registerMigration("returns.2-summary-of-one-space") { db in
             try db.execute(sql: "DELETE FROM returns_summary WHERE selection LIKE 'space:%'")
         }
+        // Build 20: a return is a label, a note, a refund amount and a "refund received" mark. The
+        // stored JSON of earlier builds no longer decodes, and the history is gone: start empty.
+        migrator.registerMigration("returns.3-print-and-refund") { db in
+            try db.execute(sql: "DELETE FROM returns_cases")
+            try db.execute(sql: "DELETE FROM returns_summary")
+            try db.execute(sql: "DELETE FROM returns_lists")
+            try db.execute(sql: "ALTER TABLE returns_cases DROP COLUMN timeline_json")
+        }
     }
 
     public static func erase(_ db: Database) throws {
@@ -56,7 +64,6 @@ public enum ReturnsCacheSchema: CacheSchema {
 public struct ReturnsCachedCase: Sendable, Hashable {
     public var value: ReturnsCase
     public var label: Components.Schemas.ReturnsLabel?
-    public var timeline: [ReturnsTimelineEntry]?
     public var fetchedAt: Date
 }
 
@@ -119,8 +126,8 @@ struct ReturnsCacheStore: Sendable {
         return (summary, date)
     }
 
-    /// Stores cases from a list page, keeping a newer copy already cached and the label and
-    /// timeline an opened case brought.
+    /// Stores cases from a list page, keeping a newer copy already cached and the label an opened
+    /// case brought.
     func storeCases(_ cases: [ReturnsCase], at date: Date) async {
         guard !cases.isEmpty else { return }
         let encoded = cases.compactMap { c in (try? ThuisJSON.encoder.encode(c)).map { (c, $0) } }
@@ -136,19 +143,17 @@ struct ReturnsCacheStore: Sendable {
         }
     }
 
-    /// Stores an opened case with its label and (when loaded) timeline.
-    func storeDetail(_ c: ReturnsCase, label: Components.Schemas.ReturnsLabel?, timeline: [ReturnsTimelineEntry]?, at date: Date) async {
+    /// Stores an opened case with its label.
+    func storeDetail(_ c: ReturnsCase, label: Components.Schemas.ReturnsLabel?, at date: Date) async {
         guard let json = try? ThuisJSON.encoder.encode(c) else { return }
         let labelJSON = label.flatMap { try? ThuisJSON.encoder.encode($0) }
-        let timelineJSON = timeline.flatMap { try? ThuisJSON.encoder.encode($0) }
         try? await writer.write { db in
             try db.execute(sql: """
-                INSERT INTO returns_cases (id, space_id, version, case_json, label_json, timeline_json, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO returns_cases (id, space_id, version, case_json, label_json, fetched_at) VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET space_id = excluded.space_id, version = excluded.version, case_json = excluded.case_json,
-                    label_json = excluded.label_json, timeline_json = COALESCE(excluded.timeline_json, returns_cases.timeline_json),
-                    fetched_at = excluded.fetched_at
+                    label_json = excluded.label_json, fetched_at = excluded.fetched_at
                 WHERE excluded.version >= returns_cases.version
-                """, arguments: [c.id, c.spaceId, Int(c.version), json, labelJSON, timelineJSON, date])
+                """, arguments: [c.id, c.spaceId, Int(c.version), json, labelJSON, date])
         }
     }
 
@@ -173,11 +178,9 @@ struct ReturnsCacheStore: Sendable {
     static func decode(_ row: Row) -> ReturnsCachedCase? {
         guard let data: Data = row["case_json"], let value = try? ThuisJSON.decoder.decode(ReturnsCase.self, from: data) else { return nil }
         let labelData: Data? = row["label_json"]
-        let timelineData: Data? = row["timeline_json"]
         return ReturnsCachedCase(
             value: value,
             label: labelData.flatMap { try? ThuisJSON.decoder.decode(Components.Schemas.ReturnsLabel.self, from: $0) },
-            timeline: timelineData.flatMap { try? ThuisJSON.decoder.decode([ReturnsTimelineEntry].self, from: $0) },
             fetchedAt: row["fetched_at"] ?? Date(timeIntervalSince1970: 0)
         )
     }

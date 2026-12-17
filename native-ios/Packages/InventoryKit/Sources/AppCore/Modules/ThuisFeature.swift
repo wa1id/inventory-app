@@ -21,7 +21,7 @@ public protocol ThuisFeature: EventSubscriber {
     /// for anything else; core then tries the next area.
     func open(_ url: URL) -> Bool
     /// An in-app notification (later a push) of a kind the area owns, tapped in core's list.
-    /// Returns' feature handles `returns.*` and `printing.*` (a print job finds its case through
+    /// Returns' feature handles `printing.*` (a print job finds its case through
     /// `returns_print_find`). Returns false when it does not know the kind.
     func open(notification: ThuisNotificationRef) -> Bool
     /// A Home Screen quick action (`UIApplicationShortcutItem.type`), e.g. inventory's Quick Snap.
@@ -43,9 +43,9 @@ extension ThuisFeature {
 /// needs to open it.
 public struct ThuisNotificationRef: Sendable, Hashable {
     public var id: String
-    /// `returns.drop_off_due`, `printing.job_printed`, `system.backup_failed`, ...
+    /// `printing.job_printed`, `identity.person_joined`, `system.backup_failed`, ...
     public var kind: String
-    /// The notification's `data` as JSON (`{"case_id", "space_id"}`, `{"job_id", "space_id"}`).
+    /// The notification's `data` as JSON (`{"job_id", "space_id"}`).
     public var data: Data
 
     public init(id: String, kind: String, data: Data = Data("{}".utf8)) {

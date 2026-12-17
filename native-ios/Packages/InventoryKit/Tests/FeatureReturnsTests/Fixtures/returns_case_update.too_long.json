@@ -1,0 +1,12 @@
+{
+ "type": "/problems/invalid",
+ "title": "Invalid input",
+ "status": 422,
+ "detail": "notes must be at most 2000 characters",
+ "code": "invalid",
+ "reason": "returns.too_long",
+ "params": {
+  "field": "notes",
+  "max": "2000"
+ }
+}

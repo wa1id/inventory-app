@@ -16,18 +16,17 @@ public enum ReturnsLoadState: Sendable, Equatable {
     }
 }
 
-/// One opened case: the case, its label and its history.
+/// One opened case: the case and its label.
 public struct ReturnsCaseView: Sendable, Equatable {
     public var value: ReturnsCase
     public var label: Components.Schemas.ReturnsLabel?
-    public var timeline: [ReturnsTimelineEntry]
     /// When the server last sent it.
     public var fetchedAt: Date
 }
 
-/// The returns screens' data (docs/thuis/returns.md): the list in the server's `due` order with
-/// paging, the money summary and each opened case with its timeline, kept in the cache for an
-/// instant, offline, read-only view. Every case is kept once, by id: the newest copy (highest
+/// The returns screens' data (docs/thuis/returns.md): the list newest first with paging, the
+/// money summary and each opened case with its label, kept in the cache for an instant, offline,
+/// read-only view. Every case is kept once, by id: the newest copy (highest
 /// `version`) wins wherever it came from (a list page, an action's answer, a refetch).
 @MainActor
 @Observable
@@ -43,7 +42,7 @@ public final class ReturnsStore {
 
     // MARK: The list
 
-    public private(set) var filter: ReturnsFilter = .open
+    public private(set) var filter: ReturnsFilter = .waiting
     /// The shown list's ids, in the server's order.
     public private(set) var listIDs: [String] = []
     public private(set) var nextAfter: String?
@@ -102,7 +101,7 @@ public final class ReturnsStore {
     /// The shown list's cases, in order.
     public var rows: [ReturnsCase] { listIDs.compactMap { cases[$0] } }
 
-    /// Whether the person may add returns somewhere (the "+" menu).
+    /// Whether the person may add returns somewhere (the "+" button).
     public var mayAdd: Bool {
         guard let me = account.me else { return false }
         return !me.writableSpaces(for: "returns.write").isEmpty
@@ -294,25 +293,21 @@ public final class ReturnsStore {
     /// The case as known now (newest copy), from memory.
     public func value(_ id: String) -> ReturnsCase? { cases[id] }
 
-    /// Opens a case: the phone's copy at once, then the server's case, label and timeline.
+    /// Opens a case: the phone's copy at once, then the server's case and label.
     public func loadCase(_ id: String) async {
         if details[id] == nil, let cached = await cache.caseRow(id: id) {
             keep(cached.value)
-            details[id] = ReturnsCaseView(value: cases[id] ?? cached.value, label: cached.label, timeline: cached.timeline ?? [], fetchedAt: cached.fetchedAt)
+            details[id] = ReturnsCaseView(value: cases[id] ?? cached.value, label: cached.label, fetchedAt: cached.fetchedAt)
         }
         if details[id] == nil { detailStates[id] = .loading }
         await refreshCase(id)
     }
 
-    /// Loads a case and its timeline from the server.
+    /// Loads a case and its label from the server.
     public func refreshCase(_ id: String) async {
-        let api = self.api
-        async let detailCall = Self.loadDetail(api, id)
-        async let timelineCall: [ReturnsTimelineEntry]? = try? await api.timeline(caseID: id)
-        let (detailResult, timeline) = await (detailCall, timelineCall)
-        switch detailResult {
+        switch await Self.loadDetail(api, id) {
         case .success(let detail):
-            apply(detail, timeline: timeline ?? details[id]?.timeline ?? [])
+            apply(detail)
             await flush()
             detailStates[id] = .loaded
             gone.remove(id)
@@ -330,14 +325,13 @@ public final class ReturnsStore {
     }
 
     /// An action's or the import's answer: the case (newest copy wins) and its label.
-    public func apply(_ detail: ReturnsCaseDetail, timeline: [ReturnsTimelineEntry]? = nil) {
+    public func apply(_ detail: ReturnsCaseDetail) {
         let c = detail._case
         keep(c)
         let newest = cases[c.id] ?? c
         let now = clock()
-        let history = timeline ?? details[c.id]?.timeline ?? []
         if newest.version == c.version || details[c.id] == nil {
-            details[c.id] = ReturnsCaseView(value: newest, label: detail.label, timeline: history, fetchedAt: now)
+            details[c.id] = ReturnsCaseView(value: newest, label: detail.label, fetchedAt: now)
         }
         gone.remove(c.id)
         let label = detail.label
@@ -345,7 +339,7 @@ public final class ReturnsStore {
         let previous = lastWrite
         lastWrite = Task {
             await previous?.value
-            await cache.storeDetail(newest, label: label, timeline: timeline, at: now)
+            await cache.storeDetail(newest, label: label, at: now)
         }
     }
 

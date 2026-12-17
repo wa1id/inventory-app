@@ -122,7 +122,11 @@ enum FeatureReturnsFixtures {
     /// Cases recorded on the dev server.
     static let ownCase = "01a276fd-6a18-7648-839d-29c2b61c1bba"
     static let labelCase = "01a276fd-e490-7946-82eb-9ceba73714c9"
-    static let winterCoat = "01a2763b-290e-7266-9051-f71dac8fd5bd"
+    /// The seed's three returns: placed and remembered in House, two pages not placed yet, and
+    /// the refund received.
+    static let winterCoat = "019b2c4e-7a10-7c3e-9a51-6b2f1d0c7a12"
+    static let twoPages = "019b2c4f-2a00-7b10-8c20-1d2e3f405162"
+    static let runningShoes = "019b2c50-3b00-7c20-9d30-4e5f60718293"
 
     static func data(_ name: String, ext: String = "json") throws -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Fixtures") else {

@@ -96,7 +96,7 @@ import UniformTypeIdentifiers
         #expect(query.contains("space_id=space-1"))
         #expect(query.contains("title=Shoes"))
         #expect(!result.alreadyImported)
-        #expect(result.caseInfo.shopName == "Zalando")
+        #expect(result.caseInfo.title == "Zalando")
         #expect(result.caseInfo.mayPrint)
         #expect(result.label?.crop.source == .suggested)
     }

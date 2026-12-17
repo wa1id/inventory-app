@@ -7,8 +7,8 @@ import ThuisAPI
 
 /// The crop editor's state (label-editor.md, "The editor"): the label, its current page, the frame
 /// being edited, its warnings, Fit, Actual size, Rotate, pages, the "Remember" switch, and Next,
-/// which saves the frame with `If-Match` and remembers it for the shop when asked. Geometry stays
-/// in crop space; views convert at the edge.
+/// which saves the frame with `If-Match` and remembers it for labels like this one when asked.
+/// Geometry stays in crop space; views convert at the edge.
 @MainActor
 @Observable
 public final class LabelEditorModel {
@@ -23,13 +23,13 @@ public final class LabelEditorModel {
     public private(set) var phase: Phase
     /// The label as the server last sent it.
     public private(set) var label: Components.Schemas.ReturnsLabel?
-    /// The return it belongs to (shop, actions).
+    /// The return it belongs to (title, actions).
     public private(set) var caseInfo: LabelCaseInfo?
     /// The frame being edited (what Next saves).
     public private(set) var crop: LabelCrop
     /// The frame the server has.
     public private(set) var savedCrop: LabelCrop?
-    /// The "Remember this position for <shop>" switch.
+    /// The "Remember this position for labels like this one" switch.
     public var remembers = false
     /// A line under the buttons after Fit: what it snapped to, or that it could not look.
     public private(set) var hint: String?
@@ -42,9 +42,9 @@ public final class LabelEditorModel {
     @ObservationIgnored let texts: ProblemTexts
     @ObservationIgnored let previews: LabelPagePreviews
     /// The label's version and position when the editor opened (or last remembered): whether
-    /// this session moved the frame, and whether it opened at the shop's own position.
+    /// this session moved the frame, and whether it opened at a saved position.
     @ObservationIgnored private var openedVersion: Int32?
-    @ObservationIgnored private var openedAtShopPosition = false
+    @ObservationIgnored private var openedAtSavedPosition = false
     /// Counts the person's edits: an answer to Fit that arrives after a newer edit is dropped.
     @ObservationIgnored private var edits = 0
 
@@ -91,11 +91,11 @@ public final class LabelEditorModel {
         savedCrop = saved
         crop = saved
         openedVersion = label.version
-        openedAtShopPosition = label.atShopPosition
-        // On for a shop's first position, and for a label that opened at the shop's own position
-        // (it only saves when the frame moves); a one-off label of a shop that has a position
-        // stays off unless the person asks (as the console's editor).
-        remembers = !label.shopHasPosition || label.atShopPosition
+        openedAtSavedPosition = label.atSavedPosition
+        // On for the first position of a layout, and for a label that opened at its saved
+        // position (it only saves when the frame moves); a one-off frame where a position is
+        // saved stays off unless the person asks (as the console's editor).
+        remembers = !label.hasSavedPosition || label.atSavedPosition
         phase = .ready
     }
 
@@ -145,23 +145,26 @@ public final class LabelEditorModel {
         warnings.contains(.smallerThanActualSize) || warnings.contains(.lowResolution)
     }
 
-    /// The return's shop, nil without one (no switch then).
-    public var shopName: String? { caseInfo?.shopName }
-
-    /// The switch's title: "Remember this position for <shop>", or "Replace the saved position for
-    /// <shop>" when the shop already has one. Nil without a shop.
-    public var rememberTitle: String? {
-        guard let shop = shopName, let label else { return nil }
-        return label.shopHasPosition ? L10n.LabelEditor.Remember.replace(shop: shop) : L10n.LabelEditor.Remember.on(shop: shop)
+    /// Whether the switch shows: some page of the label has text. A picture never matches a
+    /// saved position, so offering the switch would mislead.
+    public var canRemember: Bool {
+        label?.pages.contains { $0.hasText } ?? false
     }
 
-    /// The line under the switch, or why there is none.
-    public var rememberHint: String {
-        guard let shop = shopName else { return L10n.LabelEditor.Remember.needsShop }
-        if label?.shopHasPosition == true {
-            return "\(L10n.LabelEditor.Remember.saved(shop: shop)) \(L10n.LabelEditor.Remember.hint(shop: shop))"
+    /// The switch's title: "Remember this position for labels like this one", or "Replace the
+    /// saved position for labels like this one" when one is saved. Nil when there is no switch.
+    public var rememberTitle: String? {
+        guard canRemember, let label else { return nil }
+        return label.hasSavedPosition ? L10n.LabelEditor.Remember.replace : L10n.LabelEditor.Remember.on
+    }
+
+    /// The line under the switch; nil when there is no switch.
+    public var rememberHint: String? {
+        guard canRemember, let label else { return nil }
+        if label.hasSavedPosition {
+            return "\(L10n.LabelEditor.Remember.saved) \(L10n.LabelEditor.Remember.hint)"
         }
-        return L10n.LabelEditor.Remember.hint(shop: shop)
+        return L10n.LabelEditor.Remember.hint
     }
 
     /// The text of a warning.
@@ -264,8 +267,8 @@ public final class LabelEditorModel {
     // MARK: Next
 
     /// Next: saves a changed frame (`If-Match`; on 412 the label is reloaded and the person's frame
-    /// stays for them to save again), then, with the switch on and a shop, remembers the position
-    /// unless the frame did not move and the label opened at the shop's own position. True when
+    /// stays for them to save again), then, with the switch shown and on, remembers the position
+    /// unless the frame did not move and the label opened at its saved position. True when
     /// everything is saved and the preview may show.
     public func save() async -> Bool {
         guard var current = label, !isSaving else { return false }
@@ -290,17 +293,17 @@ public final class LabelEditorModel {
             crop = saved
         }
         let moved = current.version != openedVersion
-        if remembers, shopName != nil, moved || !openedAtShopPosition {
+        if remembers, canRemember, moved || !openedAtSavedPosition {
             do throws(LabelEditorFailure) {
                 try await api.rememberPosition(labelID: labelID)
             } catch {
                 message = error.text(texts)
                 return false
             }
-            // The label now sits at the shop's position: a later Next without a change saves nothing.
+            // The label now sits at its saved position: a later Next without a change saves nothing.
             if let fresh = try? await api.label(labelID) { label = fresh }
             openedVersion = label?.version
-            openedAtShopPosition = true
+            openedAtSavedPosition = true
         }
         return true
     }

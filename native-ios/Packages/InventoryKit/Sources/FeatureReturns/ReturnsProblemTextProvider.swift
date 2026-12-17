@@ -16,42 +16,13 @@ public struct ReturnsProblemTextProvider: ProblemTextProvider {
         switch reason {
         case "returns.title_invalid": return T.titleInvalid
         case "returns.name_invalid": return T.nameInvalid
-        case "returns.shop_name_invalid": return T.shopNameInvalid
         case "returns.too_long":
             guard let max = params["max"] else { return nil }
             return T.tooLong(max: max)
-        case "returns.tracking_invalid": return T.trackingInvalid
-        case "returns.currency_invalid": return T.currencyInvalid
         case "returns.amount_negative": return T.amountNegative
-        case "returns.amount_not_positive": return T.amountNotPositive
-        case "returns.amount_too_large": return T.amountTooLarge
-        case "returns.days_out_of_range":
-            return T.daysOutOfRange(min: params["min"] ?? "1", max: params["max"] ?? "365")
-        case "returns.day_in_future": return T.dayInFuture
         case "returns.set_and_cleared": return T.setAndCleared
-        case "returns.currency_fixed": return T.currencyFixed
-        case "returns.owner_invalid": return T.ownerInvalid
-        case "returns.personal_owner": return T.personalOwner
-        case "returns.owner_admin_only": return T.ownerAdminOnly
-        case "returns.not_dropped_off": return T.notDroppedOff
-        case "returns.not_refunded": return T.notRefunded
-        case "returns.list_restart": return T.listRestart
-        case "returns.receipt_missing": return T.receiptMissing
-        case "returns.receipt_other_space": return T.receiptOtherSpace
-        case "returns.receipt_type": return T.receiptType
-        case "returns.receipt_in_use": return T.receiptInUse
-        case "returns.shop_exists": return T.shopExists
-        case "returns.shop_changed": return T.shopChanged
-        case "returns.template_needs_shop": return T.templateNeedsShop
-        case "returns.already_refunded": return T.alreadyRefunded
-        case "returns.already_dropped_off": return T.alreadyDroppedOff
-        case "returns.already_disputed": return T.alreadyDisputed
-        case "returns.drop_off_first": return T.dropOffFirst
-        case "returns.cancelled": return T.cancelled
-        case "returns.still_open": return T.stillOpen
-        case "returns.not_allowed": return T.notAllowed
         case "returns.not_deleted": return T.notDeleted
-        case "returns.closed": return T.closed
+        case "returns.list_restart": return T.listRestart
         case "returns.no_label": return T.noLabel
         case "returns.label_changed": return T.labelChanged
         case "returns.print_in_progress": return T.printInProgress

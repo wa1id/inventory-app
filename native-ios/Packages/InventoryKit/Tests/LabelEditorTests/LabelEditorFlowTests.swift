@@ -44,7 +44,7 @@ import ThuisAPI
         #expect(model.caseID == created._case.id)
         #expect(model.editor?.labelID == created.label?.id)
         #expect(model.notice == nil)
-        #expect(model.caseInfo?.shopName == "Zalando")
+        #expect(model.caseInfo?.title == "Zalando")
     }
 
     @Test func severalSpacesAskOnceAndAreRemembered() async throws {
@@ -176,7 +176,8 @@ import ThuisAPI
         #expect(model.editor?.phase == .ready)
         #expect(model.caseInfo?.id == created._case.id)
         #expect(model.editor?.pages.count == 2)
-        // The return's shop has a position and this label is not at it: the switch starts off.
+        // A position is saved for labels like this one and this label is not at it: the switch
+        // starts off.
         #expect(model.editor?.remembers == false)
         #expect(model.finish() == created._case.id)
     }

@@ -106,14 +106,13 @@ struct FeatureReturnsPrinterTests {
         #expect(await self.printer(off).print(caseID: caseID) == .sent(message: "Sent to the printer. The printer’s computer is off. It will print when it’s back."))
     }
 
-    @Test("refusals are worded: no printer, closed, key reused")
+    @Test("refusals are worded: no printer, key reused")
     func refusals() async throws {
         let noPrinter = FeatureReturnsAnswer.json(Data(#"{"type":"/problems/conflict","title":"Conflict","status":409,"detail":"No printer has been set up yet.","code":"conflict","reason":"printing.no_printer","params":{}}"#.utf8), status: .conflict)
         let transport = FeatureReturnsReplayTransport()
-        transport.answer("returns_case_print", with: noPrinter, try .fixture("returns_case_print.closed", status: .conflict), try .fixture("returns_case_print.print_key_reused", status: .unprocessableContent))
+        transport.answer("returns_case_print", with: noPrinter, try .fixture("returns_case_print.print_key_reused", status: .unprocessableContent))
         let printer = printer(transport)
         #expect(await printer.print(caseID: caseID) == .failed(message: "No label printer is set up yet."))
-        #expect(await printer.print(caseID: caseID) == .failed(message: "This return is closed, so its label isn’t printed any more."))
         #expect(await printer.print(caseID: caseID) == .failed(message: "The print request got mixed up with another. Try again."))
     }
 }

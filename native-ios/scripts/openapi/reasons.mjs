@@ -30,13 +30,11 @@ export const NOT_REASONS = new Set([
   // permissions
   'returns.read', 'returns.write', 'returns.print', 'inventory.read', 'inventory.write',
   // entity kinds (events, links, audit)
-  'returns.case', 'returns.label', 'returns.shop', 'returns.template',
+  'returns.case', 'returns.label', 'returns.template',
   'inventory.container', 'inventory.item', 'inventory.photo', 'inventory.place',
   'inventory.qr_binding', 'inventory.tag',
-  // notification kinds (core's texts, README "Notification kinds")
-  'returns.drop_off_due', 'returns.refund_due', 'returns.refund_due_yesterday', 'returns.refund_overdue',
   // jobs and audit actions
-  'returns.reminders', 'inventory.prune_departures', 'inventory.prune_request_keys', 'inventory.imported',
+  'inventory.prune_departures', 'inventory.prune_request_keys', 'inventory.imported',
 ]);
 
 /** The area that writes the text for a reason. */

@@ -1,1 +1,0 @@
-{"type":"/problems/invalid","title":"Invalid input","status":422,"detail":"replace_shop_positions needs a shop: name one or set the return's shop","code":"invalid","reason":"returns.template_needs_shop","params":{"field":"shop_name"}}

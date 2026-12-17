@@ -65,7 +65,7 @@ public struct ReturnsDay: Sendable, Hashable, Comparable, CustomStringConvertibl
     }
 }
 
-/// The returns screens' words for days, money, statuses and dates (the console's rules,
+/// The returns screens' words for names, days and money (the console's rules,
 /// backend/modules/returns/src/console). Money is `Decimal` cents, never `Double`.
 public struct ReturnsFormat: Sendable {
     /// The person's locale for money ("€84.50", "€ 84,50").
@@ -81,6 +81,42 @@ public struct ReturnsFormat: Sendable {
         self.dateLocale = dateLocale ?? Locale(identifier: L10n.Returns.dateLocale)
         self.now = now
         self.today = ReturnsDay(now)
+    }
+
+    // MARK: Names
+
+    /// The name of a return in the lists and on its screen (backend returns.md, "The note and the
+    /// refund"): the first line of its note that is not blank, trimmed; else its `title`, the
+    /// name the import gave.
+    public static func name(of c: ReturnsCase) -> String {
+        noteName(c.notes) ?? c.title
+    }
+
+    /// Whether the note names the return (``name(of:)``): the `title` is then shown under it.
+    public static func noteIsName(_ c: ReturnsCase) -> Bool {
+        noteName(c.notes) != nil
+    }
+
+    static func noteName(_ notes: String?) -> String? {
+        guard let notes else { return nil }
+        for line in notes.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return nil
+    }
+
+    /// A row's second line: the `title` when the note is the name, then "Not printed yet" or
+    /// "Printed today" / "Printed Fri 12 Dec", joined by " · ".
+    public func rowDetail(of c: ReturnsCase) -> String {
+        var parts: [String] = []
+        if Self.noteIsName(c) { parts.append(c.title) }
+        if let printedAt = c.printedAt {
+            parts.append(L10n.Returns.List.printedOn(day: day(of: printedAt)))
+        } else {
+            parts.append(L10n.Returns.List.notPrinted)
+        }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: Money
@@ -115,18 +151,19 @@ public struct ReturnsFormat: Sendable {
         }
     }
 
-    /// The case screen's line under the money: "due" today or later, "was due" once the day has
-    /// passed (the refund is late).
-    public func refundDueLine(_ due: ReturnsDay, days: Int) -> String {
-        today.days(to: due) < 0
-            ? L10n.Returns.Detail.refundWasDueLine(day: day(due), days: days)
-            : L10n.Returns.Detail.refundDueLine(day: day(due), days: days)
-    }
-
     /// "Fri 12 Dec", or "Fri 12 Dec 2025" in another year; never relative.
     public func longDay(_ day: ReturnsDay) -> String {
         let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: dateLocale, calendar: ReturnsDay.calendar, timeZone: ReturnsDay.timeZone)
             .weekday(.abbreviated).day().month(.abbreviated)
+        let text = day.date.formatted(style)
+        return day.year == today.year ? text : "\(text) \(day.year)"
+    }
+
+    /// "Friday 12 December" ("vrijdag 12 december"), or with the year in another year; never
+    /// relative: the day the refund was marked as received.
+    public func fullDay(_ day: ReturnsDay) -> String {
+        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: dateLocale, calendar: ReturnsDay.calendar, timeZone: ReturnsDay.timeZone)
+            .weekday(.wide).day().month(.wide)
         let text = day.date.formatted(style)
         return day.year == today.year ? text : "\(text) \(day.year)"
     }
@@ -141,53 +178,7 @@ public struct ReturnsFormat: Sendable {
         Format.ago(date, now: now)
     }
 
-    // MARK: Cases
-
-    public func status(_ status: Components.Schemas.ReturnsStatus) -> String {
-        typealias T = L10n.Returns.Status
-        switch status {
-        case .imported: return T.imported
-        case .printed: return T.printed
-        case .droppedOff: return T.droppedOff
-        case .partlyRefunded: return T.partlyRefunded
-        case .disputed: return T.disputed
-        case .refunded: return T.refunded
-        case .cancelled: return T.cancelled
-        }
-    }
-
-    /// The next date of a case in words and how urgent it is (the console's `due_words`).
-    public func due(_ c: ReturnsCase) -> ReturnsDueWords? {
-        typealias T = L10n.Returns.Due
-        if c.overdue {
-            return ReturnsDueWords(text: T.daysLate(count: Int(c.daysOverdue ?? 1)), tone: .late)
-        }
-        if c.needsDropOff {
-            guard let by = ReturnsDay(c.dropOffBy) else { return nil }
-            if by < today { return ReturnsDueWords(text: T.dropOffPassed(day: day(by)), tone: .warning) }
-            return ReturnsDueWords(text: T.dropOffBy(day: day(by)), tone: today.days(to: by) <= 2 ? .warning : .neutral)
-        }
-        switch c.status {
-        case .imported, .printed:
-            return nil
-        case .droppedOff, .partlyRefunded, .disputed:
-            guard let dueOn = ReturnsDay(c.refundDueOn) else { return nil }
-            return ReturnsDueWords(text: T.refundDue(day: day(dueOn)), tone: .neutral)
-        case .refunded:
-            guard let on = ReturnsDay(c.refundedOn) else { return nil }
-            return ReturnsDueWords(text: T.refunded(day: day(on)), tone: .good)
-        case .cancelled:
-            guard let at = c.cancelledAt else { return nil }
-            return ReturnsDueWords(text: T.cancelled(day: day(of: at)), tone: .neutral)
-        }
-    }
-
-    /// The amount a row shows: what is still waiting while money is due, else what was expected.
-    public func rowAmount(_ c: ReturnsCase) -> String? {
-        if let waiting = c.waitingAmountCents, waiting > 0 { return money(waiting, currency: c.currency) }
-        if let expected = c.expectedAmountCents { return money(expected, currency: c.currency) }
-        return nil
-    }
+    // MARK: Prints
 
     public func printState(_ status: Components.Schemas.ReturnsPrintStatus) -> String {
         typealias T = L10n.Returns.Print.States
@@ -202,150 +193,29 @@ public struct ReturnsFormat: Sendable {
         }
     }
 
-    public func carrier(_ carrier: Components.Schemas.ReturnsCarrier?) -> String {
-        typealias T = L10n.Returns.Carriers
-        switch carrier {
-        case nil: return T.none
-        case .bpost: return T.bpost
-        case .postnl: return T.postnl
-        case .dhl: return T.dhl
-        case .dpd: return T.dpd
-        case .gls: return T.gls
-        case .ups: return T.ups
-        case .fedex: return T.fedex
-        case .other: return T.other
-        }
-    }
-
-    /// The carrier's tracking page for a number (the console's links), nil for others.
-    public static func trackingURL(carrier: Components.Schemas.ReturnsCarrier?, number: String?) -> URL? {
-        guard let number = number?.trimmingCharacters(in: .whitespacesAndNewlines), !number.isEmpty,
-              let encoded = number.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
-        let template: String? = switch carrier {
-        case .bpost: "https://track.bpost.cloud/btr/web/#/search?itemCode=\(encoded)&lang=en"
-        case .postnl: "https://postnl.nl/tracktrace/?B=\(encoded)&D=BE&T=C"
-        case .dhl: "https://www.dhl.com/be-en/home/tracking.html?tracking-id=\(encoded)"
-        case .dpd: "https://tracking.dpd.de/status/en_BE/parcel/\(encoded)"
-        case .gls: "https://gls-group.com/BE/en/parcel-tracking?match=\(encoded)"
-        case .ups: "https://www.ups.com/track?tracknum=\(encoded)"
-        case .fedex: "https://www.fedex.com/fedextrack/?trknbr=\(encoded)"
-        case .other, nil: nil
-        }
-        return template.flatMap(URL.init(string:))
-    }
-
-    // MARK: Timeline
-
-    /// What happened, in words ("Dropped off the parcel (yesterday)").
-    public func timeline(_ entry: ReturnsTimelineEntry) -> String {
-        typealias T = L10n.Returns.Timeline
-        switch entry.kind {
-        case .imported: return T.imported
-        case .created: return T.created
-        case .labelAdded: return T.labelAdded
-        case .cropChanged: return T.cropChanged
-        case .printRequested: return T.printRequested
-        case .printed: return T.printed
-        case .printFailed: return T.printFailed
-        case .droppedOff:
-            if let on = ReturnsDay(entry.date) { return T.droppedOff(day: day(on)) }
-            return L10n.Returns.Status.droppedOff
-        case .refunded, .partlyRefunded:
-            let amount = entry.amountCents.map { money($0, currency: entry.currency ?? "EUR") }
-            guard let amount else { return entry.kind == .refunded ? L10n.Returns.Status.refunded : L10n.Returns.Status.partlyRefunded }
-            return entry.kind == .refunded ? T.refunded(amount: amount) : T.partlyRefunded(amount: amount)
-        case .disputed: return T.disputed
-        case .cancelled: return T.cancelled
-        case .reopened: return T.reopened
-        case .edited: return T.edited
-        case .reminderSent:
-            switch entry.reminderKind {
-            case .dropOffDue: return T.reminderDropOff
-            case .refundDue: return T.reminderRefundDue
-            case .refundOverdue: return T.reminderRefundLate
-            case nil: return T.reminder
-            }
-        }
-    }
-
-    /// Who did it: a person's name, "Thuis" for the server's own steps, "Someone" for a person it
-    /// no longer knows.
-    public func actor(_ entry: ReturnsTimelineEntry) -> String {
-        if let name = entry.actor?.displayName, !name.isEmpty { return name }
-        switch entry.kind {
-        case .printed, .printFailed, .reminderSent: return L10n.Returns.Timeline.system
-        default: return L10n.Returns.Timeline.someone
-        }
-    }
-
-    // MARK: Shops
-
-    /// A page size in words: "A4", "Letter", "4 × 6 in", else centimetres; "sideways" when wider.
-    public func page(width: Double, height: Double) -> String {
-        typealias T = L10n.Returns.Shops
-        let short = min(width, height)
-        let long = max(width, height)
-        func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= 3 }
-        let known: [(Double, Double, String)] = [
-            (595, 842, T.pageA4), (612, 792, T.pageLetter), (420, 595, T.pageA5), (298, 420, T.pageA6), (288, 432, T.pageLabel),
-        ]
-        let name = known.first { near(short, $0.0) && near(long, $0.1) }?.2
-            ?? T.pageCm(width: centimetres(short), height: centimetres(long))
-        return width > height ? T.sideways(page: name) : name
-    }
-
-    func centimetres(_ points: Double) -> String {
-        let value = Decimal(points / 72 * 2.54)
-        return value.formatted(.number.locale(dateLocale).precision(.fractionLength(1)))
-    }
-
-    /// "Used once", "Used twice", "Used 5 times", "Not used yet".
-    public func used(_ count: Int32) -> String {
-        typealias T = L10n.Returns.Shops
-        switch count {
-        case ...0: return T.notUsed
-        case 1: return T.usedOnce
-        case 2: return T.usedTwice
-        default: return T.usedTimes(count: Int(count))
-        }
-    }
-
     // MARK: Summary
 
-    /// The summary's lines (the console's money card), from its top-level figures: the
+    /// The summary in words (the console's money card), from its top-level figures: the
     /// selection's, since the store asks for one space's summary when one space is chosen.
     public func summary(_ summary: ReturnsSummary) -> ReturnsSummaryWords {
         typealias T = L10n.Returns.Summary
-        let totals = summary.totals
-        let open = Int(summary.openCases)
-        let overdue = Int(summary.overdueCases)
+        let waiting = Int(summary.waitingCases)
         let without = Int(summary.casesWithoutAmount)
-        let withAmount = max(open - without, 0)
-        let waiting = totals.filter { $0.waitingCents > 0 }
-        let late = totals.filter { $0.overdueCents > 0 }
-        guard open > 0 else {
-            return ReturnsSummaryWords(amount: nil, from: nil, late: nil, dropOff: nil, headline: T.nothingWaiting, isEmpty: true)
+        let withAmount = max(waiting - without, 0)
+        guard waiting > 0 else {
+            return ReturnsSummaryWords(amount: nil, from: nil, headline: T.nothingWaiting, isEmpty: true)
         }
-        let amount: String = waiting.isEmpty
-            ? (without > 0 ? L10n.Returns.List.amountUnknown : money(0, currency: "EUR"))
-            : amounts(waiting.map { ($0.waitingCents, $0.currency) })
+        let totals = summary.totals
+        let amount = totals.isEmpty
+            ? L10n.Returns.List.amountUnknown
+            : amounts(totals.map { ($0.waitingCents, $0.currency) })
         let from: String = switch (withAmount, without) {
         case (_, 0): T.fromReturns(count: withAmount)
         case (0, _): T.noAmountYet(count: without)
         default: T.fromReturnsAndNoAmount(count: withAmount, without: without)
         }
-        let lateLine: String? = overdue > 0 && !late.isEmpty
-            ? T.lateMoney(amount: amounts(late.map { ($0.overdueCents, $0.currency) }), count: overdue)
-            : nil
-        var dropOff: String?
-        if summary.toDropOff > 0 {
-            var parts = [T.toDropOff(count: Int(summary.toDropOff))]
-            if summary.dropOffSoon > 0 { parts.append(T.dropOffSoon(count: Int(summary.dropOffSoon))) }
-            if let first = ReturnsDay(summary.nextDropOffBy) { parts.append(T.firstDropOff(day: day(first))) }
-            dropOff = parts.joined(separator: " ")
-        }
-        let headline = waiting.isEmpty ? T.openReturns(count: open) : T.waitingIn(amount: amount, count: withAmount)
-        return ReturnsSummaryWords(amount: amount, from: from, late: lateLine, dropOff: dropOff, headline: headline, isEmpty: false)
+        let headline = totals.isEmpty ? T.waitingReturns(count: waiting) : T.waitingIn(amount: amount, count: withAmount)
+        return ReturnsSummaryWords(amount: amount, from: from, headline: headline, isEmpty: false)
     }
 
     // MARK: Amount input
@@ -378,48 +248,25 @@ public struct ReturnsFormat: Sendable {
         }
         return wholeValue * 100 + fractionValue
     }
-
-    /// A number of days 1-365; nil when empty.
-    public static func parseDays(_ raw: String) throws(ReturnsInputError) -> Int32? {
-        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty { return nil }
-        guard let days = Int32(text), (1...365).contains(days) else { throw .daysInvalid }
-        return days
-    }
 }
 
 /// A check on the phone before anything is sent.
 public enum ReturnsInputError: Error, Sendable, Hashable {
-    case amountInvalid, amountZero, daysInvalid, titleEmpty
+    case amountInvalid
 
     public var text: String {
-        typealias T = L10n.Returns.Input
         switch self {
-        case .amountInvalid: return T.amountInvalid
-        case .amountZero: return T.amountZero
-        case .daysInvalid: return T.daysInvalid
-        case .titleEmpty: return T.titleEmpty
+        case .amountInvalid: L10n.Returns.Input.amountInvalid
         }
     }
 }
 
-/// A case's next date and how it should look.
-public struct ReturnsDueWords: Sendable, Hashable {
-    public enum Tone: Sendable, Hashable { case neutral, warning, late, good }
-    public var text: String
-    public var tone: Tone
-}
-
 /// The money summary in words.
 public struct ReturnsSummaryWords: Sendable, Hashable {
-    /// The big amount ("€168.95"), nil when nothing is open.
+    /// The big amount ("€168.95", or "Amount not known"), nil when nothing is waiting.
     public var amount: String?
-    /// "from 2 returns · 2 more have no amount yet".
+    /// "from 2 returns · 1 more has no amount yet".
     public var from: String?
-    /// "€89.95 of it is late, on 1 return."
-    public var late: String?
-    /// "2 parcels to drop off. 1 of them must go within two days. The first by today."
-    public var dropOff: String?
     /// The Home card's line: "€84.50 waiting in 3 returns", or "Nothing is waiting."
     public var headline: String
     public var isEmpty: Bool

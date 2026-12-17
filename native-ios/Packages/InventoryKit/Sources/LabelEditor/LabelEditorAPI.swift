@@ -26,7 +26,7 @@ public enum LabelEditorFailure: Error, Sendable, Hashable {
 
 /// A new return or a new label as the server made it from an uploaded file.
 public struct LabelImportResult: Sendable, Hashable {
-    /// The return (`ReturnsCase`): its id, title, shop and `actions`.
+    /// The return (`ReturnsCase`): its id, title and `actions`.
     public var caseInfo: LabelCaseInfo
     /// The label the server made, with its crop already chosen.
     public var label: Components.Schemas.ReturnsLabel?
@@ -38,20 +38,17 @@ public struct LabelImportResult: Sendable, Hashable {
 public struct LabelCaseInfo: Sendable, Hashable {
     public var id: String
     public var title: String
-    /// The shop's name, nil when the return has none (no "Remember" switch then).
-    public var shopName: String?
     /// The server's list of what the person may do now (`print` among them or not).
     public var actions: [Components.Schemas.ReturnsAction]
 
-    public init(id: String, title: String, shopName: String?, actions: [Components.Schemas.ReturnsAction]) {
+    public init(id: String, title: String, actions: [Components.Schemas.ReturnsAction]) {
         self.id = id
         self.title = title
-        self.shopName = shopName
         self.actions = actions
     }
 
     public init(_ value: Components.Schemas.ReturnsCase) {
-        self.init(id: value.id, title: value.title, shopName: value.shop?.name, actions: value.actions)
+        self.init(id: value.id, title: value.title, actions: value.actions)
     }
 
     /// The flow offers Print (label-editor.md, "Print step").
@@ -110,7 +107,7 @@ public struct LabelEditorAPI: Sendable {
         }
     }
 
-    /// `returns_case_get`: the return a label belongs to (its shop and actions).
+    /// `returns_case_get`: the return a label belongs to (its title and actions).
     public func caseInfo(_ caseID: String) async throws(LabelEditorFailure) -> LabelCaseInfo {
         try await call {
             let detail = try await client.returnsCaseGet(path: .init(caseId: caseID)).value { try $0.ok.body.json }
@@ -155,12 +152,13 @@ public struct LabelEditorAPI: Sendable {
         }
     }
 
-    /// `returns_template_create` with `replace_shop_positions`: the frame becomes the shop's
-    /// position for labels of this page size (the name defaults to the shop's).
+    /// `returns_template_create`: the frame becomes the saved position for labels like this one
+    /// (the server replaces the older positions of the same layout; the name defaults to the
+    /// return's).
     public func rememberPosition(labelID: String) async throws(LabelEditorFailure) {
         try await call {
             _ = try await client.returnsTemplateCreate(
-                body: .json(.init(labelId: labelID, replaceShopPositions: true))
+                body: .json(.init(labelId: labelID))
             ).value { try $0.created.body.json }
         }
     }

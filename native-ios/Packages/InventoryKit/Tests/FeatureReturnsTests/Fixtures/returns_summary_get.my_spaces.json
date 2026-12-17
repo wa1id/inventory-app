@@ -2,44 +2,9 @@
  "totals": [
   {
    "currency": "EUR",
-   "waiting_cents": 18894,
-   "overdue_cents": 8995
+   "waiting_cents": 11494
   }
  ],
- "open_cases": 16,
- "overdue_cases": 1,
- "to_drop_off": 9,
- "drop_off_soon": 1,
- "next_drop_off_by": "2026-12-15",
- "cases_without_amount": 13,
- "spaces": [
-  {
-   "space_id": "01a2763c-3a5b-7b2f-b6e5-a637ba97a517",
-   "kind": "personal",
-   "totals": [
-    {
-     "currency": "EUR",
-     "waiting_cents": 1999,
-     "overdue_cents": 0
-    }
-   ],
-   "open_cases": 12,
-   "overdue_cases": 0,
-   "cases_without_amount": 11
-  },
-  {
-   "space_id": "01a2763b-239f-783e-9c1e-7cb948e57582",
-   "kind": "shared",
-   "totals": [
-    {
-     "currency": "EUR",
-     "waiting_cents": 16895,
-     "overdue_cents": 8995
-    }
-   ],
-   "open_cases": 4,
-   "overdue_cases": 1,
-   "cases_without_amount": 2
-  }
- ]
+ "waiting_cases": 2,
+ "cases_without_amount": 0
 }

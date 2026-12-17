@@ -1,9 +1,0 @@
-{
- "type": "/problems/conflict",
- "title": "Conflict",
- "status": 409,
- "detail": "This return is closed.",
- "code": "conflict",
- "reason": "returns.closed",
- "params": {}
-}

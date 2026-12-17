@@ -186,19 +186,15 @@ struct LabelEditorControls: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityIdentifier("label-editor-remember")
-                Text(model.rememberHint)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let hint = model.rememberHint {
+                    Text(hint)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(12)
             .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
-        } else {
-            Text(model.rememberHint)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("label-editor-remember-needs-shop")
         }
     }
 }

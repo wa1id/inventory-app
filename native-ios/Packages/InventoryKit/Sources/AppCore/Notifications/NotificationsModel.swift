@@ -60,12 +60,6 @@ public struct NotificationText: Sendable, Hashable {
         case "printing.job_printed": (title, body) = (N.Printing.JobPrinted.title, N.Printing.JobPrinted.body)
         case "printing.job_expired": (title, body) = (N.Printing.JobExpired.title, N.Printing.JobExpired.body)
         case "printing.job_failed": (title, body) = (N.Printing.JobFailed.title, N.Printing.JobFailed.body)
-        case "returns.drop_off_due": (title, body) = (N.Returns.DropOffDue.title, N.Returns.DropOffDue.body(display: arg(0)))
-        case "returns.refund_due": (title, body) = (N.Returns.RefundDue.title, N.Returns.RefundDue.body(display: arg(0)))
-        case "returns.refund_due_yesterday":
-            (title, body) = (N.Returns.RefundDueYesterday.title, N.Returns.RefundDueYesterday.body(display: arg(0)))
-        case "returns.refund_overdue":
-            (title, body) = (N.Returns.RefundOverdue.title, N.Returns.RefundOverdue.body(display: arg(0), daysLate: arg(1)))
         case "identity.person_joined":
             (title, body) = (N.Identity.PersonJoined.title(name: arg(0)), N.Identity.PersonJoined.body)
         case "system.backup_failed":
