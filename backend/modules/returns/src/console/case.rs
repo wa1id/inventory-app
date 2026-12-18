@@ -346,7 +346,6 @@ fn file_form(
 fn refund_card(cx: &Console, t: &Strings, view: &View) -> Html {
     let c = &view.detail.case;
     let action = format!("{}/refund-received", case_path(c.id));
-    let today = time::today(cx.now());
     html! {
         section.card #refund aria-labelledby="refund-h" {
             h2 #refund-h { (t.refund_heading) }
@@ -369,7 +368,7 @@ fn refund_card(cx: &Console, t: &Strings, view: &View) -> Html {
                     }
                 }
                 Some(day) => {
-                    p { ((t.received_on)(&time::day(cx.t(), day, today))) }
+                    p { ((t.received_on)(&time::full_day(cx.t(), day))) }
                     form.inline method="post" action=(action) {
                         (cx.csrf_field())
                         input type="hidden" name="version" value=(c.version);

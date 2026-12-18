@@ -7,7 +7,7 @@
 //!
 //! `code` is the stable, machine-readable part clients switch on; `detail`
 //! is for people (English). A refusal the apps show in their own words also
-//! carries `reason` (`returns.already_refunded`) and `params` (`{"minutes":
+//! carries `reason` (`returns.recently_printed`) and `params` (`{"minutes":
 //! "3"}`): the apps translate the reason, never the detail. The request id
 //! is in the `x-request-id` response header.
 
@@ -46,13 +46,13 @@ pub struct Problem {
     /// `payload_too_large`, `unsupported_media_type`, `invalid`,
     /// `precondition_required`, `unavailable`, `internal`.
     pub code: String,
-    /// Why, as a stable key the apps translate (`returns.already_refunded`,
+    /// Why, as a stable key the apps translate (`returns.recently_printed`,
     /// `recognize.not_configured`); `null` when the detail is all there is.
     /// Each module's contract lists its reasons.
     #[serde(default)]
     pub reason: Option<String>,
     /// Values for the reason's words (`{"minutes": "3", "field":
-    /// "dropped_off_on"}`), always strings; empty without a reason.
+    /// "notes"}`), always strings; empty without a reason.
     #[serde(default)]
     pub params: BTreeMap<String, String>,
 }

@@ -6,14 +6,14 @@
 //! # Telling someone
 //!
 //! ```ignore
-//! notifications::notify(&mut tx, case.owner_id, &NewNotification::new(
-//!         "returns.drop_off_due",                     // stable kind: the app's string key
-//!         "Drop off by tomorrow",                     // English fallback
+//! notifications::notify(&mut tx, job.requested_by, &NewNotification::new(
+//!         "printing.job_printed",                     // stable kind: the app's string key
+//!         "The label is printed",                     // English fallback
 //!     )
-//!     .body(&format!("{} goes back to {}", item, shop))
-//!     .loc_args([item.as_str(), shop.as_str()])       // fill the app's nl/en strings
-//!     .in_space(case.space_id)
-//!     .data(json!({ "case_id": case.id }))).await?;
+//!     .body(&format!("{} came out of {}", title, printer))
+//!     .loc_args([title.as_str(), printer.as_str()])   // fill the app's nl/en strings
+//!     .in_space(job.space_id)
+//!     .data(json!({ "job_id": job.id }))).await?;
 //! ```
 //!
 //! Inserting needs system context or the admin (the system identity is the
@@ -72,7 +72,7 @@ const LOC_ARGS_MAX: usize = 10;
 /// A notification to create.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewNotification<'a> {
-    /// `<module>.<what>`: `returns.drop_off_due`. The app's string key.
+    /// `<module>.<what>`: `printing.job_printed`. The app's string key.
     pub kind: &'a str,
     /// English fallback title (cut at 200 characters).
     pub title: &'a str,
@@ -228,7 +228,7 @@ pub async fn notify_admins(
 pub struct Notification {
     /// Notification id.
     pub id: Uuid,
-    /// Stable kind: `returns.drop_off_due`. The app's string key.
+    /// Stable kind: `printing.job_printed`. The app's string key.
     pub kind: String,
     /// English fallback title.
     pub title: String,

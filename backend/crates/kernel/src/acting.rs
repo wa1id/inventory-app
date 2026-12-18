@@ -12,7 +12,7 @@
 //!   ([`as_person`]): the person must still be active, and the admin flag is
 //!   the current one, not the one they had when they queued it. When
 //!   [`as_person`] returns `None`, the job fails without running.
-//! * Scheduled work without a person ("remind refunds due tomorrow, 09:00
+//! * Scheduled work without a person ("prune old departures, 04:10
 //!   Brussels", the soft-delete purge) acts as the system identity
 //!   [`SYSTEM_USER_ID`] with admin context ([`system`]). It may touch every
 //!   space, `created_by` and audit `actor_id` point at a real row (shown as

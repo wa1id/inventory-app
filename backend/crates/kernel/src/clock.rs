@@ -1,6 +1,6 @@
 //! Time, injectable so tests can move it (`thuis_testkit::FakeClock`).
 //!
-//! Use the clock for decisions made in Rust (due dates, reminders, token
+//! Use the clock for decisions made in Rust (today in Brussels, token
 //! expiry checks). Rows keep using the database's `now()` for timestamps, and
 //! row-level security compares membership expiry with the database clock.
 

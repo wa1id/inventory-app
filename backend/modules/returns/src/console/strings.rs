@@ -388,8 +388,8 @@ mod tests {
         );
         assert_eq!((EN.from_returns)(0, 1), "1 return has no amount yet");
         assert_eq!(
-            (EN.received_on)("17 December"),
-            "Refund received on 17 December."
+            (EN.received_on)("Thursday 17 December 2026"),
+            "Refund received on Thursday 17 December 2026."
         );
         assert_eq!((EN.used_times)(2), "twice");
         assert_eq!(

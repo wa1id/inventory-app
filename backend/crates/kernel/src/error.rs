@@ -69,10 +69,10 @@ pub enum Error {
 /// document carries them as `reason` and `params`; `detail` stays English.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reason {
-    /// `<area|module>.<what>`: `returns.already_refunded`,
+    /// `<area|module>.<what>`: `returns.recently_printed`,
     /// `recognize.not_configured`.
     pub key: String,
-    /// `("minutes", "3")`, `("field", "dropped_off_on")`.
+    /// `("minutes", "3")`, `("field", "notes")`.
     pub params: Vec<(String, String)>,
 }
 
@@ -103,8 +103,8 @@ impl Error {
     }
 
     /// The same error with a stable reason key for clients
-    /// (`Error::conflict("This return is already refunded.")
-    /// .reason("returns.already_refunded")`). A second call replaces the
+    /// (`Error::conflict("Add a label first.")
+    /// .reason("returns.no_label")`). A second call replaces the
     /// key and keeps the parameters.
     #[must_use]
     pub fn reason(self, key: impl Into<String>) -> Self {

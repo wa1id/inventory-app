@@ -110,15 +110,15 @@ type JobFn = dyn Fn(JobContext) -> JobFuture + Send + Sync;
 ///             tx.commit().await?;
 ///             Ok(())
 ///         }),
-///         // Every day at 09:00 Brussels time, as the system identity.
-///         JobSpec::new("returns.remind_refunds", remind_refunds).schedule("0 9 * * *"),
+///         // Every day at 04:10 Brussels time, as the system identity.
+///         JobSpec::new("inventory.prune_departures", prune_departures).schedule("10 4 * * *"),
 ///     ]
 /// }
 /// ```
 #[derive(Clone)]
 #[non_exhaustive]
 pub struct JobSpec {
-    /// `<module>.<job>`: `returns.remind_refunds`.
+    /// `<module>.<job>`: `inventory.prune_departures`.
     pub kind: &'static str,
     /// Cron (5 fields, Europe/Brussels) for recurring jobs.
     pub schedule: Option<&'static str>,
