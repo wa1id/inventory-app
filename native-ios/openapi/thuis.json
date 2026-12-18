@@ -4070,7 +4070,7 @@
                   "type": "string"
                 },
                 "kind": {
-                  "description": "Stable kind: `returns.drop_off_due`. The app's string key.",
+                  "description": "Stable kind: `printing.job_printed`. The app's string key.",
                   "type": "string"
                 },
                 "loc_args": {
@@ -4802,14 +4802,14 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Values for the reason's words (`{\"minutes\": \"3\", \"field\":\n\"dropped_off_on\"}`), always strings; empty without a reason.",
+            "description": "Values for the reason's words (`{\"minutes\": \"3\", \"field\":\n\"notes\"}`), always strings; empty without a reason.",
             "propertyNames": {
               "type": "string"
             },
             "type": "object"
           },
           "reason": {
-            "description": "Why, as a stable key the apps translate (`returns.already_refunded`,\n`recognize.not_configured`); `null` when the detail is all there is.\nEach module's contract lists its reasons.",
+            "description": "Why, as a stable key the apps translate (`returns.recently_printed`,\n`recognize.not_configured`); `null` when the detail is all there is.\nEach module's contract lists its reasons.",
             "type": [
               "string",
               "null"

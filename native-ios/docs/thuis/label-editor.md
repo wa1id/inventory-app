@@ -179,8 +179,7 @@ step; light, dark, Dutch.
   - `importLabel(file, finished:)`: `AnyView(LabelImportScreen(start: .file(file), context:
     LabelEditorContext(dependencies: deps), printer: printer) { caseID in finished(); /* open
     caseID on the Returns tab when not nil */ })`.
-  - "+" > "Import a label": `LabelImportScreen(context:printer:finished:)`; the Returns list's
-    drop target: `LabelImportScreen(start: .file(url), ...)`; "Add a new label":
+  - "+" (Import a label): `LabelImportScreen(context:printer:finished:)`; "Add a new label":
     `LabelImportScreen(target: .newLabel(caseID: id), ...)`; "Edit label":
     `NavigationStack { LabelCropEditor(labelID:context:printer:finished:) }` in a sheet.
   - `ReturnsFeature.make` calls `LabelEditorProblems.register(in: deps.problemTexts)` (core's

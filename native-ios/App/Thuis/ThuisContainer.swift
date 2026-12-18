@@ -201,6 +201,12 @@ final class ThuisContainer: SessionLifecycle {
     /// anything the system's URL cache kept from before the client stopped using one.
     private func eraseFiles() {
         for entry in entries { entry.eraseFiles?() }
+        // Receipts build 19 opened in Returns (build 20 has none): kept for one build, so a phone
+        // updated from 19 still loses them when the person signs out.
+        let tmp = FileManager.default.temporaryDirectory
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: tmp.path)) ?? [] where name.hasPrefix("returns-receipt-") {
+            try? FileManager.default.removeItem(at: tmp.appending(path: name, directoryHint: .isDirectory))
+        }
         URLCache.shared.removeAllCachedResponses()
     }
 

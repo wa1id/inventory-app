@@ -5816,7 +5816,7 @@ extension Components {
                 ///
                 /// - Remark: Generated from `#/components/schemas/Page_Notification/ItemsPayload/id`.
                 public var id: Swift.String
-                /// Stable kind: `returns.drop_off_due`. The app's string key.
+                /// Stable kind: `printing.job_printed`. The app's string key.
                 ///
                 /// - Remark: Generated from `#/components/schemas/Page_Notification/ItemsPayload/kind`.
                 public var kind: Swift.String
@@ -5843,7 +5843,7 @@ extension Components {
                 ///   - createdAt: When it was created.
                 ///   - data: What the app needs to open the right screen.
                 ///   - id: Notification id.
-                ///   - kind: Stable kind: `returns.drop_off_due`. The app's string key.
+                ///   - kind: Stable kind: `printing.job_printed`. The app's string key.
                 ///   - locArgs: Arguments for the localised strings.
                 ///   - readAt: When they read it.
                 ///   - spaceId: The space it is about.
@@ -6828,7 +6828,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/Problem/detail`.
             public var detail: Swift.String
             /// Values for the reason's words (`{"minutes": "3", "field":
-            /// "dropped_off_on"}`), always strings; empty without a reason.
+            /// "notes"}`), always strings; empty without a reason.
             ///
             /// - Remark: Generated from `#/components/schemas/Problem/params`.
             public struct ParamsPayload: Codable, Hashable, Sendable {
@@ -6849,11 +6849,11 @@ extension Components {
                 }
             }
             /// Values for the reason's words (`{"minutes": "3", "field":
-            /// "dropped_off_on"}`), always strings; empty without a reason.
+            /// "notes"}`), always strings; empty without a reason.
             ///
             /// - Remark: Generated from `#/components/schemas/Problem/params`.
             public var params: Components.Schemas.Problem.ParamsPayload?
-            /// Why, as a stable key the apps translate (`returns.already_refunded`,
+            /// Why, as a stable key the apps translate (`returns.recently_printed`,
             /// `recognize.not_configured`); `null` when the detail is all there is.
             /// Each module's contract lists its reasons.
             ///
@@ -6877,7 +6877,7 @@ extension Components {
             ///   - code: Stable machine-readable code: `unauthenticated`, `forbidden`,
             ///   - detail: What went wrong this time.
             ///   - params: Values for the reason's words (`{"minutes": "3", "field":
-            ///   - reason: Why, as a stable key the apps translate (`returns.already_refunded`,
+            ///   - reason: Why, as a stable key the apps translate (`returns.recently_printed`,
             ///   - status: HTTP status code.
             ///   - title: Short, human-readable summary of the type.
             ///   - _type: URI reference identifying the problem type: `/problems/<code>`.

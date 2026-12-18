@@ -18,7 +18,7 @@
   owns these declarations;
   - name (Thuis, build 19): the person's display name on the household's Thuis server, and the
     names on return labels;
-  - purchase history: return orders, shops and amounts kept on the household's Thuis server;
+  - purchase history: return labels, notes and refund amounts kept on the household's Thuis server;
   - physical address: the addresses printed on return labels, uploaded to that server.
 
   Required-reason APIs our code calls. GRDB 7.11.1 ships its own manifest (GRDB_GRDB.bundle,
