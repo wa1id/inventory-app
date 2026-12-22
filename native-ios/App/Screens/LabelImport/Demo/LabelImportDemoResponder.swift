@@ -59,15 +59,30 @@ struct LabelImportDemoResponder: DemoResponder {
         case "returns_label_preview":
             return Self.png("labelimport-label-preview")
         case "returns_case_print":
-            return DemoTransport.fixture("labelimport-print-accepted").map { DemoTransport.json($0, status: .accepted) }
+            let confirmed = (try? JSONSerialization.jsonObject(with: try await Self.bytes(body)) as? [String: Any])?["confirm"] as? Bool ?? false
+            if !confirmed, UserDefaults.standard.bool(forKey: "demoPrintedRecently"), let recently = DemoTransport.fixture("labelimport-print-recently") {
+                var (response, body) = DemoTransport.json(recently, status: .conflict)
+                response.headerFields[.contentType] = "application/problem+json"
+                return (response, body)
+            }
+            guard var accepted = Self.object("labelimport-print-accepted") else { return nil }
+            accepted["printer"] = (accepted["printer"] as? [String: Any]).map(Self.printerState)
+            return Self.json(accepted, status: .accepted)
         case "printing_status_get":
-            return DemoTransport.fixture("labelimport-printing-status").map { DemoTransport.json($0) }
+            return Self.object("labelimport-printing-status").map { Self.json(Self.printerState($0)) }
         default:
             return nil
         }
     }
 
     // MARK: Helpers
+
+    /// The recorded printer (ready), or the state `-demoPrinter computer_off|printer_off|not_set_up`
+    /// names.
+    static func printerState(_ recorded: [String: Any]) -> [String: Any] {
+        guard let state = UserDefaults.standard.string(forKey: "demoPrinter") else { return recorded }
+        return recorded.merging(["state": state, "ready": state == "ready"]) { $1 }
+    }
 
     static func bytes(_ body: HTTPBody?) async throws -> Data {
         guard let body else { return Data() }

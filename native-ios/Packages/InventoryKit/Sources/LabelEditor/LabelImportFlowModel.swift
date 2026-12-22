@@ -55,6 +55,8 @@ public final class LabelImportFlowModel {
         case sending
         /// The printer's words; Done closes.
         case sent(String)
+        /// "Print anyway?": the printer or its computer is off; nothing was sent.
+        case askingOff(question: String, detail: String)
         /// "Print again?": yes prints with a new request.
         case asking(question: String, detail: String)
         /// The printer's words; Print stays.
@@ -251,7 +253,13 @@ public final class LabelImportFlowModel {
         } catch {
             preview = .failed(error.text(context.texts))
         }
-        if offersPrint, let printer { statusLine = await printer.statusLine() }
+        await refreshPrinterState()
+    }
+
+    /// The printer's state again (the preview step asks every ``LabelPrinterCheck/interval``).
+    public func refreshPrinterState() async {
+        guard offersPrint, let printer else { return }
+        statusLine = await printer.statusLine()
     }
 
     /// Print: the printer's outcome as it words it.
@@ -261,6 +269,13 @@ public final class LabelImportFlowModel {
         show(await printer.print(caseID: caseID))
     }
 
+    /// "Print anyway?" answered yes.
+    public func printLabelAnyway() async {
+        guard let printer, let caseID = caseInfo?.id, case .askingOff = printing else { return }
+        printing = .sending
+        show(await printer.printAnyway(caseID: caseID))
+    }
+
     /// "Print again?" answered yes.
     public func printLabelAgain() async {
         guard let printer, let caseID = caseInfo?.id, case .asking = printing else { return }
@@ -268,14 +283,20 @@ public final class LabelImportFlowModel {
         show(await printer.printAgain(caseID: caseID))
     }
 
-    /// "Print again?" answered no.
-    public func dontPrintAgain() {
-        if case .asking = printing { printing = .idle }
+    /// "Print anyway?" or "Print again?" answered no.
+    public func dontPrint() {
+        switch printing {
+        case .askingOff, .asking: printing = .idle
+        case .idle, .sending, .sent, .failed: break
+        }
     }
 
     private func show(_ outcome: LabelPrintOutcome) {
         switch outcome {
         case .sent(let message): printing = .sent(message)
+        case .printerOff(let question, let detail):
+            printing = .askingOff(question: question, detail: detail)
+            statusLine = detail
         case .askAgain(let question, let detail): printing = .asking(question: question, detail: detail)
         case .failed(let message): printing = .failed(message)
         }

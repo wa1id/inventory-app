@@ -1502,8 +1502,10 @@ export const strings = {
         count === 1
           ? 'Dit label is 1 minuut geleden naar de printer gestuurd en is er nog niet uit. Opnieuw versturen?'
           : `Dit label is ${count} minuten geleden naar de printer gestuurd en is er nog niet uit. Opnieuw versturen?`,
-      computerOff: 'De computer van de printer staat uit. Het label wordt afgedrukt zodra hij terug is.',
-      printerOff: 'De printer staat uit. Het label wordt afgedrukt zodra hij aangaat.',
+      computerOff: 'De computer van de printer staat uit. Is hij niet binnen 2 minuten terug, dan wordt het label niet afgedrukt.',
+      printerOff: 'De printer staat uit. Het label wordt alleen afgedrukt als hij aan staat.',
+      offTitle: 'Toch afdrukken?',
+      printAnyway: 'Toch afdrukken',
       notSetUp: 'Er is nog geen labelprinter ingesteld.',
       lastPrint: 'Laatste afdruk',
       states: {

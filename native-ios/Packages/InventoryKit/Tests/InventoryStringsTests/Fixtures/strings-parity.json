@@ -836,8 +836,10 @@
   "returns.print.computerOff",
   "returns.print.lastPrint",
   "returns.print.notSetUp",
+  "returns.print.offTitle",
   "returns.print.print",
   "returns.print.printAgain",
+  "returns.print.printAnyway",
   "returns.print.printedJustNow",
   "returns.print.printedMinutesAgo",
   "returns.print.printerOff",
@@ -57200,7 +57202,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "The printer’s computer is off. It will print when it’s back."
+     "expected": "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print."
     }
    ]
   },
@@ -57210,7 +57212,27 @@
    "cases": [
     {
      "args": [],
-     "expected": "The printer is off. It will print when it’s turned on."
+     "expected": "The printer is off. The label won’t print unless it’s on."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.offTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print anyway?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printAnyway",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Print anyway"
     }
    ]
   },

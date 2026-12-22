@@ -149,6 +149,7 @@ final class LabelEditorTestPrinter: LabelPrinting {
     var againOutcomes: [LabelPrintOutcome]
     var status: String?
     private(set) var printed: [String] = []
+    private(set) var printedAnyway: [String] = []
     private(set) var printedAgain: [String] = []
 
     init(outcomes: [LabelPrintOutcome] = [.sent(message: "Sent.")], againOutcomes: [LabelPrintOutcome] = [.sent(message: "Sent again.")], status: String? = nil) {
@@ -161,6 +162,11 @@ final class LabelEditorTestPrinter: LabelPrinting {
 
     func print(caseID: String) async -> LabelPrintOutcome {
         printed.append(caseID)
+        return outcomes.count > 1 ? outcomes.removeFirst() : outcomes[0]
+    }
+
+    func printAnyway(caseID: String) async -> LabelPrintOutcome {
+        printedAnyway.append(caseID)
         return outcomes.count > 1 ? outcomes.removeFirst() : outcomes[0]
     }
 

@@ -239,13 +239,44 @@ import ThuisAPI
         let (model, _) = try await atPreview(printer: printer)
         await model.printLabel()
         #expect(model.printing == .asking(question: "Print again?", detail: "This label was printed 2 minutes ago."))
-        model.dontPrintAgain()
+        model.dontPrint()
         #expect(model.printing == .idle)
         await model.printLabel()
         await model.printLabelAgain()
         #expect(model.printing == .sent("Sent again."))
         #expect(printer.printed.count == 2)
         #expect(printer.printedAgain.count == 1)
+    }
+
+    @Test func printerOffAsksFirst() async throws {
+        let off = LabelPrintOutcome.printerOff(question: "Print anyway?", detail: "The printer is off.")
+        let printer = LabelEditorTestPrinter(outcomes: [off, off, .sent(message: "Sent.")])
+        let (model, _) = try await atPreview(printer: printer)
+        #expect(model.statusLine == nil)
+        await model.printLabel()
+        #expect(model.printing == .askingOff(question: "Print anyway?", detail: "The printer is off."))
+        #expect(model.statusLine == "The printer is off.")
+        // No: nothing was printed, and Print stays.
+        model.dontPrint()
+        #expect(model.printing == .idle)
+        await model.printLabelAnyway()
+        #expect(printer.printedAnyway.isEmpty)
+        // Yes: sent anyway, not as a "print again".
+        await model.printLabel()
+        await model.printLabelAnyway()
+        #expect(model.printing == .sent("Sent."))
+        #expect(printer.printed.count == 2)
+        #expect(printer.printedAnyway.count == 1)
+        #expect(printer.printedAgain.isEmpty)
+    }
+
+    @Test func printerStateIsReadAgain() async throws {
+        let printer = LabelEditorTestPrinter(status: "The printer is off.")
+        let (model, _) = try await atPreview(printer: printer)
+        #expect(model.statusLine == "The printer is off.")
+        printer.status = nil
+        await model.refreshPrinterState()
+        #expect(model.statusLine == nil)
     }
 
     @Test func printFailedKeepsPrint() async throws {

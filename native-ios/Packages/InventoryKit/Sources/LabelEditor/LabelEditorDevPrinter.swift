@@ -36,6 +36,10 @@ public final class LabelEditorDevPrinter: LabelPrinting {
         await send(caseID: caseID, confirm: false)
     }
 
+    public func printAnyway(caseID: String) async -> LabelPrintOutcome {
+        await send(caseID: caseID, confirm: false)
+    }
+
     public func printAgain(caseID: String) async -> LabelPrintOutcome {
         await send(caseID: caseID, confirm: true)
     }
