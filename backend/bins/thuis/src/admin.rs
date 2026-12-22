@@ -28,17 +28,18 @@ pub enum AdminCommand {
         locale: String,
     },
     /// Print a one-time sign-in link for the web console (15 minutes), for
-    /// when the admin's passkey is lost.
+    /// when the admin has no phone with Thuis.
     LoginLink {
         /// Whose console (default: the household admin).
         #[arg(long)]
         user: Option<Uuid>,
     },
     /// Make an invite (one use, 15 minutes) and print its link and QR code.
-    /// `--user` links an existing person (the admin's first sign-in);
-    /// `--name` brings in someone new.
+    /// Scan it with Thuis on an iPhone. `--user` signs in someone who exists
+    /// (the admin's first phone, or a new one); `--name` brings in someone
+    /// new.
     Invite {
-        /// An existing person: whoever signs in with the invite becomes them.
+        /// An existing person: the phone that scans the invite is signed in as them.
         #[arg(long, conflicts_with_all = ["name", "preset", "spaces"], required_unless_present = "name")]
         user: Option<Uuid>,
         /// Someone new: their name, 1-80 characters.

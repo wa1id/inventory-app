@@ -225,7 +225,7 @@ mod tests {
             ("identity_auth_csrf", "console"),
             ("identity_auth_login", "browser"),
             ("identity_auth_logout_form", "console"),
-            ("identity_invite_confirm", "browser"),
+            ("identity_browser_sign_in_open", "browser"),
             ("identity_invite_open", "browser"),
             ("identity_login_link_show", "browser"),
             ("identity_login_link_use", "browser"),

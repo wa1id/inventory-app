@@ -834,6 +834,7 @@ details.troubleshooting summary {
 .sign-in-qr {
   width: fit-content;
   max-width: 100%;
+  margin-bottom: 0.75rem;
 }
 
 #sign-in-other {
