@@ -1068,15 +1068,16 @@
   "thuis.account.admin",
   "thuis.account.button",
   "thuis.account.copy",
-  "thuis.account.joinInvite",
+  "thuis.account.invite",
   "thuis.account.oldBackupCode",
   "thuis.account.oldBackupCodeBody",
-  "thuis.account.passkeys",
-  "thuis.account.passkeysHint",
   "thuis.account.privacy",
   "thuis.account.roles.editor",
   "thuis.account.roles.owner",
   "thuis.account.roles.viewer",
+  "thuis.account.scanCode",
+  "thuis.account.scanCodeAdminHint",
+  "thuis.account.scanCodeHint",
   "thuis.account.sessions",
   "thuis.account.signOut",
   "thuis.account.signOutBody",
@@ -1087,6 +1088,13 @@
   "thuis.account.until",
   "thuis.account.version",
   "thuis.appName",
+  "thuis.browserSignIn.adminOnly",
+  "thuis.browserSignIn.approve",
+  "thuis.browserSignIn.body",
+  "thuis.browserSignIn.done",
+  "thuis.browserSignIn.gone",
+  "thuis.browserSignIn.signInFirst",
+  "thuis.browserSignIn.title",
   "thuis.home.markAllRead",
   "thuis.home.noNotifications",
   "thuis.home.notifications",
@@ -1094,12 +1102,35 @@
   "thuis.home.title",
   "thuis.home.unread",
   "thuis.home.unreadCount",
+  "thuis.invite.access",
+  "thuis.invite.accessHint",
+  "thuis.invite.accessTitle",
   "thuis.invite.cameraBody",
+  "thuis.invite.codeA11y",
+  "thuis.invite.codeFailed",
+  "thuis.invite.done",
+  "thuis.invite.ended",
+  "thuis.invite.joined",
+  "thuis.invite.loadFailed",
+  "thuis.invite.name",
+  "thuis.invite.nameHint",
+  "thuis.invite.newCode",
+  "thuis.invite.newPhoneA11yHint",
+  "thuis.invite.newPhoneHint",
+  "thuis.invite.newPhoneTitle",
+  "thuis.invite.noAccess",
   "thuis.invite.notAnInvite",
+  "thuis.invite.notInYet",
+  "thuis.invite.scanHow",
+  "thuis.invite.scanThis",
+  "thuis.invite.scanThisNewPhone",
   "thuis.invite.scanTitle",
+  "thuis.invite.showCode",
   "thuis.invite.switchBody",
   "thuis.invite.switchConfirm",
   "thuis.invite.switchTitle",
+  "thuis.invite.title",
+  "thuis.invite.worksUntil",
   "thuis.needsInternet",
   "thuis.notifications.identity.personJoined.body",
   "thuis.notifications.identity.personJoined.title",
@@ -1132,10 +1163,6 @@
   "thuis.offline",
   "thuis.ok",
   "thuis.opening",
-  "thuis.passkey.body",
-  "thuis.passkey.continue",
-  "thuis.passkey.later",
-  "thuis.passkey.title",
   "thuis.privacy.homeBody",
   "thuis.privacy.homeTitle",
   "thuis.privacy.intro",
@@ -1171,17 +1198,9 @@
   "thuis.sessions.thisPhone",
   "thuis.sessions.title",
   "thuis.signIn.button",
-  "thuis.signIn.buttonHint",
-  "thuis.signIn.failed.accessDenied",
-  "thuis.signIn.failed.accountDisabled",
-  "thuis.signIn.failed.accountInUse",
-  "thuis.signIn.failed.expired",
-  "thuis.signIn.failed.inviteInvalid",
-  "thuis.signIn.failed.notInvited",
-  "thuis.signIn.failed.signInFailed",
-  "thuis.signIn.failed.temporarilyUnavailable",
-  "thuis.signIn.failed.wrongAccount",
-  "thuis.signIn.invite",
+  "thuis.signIn.failed.codeInvalid",
+  "thuis.signIn.failed.other",
+  "thuis.signIn.how",
   "thuis.signIn.legacySafe",
   "thuis.signIn.sessionEnded",
   "thuis.signIn.signingIn",
@@ -58227,27 +58246,17 @@
    "cases": [
     {
      "args": [],
-     "expected": "Sign in"
+     "expected": "Scan QR code"
     }
    ]
   },
   {
-   "path": "thuis.signIn.buttonHint",
+   "path": "thuis.signIn.how",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Opens the sign-in page of your household"
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.invite",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Got an invite? Scan the QR code."
+     "expected": "The person who runs Thuis can show you a QR code."
     }
    ]
   },
@@ -58267,7 +58276,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "You were signed out. Sign in again to continue."
+     "expected": "You were signed out. Scan a new QR code to continue."
     }
    ]
   },
@@ -58302,77 +58311,17 @@
    ]
   },
   {
-   "path": "thuis.signIn.failed.notInvited",
+   "path": "thuis.signIn.failed.codeInvalid",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite."
+     "expected": "This QR code has expired or was already used. Ask for a new one."
     }
    ]
   },
   {
-   "path": "thuis.signIn.failed.inviteInvalid",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "This invite has expired or was already used. Ask for a new one."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.accountDisabled",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "This account is turned off. Ask the person who runs Thuis."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.accountInUse",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "This passkey belongs to someone else in the household."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.wrongAccount",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "You signed in with a different account than the invite was for."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.accessDenied",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Sign-in was cancelled."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.expired",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Sign-in took too long. Try again."
-    }
-   ]
-  },
-  {
-   "path": "thuis.signIn.failed.signInFailed",
+   "path": "thuis.signIn.failed.other",
    "kind": "text",
    "cases": [
     {
@@ -58382,12 +58331,907 @@
    ]
   },
   {
-   "path": "thuis.signIn.failed.temporarilyUnavailable",
+   "path": "thuis.invite.title",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Thuis can’t sign you in right now. Try again in a few minutes."
+     "expected": "Invite someone"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.name",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Name"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.nameHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "What everyone in Thuis sees."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.accessTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "What they can use"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.access",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Access"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.noAccess",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "None"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.accessHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "They also get a space of their own."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.showCode",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Show QR code"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.newPhoneTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New phone"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.newPhoneHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "For someone with a new phone, or who was signed out. Their other devices stay signed in."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.newPhoneA11yHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Shows a QR code for their phone"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.notInYet",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Not in Thuis yet"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.scanThis",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Let Garage scan this"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Let  scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Let Spare “keys” — 100% & <b>*bold*</b> scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Let %@ %1$@ %lld %d %% scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Let Ünïcödé ß İ scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Let 🛋️ Sofa scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Let two\nlines scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Let   padded   scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Let שלום עולם scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Let مرحبا scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Let Box שלום 12 scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Let nul\u0000inside scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Let line para end scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Let ‮right-to-left‬ scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Let ́leading mark scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Let back\\slash \"double\" 'single' scan this"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Let %n%s%x%p % scan this"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.scanThisNewPhone",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Scan this with Garage’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Scan this with ’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Scan this with Spare “keys” — 100% & <b>*bold*</b>’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Scan this with %@ %1$@ %lld %d %%’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Scan this with Ünïcödé ß İ’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Scan this with 🛋️ Sofa’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Scan this with two\nlines’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Scan this with   padded  ’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Scan this with שלום עולם’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Scan this with مرحبا’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Scan this with Box שלום 12’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Scan this with nul\u0000inside’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Scan this with line para end’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Scan this with ‮right-to-left‬’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Scan this with ́leading mark’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Scan this with back\\slash \"double\" 'single'’s new phone"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Scan this with %n%s%x%p %’s new phone"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.scanHow",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Open Thuis on their phone and tap Scan QR code. That is all."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.worksUntil",
+   "kind": "function",
+   "params": [
+    "time: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Works once, until Garage."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "Works once, until ."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Works once, until Spare “keys” — 100% & <b>*bold*</b>."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "Works once, until %@ %1$@ %lld %d %%."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Works once, until Ünïcödé ß İ."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "Works once, until 🛋️ Sofa."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "Works once, until two\nlines."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "Works once, until   padded  ."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "Works once, until שלום עולם."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "Works once, until مرحبا."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Works once, until Box שלום 12."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "Works once, until nul\u0000inside."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "Works once, until line para end."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "Works once, until ‮right-to-left‬."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "Works once, until ́leading mark."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "Works once, until back\\slash \"double\" 'single'."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "Works once, until %n%s%x%p %."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.codeA11y",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "QR code for Garage"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "QR code for "
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "QR code for Spare “keys” — 100% & <b>*bold*</b>"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "QR code for %@ %1$@ %lld %d %%"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "QR code for Ünïcödé ß İ"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "QR code for 🛋️ Sofa"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "QR code for two\nlines"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "QR code for   padded  "
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "QR code for שלום עולם"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "QR code for مرحبا"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "QR code for Box שלום 12"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "QR code for nul\u0000inside"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "QR code for line para end"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "QR code for ‮right-to-left‬"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "QR code for ́leading mark"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "QR code for back\\slash \"double\" 'single'"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "QR code for %n%s%x%p %"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.joined",
+   "kind": "function",
+   "params": [
+    "name: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage is in"
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " is in"
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> is in"
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% is in"
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ is in"
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa is in"
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines is in"
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   is in"
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם is in"
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا is in"
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 is in"
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside is in"
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end is in"
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ is in"
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark is in"
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' is in"
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % is in"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.done",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Done"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.ended",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This QR code no longer works"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.newCode",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "New QR code"
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.codeFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "That didn’t work. Try again."
+    }
+   ]
+  },
+  {
+   "path": "thuis.invite.loadFailed",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This couldn’t load."
     }
    ]
   },
@@ -58397,7 +59241,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Scan the invite"
+     "expected": "Scan a Thuis code"
     }
    ]
   },
@@ -58407,7 +59251,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "Point it at the QR code of your invite."
+     "expected": "Point it at the Thuis QR code."
     }
    ]
   },
@@ -58417,7 +59261,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "This QR code isn’t a Thuis invite."
+     "expected": "This isn’t a Thuis code, or it belongs to another Thuis."
     }
    ]
   },
@@ -58444,7 +59288,7 @@
        "string": "Garage"
       }
      ],
-     "expected": "Garage is signed in on this phone. To join with this invite, Garage is signed out first."
+     "expected": "Garage is signed in on this phone. To use this invite, Garage is signed out first."
     },
     {
      "args": [
@@ -58452,7 +59296,7 @@
        "string": ""
       }
      ],
-     "expected": " is signed in on this phone. To join with this invite,  is signed out first."
+     "expected": " is signed in on this phone. To use this invite,  is signed out first."
     },
     {
      "args": [
@@ -58460,7 +59304,7 @@
        "string": "Spare “keys” — 100% & <b>*bold*</b>"
       }
      ],
-     "expected": "Spare “keys” — 100% & <b>*bold*</b> is signed in on this phone. To join with this invite, Spare “keys” — 100% & <b>*bold*</b> is signed out first."
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> is signed in on this phone. To use this invite, Spare “keys” — 100% & <b>*bold*</b> is signed out first."
     },
     {
      "args": [
@@ -58468,7 +59312,7 @@
        "string": "%@ %1$@ %lld %d %%"
       }
      ],
-     "expected": "%@ %1$@ %lld %d %% is signed in on this phone. To join with this invite, %@ %1$@ %lld %d %% is signed out first."
+     "expected": "%@ %1$@ %lld %d %% is signed in on this phone. To use this invite, %@ %1$@ %lld %d %% is signed out first."
     },
     {
      "args": [
@@ -58476,7 +59320,7 @@
        "string": "Ünïcödé ß İ"
       }
      ],
-     "expected": "Ünïcödé ß İ is signed in on this phone. To join with this invite, Ünïcödé ß İ is signed out first."
+     "expected": "Ünïcödé ß İ is signed in on this phone. To use this invite, Ünïcödé ß İ is signed out first."
     },
     {
      "args": [
@@ -58484,7 +59328,7 @@
        "string": "🛋️ Sofa"
       }
      ],
-     "expected": "🛋️ Sofa is signed in on this phone. To join with this invite, 🛋️ Sofa is signed out first."
+     "expected": "🛋️ Sofa is signed in on this phone. To use this invite, 🛋️ Sofa is signed out first."
     },
     {
      "args": [
@@ -58492,7 +59336,7 @@
        "string": "two\nlines"
       }
      ],
-     "expected": "two\nlines is signed in on this phone. To join with this invite, two\nlines is signed out first."
+     "expected": "two\nlines is signed in on this phone. To use this invite, two\nlines is signed out first."
     },
     {
      "args": [
@@ -58500,7 +59344,7 @@
        "string": "  padded  "
       }
      ],
-     "expected": "  padded   is signed in on this phone. To join with this invite,   padded   is signed out first."
+     "expected": "  padded   is signed in on this phone. To use this invite,   padded   is signed out first."
     },
     {
      "args": [
@@ -58508,7 +59352,7 @@
        "string": "שלום עולם"
       }
      ],
-     "expected": "שלום עולם is signed in on this phone. To join with this invite, שלום עולם is signed out first."
+     "expected": "שלום עולם is signed in on this phone. To use this invite, שלום עולם is signed out first."
     },
     {
      "args": [
@@ -58516,7 +59360,7 @@
        "string": "مرحبا"
       }
      ],
-     "expected": "مرحبا is signed in on this phone. To join with this invite, مرحبا is signed out first."
+     "expected": "مرحبا is signed in on this phone. To use this invite, مرحبا is signed out first."
     },
     {
      "args": [
@@ -58524,7 +59368,7 @@
        "string": "Box שלום 12"
       }
      ],
-     "expected": "Box שלום 12 is signed in on this phone. To join with this invite, Box שלום 12 is signed out first."
+     "expected": "Box שלום 12 is signed in on this phone. To use this invite, Box שלום 12 is signed out first."
     },
     {
      "args": [
@@ -58532,7 +59376,7 @@
        "string": "nul\u0000inside"
       }
      ],
-     "expected": "nul\u0000inside is signed in on this phone. To join with this invite, nul\u0000inside is signed out first."
+     "expected": "nul\u0000inside is signed in on this phone. To use this invite, nul\u0000inside is signed out first."
     },
     {
      "args": [
@@ -58540,7 +59384,7 @@
        "string": "line para end"
       }
      ],
-     "expected": "line para end is signed in on this phone. To join with this invite, line para end is signed out first."
+     "expected": "line para end is signed in on this phone. To use this invite, line para end is signed out first."
     },
     {
      "args": [
@@ -58548,7 +59392,7 @@
        "string": "‮right-to-left‬"
       }
      ],
-     "expected": "‮right-to-left‬ is signed in on this phone. To join with this invite, ‮right-to-left‬ is signed out first."
+     "expected": "‮right-to-left‬ is signed in on this phone. To use this invite, ‮right-to-left‬ is signed out first."
     },
     {
      "args": [
@@ -58556,7 +59400,7 @@
        "string": "́leading mark"
       }
      ],
-     "expected": "́leading mark is signed in on this phone. To join with this invite, ́leading mark is signed out first."
+     "expected": "́leading mark is signed in on this phone. To use this invite, ́leading mark is signed out first."
     },
     {
      "args": [
@@ -58564,7 +59408,7 @@
        "string": "back\\slash \"double\" 'single'"
       }
      ],
-     "expected": "back\\slash \"double\" 'single' is signed in on this phone. To join with this invite, back\\slash \"double\" 'single' is signed out first."
+     "expected": "back\\slash \"double\" 'single' is signed in on this phone. To use this invite, back\\slash \"double\" 'single' is signed out first."
     },
     {
      "args": [
@@ -58572,7 +59416,7 @@
        "string": "%n%s%x%p %"
       }
      ],
-     "expected": "%n%s%x%p % is signed in on this phone. To join with this invite, %n%s%x%p % is signed out first."
+     "expected": "%n%s%x%p % is signed in on this phone. To use this invite, %n%s%x%p % is signed out first."
     }
    ]
   },
@@ -58587,42 +59431,342 @@
    ]
   },
   {
-   "path": "thuis.passkey.title",
+   "path": "thuis.browserSignIn.title",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Add a passkey"
+     "expected": "Open the admin site there?"
     }
    ]
   },
   {
-   "path": "thuis.passkey.body",
-   "kind": "text",
+   "path": "thuis.browserSignIn.body",
+   "kind": "function",
+   "params": [
+    "browser: string"
+   ],
    "cases": [
     {
-     "args": [],
-     "expected": "Add a passkey so you can sign in again next time."
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "This signs in Garage as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": "This signs in  as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "This signs in Spare “keys” — 100% & <b>*bold*</b> as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "This signs in %@ %1$@ %lld %d %% as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "This signs in Ünïcödé ß İ as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "This signs in 🛋️ Sofa as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "This signs in two\nlines as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "This signs in   padded   as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "This signs in שלום עולם as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "This signs in مرحبا as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "This signs in Box שלום 12 as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "This signs in nul\u0000inside as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "This signs in line para end as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "This signs in ‮right-to-left‬ as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "This signs in ́leading mark as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "This signs in back\\slash \"double\" 'single' as you. Only continue if that is the screen you just scanned."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "This signs in %n%s%x%p % as you. Only continue if that is the screen you just scanned."
     }
    ]
   },
   {
-   "path": "thuis.passkey.continue",
+   "path": "thuis.browserSignIn.approve",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Continue"
+     "expected": "Sign in"
     }
    ]
   },
   {
-   "path": "thuis.passkey.later",
+   "path": "thuis.browserSignIn.done",
+   "kind": "function",
+   "params": [
+    "browser: string"
+   ],
+   "cases": [
+    {
+     "args": [
+      {
+       "string": "Garage"
+      }
+     ],
+     "expected": "Garage is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": ""
+      }
+     ],
+     "expected": " is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "Spare “keys” — 100% & <b>*bold*</b>"
+      }
+     ],
+     "expected": "Spare “keys” — 100% & <b>*bold*</b> is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "%@ %1$@ %lld %d %%"
+      }
+     ],
+     "expected": "%@ %1$@ %lld %d %% is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "Ünïcödé ß İ"
+      }
+     ],
+     "expected": "Ünïcödé ß İ is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "🛋️ Sofa"
+      }
+     ],
+     "expected": "🛋️ Sofa is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "two\nlines"
+      }
+     ],
+     "expected": "two\nlines is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "  padded  "
+      }
+     ],
+     "expected": "  padded   is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "שלום עולם"
+      }
+     ],
+     "expected": "שלום עולם is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "مرحبا"
+      }
+     ],
+     "expected": "مرحبا is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "Box שלום 12"
+      }
+     ],
+     "expected": "Box שלום 12 is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "nul\u0000inside"
+      }
+     ],
+     "expected": "nul\u0000inside is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "line para end"
+      }
+     ],
+     "expected": "line para end is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "‮right-to-left‬"
+      }
+     ],
+     "expected": "‮right-to-left‬ is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "́leading mark"
+      }
+     ],
+     "expected": "́leading mark is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "back\\slash \"double\" 'single'"
+      }
+     ],
+     "expected": "back\\slash \"double\" 'single' is signed in."
+    },
+    {
+     "args": [
+      {
+       "string": "%n%s%x%p %"
+      }
+     ],
+     "expected": "%n%s%x%p % is signed in."
+    }
+   ]
+  },
+  {
+   "path": "thuis.browserSignIn.gone",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Later"
+     "expected": "This QR code no longer works. Reload the page on your computer and scan the new one."
+    }
+   ]
+  },
+  {
+   "path": "thuis.browserSignIn.adminOnly",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Only the person who runs Thuis can open the admin site."
+    }
+   ]
+  },
+  {
+   "path": "thuis.browserSignIn.signInFirst",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "This QR code is for a computer. Sign in to Thuis on this phone first."
     }
    ]
   },
@@ -60415,26 +61559,6 @@
    ]
   },
   {
-   "path": "thuis.account.passkeys",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Passkeys"
-    }
-   ]
-  },
-  {
-   "path": "thuis.account.passkeysHint",
-   "kind": "text",
-   "cases": [
-    {
-     "args": [],
-     "expected": "Add or manage the passkeys you sign in with"
-    }
-   ]
-  },
-  {
    "path": "thuis.account.privacy",
    "kind": "text",
    "cases": [
@@ -60475,12 +61599,42 @@
    ]
   },
   {
-   "path": "thuis.account.joinInvite",
+   "path": "thuis.account.invite",
    "kind": "text",
    "cases": [
     {
      "args": [],
-     "expected": "Join with an invite"
+     "expected": "Invite someone"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.scanCode",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Scan a Thuis code"
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.scanCodeAdminHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Scan the code on your computer to open the admin site there."
+    }
+   ]
+  },
+  {
+   "path": "thuis.account.scanCodeHint",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "For a Thuis invite."
     }
    ]
   },
@@ -61142,7 +62296,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "It has to sign in again to use Thuis."
+     "expected": "It needs a new QR code to use Thuis again."
     }
    ]
   },
@@ -61302,7 +62456,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "You were signed out. Sign in again to continue."
+     "expected": "You were signed out. Scan a new QR code to continue."
     }
    ]
   },

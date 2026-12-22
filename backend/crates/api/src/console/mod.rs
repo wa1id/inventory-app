@@ -156,6 +156,7 @@ pub fn router(state: &AppState) -> Router<AppState> {
 
     let admin = Router::new()
         .route("/sign-in", get(sign_in::page))
+        .route("/sign-in/wait", post(sign_in::wait))
         .route("/sign-out", post(sign_in::sign_out))
         .route("/assets/{file}", get(assets::serve))
         .merge(gated);

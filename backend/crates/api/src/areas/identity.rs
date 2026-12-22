@@ -1,13 +1,14 @@
-//! Identity routes: sign-in with Pocket ID (web console and iPhone app),
-//! invites, login links, sessions, sign-out, CSRF token.
+//! Identity routes: joining with an invite, the console's sign-in QR code,
+//! login links, sign-in with Pocket ID, sessions, sign-out, CSRF token.
 //!
 //! **Owner: identity workstream.** Two mount points:
 //!
-//! * [`routes`], under `/api/v1`: `/auth/token`, `/auth/logout`,
-//!   `/auth/csrf`, `/sessions...`, `/invites...` (JSON, problem errors).
-//! * [`browser_routes`], at the root: `/auth/login`, `/auth/callback`,
-//!   `/invite/{code}`, `/auth/link/{code}`, `POST /auth/logout` (redirects
-//!   and small HTML pages, for a browser or ASWebAuthenticationSession).
+//! * [`routes`], under `/api/v1`: `/auth/invite`, `/auth/token`,
+//!   `/auth/browser-sign-in/...`, `/auth/logout`, `/auth/csrf`,
+//!   `/sessions...`, `/invites...` (JSON, problem errors).
+//! * [`browser_routes`], at the root: `/invite/{code}`, `/sign-in/{code}`,
+//!   `/auth/link/{code}`, `/auth/login`, `/auth/callback`, `POST
+//!   /auth/logout` (redirects and small HTML pages).
 //!
 //! The public sign-in routes are rate limited per client address: the TCP
 //! peer, or `CF-Connecting-IP` when the peer is a trusted proxy
@@ -17,6 +18,7 @@
 //! for anything done on behalf of a person, use the [`Db`](crate::Db)
 //! extractor.
 
+mod browser;
 mod invites;
 mod pages;
 mod sessions;
@@ -44,14 +46,17 @@ pub use sign_in::BINDING_COOKIE_PREFIX;
 /// This area's routes (relative to `/api/v1`).
 pub fn routes() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .routes(routes!(sign_in::join))
         .routes(routes!(sign_in::token))
+        .routes(routes!(browser::look))
+        .routes(routes!(browser::approve))
         .routes(routes!(sign_in::logout))
         .routes(routes!(sign_in::csrf_token))
         .routes(routes!(sessions::list))
         .routes(routes!(sessions::revoke))
         .routes(routes!(sessions::put_push))
         .routes(routes!(invites::create, invites::list))
-        .routes(routes!(invites::revoke))
+        .routes(routes!(invites::get, invites::revoke))
         .routes(routes!(invites::qr_svg))
 }
 
@@ -60,7 +65,8 @@ pub fn browser_routes() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(sign_in::login))
         .routes(routes!(sign_in::callback))
-        .routes(routes!(sign_in::open_invite, sign_in::confirm_invite))
+        .routes(routes!(sign_in::open_invite))
+        .routes(routes!(sign_in::open_browser_sign_in))
         .routes(routes!(sign_in::show_login_link, sign_in::use_login_link))
         .routes(routes!(sign_in::logout_form))
 }
@@ -79,6 +85,14 @@ pub(crate) struct Caller {
     /// address; IPv6 per /64.
     key: String,
     lang: pages::Lang,
+}
+
+impl Caller {
+    /// The rate-limit key (the console's sign-in page counts its requests
+    /// for a new QR code too).
+    pub(crate) fn key(&self) -> &str {
+        &self.key
+    }
 }
 
 impl FromRequestParts<AppState> for Caller {

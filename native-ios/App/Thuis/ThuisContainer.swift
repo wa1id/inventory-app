@@ -18,7 +18,6 @@ final class ThuisContainer: SessionLifecycle {
     let session: SessionModel
     let client: Client
     let connectivity: Connectivity
-    let signIn: SignInCoordinator
     let router: ThuisRouter
     /// The app's version for Account ("Thuis 0.3.0 (19)") and the User-Agent.
     let appVersion: String
@@ -63,7 +62,6 @@ final class ThuisContainer: SessionLifecycle {
             connectivity: connectivity,
             transport: transport
         )
-        signIn = SignInCoordinator(session: session, config: config)
         router = ThuisRouter(config: config)
         session.attach(client: client)
         session.lifecycle = self
@@ -112,6 +110,7 @@ final class ThuisContainer: SessionLifecycle {
     func launch() async {
         guard !launched else { return }
         launched = true
+        defer { router.launched(self) }
         connectivity.startMonitoring()
         openCache()
         hasLegacyInventory = LegacyInventoryProbe.hasInventory()

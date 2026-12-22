@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE core.auth_flows SET used_at = now() WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING browser_hash, nonce_hash, pkce_verifier, client, return_to, app_redirect_uri, app_code_challenge, app_state, invite_id",
+  "query": "UPDATE core.auth_flows SET used_at = now() WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING browser_hash, nonce_hash, pkce_verifier, client, return_to, app_redirect_uri, app_code_challenge, app_state",
   "describe": {
     "columns": [
       {
@@ -90,17 +90,6 @@
             "name": "app_state"
           }
         }
-      },
-      {
-        "ordinal": 8,
-        "name": "invite_id",
-        "type_info": "Uuid",
-        "origin": {
-          "Table": {
-            "table": "core.auth_flows",
-            "name": "invite_id"
-          }
-        }
       }
     ],
     "parameters": {
@@ -116,9 +105,8 @@
       true,
       true,
       true,
-      true,
       true
     ]
   },
-  "hash": "8c6b4bdea49732c13b802464730b6b7e76de27cd7d1611ee1b286b69463ddc74"
+  "hash": "bd8d49b3fc887a4c896df6e32eca331fc1d94f151907ec2f56abec9fb6b61e13"
 }

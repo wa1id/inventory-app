@@ -87,7 +87,7 @@ struct ThuisCoreHostedTests {
 
         #expect(registry.overlappingReasons.isEmpty, "claimed twice: \(registry.overlappingReasons.sorted())")
         let areas = try Self.reasonFiles()
-        #expect(areas.count == 3, "reasons.txt files found: \(areas.keys.sorted())")
+        #expect(areas.count == 4, "reasons.txt files found: \(areas.keys.sorted())")
         let all = areas.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         let claimed = registry.claimedReasons
         #expect(claimed.subtracting(all).isEmpty, "claimed but sent by no one: \(claimed.subtracting(all).sorted())")

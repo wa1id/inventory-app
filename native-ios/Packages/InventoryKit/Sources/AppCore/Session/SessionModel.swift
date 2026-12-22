@@ -5,19 +5,22 @@ import OpenAPIRuntime
 import Synchronization
 import ThuisAPI
 
-/// What the sign-in screen says went wrong (docs/thuis/sign-in.md, "Sign-in failures").
-public enum SignInProblem: Sendable, Hashable {
-    /// The callback's `error=`.
-    case callback(SignInFailure)
-    /// A 429 on `POST /auth/token`.
+/// What the sign-in screen says went wrong (docs/thuis/sign-in.md, "Joining").
+public enum SignInProblem: Sendable, Hashable, CaseIterable {
+    /// The code is unknown, used or older than 15 minutes.
+    case codeInvalid
+    /// A 429.
     case tooManyTries
+    /// Any other answer of the server.
+    case failed
     /// A transport error: the server could not be reached.
     case unreachable
 
     public var text: String {
         switch self {
-        case .callback(let failure): failure.text
+        case .codeInvalid: L10n.Thuis.SignIn.Failed.codeInvalid
         case .tooManyTries: L10n.Thuis.SignIn.tooManyTries
+        case .failed: L10n.Thuis.SignIn.Failed.other
         case .unreachable: L10n.Thuis.SignIn.unreachable
         }
     }
@@ -33,32 +36,29 @@ public protocol SessionLifecycle: AnyObject {
     /// then shows the shell and starts the features.
     func sessionStarted(_ session: ThuisSession, signedInNow: Bool) async
     /// The session ended. `eraseCache` is false after a 401 (the same person signing in again sees
-    /// their data at once) and true after "Sign out" and `account_disabled`. Never touches the
-    /// person's local data folder (unsent drafts).
+    /// their data at once) and true after "Sign out". Never touches the person's local data folder
+    /// (unsent drafts).
     func sessionEnded(_ reason: SignedOutReason, eraseCache: Bool) async
     /// How many things the features hold that have not reached the server (the drafts question).
     func unsentCount() -> Int
 }
 
-/// The session's whole life (docs/thuis/sign-in.md): the Keychain at launch, the token exchange,
-/// the 401 path, sign-out. It is the client's ``SessionTokenProvider``.
+/// The session's whole life (docs/thuis/sign-in.md): the Keychain at launch, joining with a
+/// scanned code, the 401 path, sign-out. It is the client's ``SessionTokenProvider``.
 ///
 /// Rules it keeps:
 /// - A stored session of another origin counts as none and is left in place.
 /// - A 401 reported for a token it no longer holds is ignored (two requests failing at once report
 ///   the same token once in effect).
-/// - A 401 keeps the cache; sign-out and `account_disabled` erase it; nothing erases the drafts.
+/// - A 401 keeps the cache; sign-out erases it; nothing erases the drafts.
 @MainActor
 @Observable
 public final class SessionModel: SessionTokenProvider {
     public private(set) var state: SessionState = .loading
     /// The last sign-in failure, shown on the sign-in screen until the next attempt.
     public private(set) var signInProblem: SignInProblem?
-    /// True while the code is exchanged for a session.
+    /// True while a scanned code is exchanged for a session.
     public private(set) var isSigningIn = false
-    /// A newcomer's passkey page, to offer once after their first sign-in (sign-in.md step 6).
-    /// Account's Passkeys row reads the same page from `/me` (`Me.accountPage`).
-    public private(set) var passkeySetupOffer: URL?
 
     public let config: ThuisConfig
     @ObservationIgnored public weak var lifecycle: (any SessionLifecycle)?
@@ -121,25 +121,25 @@ public final class SessionModel: SessionTokenProvider {
         await begin(session, signedInNow: true)
     }
 
-    // MARK: Sign-in
+    // MARK: Joining
 
-    /// The callback brought a code: exchange it (sign-in.md, steps 4-5).
-    public func completeSignIn(code: String, request: SignInRequest) async {
-        guard let client, !isSigningIn else { return }
+    /// Signs this phone in with an invite's code (sign-in.md, "Joining"): someone new, or someone
+    /// who is in already on another phone. One request; no browser, account or password.
+    public func join(code: String) async {
+        guard let client, session == nil, !isSigningIn else { return }
         isSigningIn = true
         defer { isSigningIn = false }
         signInProblem = nil
-        let body = Components.Schemas.TokenRequest(
-            code: code,
-            codeVerifier: request.codeVerifier,
-            deviceName: config.deviceName,
-            platform: config.platform
-        )
+        let body = Components.Schemas.JoinWithInvite(code: code, deviceName: config.deviceName, platform: config.platform)
         let response: Components.Schemas.TokenResponse
         do {
-            response = try await client.identityAuthToken(body: .json(body)).value { try $0.ok.body.json }
+            response = try await client.identityAuthInvite(body: .json(body)).value { try $0.ok.body.json }
         } catch let problem as ThuisProblem {
-            signInProblem = problem.code == .tooManyRequests ? .tooManyTries : .callback(.signInFailed)
+            signInProblem = switch problem.code {
+            case .notFound: .codeInvalid
+            case .tooManyRequests: .tooManyTries
+            default: .failed
+            }
             return
         } catch {
             signInProblem = .unreachable
@@ -153,32 +153,14 @@ public final class SessionModel: SessionTokenProvider {
             origin: config.origin
         )
         // Keep it for the next launch. A Keychain that refuses keeps the session for this run
-        // only: the person is signed in now, and signs in again at the next launch.
+        // only: the person is signed in now, and needs a new code at the next launch.
         try? store.save(session)
-        if let link = response.passkeySetupUrl.flatMap(URL.init(string:)) {
-            passkeySetupOffer = link
-        }
         await begin(session, signedInNow: true)
-    }
-
-    /// The callback said `error=`. `account_disabled` also erases the cache (the account is off;
-    /// its data is the household's, not this phone's).
-    public func signInFailed(_ failure: SignInFailure) async {
-        signInProblem = .callback(failure)
-        if failure == .accountDisabled {
-            state = .signedOut(.accountDisabled)
-            await lifecycle?.sessionEnded(.accountDisabled, eraseCache: true)
-        }
     }
 
     /// The sign-in screen starts a new attempt: forget the last failure.
     public func clearSignInProblem() {
         signInProblem = nil
-    }
-
-    /// The passkey prompt was answered (Continue or Later): it is not offered again.
-    public func passkeyOfferHandled() {
-        passkeySetupOffer = nil
     }
 
     // MARK: Ending

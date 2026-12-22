@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE core.app_auth_codes SET used_at = now() WHERE code_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING user_id, code_challenge, passkey_setup",
+  "query": "UPDATE core.app_auth_codes SET used_at = now() WHERE code_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING user_id, code_challenge",
   "describe": {
     "columns": [
       {
@@ -24,17 +24,6 @@
             "name": "code_challenge"
           }
         }
-      },
-      {
-        "ordinal": 2,
-        "name": "passkey_setup",
-        "type_info": "Bool",
-        "origin": {
-          "Table": {
-            "table": "core.app_auth_codes",
-            "name": "passkey_setup"
-          }
-        }
       }
     ],
     "parameters": {
@@ -44,9 +33,8 @@
     },
     "nullable": [
       false,
-      false,
       false
     ]
   },
-  "hash": "0bd88c2390605fbc4a1e7811c8f9351d014b31061920f58b8cc51036365a5446"
+  "hash": "2ddabbdae2f1ded842d4a75a65e911bba7d1e63052171e020a1a540dcf654a0b"
 }

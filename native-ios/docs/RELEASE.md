@@ -302,7 +302,7 @@ the protected-data boot gate and 0.2.0 (16) no longer apply.
    can photograph items and return labels, and scan QR labels.", Dutch on a Dutch phone); the
    screen before it says item photos are kept in Thuis for the people in the space; capture and
    Quick Snap work on a real camera. Tap to focus works, and Quick Snap bursts do not exhaust
-   memory. The invite scanner's camera screen speaks of the invite's QR code.
+   memory. The scanner's camera screen on the sign-in page speaks of the Thuis QR code.
 8. **The Quick Snap Home Screen quick action** opens the camera, cold and warm.
 9. **Photo suggestions through the Thuis server:** a Quick Snap gets a name.
 10. **iPad:** all four orientations, multitasking and Stage Manager windows, and the capture

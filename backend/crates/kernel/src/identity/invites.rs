@@ -2,15 +2,18 @@
 //! links (`thuis admin login-link`). Both live in `core.invites`
 //! (`purpose = 'invite' | 'login_link'`) with only the SHA-256 of the code.
 //!
-//! An invite either brings in a **new person** (created now with status
-//! `invited`, their preset and space memberships, signing in impossible
-//! until the invite is redeemed) or **links an existing person** to whoever
-//! signs in with it (how the admin binds their own Pocket ID account at
-//! bootstrap). Redemption happens at the end of the OIDC sign-in started
-//! from `/invite/<code>`, atomically: one sign-in wins, in time.
+//! An invite signs one phone in as one person, with nothing else to set up:
+//! no account elsewhere, no email address, no password. It is for a **new
+//! person** (created now with status `invited`, their preset and space
+//! memberships; the invite makes them `active`) or for an **existing
+//! person** on a new phone, or one that was signed out. [`redeem`] uses it
+//! up atomically: of two phones that scan it, one gets in.
 //!
-//! A login link turns into a web (console) session directly, without
-//! Pocket ID: it is for when the admin's passkey is lost.
+//! A login link opens a web (console) session: it is for when the admin has
+//! no signed-in phone left.
+//!
+//! `core.invites.provider_user_id` and `login_code_browser_hash` are from
+//! when invites went through Pocket ID; nothing writes them any more.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -72,7 +75,7 @@ impl std::str::FromStr for SpaceGrant {
 /// Who an invite is for.
 #[derive(Debug, Clone)]
 pub enum Invitee<'a> {
-    /// Someone new: created now, signs in for the first time with the invite.
+    /// Someone new: created now, gets in for the first time with the invite.
     NewPerson {
         /// 1-80 characters.
         display_name: &'a str,
@@ -83,7 +86,8 @@ pub enum Invitee<'a> {
         /// Shared spaces they join.
         spaces: &'a [SpaceGrant],
     },
-    /// An existing person, linked to whoever signs in with the invite.
+    /// An existing person: the phone that scans the invite is signed in as
+    /// them.
     Existing {
         /// `core.users.id`.
         user_id: Uuid,
@@ -264,75 +268,101 @@ async fn create_person(
     Ok(created.user_id)
 }
 
-/// An invite that can still be used.
-#[derive(Debug, Clone)]
-pub struct OpenInvite {
-    /// `core.invites.id`.
-    pub id: Uuid,
-    /// The person it is for.
+/// Whether an invite code can still be used (for the page a browser shows):
+/// not used, revoked or expired, for a person who is not switched off.
+pub async fn code_is_open(tx: &mut SystemTx, code: &str) -> Result<bool> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM core.invites i JOIN core.users u ON u.id = i.user_id
+               WHERE i.code_hash = $1 AND i.purpose = 'invite'
+                 AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()
+                 AND u.kind = 'person' AND u.status <> 'disabled'
+           ) AS "open!""#,
+        &token::hash(code)[..],
+    )
+    .fetch_one(&mut **tx)
+    .await?)
+}
+
+/// Who an invite let in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Joined {
+    /// The invite, now used.
+    pub invite_id: Uuid,
+    /// The person.
     pub user_id: Uuid,
     /// Their name.
     pub display_name: String,
-    /// A newcomer (status `invited`), not an existing person being linked.
+    /// The household admin.
+    pub is_admin: bool,
+    /// They were `invited` until now.
     pub new_person: bool,
-    /// The Pocket ID account Thuis created for it, if any.
-    pub provider_user_id: Option<String>,
-    /// When it stops working.
-    pub expires_at: DateTime<Utc>,
 }
 
-/// The open invite with this code: not used, revoked or expired, for a
-/// person who is not switched off.
-pub async fn find_open(tx: &mut SystemTx, code: &str) -> Result<Option<OpenInvite>> {
-    let row = sqlx::query!(
-        r#"
-        SELECT i.id, i.user_id, u.display_name, u.status, i.provider_user_id, i.expires_at
-        FROM core.invites i
-        JOIN core.users u ON u.id = i.user_id
-        WHERE i.code_hash = $1
-          AND i.purpose = 'invite'
-          AND i.used_at IS NULL
-          AND i.revoked_at IS NULL
-          AND i.expires_at > now()
-          AND u.kind = 'person'
-          AND u.status <> 'disabled'
-        "#,
+/// Uses an invite: marks it used (once, atomically), makes a newcomer
+/// `active`, writes the audit row and tells the admins someone joined.
+/// `None` when the code is unknown, used, revoked or expired, or its person
+/// is switched off. The caller signs the person in, in the same
+/// transaction; dropping it leaves the invite as it was.
+pub async fn redeem(tx: &mut SystemTx, code: &str) -> Result<Option<Joined>> {
+    let used = sqlx::query!(
+        "UPDATE core.invites SET used_at = now() \
+         WHERE code_hash = $1 AND purpose = 'invite' \
+           AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now() \
+           AND EXISTS (SELECT 1 FROM core.users u WHERE u.id = user_id \
+                       AND u.kind = 'person' AND u.status <> 'disabled') \
+         RETURNING id, user_id",
         &token::hash(code)[..],
     )
     .fetch_optional(&mut **tx)
     .await?;
-    Ok(row.map(|r| OpenInvite {
-        id: r.id,
-        user_id: r.user_id,
-        display_name: r.display_name,
-        new_person: r.status == "invited",
-        provider_user_id: r.provider_user_id,
-        expires_at: r.expires_at,
-    }))
-}
-
-/// What redeeming an invite found.
-#[derive(Debug, Clone)]
-pub(crate) struct Consumed {
-    pub user_id: Uuid,
-    pub provider_user_id: Option<String>,
-}
-
-/// Marks an invite used, if it still can be (atomic: of two concurrent
-/// redemptions exactly one gets `Some`).
-pub(crate) async fn consume(tx: &mut SystemTx, invite_id: Uuid) -> Result<Option<Consumed>> {
-    let row = sqlx::query!(
-        "UPDATE core.invites SET used_at = now() \
-         WHERE id = $1 AND purpose = 'invite' \
-           AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now() \
-         RETURNING user_id, provider_user_id",
-        invite_id,
+    let Some(used) = used else {
+        return Ok(None);
+    };
+    // FOR UPDATE: a deactivation at the same moment either waits (and then
+    // ends the session this makes) or has finished, and shows here.
+    let person = sqlx::query!(
+        "SELECT display_name, is_admin, status FROM core.users WHERE id = $1 FOR UPDATE",
+        used.user_id,
     )
-    .fetch_optional(&mut **tx)
+    .fetch_one(&mut **tx)
     .await?;
-    Ok(row.map(|r| Consumed {
-        user_id: r.user_id,
-        provider_user_id: r.provider_user_id,
+    if person.status == "disabled" {
+        return Ok(None);
+    }
+    let new_person = person.status == "invited";
+    if new_person {
+        sqlx::query!(
+            "UPDATE core.users SET status = 'active' WHERE id = $1",
+            used.user_id
+        )
+        .execute(&mut **tx)
+        .await?;
+    }
+    record::audit_system(
+        tx,
+        Entry {
+            actor_id: Some(used.user_id),
+            action: "identity.invite.redeemed",
+            entity: "invite",
+            entity_id: Some(used.id),
+            via_admin: false,
+            details: serde_json::json!({
+                "user_id": used.user_id,
+                "new_person": new_person,
+            }),
+        },
+    )
+    .await?;
+    if new_person {
+        record::notify_admins_person_joined(tx, used.user_id, &person.display_name).await?;
+    }
+    Ok(Some(Joined {
+        invite_id: used.id,
+        user_id: used.user_id,
+        display_name: person.display_name,
+        is_admin: person.is_admin,
+        new_person,
     }))
 }
 
@@ -345,7 +375,7 @@ pub struct InviteInfo {
     pub user_id: Uuid,
     /// Their name.
     pub display_name: String,
-    /// It brings in someone new (rather than linking an existing person).
+    /// It brings in someone new (rather than signing in an existing person).
     pub new_person: bool,
     /// When it was made.
     pub created_at: DateTime<Utc>,
@@ -357,7 +387,7 @@ pub struct InviteInfo {
 
 /// Open invites, oldest first, keyset-paged by id. The admin's context
 /// (`tx`) sees them all; anyone else sees at most their own. An invite of a
-/// deactivated person is left out: it cannot be used (see [`find_open`]).
+/// deactivated person is left out: it cannot be used (see [`redeem`]).
 pub async fn list_open(
     tx: &mut ScopedTx,
     after: Option<Uuid>,
@@ -396,25 +426,39 @@ pub async fn list_open(
         .collect())
 }
 
+/// Where an invite is in its life.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum InviteState {
+    /// It can still be used.
+    Open,
+    /// Someone got in with it.
+    Used,
+    /// The admin cancelled it, or its person was deactivated.
+    Revoked,
+    /// It ran out unused.
+    Expired,
+}
+
 /// An invite, open or not, as the admin's context sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundInvite {
     /// Who it is for, and when it ran or runs out.
     pub info: InviteInfo,
-    /// It can still be used: not used, cancelled or run out, and its person
-    /// is not deactivated.
-    pub open: bool,
+    /// Whether it can still be used, and if not, why.
+    pub state: InviteState,
 }
 
 /// The invite `id` (`purpose = 'invite'`), whatever its state, or `None`
-/// when the context in `tx` cannot see it. The admin uses it to say who a
-/// finished invite was for.
+/// when the context in `tx` cannot see it. The admin uses it to see whether
+/// someone got in, and who a finished invite was for.
 pub async fn get(tx: &mut ScopedTx, id: Uuid) -> Result<Option<FoundInvite>> {
     let row = sqlx::query!(
         r#"
         SELECT i.id, i.user_id, u.display_name, u.status, i.created_at, i.expires_at, i.created_by,
-               (i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()
-                AND u.status <> 'disabled') AS "open!"
+               i.used_at IS NOT NULL AS "used!",
+               (i.revoked_at IS NOT NULL OR u.status = 'disabled') AS "revoked!",
+               i.expires_at <= now() AS "expired!"
         FROM core.invites i
         JOIN core.users u ON u.id = i.user_id
         WHERE i.id = $1 AND i.purpose = 'invite'
@@ -433,7 +477,15 @@ pub async fn get(tx: &mut ScopedTx, id: Uuid) -> Result<Option<FoundInvite>> {
             expires_at: r.expires_at,
             created_by: r.created_by,
         },
-        open: r.open,
+        state: if r.used {
+            InviteState::Used
+        } else if r.revoked {
+            InviteState::Revoked
+        } else if r.expired {
+            InviteState::Expired
+        } else {
+            InviteState::Open
+        },
     }))
 }
 

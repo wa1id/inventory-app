@@ -831,6 +831,16 @@ details.troubleshooting summary {
   max-width: 100%;
 }
 
+.sign-in-qr {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+#sign-in-other {
+  margin-top: 2rem;
+}
+
 .invite-text {
   flex: 1 1 18rem;
 }

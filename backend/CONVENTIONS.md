@@ -705,7 +705,7 @@ area's code.
 
 | Area | Kernel code | HTTP (mounted under `/api/v1`) | Migrations | Test fixtures | Tag |
 |---|---|---|---|---|---|
-| **identity**: invites (QR, 15 min, single use), sessions (list, revoke, sign-out), OIDC sign-in with Pocket ID (start, callback, code-for-session), admin login link, agent pairing | `crates/kernel/src/identity/` (`token.rs` and `session.rs` exist: create with scopes, authenticate) | `crates/api/src/areas/identity.rs`: `/auth`, `/sessions`, `/invites`; also owns `crates/api/src/extract/auth.rs` (cookie handling, CSRF, `AgentAuth`) | 1100-1199 | `crates/testkit/src/areas/identity.rs` | `identity` |
+| **identity**: invites (QR, 15 min, single use: scanning one in the app signs you in), the console's QR sign-in approved from the app, sessions (list, revoke, sign-out), OIDC sign-in with Pocket ID (on its way out), admin login link, agent pairing | `crates/kernel/src/identity/` (`token.rs` and `session.rs` exist: create with scopes, authenticate) | `crates/api/src/areas/identity.rs`: `/auth`, `/sessions`, `/invites`; also owns `crates/api/src/extract/auth.rs` (cookie handling, CSRF, `AgentAuth`) | 1100-1199 | `crates/testkit/src/areas/identity.rs` | `identity` |
 | **authz**: permission sync (registry → `core.permissions` in the start hook), presets (Partner, Kid, House-sitter), grants, spaces and membership APIs (owner manages members), people admin API | `crates/kernel/src/authz/`, `crates/kernel/src/people.rs`, `access.rs` (add, don't break `decide`) | `crates/api/src/areas/authz.rs`: `/people`, `/permissions`, `/presets`, `/spaces` | 1200-1299 | `crates/testkit/src/areas/authz.rs` | `authz` |
 | **events + jobs + SSE + notifications**: outbox writer and dispatcher (`core.events`), LISTEN/NOTIFY, job queue and workers (`core.jobs`, `SKIP LOCKED`, retries, unique keys), SSE stream, notifications, soft-delete purge job | `crates/kernel/src/events/`, `jobs/`, `notifications/` (owns `JobSpec` and `Subscription` used by the `Module` trait; both `#[non_exhaustive]`, extend freely) | `crates/api/src/areas/events.rs`: `/events` (SSE), `/notifications` | 1300-1399 | `crates/testkit/src/areas/events.rs` | `events` |
 | **files + links + audit + status**: file storage (content-addressed under `THUIS_FILES_DIR`, upload/download, `core.files`), entity links, audit log writer, system status, backup-status ingest from thuis-backup, settings, secrets at rest (XChaCha20 helper, `THUIS_MASTER_KEY_FILE`) | `crates/kernel/src/files/`, `links/`, `audit/`, `status/`, `settings/`, `secrets/` | `crates/api/src/areas/platform.rs` and `platform/`: `/files`, `/links`, `/audit`, `/system`, `/settings` | 1400-1499 | `crates/testkit/src/areas/platform.rs` | `platform` |
@@ -770,9 +770,10 @@ Area notes the foundation already depends on:
 * **identity** (built; module docs in `crates/kernel/src/identity/mod.rs`)
   * **Secrets.** Every token is 32 random bytes, base64url, with a prefix
     (`thuis_s_` session, `thuis_i_` invite, `thuis_l_` login link,
-    `thuis_a_` app code, `thuis_x_` CSRF). Only `sha256(token)` is stored.
-    Codes in paths (`/invite/<code>`, `/auth/link/<code>`) are masked in
-    the request log (`extract::loggable_path`).
+    `thuis_a_` app code, `thuis_w_` console QR code, `thuis_x_` CSRF).
+    Only `sha256(token)` is stored. Codes in paths (`/invite/<code>`,
+    `/sign-in/<code>`, `/auth/link/<code>`) are masked in the request log
+    (`extract::loggable_path`).
   * **Sessions.** `session::authenticate` (SystemDb) loads the `Actor`
     (permissions = `core.effective_permissions`, see authz; active users
     only; not revoked or expired) and, at most once a minute, bumps `last_seen_at` and slides
@@ -787,75 +788,80 @@ Area notes the foundation already depends on:
     `device_name`, `platform`, `apns_token`, `apns_environment`,
     `last_seen_at` and (once) `revoked_at` of their own sessions; owner,
     kind, token, scopes and lifetime change only in system context.
-  * **Sign-in** (Pocket ID, OIDC code flow with PKCE S256, `state`,
-    `nonce`, and a browser-binding cookie `__Host-thuis_auth_<tag>`,
-    `Path=/`; on a local `http://` origin `thuis_auth_<tag>` scoped to
-    `/auth/callback`): web `GET /auth/login?return_to=/path` → Pocket ID →
-    `GET /auth/callback` → `__Host-thuis_session` cookie (HttpOnly,
-    SameSite=Lax, Path=/, Secure; `thuis_session`, not Secure, when the
-    origin is `http://localhost`/loopback) →
-    `return_to` (local paths only, `redirect::safe_return_to`). App
-    (ASWebAuthenticationSession): `GET /auth/login?client=app&redirect_uri=
-    thuis://auth/callback&code_challenge=<S256>&state=<s>` → … →
-    `thuis://auth/callback?code=<60 s, one use>&state=<s>` (or `error=`
-    `not_invited`, `invite_invalid`, `account_disabled`, `account_in_use`,
-    `wrong_account`, `access_denied`, `expired`, `sign_in_failed`,
-    `temporarily_unavailable`) → `POST /api/v1/auth/token {code,
-    code_verifier, device_name, platform}` → `{token, session_id,
-    expires_at, user, passkey_setup_url}`. ID tokens: RS/PS/ES256/ES384/
-    EdDSA only, `iss`, `aud` (and `azp`), `exp`, `iat`, nonce; JWKS cached
-    an hour and refetched on an unknown `kid` (at most every 30 s). People
-    are matched by `core.users.oidc_sub`; an unknown subject is refused
-    unless the sign-in carries an invite.
-  * **Invites** (`core.invites`, `purpose = 'invite'`, 15 minutes, one
-    use): `POST /api/v1/invites` (admin) either `{display_name, locale,
-    preset_id, spaces: [{space_id, role, expires_at}]}` (creates the
-    person now with status `invited`) or `{user_id}` (links an existing
-    person; replaces their open invites). Returns `url`
-    (`<origin>/invite/<code>`) and `qr_svg_url`. `GET /invite/<code>`
-    starts the sign-in carrying the invite; the callback consumes it
-    atomically (`UPDATE … WHERE used_at IS NULL … RETURNING`), binds the
-    OIDC subject, sets `active`, notifies the admins
-    (`identity.person_joined`). QR images come from codes kept in memory
-    (the database has only hashes): after a restart, or for an invite made
-    on the command line, `qr.svg` is 404; make a new invite.
-    `invites::list_open` leaves out invites of people who are deactivated,
-    and deactivating a person revokes their open invites in the same
-    transaction (`authz::people::deactivate`). `invites::get` finds one
-    invite, open or not (`FoundInvite { info, open }`), for pages that
-    explain an invite that ended.
-  * **Pocket ID admin API** (optional, `THUIS_POCKET_ID_URL` +
-    `THUIS_POCKET_ID_API_KEY_FILE`, key with `users:write` and
-    `users:login-codes`): opening a newcomer's invite creates their Pocket
-    ID account (once per invite) and a one-time code, sends them to
-    `<issuer>/lc/<code>?redirect=<authorize URL>`, and after sign-in to
-    `<issuer>/settings/account` to add a passkey (the app gets it as
-    `passkey_setup_url`; every signed-in person finds the same page as
-    `account_url` on `GET /api/v1/me` whenever OIDC is configured, `null`
-    otherwise: `Identity::account_url`). The account must be the one that signs in
-    (`wrong_account` otherwise). **The first browser to get a code owns
-    the invite**: in a browser, `GET /invite/<code>` for such an invite
-    only shows a Continue page (a link preview makes nothing), and its
-    button (`POST /invite/<code>`, same-origin only) makes the account and
-    the code; the app (`client=app`) skips the page. The first code binds
-    the invite to that browser (`core.invites.login_code_browser_hash`,
-    migration 1101, set once) with a `__Host-thuis_invite_<tag>` cookie
-    (`Path=/`; `thuis_invite_<tag>` on `/invite` locally) that lives as
-    long as the invite. That browser may continue again (a fresh code);
-    any other (a leaked or forwarded link) gets a 409 page "opened on
-    another device" and no code, so a leaked link cannot sign anyone into
-    the newcomer's Pocket ID account and add their own passkey. The admin
-    makes a new invite if the newcomer really changed devices. **Without the API** (manual step): the
-    admin creates the person's account in Pocket ID and gives them a
-    Pocket ID login code to register a passkey; then they scan the Thuis
-    invite and sign in with that account.
-  * **Bootstrap.** Path 1: `thuis admin create-user --name Walid --admin`,
-    then `thuis admin invite --user <id>` (prints link + terminal QR); open
-    it on the iPhone (camera or app), sign in with Pocket ID: bound. Path 2
-    (lost passkey): `thuis admin login-link [--user <id>]` prints a
-    15-minute one-time link; its page has one Sign in button (a POST from
-    our origin, so link previews do not use it up) that opens a console
-    session.
+  * **Invites: how everyone gets in** (`core.invites`, `purpose =
+    'invite'`, 15 minutes, one use). `POST /api/v1/invites` (admin; the app's
+    Account > Invite someone, and the console) takes either `{display_name,
+    locale, preset_id, spaces: [{space_id, role, expires_at}]}` (creates the
+    person now with status `invited`) or `{user_id}` (another phone for
+    someone who is in, or one that was signed out; replaces their open
+    invites). Returns `url` (`<origin>/invite/<code>`) and `qr_svg_url`.
+    * The app scans it: `POST /api/v1/auth/invite {code, device_name,
+      platform}` → `{token, session_id, expires_at, user}`. No account,
+      email, password or browser. `invites::redeem` uses the code up
+      atomically (`UPDATE … WHERE used_at IS NULL … RETURNING`), sets
+      `active` and notifies the admins about a newcomer
+      (`identity.person_joined`). A code that does not work is a 404 with
+      the reason `identity.invite_invalid`.
+    * A browser (the camera app) gets a page with "Open in Thuis"
+      (`thuis://invite/<code>`) and uses nothing up, so a link preview
+      cannot either.
+    * App builds up to 20 open `GET /invite/<code>?client=app&…` in
+      ASWebAuthenticationSession: it redeems the invite there
+      (`Identity::join_by_redirect`) and comes back on
+      `thuis://auth/callback?code=…&state=…` for `POST /api/v1/auth/token`.
+      Drop it, `/auth/token` and `core.app_auth_codes` once nobody has
+      such a build.
+    * `GET /api/v1/invites/{id}` (admin) says how it is going (`state`:
+      `open`, `used`, `revoked`, `expired`): the app asks every two seconds
+      while the QR code is on screen. QR images come from codes kept in
+      memory (the database has only hashes): after a restart, or for an
+      invite made on the command line, `qr.svg` is 404; make a new invite.
+    * `invites::list_open` leaves out invites of people who are
+      deactivated, and deactivating a person revokes their open invites in
+      the same transaction (`authz::people::deactivate`). `invites::get`
+      finds one invite, open or not (`FoundInvite { info, state }`).
+  * **The console on a computer** (`identity::browser_sign_in`;
+    `console/sign_in.rs`, `areas/identity/browser.rs`): `GET
+    /admin/sign-in` shows a QR code of `<origin>/sign-in/<code>` (one use,
+    5 minutes). The admin scans it in the app, sees which browser asks
+    (`POST /api/v1/auth/browser-sign-in/look`) and approves it
+    (`…/approve`); the page, which asks every two seconds, then gets a web
+    session. Only the admin's **app** session may look and approve: a web
+    session could otherwise renew itself for ever. The session goes only to
+    the browser that asked, known by its `__Host-thuis_browser` cookie, so
+    someone who sees the QR code or the request's id gets nothing. The
+    requests live in memory (at most 200, the oldest goes first): after a
+    restart the page simply shows a new code. The page and its polling are
+    under `/admin`, so whatever guards `/admin` in front of Thuis guards
+    them too; the QR code's own address is not, because the phone opens it.
+  * **Pocket ID** (OIDC code flow with PKCE S256, `state`, `nonce` and a
+    browser-binding cookie `__Host-thuis_auth_<tag>`; optional, on its way
+    out): people linked earlier (`core.users.oidc_sub`) can still sign in
+    with `GET /auth/login[?return_to=/path]` → `GET /auth/callback`, on the
+    console's sign-in page under "No phone with Thuis at hand?" and in app
+    builds up to 20. Nothing links anyone new, and an unknown subject is
+    `not_invited`. `return_to` takes local paths only
+    (`redirect::safe_return_to`). `GET /api/v1/me` names its account page
+    (`account_url`) for those builds. The columns its admin API used
+    (`core.invites.provider_user_id`, `login_code_browser_hash`,
+    `core.auth_flows.invite_id`, `core.app_auth_codes.passkey_setup`) are
+    unused and go with it.
+  * **The session cookie**: `__Host-thuis_session` (HttpOnly, SameSite=Lax,
+    Path=/, Secure; `thuis_session`, not Secure, when the origin is
+    `http://localhost`/loopback).
+  * **Pages outside the console** (`areas/identity/pages.rs`) send
+    `Referrer-Policy: same-origin`. With `no-referrer`, browsers post our
+    own forms with `Origin: null`, which the same-origin check refuses.
+  * **First sign-in and a lost phone.** `thuis admin create-user --name
+    Walid --admin`, then `thuis admin invite --user <id>` (prints link +
+    terminal QR) and scan it with Thuis on the iPhone. When no phone is in:
+    `thuis admin login-link [--user <id>]` prints a 15-minute one-time link
+    for a browser; its page has one Sign in button (a POST from our origin,
+    so link previews do not use it up) that opens a console session, from
+    which the admin makes an invite for their new phone. The answer to that
+    POST is a page that goes on by itself, not a redirect: a redirect after
+    a form may not leave our origin (`form-action 'self'`), and an access
+    check in front of `/admin` does.
   * **Agents.** `thuis admin agent-token --name "Print agent" --scope
     printing.agent [--user <id>]` (kernel: `agents::create`) prints the
     token once. It is an `agent` session of the household admin by
@@ -865,10 +871,9 @@ Area notes the foundation already depends on:
   * **App sessions from the command line** (development, a simulator, an
     app test against a real server): `thuis admin app-session --user <id>
     [--device-name <name>]` (kernel: `app_sessions::mint`) makes the
-    session `POST /api/v1/auth/token` makes after sign-in
+    session `POST /api/v1/auth/invite` makes for a scanned invite
     (`session::create_app`: kind `app`, no scopes, 90 days after its last
-    use) for an active person, whether or not they are linked to Pocket
-    ID, and prints only the token on stdout (the session id and how to
+    use) for an active person, and prints only the token on stdout (the session id and how to
     revoke it go to stderr), so `TOKEN=$(thuis admin app-session --user
     <id>)` works. The device name is cleaned as the app's is (80
     characters); the platform stays empty. Refused: a deactivated person
@@ -898,8 +903,9 @@ Area notes the foundation already depends on:
     answers `Unregistered`/`BadDeviceToken`. Sign-out and revoke clear the
     token.
   * **Rate limit**: the public sign-in routes (`/auth/login`,
-    `/auth/callback`, `/invite/*`, `/auth/link/*`, `POST
-    /api/v1/auth/token`) share a per-client token bucket (default burst
+    `/auth/callback`, `/invite/*`, `/sign-in/*`, `/auth/link/*`, `POST
+    /api/v1/auth/invite`, `POST /api/v1/auth/token`) and making a console
+    QR code share a per-client token bucket (default burst
     30, 30/minute). The client is the TCP peer (`serve` passes
     `ConnectInfo`), or `CF-Connecting-IP` (else the first
     `X-Forwarded-For`) only when the peer is a trusted proxy
@@ -912,20 +918,19 @@ Area notes the foundation already depends on:
     (JSON), with `Retry-After`.
   * **Audit actions**: `identity.invite.created`, `.invite.revoked`,
     `.invite.redeemed`, `.session.revoked`, `.agent_token.created`,
-    `.app_session.created`, `.login_link.created`, `.login_link.used`
+    `.app_session.created`, `.login_link.created`, `.login_link.used`,
+    `.browser_sign_in.approved`, `.browser_sign_in.used`
     (command-line actions name
     the system identity with `details.via = "command_line"`).
   * **Settings** (loaded in the start hook from `boot.env`):
 
     | Variable | Default | Meaning |
     |---|---|---|
-    | `THUIS_OIDC_ISSUER` | unset = sign-in off (503 page; login links still work) | `https://auth.wystudio.be` (https, or http on loopback) |
+    | `THUIS_OIDC_ISSUER` | unset = no Pocket ID (invites, QR codes and login links do not need it) | `https://auth.wystudio.be` (https, or http on loopback) |
     | `THUIS_OIDC_CLIENT_ID` | with the issuer | the OIDC client in Pocket ID |
     | `THUIS_OIDC_CLIENT_SECRET_FILE` | with the issuer | file holding its secret |
     | `THUIS_OIDC_INTERNAL_URL` | the issuer | where the server fetches discovery (e.g. `http://pocket-id:1411`); the issuer must still match |
     | `THUIS_OIDC_APP_REDIRECT_URIS` | `thuis://auth/callback` | comma-separated, exact match |
-    | `THUIS_POCKET_ID_URL` | unset = no account creation | Pocket ID base URL for its admin API |
-    | `THUIS_POCKET_ID_API_KEY_FILE` | with the URL | file holding the API key |
     | `THUIS_AUTH_RATE_BURST` | 30 | sign-in requests per address at once |
     | `THUIS_AUTH_RATE_PER_MINUTE` | 30 | refill per minute |
     | `THUIS_TRUSTED_PROXIES` | `private` | peers whose `CF-Connecting-IP`/`X-Forwarded-For` is believed: `private`, `none`, or `10.0.0.0/8,fd00::/8,...` |
@@ -1808,9 +1813,12 @@ already checks: a refusal comes back as a kernel `Error`, and
   1. A web-console session from the cookie, nothing else (no bearer
      tokens, no agent sessions). None → `303` to
      `/admin/sign-in?next=<path>` (htmx gets `HX-Redirect`). The sign-in
-     page has one button, a link to `/auth/login?return_to=<path>`; when
-     Pocket ID is not set up it has no button and says to run
-     `thuis admin login-link` on the server. `next` must stay in the
+     page shows a QR code the admin approves in their app (identity notes,
+     "The console on a computer") and refreshes itself like the regions
+     above (`#sign-in-live`, but a POST: it can sign the browser in, so it
+     checks our `Origin`). Under "No phone with Thuis at hand?" it says to
+     run `thuis admin login-link` on the server and, while Pocket ID is set
+     up, links to `/auth/login?return_to=<path>`. `next` must stay in the
      console: `sign_in::next_path` refuses dot segments (also `%2e`) and
      encoded slashes.
   2. Not the household admin → the plain "This is for the admin" page,

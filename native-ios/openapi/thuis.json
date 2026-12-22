@@ -9,6 +9,38 @@
         ],
         "type": "string"
       },
+      "BrowserSignIn": {
+        "description": "A browser that asks to be signed in.",
+        "properties": {
+          "browser": {
+            "description": "\"Chrome on Mac\": show it before approving.",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "When the code stops working (5 minutes after the page made it).",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "browser",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "BrowserSignInCode": {
+        "description": "The code of a console sign-in QR code.",
+        "properties": {
+          "code": {
+            "description": "The last part of the scanned `https://<origin>/sign-in/<code>`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "CheckReport": {
         "description": "One check on the System page.",
         "properties": {
@@ -121,7 +153,7 @@
         "type": "object"
       },
       "CreateInvite": {
-        "description": "`POST /api/v1/invites`: either `user_id` (link an existing person to\nwhoever signs in with the invite: how the admin binds their own Pocket\nID account) or `display_name` and friends (someone new).",
+        "description": "`POST /api/v1/invites`: either `user_id` (an existing person, on a new\nor signed-out phone) or `display_name` and friends (someone new).",
         "properties": {
           "display_name": {
             "description": "Someone new: their name (1-80 characters).",
@@ -2908,6 +2940,52 @@
         ],
         "type": "string"
       },
+      "InviteState": {
+        "description": "Where an invite is in its life.",
+        "enum": [
+          "open",
+          "used",
+          "revoked",
+          "expired"
+        ],
+        "type": "string"
+      },
+      "InviteStatus": {
+        "description": "An invite and how it is going.",
+        "properties": {
+          "display_name": {
+            "description": "Their name.",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "When it stops or stopped working.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Invite id.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/InviteState",
+            "description": "`open`, `used` (they are in), `revoked` or `expired`."
+          },
+          "user_id": {
+            "description": "The person it is for.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "display_name",
+          "state",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "JobSource": {
         "description": "What to print. More types come later (`pdf_crop` for return labels).",
         "oneOf": [
@@ -2978,6 +3056,33 @@
           "cancelled"
         ],
         "type": "string"
+      },
+      "JoinWithInvite": {
+        "description": "`POST /api/v1/auth/invite`.",
+        "properties": {
+          "code": {
+            "description": "The last part of the scanned `https://<origin>/invite/<code>`.",
+            "type": "string"
+          },
+          "device_name": {
+            "description": "Shown in the session list: \"Sam's iPhone\" (at most 80 characters).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "platform": {
+            "description": "`ios`, `ipados` (at most 40 characters).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
       },
       "Link": {
         "description": "A link.",
@@ -3053,7 +3158,7 @@
         "description": "The `GET /api/v1/me` response.",
         "properties": {
           "account_url": {
-            "description": "The identity provider's account page, where the person adds or\nremoves passkeys (Pocket ID's `<issuer>/settings/account`, the same\npage newcomers get as `passkey_setup_url` at sign-in). Open it in a\nbrowser session (ASWebAuthenticationSession). `null` when the\nserver does not sign in through Pocket ID.",
+            "description": "Pocket ID's account page (`<issuer>/settings/account`), where a\nperson who signs in with it manages their passkeys. `null` when the\nserver does not use Pocket ID. App builds after 20 do not read it.",
             "type": [
               "string",
               "null"
@@ -3932,7 +4037,7 @@
                   "type": "string"
                 },
                 "new_person": {
-                  "description": "It brings in someone new (rather than linking an existing person).",
+                  "description": "It brings in someone new (rather than signing in an existing person).",
                   "type": "boolean"
                 },
                 "user_id": {
@@ -6150,13 +6255,6 @@
               "null"
             ]
           },
-          "passkey_setup_url": {
-            "description": "Set for a newcomer who still has to add a passkey: open it in\nASWebAuthenticationSession.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "session_id": {
             "description": "The session (for \"sign out this device\").",
             "format": "uuid",
@@ -6245,6 +6343,183 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/browser-sign-in/approve": {
+      "post": {
+        "operationId": "identity_browser_sign_in_approve",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowserSignInCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Approved: the page opens the console within seconds"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No valid session"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not the admin, or not an app session"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown, approved or expired code (`identity.browser_sign_in_gone`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign that browser in to the console as the admin who approves (from\ntheir app). Works once per code.",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/auth/browser-sign-in/look": {
+      "post": {
+        "operationId": "identity_browser_sign_in_look",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowserSignInCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserSignIn"
+                }
+              }
+            },
+            "description": "The browser that asks"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No valid session"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not the admin, or not an app session"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unknown, approved or expired code (`identity.browser_sign_in_gone`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which browser a scanned console QR code is for (the admin's app). Show\nit and ask before approving. Changes nothing.",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/auth/invite": {
+      "post": {
+        "description": "This is all a newcomer needs, and how anyone gets a new or signed-out\nphone back in. The invite is used up; a 404 (`identity.invite_invalid`)\nmeans it is unknown, used, revoked or expired: ask for a new one.",
+        "operationId": "identity_auth_invite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinWithInvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Signed in"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The invite does not work (any more)"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many attempts from this address"
+          }
+        },
+        "summary": "Join with an invite: signs this phone in as the invite's person.",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "operationId": "identity_auth_logout",
@@ -6353,7 +6628,7 @@
             "description": "Too many attempts from this address"
           }
         },
-        "summary": "Swap the app's one-time code for an app session.",
+        "summary": "Swap the app's one-time code for an app session (app builds up to 20).",
         "tags": [
           "identity"
         ]
@@ -11680,7 +11955,7 @@
             "session_cookie": []
           }
         ],
-        "summary": "Make an invite (admin). For someone new this creates the person now\n(status `invited`, with their preset and spaces); they can sign in only\nthrough the invite. A new invite for an existing person replaces their\nopen ones.",
+        "summary": "Make an invite (admin). For someone new this creates the person now\n(status `invited`, with their preset and spaces); they get in by\nscanning the invite. For an existing person it signs in the phone that\nscans it, and replaces their open invites.",
         "tags": [
           "identity"
         ]
@@ -11745,6 +12020,75 @@
           }
         ],
         "summary": "Revoke an open invite (admin). Someone new it created stays, as\n`invited`: invite them again, or remove them.",
+        "tags": [
+          "identity"
+        ]
+      },
+      "get": {
+        "operationId": "identity_invites_get",
+        "parameters": [
+          {
+            "description": "Invite id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteStatus"
+                }
+              }
+            },
+            "description": "The invite"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No valid session"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not the admin"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No invite with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session_cookie": []
+          }
+        ],
+        "summary": "One invite, open or not (admin): ask it while the QR code is on screen\nto see when the person got in.",
         "tags": [
           "identity"
         ]

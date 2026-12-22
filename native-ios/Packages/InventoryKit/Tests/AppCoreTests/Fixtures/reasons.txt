@@ -1,0 +1,4 @@
+# Reasons the server sends that the core area writes texts for.
+# Made by native-ios/scripts/openapi/reasons.mjs from the backend sources; do not edit by hand.
+identity.browser_sign_in_gone
+identity.invite_invalid

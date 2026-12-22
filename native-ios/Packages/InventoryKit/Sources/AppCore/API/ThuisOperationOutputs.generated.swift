@@ -34,9 +34,13 @@ extension Operations.EventsNotificationsList.Output: ThuisOperationOutput {}
 extension Operations.EventsNotificationsRead.Output: ThuisOperationOutput {}
 extension Operations.EventsNotificationsReadAll.Output: ThuisOperationOutput {}
 extension Operations.EventsStreamOpen.Output: ThuisOperationOutput {}
+extension Operations.IdentityAuthInvite.Output: ThuisOperationOutput {}
 extension Operations.IdentityAuthLogout.Output: ThuisOperationOutput {}
 extension Operations.IdentityAuthToken.Output: ThuisOperationOutput {}
+extension Operations.IdentityBrowserSignInApprove.Output: ThuisOperationOutput {}
+extension Operations.IdentityBrowserSignInLook.Output: ThuisOperationOutput {}
 extension Operations.IdentityInvitesCreate.Output: ThuisOperationOutput {}
+extension Operations.IdentityInvitesGet.Output: ThuisOperationOutput {}
 extension Operations.IdentityInvitesList.Output: ThuisOperationOutput {}
 extension Operations.IdentityInvitesQr.Output: ThuisOperationOutput {}
 extension Operations.IdentityInvitesRevoke.Output: ThuisOperationOutput {}

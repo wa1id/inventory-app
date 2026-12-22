@@ -1,11 +1,10 @@
 //! App sessions made on the server: `thuis admin app-session --user <id>
-//! [--device-name <name>]` makes the session `POST /api/v1/auth/token`
-//! would make for that person, without Pocket ID, and prints its token
+//! [--device-name <name>]` makes the session `POST /api/v1/auth/invite`
+//! would make for that person, without an invite, and prints its token
 //! once. For the iPhone app's development loop (the simulator signed in as
 //! a test person against a local server) and for support.
 //!
-//! The person must be active (whether or not they ever signed in with
-//! Pocket ID); a deactivated person, someone who has not accepted their
+//! The person must be active; a deactivated person, someone who has not accepted their
 //! invite yet and the system identity are refused. The session is an
 //! ordinary `app` session ([`session::create_app`]): 90 days after its last
 //! use, listed under the person's sessions, revoked with `DELETE

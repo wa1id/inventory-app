@@ -1,7 +1,7 @@
 # Development loop: the simulator against a local server
 
 Goal: build on Linux, run in the simulator on the Mac (`macbook-pro-2`), talk to a Thuis server
-running on this Linux machine, and be signed in without anyone's real passkey. Nothing here may
+running on this Linux machine, and be signed in without anyone's real session. Nothing here may
 exist in a Release build or weaken production sign-in. Owner: core, which sets it up once for all
 four builders as part of its first work; the others use it.
 
@@ -19,7 +19,7 @@ four builders as part of its first work; the others use it.
   (Partner preset: inventory.*, returns.*, printing.print; editors in House), plus the seed's
   Alice, Bob, Sam (invite open), Noor (invite expired). House and Garage hold seeded data and
   seven return cases.
-- **A session without a passkey**: `TOKEN=$(~/thuis-dev/mint.sh "Dev Returns")` prints a real app
+- **A session without an invite**: `TOKEN=$(~/thuis-dev/mint.sh "Dev Returns")` prints a real app
   session token (the backend's `thuis admin app-session`). Then
   `scripts/mac.sh run shot.png -thuisOrigin http://localhost:18180 -thuisDevSession "$TOKEN"`.
 - **Rules**: never reseed or recreate `thuis_dev_ios`, never stop these processes, never point
@@ -52,7 +52,7 @@ stack, so there is **one** Thuis dev server for all of them, not one per builder
 - **pdfium**: `THUIS_PDFIUM_LIBRARY="$(scripts/fetch-pdfium.sh)"` once (cached under
   `~/.cache/thuis/pdfium`); without it PDF labels answer 503.
 - **Ports**: check `ss -tlnp` first and never stop another project's process. Defaults 18180
-  (API) and 18181 (Pocket ID, only if flow B is used); pick the next free ones otherwise and
+  (API); pick the next free one otherwise and
   write the choice in `~/thuis-dev/PORTS`.
 - **Serve**: `THUIS_BIND=127.0.0.1:18180 THUIS_PUBLIC_ORIGIN=http://localhost:18180
   THUIS_FILES_DIR=~/thuis-dev/files thuis serve` (the public origin must be the host the
@@ -64,7 +64,7 @@ stack, so there is **one** Thuis dev server for all of them, not one per builder
   stopping the agent gives the "computer off" states. **Never** point a dev agent at the
   household's Zebra.
 - **Memory**: the server, Postgres and the agent take well under 2 GB; nothing else runs per
-  builder. No Pocket ID container unless flow B is needed.
+  builder. No Pocket ID container.
 
 ## 2. Reach it from the simulator
 
@@ -87,7 +87,7 @@ A launch argument overrides it for one run: `-thuisOrigin http://localhost:18180
 tied to its origin (sign-in.md), so switching origins between runs never sends one server's token
 to the other: the app shows sign-in instead.
 
-## 4. Signed in without a passkey
+## 4. Signed in without an invite
 
 Two ways; both reach the same `ThuisSession`.
 
@@ -110,12 +110,15 @@ only together with a development origin, and stored like a real session (with th
 a 401 behaves as in production. `check-release.sh` asserts the strings `thuisDevSession` and
 `ThuisDevLaunch` are absent from the Release binaries (release.md).
 
-**B. The real flow with a newcomer invite.** Needs a local Pocket ID (the backend's
-`deploy/local` compose), `THUIS_OIDC_*` for it, its admin API (`THUIS_POCKET_ID_URL` and
-`THUIS_POCKET_ID_API_KEY_FILE`, so opening the invite creates the newcomer's account), the
-tunnel for 18181 too, and `THUIS_PUBLIC_ORIGIN=http://localhost:18180`. Create an invite for a new
-person in the console and scan its QR code in the app. Use it only to test sign-in itself and
-`passkey_setup_url`; it costs a new person per run.
+**B. The real flow.** Make an invite in the app (Account > Invite someone) or with `thuis admin
+invite --name <name>`, then `scripts/mac.sh openurl 'thuis://invite/<code>'` on a signed-out
+simulator, which has no camera to scan with. It costs a new person per run (`--user <id>` does
+not).
+
+`testInviteSignsInThenApprovesAComputerAndInvites` does all of it: `THUIS_DEV_ORIGIN=<origin>
+THUIS_DEV_INVITE=<code for an admin> [THUIS_DEV_SIGN_IN=<the admin page's code>] scripts/mac.sh
+uitest -only-testing:InventoryUITests/ThuisCoreUITests/testInviteSignsInThenApprovesAComputerAndInvites`,
+on a simulator that is signed out.
 
 **UI tests** use A: the test reads `THUIS_DEV_TOKEN` from its environment and passes
 `-thuisOrigin` and `-thuisDevSession` as launch arguments. xcodebuild hands the test runner only

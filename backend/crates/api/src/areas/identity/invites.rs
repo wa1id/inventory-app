@@ -8,7 +8,7 @@ use axum::response::{IntoResponse, Response};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use thuis_kernel::Error;
-use thuis_kernel::identity::invites::{self, InviteInfo, Invitee, SpaceGrant};
+use thuis_kernel::identity::invites::{self, InviteInfo, InviteState, Invitee, SpaceGrant};
 use thuis_kernel::identity::qr;
 use thuis_kernel::page::{Page, PageQuery};
 use utoipa::ToSchema;
@@ -19,9 +19,8 @@ use crate::extract::{Json, Path, Query};
 use crate::openapi::tags;
 use crate::{ApiResult, AppState, Auth, Db, Problem};
 
-/// `POST /api/v1/invites`: either `user_id` (link an existing person to
-/// whoever signs in with the invite: how the admin binds their own Pocket
-/// ID account) or `display_name` and friends (someone new).
+/// `POST /api/v1/invites`: either `user_id` (an existing person, on a new
+/// or signed-out phone) or `display_name` and friends (someone new).
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct CreateInvite {
     /// An existing person.
@@ -56,9 +55,9 @@ pub struct CreatedInvite {
 }
 
 /// Make an invite (admin). For someone new this creates the person now
-/// (status `invited`, with their preset and spaces); they can sign in only
-/// through the invite. A new invite for an existing person replaces their
-/// open ones.
+/// (status `invited`, with their preset and spaces); they get in by
+/// scanning the invite. For an existing person it signs in the phone that
+/// scans it, and replaces their open invites.
 #[utoipa::path(post, path = "/invites", tag = tags::IDENTITY,
     operation_id = "identity_invites_create",
     security(("bearer" = []), ("session_cookie" = [])),
@@ -138,6 +137,52 @@ pub async fn list(
     let rows = invites::list_open(&mut tx, page.after, page.fetch_limit()).await?;
     tx.commit().await?;
     Ok(Json(Page::from_rows(rows, &page, |i| i.id)))
+}
+
+/// An invite and how it is going.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct InviteStatus {
+    /// Invite id.
+    pub id: Uuid,
+    /// The person it is for.
+    pub user_id: Uuid,
+    /// Their name.
+    pub display_name: String,
+    /// `open`, `used` (they are in), `revoked` or `expired`.
+    pub state: InviteState,
+    /// When it stops or stopped working.
+    pub expires_at: DateTime<Utc>,
+}
+
+/// One invite, open or not (admin): ask it while the QR code is on screen
+/// to see when the person got in.
+#[utoipa::path(get, path = "/invites/{id}", tag = tags::IDENTITY,
+    operation_id = "identity_invites_get",
+    security(("bearer" = []), ("session_cookie" = [])),
+    params(("id" = Uuid, Path, description = "Invite id")),
+    responses(
+        (status = 200, description = "The invite", body = InviteStatus),
+        (status = 401, description = "No valid session", body = Problem, content_type = "application/problem+json"),
+        (status = 403, description = "Not the admin", body = Problem, content_type = "application/problem+json"),
+        (status = 404, description = "No invite with this id", body = Problem, content_type = "application/problem+json"),
+    ))]
+pub async fn get(
+    Auth(actor): Auth,
+    Db(db): Db,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<InviteStatus>> {
+    actor.require_admin()?;
+    let mut tx = db.begin().await?;
+    let found = invites::get(&mut tx, id).await?;
+    tx.commit().await?;
+    let found = found.ok_or_else(|| Error::not_found("invite"))?;
+    Ok(Json(InviteStatus {
+        id: found.info.id,
+        user_id: found.info.user_id,
+        display_name: found.info.display_name,
+        state: found.state,
+        expires_at: found.info.expires_at,
+    }))
 }
 
 /// Revoke an open invite (admin). Someone new it created stays, as

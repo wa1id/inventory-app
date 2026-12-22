@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": "1a2b3c4d-0000-4000-8000-000000000002",
+      "kind": "shared",
+      "name": "Home",
+      "role": "owner",
+      "expires_at": null,
+      "owner_id": null,
+      "deleted_at": null,
+      "created_at": "2026-10-01T09:00:00Z",
+      "version": 1
+    },
+    {
+      "id": "1a2b3c4d-0000-4000-8000-000000000003",
+      "kind": "shared",
+      "name": "Garage",
+      "role": "editor",
+      "expires_at": null,
+      "owner_id": null,
+      "deleted_at": null,
+      "created_at": "2026-10-01T09:00:00Z",
+      "version": 1
+    },
+    {
+      "id": "1a2b3c4d-0000-4000-8000-000000000004",
+      "kind": "shared",
+      "name": "Holiday cabin",
+      "role": "viewer",
+      "expires_at": "2027-08-31T22:00:00Z",
+      "owner_id": null,
+      "deleted_at": null,
+      "created_at": "2026-10-01T09:00:00Z",
+      "version": 1
+    }
+  ],
+  "next_after": null
+}

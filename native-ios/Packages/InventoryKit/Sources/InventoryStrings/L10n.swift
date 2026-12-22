@@ -4283,25 +4283,21 @@ public enum L10n {
             /// "Your household’s things and returns, in one place."
             public static var tagline: String { L10nRuntime.text("thuis.signIn.tagline", "Your household’s things and returns, in one place.") }
 
-            /// The one button. Native only (native/thuis.ts).
-            /// "Sign in"
-            public static var button: String { L10nRuntime.text("thuis.signIn.button", "Sign in") }
+            /// The one button: opens the scanner. Native only (native/thuis.ts).
+            /// "Scan QR code"
+            public static var button: String { L10nRuntime.text("thuis.signIn.button", "Scan QR code") }
 
-            /// VoiceOver hint on Sign in. Native only (native/thuis.ts).
-            /// "Opens the sign-in page of your household"
-            public static var buttonHint: String { L10nRuntime.text("thuis.signIn.buttonHint", "Opens the sign-in page of your household") }
-
-            /// The link under the button that opens the invite scanner. Native only (native/thuis.ts).
-            /// "Got an invite? Scan the QR code."
-            public static var invite: String { L10nRuntime.text("thuis.signIn.invite", "Got an invite? Scan the QR code.") }
+            /// Under the button. Native only (native/thuis.ts).
+            /// "The person who runs Thuis can show you a QR code."
+            public static var how: String { L10nRuntime.text("thuis.signIn.how", "The person who runs Thuis can show you a QR code.") }
 
             /// Shown to someone who used Voorraad on this phone (migration.md). Native only (native/thuis.ts).
             /// "Your inventory on this phone is safe. You can add it to Thuis after signing in."
             public static var legacySafe: String { L10nRuntime.text("thuis.signIn.legacySafe", "Your inventory on this phone is safe. You can add it to Thuis after signing in.") }
 
             /// After a 401: the session ended (expired, signed out elsewhere, removed). Native only (native/thuis.ts).
-            /// "You were signed out. Sign in again to continue."
-            public static var sessionEnded: String { L10nRuntime.text("thuis.signIn.sessionEnded", "You were signed out. Sign in again to continue.") }
+            /// "You were signed out. Scan a new QR code to continue."
+            public static var sessionEnded: String { L10nRuntime.text("thuis.signIn.sessionEnded", "You were signed out. Scan a new QR code to continue.") }
 
             /// While the code is exchanged. Native only (native/thuis.ts).
             /// "Signing in…"
@@ -4311,72 +4307,146 @@ public enum L10n {
             /// "Can’t reach Thuis. Check your connection."
             public static var unreachable: String { L10nRuntime.text("thuis.signIn.unreachable", "Can’t reach Thuis. Check your connection.") }
 
-            /// A 429 on the token exchange. Native only (native/thuis.ts).
+            /// A 429 on joining. Native only (native/thuis.ts).
             /// "Too many tries. Try again in a minute."
             public static var tooManyTries: String { L10nRuntime.text("thuis.signIn.tooManyTries", "Too many tries. Try again in a minute.") }
 
-            /// The callback's `error=` values (SignInFailure).
+            /// Why a scanned code did not sign this phone in.
             public enum Failed {
                 /// Native only (native/thuis.ts).
-                /// "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite."
-                public static var notInvited: String { L10nRuntime.text("thuis.signIn.failed.notInvited", "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite.") }
-
-                /// Native only (native/thuis.ts).
-                /// "This invite has expired or was already used. Ask for a new one."
-                public static var inviteInvalid: String { L10nRuntime.text("thuis.signIn.failed.inviteInvalid", "This invite has expired or was already used. Ask for a new one.") }
-
-                /// Native only (native/thuis.ts).
-                /// "This account is turned off. Ask the person who runs Thuis."
-                public static var accountDisabled: String { L10nRuntime.text("thuis.signIn.failed.accountDisabled", "This account is turned off. Ask the person who runs Thuis.") }
-
-                /// Native only (native/thuis.ts).
-                /// "This passkey belongs to someone else in the household."
-                public static var accountInUse: String { L10nRuntime.text("thuis.signIn.failed.accountInUse", "This passkey belongs to someone else in the household.") }
-
-                /// Native only (native/thuis.ts).
-                /// "You signed in with a different account than the invite was for."
-                public static var wrongAccount: String { L10nRuntime.text("thuis.signIn.failed.wrongAccount", "You signed in with a different account than the invite was for.") }
-
-                /// Native only (native/thuis.ts).
-                /// "Sign-in was cancelled."
-                public static var accessDenied: String { L10nRuntime.text("thuis.signIn.failed.accessDenied", "Sign-in was cancelled.") }
-
-                /// Native only (native/thuis.ts).
-                /// "Sign-in took too long. Try again."
-                public static var expired: String { L10nRuntime.text("thuis.signIn.failed.expired", "Sign-in took too long. Try again.") }
+                /// "This QR code has expired or was already used. Ask for a new one."
+                public static var codeInvalid: String { L10nRuntime.text("thuis.signIn.failed.codeInvalid", "This QR code has expired or was already used. Ask for a new one.") }
 
                 /// Native only (native/thuis.ts).
                 /// "Signing in didn’t work. Try again."
-                public static var signInFailed: String { L10nRuntime.text("thuis.signIn.failed.signInFailed", "Signing in didn’t work. Try again.") }
-
-                /// Native only (native/thuis.ts).
-                /// "Thuis can’t sign you in right now. Try again in a few minutes."
-                public static var temporarilyUnavailable: String { L10nRuntime.text("thuis.signIn.failed.temporarilyUnavailable", "Thuis can’t sign you in right now. Try again in a few minutes.") }
+                public static var other: String { L10nRuntime.text("thuis.signIn.failed.other", "Signing in didn’t work. Try again.") }
             }
         }
 
-        /// Scanning an invite's QR code (sign-in screen, Account > Join with an invite).
+        /// Inviting someone (Account > Invite someone) and scanning a Thuis code.
         public enum Invite {
+            /// The page's title. Native only (native/thuis.ts).
+            /// "Invite someone"
+            public static var title: String { L10nRuntime.text("thuis.invite.title", "Invite someone") }
+
+            /// The name field's placeholder. Native only (native/thuis.ts).
+            /// "Name"
+            public static var name: String { L10nRuntime.text("thuis.invite.name", "Name") }
+
+            /// Under the name field. Native only (native/thuis.ts).
+            /// "What everyone in Thuis sees."
+            public static var nameHint: String { L10nRuntime.text("thuis.invite.nameHint", "What everyone in Thuis sees.") }
+
+            /// The access section's heading. Native only (native/thuis.ts).
+            /// "What they can use"
+            public static var accessTitle: String { L10nRuntime.text("thuis.invite.accessTitle", "What they can use") }
+
+            /// The picker of a preset (Partner, Kid, House-sitter: the household's own names). Native only (native/thuis.ts).
+            /// "Access"
+            public static var access: String { L10nRuntime.text("thuis.invite.access", "Access") }
+
+            /// In the access picker and in a space's picker. Native only (native/thuis.ts).
+            /// "None"
+            public static var noAccess: String { L10nRuntime.text("thuis.invite.noAccess", "None") }
+
+            /// Under the access section. Native only (native/thuis.ts).
+            /// "They also get a space of their own."
+            public static var accessHint: String { L10nRuntime.text("thuis.invite.accessHint", "They also get a space of their own.") }
+
+            /// Makes the invite. Native only (native/thuis.ts).
+            /// "Show QR code"
+            public static var showCode: String { L10nRuntime.text("thuis.invite.showCode", "Show QR code") }
+
+            /// The heading over the people who are in already. Native only (native/thuis.ts).
+            /// "New phone"
+            public static var newPhoneTitle: String { L10nRuntime.text("thuis.invite.newPhoneTitle", "New phone") }
+
+            /// Under those people. Native only (native/thuis.ts).
+            /// "For someone with a new phone, or who was signed out. Their other devices stay signed in."
+            public static var newPhoneHint: String { L10nRuntime.text("thuis.invite.newPhoneHint", "For someone with a new phone, or who was signed out. Their other devices stay signed in.") }
+
+            /// VoiceOver hint on a person in that list. Native only (native/thuis.ts).
+            /// "Shows a QR code for their phone"
+            public static var newPhoneA11yHint: String { L10nRuntime.text("thuis.invite.newPhoneA11yHint", "Shows a QR code for their phone") }
+
+            /// A person in that list who was invited and never came in. Native only (native/thuis.ts).
+            /// "Not in Thuis yet"
+            public static var notInYet: String { L10nRuntime.text("thuis.invite.notInYet", "Not in Thuis yet") }
+
+            /// Over the QR code, for someone new. Native only (native/thuis.ts).
+            /// "Let {name} scan this"
+            public static func scanThis(name: String) -> String {
+                L10nRuntime.format("thuis.invite.scanThis", "Let %@ scan this", [name])
+            }
+
+            /// Over the QR code, for someone who is in already. Native only (native/thuis.ts).
+            /// "Scan this with {name}’s new phone"
+            public static func scanThisNewPhone(name: String) -> String {
+                L10nRuntime.format("thuis.invite.scanThisNewPhone", "Scan this with %@’s new phone", [name])
+            }
+
+            /// Under the QR code. Native only (native/thuis.ts).
+            /// "Open Thuis on their phone and tap Scan QR code. That is all."
+            public static var scanHow: String { L10nRuntime.text("thuis.invite.scanHow", "Open Thuis on their phone and tap Scan QR code. That is all.") }
+
+            /// Until when the code works. Native only (native/thuis.ts).
+            /// "Works once, until {time}."
+            public static func worksUntil(time: String) -> String {
+                L10nRuntime.format("thuis.invite.worksUntil", "Works once, until %@.", [time])
+            }
+
+            /// VoiceOver label of the QR code. Native only (native/thuis.ts).
+            /// "QR code for {name}"
+            public static func codeA11y(name: String) -> String {
+                L10nRuntime.format("thuis.invite.codeA11y", "QR code for %@", [name])
+            }
+
+            /// The person scanned it. Native only (native/thuis.ts).
+            /// "{name} is in"
+            public static func joined(name: String) -> String {
+                L10nRuntime.format("thuis.invite.joined", "%@ is in", [name])
+            }
+
+            /// Leaves the page after that. Native only (native/thuis.ts).
+            /// "Done"
+            public static var done: String { L10nRuntime.text("thuis.invite.done", "Done") }
+
+            /// The code expired or was replaced. Native only (native/thuis.ts).
+            /// "This QR code no longer works"
+            public static var ended: String { L10nRuntime.text("thuis.invite.ended", "This QR code no longer works") }
+
+            /// Makes another code for the same person. Native only (native/thuis.ts).
+            /// "New QR code"
+            public static var newCode: String { L10nRuntime.text("thuis.invite.newCode", "New QR code") }
+
+            /// Making another code did not work. Native only (native/thuis.ts).
+            /// "That didn’t work. Try again."
+            public static var codeFailed: String { L10nRuntime.text("thuis.invite.codeFailed", "That didn’t work. Try again.") }
+
+            /// Presets, spaces and people could not be loaded. Native only (native/thuis.ts).
+            /// "This couldn’t load."
+            public static var loadFailed: String { L10nRuntime.text("thuis.invite.loadFailed", "This couldn’t load.") }
+
             /// The scanner's title pill. Native only (native/thuis.ts).
-            /// "Scan the invite"
-            public static var scanTitle: String { L10nRuntime.text("thuis.invite.scanTitle", "Scan the invite") }
+            /// "Scan a Thuis code"
+            public static var scanTitle: String { L10nRuntime.text("thuis.invite.scanTitle", "Scan a Thuis code") }
 
-            /// Before the camera permission prompt, on the invite scanner. Native only (native/thuis.ts).
-            /// "Point it at the QR code of your invite."
-            public static var cameraBody: String { L10nRuntime.text("thuis.invite.cameraBody", "Point it at the QR code of your invite.") }
+            /// Before the camera permission prompt, on the scanner. Native only (native/thuis.ts).
+            /// "Point it at the Thuis QR code."
+            public static var cameraBody: String { L10nRuntime.text("thuis.invite.cameraBody", "Point it at the Thuis QR code.") }
 
-            /// A QR code that is not an invite to this household's Thuis. Native only (native/thuis.ts).
-            /// "This QR code isn’t a Thuis invite."
-            public static var notAnInvite: String { L10nRuntime.text("thuis.invite.notAnInvite", "This QR code isn’t a Thuis invite.") }
+            /// A QR code that is nothing of this household's Thuis. Native only (native/thuis.ts).
+            /// "This isn’t a Thuis code, or it belongs to another Thuis."
+            public static var notAnInvite: String { L10nRuntime.text("thuis.invite.notAnInvite", "This isn’t a Thuis code, or it belongs to another Thuis.") }
 
             /// Someone else is signed in when an invite is opened. Native only (native/thuis.ts).
             /// "Sign out first?"
             public static var switchTitle: String { L10nRuntime.text("thuis.invite.switchTitle", "Sign out first?") }
 
             /// The body of that question. Native only (native/thuis.ts).
-            /// "{name} is signed in on this phone. To join with this invite, {name} is signed out first."
+            /// "{name} is signed in on this phone. To use this invite, {name} is signed out first."
             public static func switchBody(name: String) -> String {
-                L10nRuntime.format("thuis.invite.switchBody", "%1$@ is signed in on this phone. To join with this invite, %2$@ is signed out first.", [name, name])
+                L10nRuntime.format("thuis.invite.switchBody", "%1$@ is signed in on this phone. To use this invite, %2$@ is signed out first.", [name, name])
             }
 
             /// Its confirm button. Native only (native/thuis.ts).
@@ -4384,23 +4454,39 @@ public enum L10n {
             public static var switchConfirm: String { L10nRuntime.text("thuis.invite.switchConfirm", "Sign out and continue") }
         }
 
-        /// The passkey prompt after a newcomer's first sign-in, and Account's Passkeys row.
-        public enum Passkey {
-            /// Native only (native/thuis.ts).
-            /// "Add a passkey"
-            public static var title: String { L10nRuntime.text("thuis.passkey.title", "Add a passkey") }
+        /// The admin site's QR code on a computer, scanned with the admin's phone.
+        public enum BrowserSignIn {
+            /// The question before signing the computer in. Native only (native/thuis.ts).
+            /// "Open the admin site there?"
+            public static var title: String { L10nRuntime.text("thuis.browserSignIn.title", "Open the admin site there?") }
 
-            /// Native only (native/thuis.ts).
-            /// "Add a passkey so you can sign in again next time."
-            public static var body: String { L10nRuntime.text("thuis.passkey.body", "Add a passkey so you can sign in again next time.") }
+            /// The body of that question. The name of a browser: Chrome on Mac. Native only (native/thuis.ts).
+            /// "This signs in {browser} as you. Only continue if that is the screen you just scanned."
+            public static func body(browser: String) -> String {
+                L10nRuntime.format("thuis.browserSignIn.body", "This signs in %@ as you. Only continue if that is the screen you just scanned.", [browser])
+            }
 
-            /// Native only (native/thuis.ts).
-            /// "Continue"
-            public static var `continue`: String { L10nRuntime.text("thuis.passkey.continue", "Continue") }
+            /// Its confirm button. Native only (native/thuis.ts).
+            /// "Sign in"
+            public static var approve: String { L10nRuntime.text("thuis.browserSignIn.approve", "Sign in") }
 
-            /// Native only (native/thuis.ts).
-            /// "Later"
-            public static var later: String { L10nRuntime.text("thuis.passkey.later", "Later") }
+            /// It worked. Native only (native/thuis.ts).
+            /// "{browser} is signed in."
+            public static func done(browser: String) -> String {
+                L10nRuntime.format("thuis.browserSignIn.done", "%@ is signed in.", [browser])
+            }
+
+            /// The code expired, was used, or is not one. Native only (native/thuis.ts).
+            /// "This QR code no longer works. Reload the page on your computer and scan the new one."
+            public static var gone: String { L10nRuntime.text("thuis.browserSignIn.gone", "This QR code no longer works. Reload the page on your computer and scan the new one.") }
+
+            /// Someone who does not run Thuis scanned it. Native only (native/thuis.ts).
+            /// "Only the person who runs Thuis can open the admin site."
+            public static var adminOnly: String { L10nRuntime.text("thuis.browserSignIn.adminOnly", "Only the person who runs Thuis can open the admin site.") }
+
+            /// Scanned while signed out. Native only (native/thuis.ts).
+            /// "This QR code is for a computer. Sign in to Thuis on this phone first."
+            public static var signInFirst: String { L10nRuntime.text("thuis.browserSignIn.signInFirst", "This QR code is for a computer. Sign in to Thuis on this phone first.") }
         }
 
         /// The tab bar. Module tabs use each module's own title (inventory.tabTitle, returns.tabTitle).
@@ -4682,14 +4768,6 @@ public enum L10n {
             public static var sessions: String { L10nRuntime.text("thuis.account.sessions", "Sessions") }
 
             /// Native only (native/thuis.ts).
-            /// "Passkeys"
-            public static var passkeys: String { L10nRuntime.text("thuis.account.passkeys", "Passkeys") }
-
-            /// Under Passkeys. Native only (native/thuis.ts).
-            /// "Add or manage the passkeys you sign in with"
-            public static var passkeysHint: String { L10nRuntime.text("thuis.account.passkeysHint", "Add or manage the passkeys you sign in with") }
-
-            /// Native only (native/thuis.ts).
             /// "Privacy"
             public static var privacy: String { L10nRuntime.text("thuis.account.privacy", "Privacy") }
 
@@ -4705,9 +4783,21 @@ public enum L10n {
             /// "Copy"
             public static var copy: String { L10nRuntime.text("thuis.account.copy", "Copy") }
 
-            /// Native only (native/thuis.ts).
-            /// "Join with an invite"
-            public static var joinInvite: String { L10nRuntime.text("thuis.account.joinInvite", "Join with an invite") }
+            /// The admin's row that opens the invite page. Native only (native/thuis.ts).
+            /// "Invite someone"
+            public static var invite: String { L10nRuntime.text("thuis.account.invite", "Invite someone") }
+
+            /// Opens the scanner for an invite or the admin site's code. Native only (native/thuis.ts).
+            /// "Scan a Thuis code"
+            public static var scanCode: String { L10nRuntime.text("thuis.account.scanCode", "Scan a Thuis code") }
+
+            /// Under it, for the admin. Native only (native/thuis.ts).
+            /// "Scan the code on your computer to open the admin site there."
+            public static var scanCodeAdminHint: String { L10nRuntime.text("thuis.account.scanCodeAdminHint", "Scan the code on your computer to open the admin site there.") }
+
+            /// Under it, for everyone else. Native only (native/thuis.ts).
+            /// "For a Thuis invite."
+            public static var scanCodeHint: String { L10nRuntime.text("thuis.account.scanCodeHint", "For a Thuis invite.") }
 
             /// Native only (native/thuis.ts).
             /// "Sign out"
@@ -4769,8 +4859,8 @@ public enum L10n {
             }
 
             /// Native only (native/thuis.ts).
-            /// "It has to sign in again to use Thuis."
-            public static var signOutBody: String { L10nRuntime.text("thuis.sessions.signOutBody", "It has to sign in again to use Thuis.") }
+            /// "It needs a new QR code to use Thuis again."
+            public static var signOutBody: String { L10nRuntime.text("thuis.sessions.signOutBody", "It needs a new QR code to use Thuis again.") }
 
             /// Under the list. Native only (native/thuis.ts).
             /// "Sign out this phone from Account."
@@ -4842,8 +4932,8 @@ public enum L10n {
         /// Texts for a refusal without a reason this build knows, by its code (api-client.md, "Problems").
         public enum Problems {
             /// Native only (native/thuis.ts).
-            /// "You were signed out. Sign in again to continue."
-            public static var unauthenticated: String { L10nRuntime.text("thuis.problems.unauthenticated", "You were signed out. Sign in again to continue.") }
+            /// "You were signed out. Scan a new QR code to continue."
+            public static var unauthenticated: String { L10nRuntime.text("thuis.problems.unauthenticated", "You were signed out. Scan a new QR code to continue.") }
 
             /// Native only (native/thuis.ts).
             /// "You can’t do this here."

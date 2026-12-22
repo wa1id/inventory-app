@@ -93,9 +93,9 @@ curl -s localhost:8080/readyz
 curl -s localhost:8080/api/openapi.json | head
 # The admin console: open the link this prints, in the browser to use.
 cargo run -p thuis -- admin login-link          # then http://127.0.0.1:8080/admin
-# A bearer token for the iPhone app or curl, without signing in through
-# Pocket ID: the app session POST /api/v1/auth/token would make for that
-# person (active, linked or not; audited). Only the token goes to stdout.
+# A bearer token for the iPhone app or curl, without scanning an invite:
+# the app session POST /api/v1/auth/invite would make for that person
+# (active; audited). Only the token goes to stdout.
 TOKEN=$(cargo run -q -p thuis -- admin app-session --user <id> --device-name "Simulator")
 curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/api/v1/me
 # (scripts/dev-seed.sh makes a separate, filled database to look around in.)
@@ -148,13 +148,11 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_LOG_FORMAT` | `json` | `json` or `pretty` |
 | `THUIS_FILES_MAX_MB` | 50 | largest accepted upload, in MiB, 1-1024 |
 | `THUIS_MASTER_KEY_FILE` | unset (no secrets at rest) | file with the encryption key: 32 bytes, or 64 hex characters per line (first line encrypts, later ones only decrypt) |
-| `THUIS_OIDC_ISSUER` | unset = Pocket ID sign-in off (login links still work) | the Pocket ID issuer URL |
+| `THUIS_OIDC_ISSUER` | unset = no Pocket ID (invites, QR codes and login links do not need it) | the Pocket ID issuer URL |
 | `THUIS_OIDC_CLIENT_ID` | with the issuer | the OIDC client id Pocket ID gave Thuis |
 | `THUIS_OIDC_CLIENT_SECRET_FILE` | with the issuer | file holding that client's secret |
 | `THUIS_OIDC_INTERNAL_URL` | the issuer | where the server fetches discovery and keys (`http://pocket-id:1411`); the issuer must still match |
 | `THUIS_OIDC_APP_REDIRECT_URIS` | `thuis://auth/callback` | comma-separated redirect URIs the iPhone app may use, matched exactly |
-| `THUIS_POCKET_ID_URL` | unset = no account creation | Pocket ID's admin API; invites then create the newcomer's Pocket ID account |
-| `THUIS_POCKET_ID_API_KEY_FILE` | with the URL | file holding a Pocket ID API key (`users:write`, `users:login-codes`) |
 | `THUIS_AUTH_RATE_BURST` | 30 | public sign-in requests one address may make at once |
 | `THUIS_AUTH_RATE_PER_MINUTE` | 30 | how fast that allowance refills |
 | `THUIS_TRUSTED_PROXIES` | `private` | whose `CF-Connecting-IP` / `X-Forwarded-For` is believed for that limit: `private` (peers on loopback and private networks, such as cloudflared on the Docker network), `none`, or a comma-separated list of addresses and CIDRs. A request from anyone else counts under its own address. IPv6 clients count per /64 |
@@ -232,8 +230,8 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | Variable | Default | What it does |
 |---|---|---|
 | `THUIS_IMAGE`, `THUIS_BACKUP_IMAGE` | required | the `sha-<commit>` images to run (never `latest`) |
-| `THUIS_OIDC_CLIENT_ID` | empty = no sign-in | set: compose passes the OIDC settings and the secret file |
-| `THUIS_POCKET_ID_API` | empty | `on`: compose passes the Pocket ID admin API URL and key file |
+| `THUIS_OIDC_CLIENT_ID` | empty = no Pocket ID | set: compose passes the OIDC settings and the secret file |
+| `THUIS_POCKET_ID_API` | empty | no longer used (the server ignores what compose passes for it) |
 | `THUIS_APNS_KEY_ID`, `THUIS_APNS_TEAM_ID`, `THUIS_APNS_TOPIC` | empty = no push | set: compose passes them and the `.p8` key file |
 | `THUIS_HOST_CONFIG_DIR`, `THUIS_HOST_POSTGRES_DIR`, `THUIS_HOST_FILES_DIR`, `THUIS_HOST_BACKUPS_DIR` | the TrueNAS datasets | folders on the NAS |
 | `THUIS_UID`, `THUIS_GID` | 568 | the user every container runs as (TrueNAS apps) |
@@ -267,23 +265,27 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | GET | `/` | redirects to `/admin` |
 | GET, POST | `/admin`, `/admin/...` | the admin web console (HTML for the household admin's web session; CONVENTIONS.md §13): overview, people and invites, spaces, presets, system, printing, returns (module pages), my account |
 | GET, POST | `/admin/returns`, `/admin/returns/...` | the returns module's console pages: money waiting and the returns, newest first (`?show=waiting\|all`, `space=`), upload a label (drop or pick a file), a return with its exact label, Print, the refund (mark it received, undo) and the note and amount, "Position the label" (`/{id}/label`, the 4 × 6 frame editor), saved positions (`/positions`) |
-| GET | `/admin/sign-in` | the console's sign-in page: one button to `/auth/login` that comes back to the page asked for (without Pocket ID: how to get a login link instead) |
+| GET | `/admin/sign-in` | the console's sign-in page: a QR code the admin approves in their app, then the page asked for; other ways in under "No phone with Thuis at hand?" |
+| POST | `/admin/sign-in/wait` | how that is going, asked by the page every two seconds: nothing yet, signed in, or a new QR code |
+| GET | `/sign-in/{code}` | what that QR code holds: a page with "Open in Thuis" |
 | POST | `/admin/sign-out` | ends this browser's console session (`_csrf` form field) and goes to the sign-in page; a session that already ended just clears the cookie |
 | GET | `/admin/assets/{file}` | the console's CSS, scripts (`console.js`, the returns frame editor `label-editor.js`) and vendored htmx (hashed names, cached for a year) |
 | GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values, and `account_url`, the identity provider's account page where passkeys are added and removed (Pocket ID's `<issuer>/settings/account`; `null` without `THUIS_OIDC_ISSUER`) |
 | GET | `/auth/login` | start signing in with Pocket ID (web console; `client=app` + PKCE for the iPhone app) |
 | GET | `/auth/callback` | finish signing in: cookie session (web) or a one-time code for the app |
-| GET, POST | `/invite/{code}` | open an invite (the QR code's URL): sign in carrying it. A newcomer's invite with Pocket ID's admin API on first shows a Continue page in a browser (the POST makes their account and one-time code, for this browser only; another browser gets 409) |
+| GET | `/invite/{code}` | an invite's QR code or link: a page with "Open in Thuis" that uses nothing up. With `client=app` (app builds up to 20) it redeems the invite and goes back to the app with a one-time code |
 | GET, POST | `/auth/link/{code}` | break-glass login link (`thuis admin login-link`): confirm page, then a console session |
 | POST | `/auth/logout` | sign out from a plain HTML form (`_csrf`) |
-| POST | `/api/v1/auth/token` | the app swaps its one-time code (+ PKCE verifier) for a bearer session |
+| POST | `/api/v1/auth/invite` | join with a scanned invite: a bearer session for its person, once |
+| POST | `/api/v1/auth/browser-sign-in/look`, `/approve` | the admin's app: which browser a scanned console QR code is for, and signing it in |
+| POST | `/api/v1/auth/token` | app builds up to 20 swap their one-time code (+ PKCE verifier) for a bearer session |
 | POST | `/api/v1/auth/logout` | end this session (and remove the cookie) |
 | GET | `/api/v1/auth/csrf` | the CSRF token the console sends as `X-CSRF-Token` |
 | GET | `/api/v1/sessions` | signed-in devices: your own, or a person's (admin) |
 | DELETE | `/api/v1/sessions/{id}` | sign a device out (own, or anyone's for the admin) |
 | PUT | `/api/v1/sessions/current/push` | register this app session's APNs token |
-| POST, GET | `/api/v1/invites` | make an invite (admin): someone new or link an existing person; list open ones |
-| DELETE | `/api/v1/invites/{id}` | revoke an open invite (admin) |
+| POST, GET | `/api/v1/invites` | make an invite (admin): someone new, or another phone for someone who is in; list open ones |
+| GET, DELETE | `/api/v1/invites/{id}` | how an invite is going (open, used, revoked, expired), revoke an open one (admin) |
 | GET | `/api/v1/invites/{id}/qr.svg` | the invite's QR code (admin, while open) |
 | POST, GET | `/api/v1/files` | upload a file into a space (raw body, name in `X-File-Name`), list files |
 | GET, PATCH, DELETE | `/api/v1/files/{id}` | a file's details, rename, delete (kept 30 days); a file that belongs to a module (`owner_kind`, a return label) also needs that module's permission |

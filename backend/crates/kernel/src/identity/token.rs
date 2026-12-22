@@ -18,6 +18,10 @@ pub const SESSION_PREFIX: &str = "thuis_s_";
 pub const INVITE_PREFIX: &str = "thuis_i_";
 /// Prefix of break-glass login links (`/auth/link/<code>`).
 pub const LOGIN_LINK_PREFIX: &str = "thuis_l_";
+/// Prefix of the code in the console's sign-in QR code (`/sign-in/<code>`),
+/// which the admin's phone approves (see
+/// [`browser_sign_in`](super::browser_sign_in)).
+pub const BROWSER_SIGN_IN_PREFIX: &str = "thuis_w_";
 /// Prefix of the one-time code the server hands the iPhone app after
 /// sign-in (`thuis://auth/callback?code=<code>`).
 pub const APP_CODE_PREFIX: &str = "thuis_a_";

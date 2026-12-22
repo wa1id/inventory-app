@@ -142,7 +142,7 @@ struct CameraPermissionTests {
     @Test("invite: its own rationale, and no code to type when the camera is off")
     func invite() {
         let rationale = CameraPermissionCopy.make(purpose: .invite, blocked: false, offersLibrary: false, offersManual: false)
-        #expect(rationale.body == "Point it at the QR code of your invite.")
+        #expect(rationale.body == "Point it at the Thuis QR code.")
         #expect(rationale.alternatives.isEmpty)
         let blocked = CameraPermissionCopy.make(purpose: .invite, blocked: true, offersLibrary: false, offersManual: false)
         #expect(blocked.body == "Turn it on in Settings.")

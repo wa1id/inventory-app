@@ -1,13 +1,18 @@
-//! Sign-in flows: start (`/auth/login`, `/invite/<code>`), finish
+//! Getting in: with an invite (`POST /api/v1/auth/invite`, no other service
+//! involved), or with Pocket ID: start (`/auth/login`), finish
 //! (`/auth/callback`), and the iPhone app's code swap
 //! (`POST /api/v1/auth/token`).
+//!
+//! App builds up to 20 open an invite in a web sheet (`/invite/<code>
+//! ?client=app`) and expect the code swap: [`Identity::join_by_redirect`]
+//! uses the invite up right there and sends them back with that code.
 //!
 //! ```text
 //! browser/app ── /auth/login ──────────────► thuis: flow row (state, nonce, PKCE, browser cookie)
 //!             ◄── 303 Pocket ID /authorize ─
 //!             ── passkey at Pocket ID ─────►
 //!             ── /auth/callback?code&state ► thuis: consume flow, swap code, check ID token,
-//!                                                   redeem invite (if any), find the person
+//!                                                   find the person
 //! web:        ◄── 303 return_to + thuis_session cookie
 //! app:        ◄── 303 thuis://auth/callback?code=<60 s, one use>&state=<app state>
 //! app         ── POST /api/v1/auth/token {code, code_verifier} ──► app session (bearer)
@@ -18,19 +23,15 @@
 //!   so nobody can sign someone else's browser into their own account.
 //! * The app's code is bound to the app's PKCE challenge and redirect URI:
 //!   another app claiming the `thuis://` scheme cannot redeem it.
-//! * Unknown OIDC subjects are refused unless the sign-in carries an invite.
-
-use std::time::Duration as StdDuration;
+//! * Unknown OIDC subjects are refused.
 
 use thuis_db::{SystemDb, SystemTx};
 use url::Url;
 use uuid::Uuid;
 
 use super::Identity;
-use super::invites::{self, OpenInvite};
-use super::oidc::{self, OidcClient, OidcError};
-use super::pocket_id::{self, PocketIdApi};
-use super::record::{self, Entry};
+use super::invites;
+use super::oidc::{OidcClient, OidcError};
 use super::session::{self, CreatedSession, Lifetime, NewSession};
 use super::token::{self, APP_CODE_PREFIX, constant_time_eq};
 use crate::actor::SessionKind;
@@ -66,35 +67,13 @@ pub enum Client {
 /// clash) to `browser_binding`.
 #[derive(Debug)]
 pub struct Started {
-    /// Pocket ID (its authorize URL, or its one-time code page for a
-    /// newcomer whose account Thuis just created).
+    /// Pocket ID's authorize URL.
     pub location: String,
     /// The value of the short-lived cookie that ties the callback to this
     /// browser.
     pub browser_binding: token::Secret,
     /// [`state_tag`] of this sign-in's `state`.
     pub state_tag: String,
-    /// Set when this start minted a Pocket ID one-time code for a newcomer's
-    /// invite: the value of the invite's browser cookie (named after
-    /// [`invite_tag`]), which later opens of the invite must present to get
-    /// another code.
-    pub invite_browser: Option<InviteBrowser>,
-}
-
-/// The cookie that binds an invite's Pocket ID one-time codes to the first
-/// browser that opened it.
-#[derive(Debug)]
-pub struct InviteBrowser {
-    /// The cookie's value.
-    pub value: token::Secret,
-    /// How long the cookie is needed: until the invite expires.
-    pub max_age_seconds: i64,
-}
-
-/// A short, non-secret tag derived from an invite code (16 hex characters
-/// of its SHA-256), naming that invite's browser cookie.
-pub fn invite_tag(code: &str) -> String {
-    state_tag(code)
 }
 
 /// A short, non-secret tag derived from a sign-in's `state` (16 hex
@@ -118,17 +97,10 @@ pub enum Failure {
     Unavailable,
     /// The invite is unknown, used, revoked or expired.
     InviteInvalid,
-    /// The invite was opened in another browser first; only that one may
-    /// continue (a newcomer's Pocket ID code goes to one browser only).
-    InviteInUse,
     /// This Pocket ID account belongs to nobody in the household.
     NotInvited,
     /// The person is switched off.
     AccountDisabled,
-    /// This Pocket ID account is already linked to someone else.
-    AccountInUse,
-    /// The invite made a Pocket ID account, and another one signed in.
-    WrongAccount,
     /// The person cancelled at Pocket ID.
     Cancelled,
     /// The sign-in is unknown, used, too old, or from another browser.
@@ -146,11 +118,8 @@ impl Failure {
             Self::NotSetUp => "not_set_up",
             Self::Unavailable => "temporarily_unavailable",
             Self::InviteInvalid => "invite_invalid",
-            Self::InviteInUse => "invite_in_use",
             Self::NotInvited => "not_invited",
             Self::AccountDisabled => "account_disabled",
-            Self::AccountInUse => "account_in_use",
-            Self::WrongAccount => "wrong_account",
             Self::Cancelled => "access_denied",
             Self::Expired => "expired",
             Self::Failed => "sign_in_failed",
@@ -179,7 +148,7 @@ pub enum Finished {
     Web {
         /// The new web session.
         session: CreatedSession,
-        /// A local path, or Pocket ID's page for adding a passkey.
+        /// A local path.
         location: String,
     },
     /// Go back to the app (with a code, or with `error=`).
@@ -213,9 +182,17 @@ pub struct AppSignIn {
     pub is_admin: bool,
     /// The new app session (bearer token, shown once).
     pub session: CreatedSession,
-    /// The person still has to add a passkey: open this page in
-    /// ASWebAuthenticationSession.
-    pub passkey_setup_url: Option<String>,
+}
+
+/// An app joining with an invite.
+#[derive(Debug, Clone, Copy)]
+pub struct JoinRequest<'a> {
+    /// From the QR code.
+    pub code: &'a str,
+    /// "Sam's iPhone".
+    pub device_name: Option<&'a str>,
+    /// "ios", "ipados".
+    pub platform: Option<&'a str>,
 }
 
 struct Flow {
@@ -227,12 +204,6 @@ struct Flow {
     app_redirect_uri: Option<String>,
     app_code_challenge: Option<String>,
     app_state: Option<String>,
-    invite_id: Option<Uuid>,
-}
-
-struct Resolved {
-    user_id: Uuid,
-    passkey_setup: bool,
 }
 
 fn fail(err: impl std::fmt::Display) -> Failure {
@@ -284,42 +255,67 @@ impl Identity {
         })
     }
 
-    /// Whether opening this invite in a browser makes a Pocket ID one-time
-    /// code and binds the invite to that browser (a newcomer's invite, with
-    /// Pocket ID's admin API on). The web asks for a button press first,
-    /// so a link preview, which only GETs, cannot take the invite for
-    /// itself. [`Failure::InviteInvalid`] when the invite does not work.
-    pub async fn invite_mints_code(&self, db: &SystemDb, code: &str) -> Result<bool, Failure> {
-        if self.oidc.is_none() {
-            return Err(Failure::NotSetUp);
-        }
-        let mut tx = db.begin().await.map_err(fail)?;
-        let found = invites::find_open(&mut tx, code).await.map_err(fail)?;
-        tx.commit().await.map_err(fail)?;
-        let invite = found.ok_or(Failure::InviteInvalid)?;
-        Ok(self.pocket_id.is_some() && invite.new_person)
-    }
-
-    /// Starts a sign-in, optionally carrying an invite code and the
-    /// invite's browser cookie ([`invite_tag`]) if the browser has one.
-    pub async fn start_sign_in(
+    /// Uses an invite and signs the app in as its person, in one
+    /// transaction. `None` when the invite does not work (unknown, used,
+    /// revoked, expired).
+    pub async fn join(
         &self,
         db: &SystemDb,
-        client: Client,
-        invite_code: Option<&str>,
-        invite_browser: Option<&str>,
-    ) -> Result<Started, Failure> {
-        let oidc = self.oidc.as_ref().ok_or(Failure::NotSetUp)?;
-        let invite = match invite_code {
-            Some(code) => {
-                let mut tx = db.begin().await.map_err(fail)?;
-                let found = invites::find_open(&mut tx, code).await.map_err(fail)?;
-                tx.commit().await.map_err(fail)?;
-                Some(found.ok_or(Failure::InviteInvalid)?)
-            }
-            None => None,
+        request: &JoinRequest<'_>,
+    ) -> Result<Option<AppSignIn>> {
+        let mut tx = db.begin().await?;
+        let Some(joined) = invites::redeem(&mut tx, request.code).await? else {
+            return Ok(None);
         };
+        let session = session::create_app(
+            &mut tx,
+            joined.user_id,
+            request.device_name,
+            request.platform,
+        )
+        .await?;
+        tx.commit().await?;
+        self.forget_invite_code(joined.invite_id);
+        Ok(Some(AppSignIn {
+            user_id: joined.user_id,
+            display_name: joined.display_name,
+            is_admin: joined.is_admin,
+            session,
+        }))
+    }
 
+    /// Uses an invite for an app build that opens it in a web sheet (up to
+    /// build 20) and returns where to send the sheet: the app's redirect
+    /// URI with a one-time code for `POST /api/v1/auth/token`, or with
+    /// `error=`. `client` comes from [`Identity::app_client`].
+    pub async fn join_by_redirect(
+        &self,
+        db: &SystemDb,
+        client: &Client,
+        invite_code: &str,
+    ) -> Result<String, Failure> {
+        let Client::App {
+            redirect_uri,
+            code_challenge,
+            state,
+        } = client
+        else {
+            return Err(Failure::BadRequest);
+        };
+        let back = |params: &[(&str, &str)]| app_location(redirect_uri, params, state.as_deref());
+        let mut tx = db.begin().await.map_err(fail)?;
+        let Some(joined) = invites::redeem(&mut tx, invite_code).await.map_err(fail)? else {
+            return Ok(back(&[("error", Failure::InviteInvalid.code())]));
+        };
+        let code = app_code(&mut tx, joined.user_id, code_challenge, redirect_uri).await?;
+        tx.commit().await.map_err(fail)?;
+        self.forget_invite_code(joined.invite_id);
+        Ok(back(&[("code", code.expose())]))
+    }
+
+    /// Starts a sign-in with Pocket ID.
+    pub async fn start_sign_in(&self, db: &SystemDb, client: Client) -> Result<Started, Failure> {
+        let oidc = self.oidc.as_ref().ok_or(Failure::NotSetUp)?;
         let state = token::random().map_err(fail)?;
         let nonce = token::random().map_err(fail)?;
         let verifier = token::random().map_err(fail)?;
@@ -329,17 +325,6 @@ impl Identity {
             .authorize_url(state.expose(), nonce.expose(), &challenge)
             .await
             .map_err(oidc_fail)?;
-
-        let mut location = authorize.to_string();
-        let mut bound_browser = None;
-        if let (Some(invite), Some(pocket)) = (&invite, &self.pocket_id)
-            && invite.new_person
-        {
-            let (code_page, browser) =
-                provision(db, oidc, pocket, invite, &authorize, invite_browser).await?;
-            location = code_page;
-            bound_browser = Some(browser);
-        }
 
         let (kind, return_to, app_redirect, app_challenge, app_state) = match &client {
             Client::Web { return_to } => ("web", Some(return_to.as_str()), None, None, None),
@@ -359,9 +344,9 @@ impl Identity {
         sqlx::query!(
             "INSERT INTO core.auth_flows \
                  (state_hash, browser_hash, nonce_hash, pkce_verifier, client, return_to, \
-                  app_redirect_uri, app_code_challenge, app_state, invite_id, expires_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, \
-                     now() + $11::int * interval '1 minute')",
+                  app_redirect_uri, app_code_challenge, app_state, expires_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, \
+                     now() + $10::int * interval '1 minute')",
             &state.hash()[..],
             &binding.hash()[..],
             &nonce.hash()[..],
@@ -371,7 +356,6 @@ impl Identity {
             app_redirect,
             app_challenge,
             app_state,
-            invite.as_ref().map(|i| i.id),
             FLOW_MINUTES,
         )
         .execute(&mut *tx)
@@ -379,10 +363,9 @@ impl Identity {
         .map_err(fail)?;
         tx.commit().await.map_err(fail)?;
         Ok(Started {
-            location,
+            location: authorize.to_string(),
             browser_binding: binding,
             state_tag: state_tag(state.expose()),
-            invite_browser: bound_browser,
         })
     }
 
@@ -408,7 +391,7 @@ impl Identity {
             "UPDATE core.auth_flows SET used_at = now() \
              WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() \
              RETURNING browser_hash, nonce_hash, pkce_verifier, client, return_to, \
-                       app_redirect_uri, app_code_challenge, app_state, invite_id",
+                       app_redirect_uri, app_code_challenge, app_state",
             &token::hash(state)[..],
         )
         .fetch_optional(&mut *tx)
@@ -465,17 +448,14 @@ impl Identity {
             .map_err(oidc_fail)?;
 
         let mut tx = db.begin().await.map_err(fail)?;
-        let resolved = match flow.invite_id {
-            Some(invite_id) => self.redeem_invite(&mut tx, invite_id, &identity).await?,
-            None => find_by_subject(&mut tx, &identity.subject).await?,
-        };
+        let user_id = find_by_subject(&mut tx, &identity.subject).await?;
 
         let finished = match app_target(flow) {
             None => {
                 let session = session::create_with_lifetime(
                     &mut tx,
                     &NewSession {
-                        user_id: resolved.user_id,
+                        user_id,
                         kind: SessionKind::Web,
                         device_name: None,
                         platform: Some("web"),
@@ -486,125 +466,22 @@ impl Identity {
                 )
                 .await
                 .map_err(fail)?;
-                let location = if resolved.passkey_setup {
-                    pocket_id::passkey_setup_url(oidc.issuer())
-                } else {
-                    flow.return_to
-                        .clone()
-                        .unwrap_or_else(|| super::redirect::DEFAULT_RETURN_TO.to_owned())
-                };
+                let location = flow
+                    .return_to
+                    .clone()
+                    .unwrap_or_else(|| super::redirect::DEFAULT_RETURN_TO.to_owned());
                 Finished::Web { session, location }
             }
             Some((redirect_uri, app_state)) => {
                 let challenge = flow.app_code_challenge.as_deref().ok_or(Failure::Failed)?;
-                let code = token::generate(APP_CODE_PREFIX).map_err(fail)?;
-                sqlx::query!(
-                    "INSERT INTO core.app_auth_codes \
-                         (code_hash, user_id, code_challenge, redirect_uri, passkey_setup, expires_at) \
-                     VALUES ($1, $2, $3, $4, $5, now() + $6::int * interval '1 second')",
-                    &code.hash()[..],
-                    resolved.user_id,
-                    challenge,
-                    redirect_uri,
-                    resolved.passkey_setup,
-                    APP_CODE_SECONDS,
-                )
-                .execute(&mut *tx)
-                .await
-                .map_err(fail)?;
+                let code = app_code(&mut tx, user_id, challenge, redirect_uri).await?;
                 Finished::App {
                     location: app_location(redirect_uri, &[("code", code.expose())], app_state),
                 }
             }
         };
         tx.commit().await.map_err(fail)?;
-        if let Some(invite_id) = flow.invite_id {
-            self.forget_invite_code(invite_id);
-        }
         Ok(finished)
-    }
-
-    async fn redeem_invite(
-        &self,
-        tx: &mut SystemTx,
-        invite_id: Uuid,
-        identity: &oidc::Identity,
-    ) -> Result<Resolved, Failure> {
-        let consumed = invites::consume(tx, invite_id)
-            .await
-            .map_err(fail)?
-            .ok_or(Failure::InviteInvalid)?;
-        // Returning early drops (rolls back) the transaction: the invite
-        // stays usable for the right person.
-        if let Some(expected) = &consumed.provider_user_id
-            && expected != &identity.subject
-        {
-            return Err(Failure::WrongAccount);
-        }
-        let taken_by = sqlx::query_scalar!(
-            "SELECT id FROM core.users WHERE oidc_sub = $1",
-            identity.subject
-        )
-        .fetch_optional(&mut **tx)
-        .await
-        .map_err(fail)?;
-        if taken_by.is_some_and(|other| other != consumed.user_id) {
-            return Err(Failure::AccountInUse);
-        }
-        let user = sqlx::query!(
-            "SELECT display_name, status, kind, oidc_sub FROM core.users WHERE id = $1 FOR UPDATE",
-            consumed.user_id
-        )
-        .fetch_optional(&mut **tx)
-        .await
-        .map_err(fail)?
-        .ok_or(Failure::InviteInvalid)?;
-        if user.kind != "person" || user.status == "disabled" {
-            return Err(Failure::AccountDisabled);
-        }
-        let new_person = user.status == "invited";
-        let relinked = user
-            .oidc_sub
-            .as_deref()
-            .is_some_and(|old| old != identity.subject);
-        let bound = sqlx::query!(
-            "UPDATE core.users SET oidc_sub = $2, status = 'active' WHERE id = $1",
-            consumed.user_id,
-            identity.subject,
-        )
-        .execute(&mut **tx)
-        .await;
-        match bound.map_err(Error::from) {
-            Ok(_) => {}
-            Err(Error::Conflict(_)) => return Err(Failure::AccountInUse),
-            Err(e) => return Err(fail(e)),
-        }
-        record::audit_system(
-            tx,
-            Entry {
-                actor_id: Some(consumed.user_id),
-                action: "identity.invite.redeemed",
-                entity: "invite",
-                entity_id: Some(invite_id),
-                via_admin: false,
-                details: serde_json::json!({
-                    "user_id": consumed.user_id,
-                    "new_person": new_person,
-                    "relinked": relinked,
-                }),
-            },
-        )
-        .await
-        .map_err(fail)?;
-        if new_person {
-            record::notify_admins_person_joined(tx, consumed.user_id, &user.display_name)
-                .await
-                .map_err(fail)?;
-        }
-        Ok(Resolved {
-            user_id: consumed.user_id,
-            passkey_setup: consumed.provider_user_id.is_some() && self.pocket_id.is_some(),
-        })
     }
 
     /// Swaps the app's one-time code for an app session. The code is used
@@ -626,7 +503,7 @@ impl Identity {
         let row = sqlx::query!(
             "UPDATE core.app_auth_codes SET used_at = now() \
              WHERE code_hash = $1 AND used_at IS NULL AND expires_at > now() \
-             RETURNING user_id, code_challenge, passkey_setup",
+             RETURNING user_id, code_challenge",
             &token::hash(request.code)[..],
         )
         .fetch_optional(&mut *tx)
@@ -655,116 +532,41 @@ impl Identity {
             session::create_app(&mut tx, row.user_id, request.device_name, request.platform)
                 .await?;
         tx.commit().await?;
-        let passkey_setup_url = match (&self.oidc, row.passkey_setup) {
-            (Some(oidc), true) => Some(pocket_id::passkey_setup_url(oidc.issuer())),
-            _ => None,
-        };
         Ok(AppSignIn {
             user_id: row.user_id,
             display_name: user.display_name,
             is_admin: user.is_admin,
             session,
-            passkey_setup_url,
         })
     }
 }
 
-/// Creates (once per invite) the newcomer's Pocket ID account and a
-/// one-time code for it, and returns Pocket ID's code page, which continues
-/// to the authorize URL, with the invite's browser cookie.
-///
-/// The code goes to one browser only: the first open binds the invite to a
-/// new random cookie (its hash in `core.invites`), and a later open gets a
-/// code only when it presents that cookie ([`Failure::InviteInUse`]
-/// otherwise). So whoever glimpses the invite URL cannot quietly sign into
-/// the newcomer's Pocket ID account (and add their own passkey there) while
-/// the newcomer later redeems the invite as if nothing happened: either the
-/// newcomer or they are refused, and the refusal says why.
-async fn provision(
-    db: &SystemDb,
-    oidc: &OidcClient,
-    pocket: &PocketIdApi,
-    invite: &OpenInvite,
-    authorize: &Url,
-    presented_browser: Option<&str>,
-) -> Result<(String, InviteBrowser), Failure> {
-    // Lock the invite: two opens make one account and one binding.
-    let mut tx = db.begin().await.map_err(fail)?;
-    let row = sqlx::query!(
-        "SELECT provider_user_id, login_code_browser_hash, \
-                extract(epoch FROM expires_at - now())::bigint AS \"seconds_left!\" \
-         FROM core.invites WHERE id = $1 FOR UPDATE",
-        invite.id
+/// Stores a one-time code for the app (60 seconds, one use, bound to its
+/// PKCE challenge) that signs in `user_id`.
+async fn app_code(
+    tx: &mut SystemTx,
+    user_id: Uuid,
+    challenge: &str,
+    redirect_uri: &str,
+) -> Result<token::Secret, Failure> {
+    let code = token::generate(APP_CODE_PREFIX).map_err(fail)?;
+    sqlx::query!(
+        "INSERT INTO core.app_auth_codes \
+             (code_hash, user_id, code_challenge, redirect_uri, expires_at) \
+         VALUES ($1, $2, $3, $4, now() + $5::int * interval '1 second')",
+        &code.hash()[..],
+        user_id,
+        challenge,
+        redirect_uri,
+        APP_CODE_SECONDS,
     )
-    .fetch_one(&mut *tx)
+    .execute(&mut **tx)
     .await
     .map_err(fail)?;
-    let browser = match (&row.login_code_browser_hash, presented_browser) {
-        (Some(bound), Some(presented)) if constant_time_eq(bound, &token::hash(presented)[..]) => {
-            token::Secret::from_string(presented.to_owned())
-        }
-        (Some(_), _) => {
-            tx.rollback().await.map_err(fail)?;
-            tracing::warn!(
-                invite = %invite.id,
-                "an invite for a newcomer was opened in a second browser; refused"
-            );
-            return Err(Failure::InviteInUse);
-        }
-        (None, _) => token::random().map_err(fail)?,
-    };
-    let provider_id = match row.provider_user_id {
-        Some(id) => id,
-        None => {
-            let id = pocket
-                .create_user(&invite.display_name)
-                .await
-                .map_err(|_| Failure::Unavailable)?;
-            sqlx::query!(
-                "UPDATE core.invites SET provider_user_id = $2 WHERE id = $1",
-                invite.id,
-                id,
-            )
-            .execute(&mut *tx)
-            .await
-            .map_err(fail)?;
-            id
-        }
-    };
-    let remaining = row.seconds_left.clamp(60, 900);
-    let ttl = StdDuration::from_secs(u64::try_from(remaining).unwrap_or(900));
-    let code = pocket
-        .one_time_access_token(&provider_id, ttl)
-        .await
-        .map_err(|_| Failure::Unavailable)?;
-    if row.login_code_browser_hash.is_none() {
-        sqlx::query!(
-            "UPDATE core.invites SET login_code_browser_hash = $2 WHERE id = $1",
-            invite.id,
-            &browser.hash()[..],
-        )
-        .execute(&mut *tx)
-        .await
-        .map_err(fail)?;
-    }
-    // The code page is only shown once the binding is stored.
-    tx.commit().await.map_err(fail)?;
-    let issuer = Url::parse(oidc.issuer()).map_err(fail)?;
-    let redirect = (authorize.origin() == issuer.origin()).then(|| match authorize.query() {
-        Some(query) => format!("{}?{query}", authorize.path()),
-        None => authorize.path().to_owned(),
-    });
-    let location = pocket_id::login_code_url(oidc.issuer(), code.expose(), redirect.as_deref());
-    Ok((
-        location,
-        InviteBrowser {
-            value: browser,
-            max_age_seconds: row.seconds_left.max(60),
-        },
-    ))
+    Ok(code)
 }
 
-async fn find_by_subject(tx: &mut SystemTx, subject: &str) -> Result<Resolved, Failure> {
+async fn find_by_subject(tx: &mut SystemTx, subject: &str) -> Result<Uuid, Failure> {
     let user = sqlx::query!(
         "SELECT id, status, kind FROM core.users WHERE oidc_sub = $1",
         subject
@@ -776,10 +578,7 @@ async fn find_by_subject(tx: &mut SystemTx, subject: &str) -> Result<Resolved, F
     if user.kind != "person" || user.status != "active" {
         return Err(Failure::AccountDisabled);
     }
-    Ok(Resolved {
-        user_id: user.id,
-        passkey_setup: false,
-    })
+    Ok(user.id)
 }
 
 fn app_target(flow: &Flow) -> Option<(&str, Option<&str>)> {

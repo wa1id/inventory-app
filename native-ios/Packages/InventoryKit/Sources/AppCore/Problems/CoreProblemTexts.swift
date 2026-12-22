@@ -2,15 +2,16 @@ import Foundation
 import InventoryStrings
 
 // Core's words for refusals (docs/thuis/README.md, "Strings"): the text of each problem code, for
-// a refusal without a reason or with one no area knows, and the sign-in callback's failures.
-// Core has no reasons of its own today; an `identity.*`, `authz.*` or `platform.*` reason that
-// appears is core's and gets a provider here.
+// a refusal without a reason or with one no area knows, and the `identity.*` reasons, which are
+// core's own.
 
 extension ProblemTexts {
     /// The app's registry: core's code texts as the fallback, in the app's language. Each area then
     /// registers its provider (the composition root does it, README "How the areas meet").
     public static func thuis(language: String) -> ProblemTexts {
-        ProblemTexts(language: language) { problem in CoreProblemTexts.text(for: problem.code) }
+        let texts = ProblemTexts(language: language) { problem in CoreProblemTexts.text(for: problem.code) }
+        texts.register(IdentityProblemTexts())
+        return texts
     }
 }
 
@@ -34,19 +35,18 @@ public enum CoreProblemTexts {
     }
 }
 
-extension SignInFailure {
-    /// What the sign-in screen says (sign-in.md, "Sign-in failures").
-    public var text: String {
-        switch self {
-        case .notInvited: L10n.Thuis.SignIn.Failed.notInvited
-        case .inviteInvalid: L10n.Thuis.SignIn.Failed.inviteInvalid
-        case .accountDisabled: L10n.Thuis.SignIn.Failed.accountDisabled
-        case .accountInUse: L10n.Thuis.SignIn.Failed.accountInUse
-        case .wrongAccount: L10n.Thuis.SignIn.Failed.wrongAccount
-        case .accessDenied: L10n.Thuis.SignIn.Failed.accessDenied
-        case .expired: L10n.Thuis.SignIn.Failed.expired
-        case .signInFailed: L10n.Thuis.SignIn.Failed.signInFailed
-        case .temporarilyUnavailable: L10n.Thuis.SignIn.Failed.temporarilyUnavailable
+/// The texts of core's reasons (`Tests/AppCoreTests/Fixtures/reasons.txt` is what the server sends;
+/// a test keeps the two equal).
+public struct IdentityProblemTexts: ProblemTextProvider {
+    public init() {}
+
+    public let reasons: Set<String> = ["identity.browser_sign_in_gone", "identity.invite_invalid"]
+
+    public func text(for problem: ThuisProblem) -> String? {
+        switch problem.reason {
+        case "identity.browser_sign_in_gone": L10n.Thuis.BrowserSignIn.gone
+        case "identity.invite_invalid": L10n.Thuis.SignIn.Failed.codeInvalid
+        default: nil
         }
     }
 }

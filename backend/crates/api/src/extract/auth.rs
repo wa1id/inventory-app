@@ -385,10 +385,10 @@ pub fn clear_session_cookie(secure: bool) -> HeaderValue {
     set_cookie(session_cookie_name(secure), "", "/", 0, secure)
 }
 
-/// `path` with one-time codes replaced by `…`, for logs: `/invite/<code>`
-/// and `/auth/link/<code>` carry secrets in the path.
+/// `path` with one-time codes replaced by `…`, for logs: `/invite/<code>`,
+/// `/sign-in/<code>` and `/auth/link/<code>` carry secrets in the path.
 pub fn loggable_path(path: &str) -> Cow<'_, str> {
-    for prefix in ["/invite/", "/auth/link/"] {
+    for prefix in ["/invite/", "/sign-in/", "/auth/link/"] {
         if let Some(rest) = path.strip_prefix(prefix)
             && !rest.is_empty()
         {

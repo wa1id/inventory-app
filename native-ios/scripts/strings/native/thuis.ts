@@ -19,58 +19,105 @@ export const strings = {
     signIn: {
       /** One line under the name. */
       tagline: 'Your household’s things and returns, in one place.',
-      /** The one button. */
-      button: 'Sign in',
-      /** VoiceOver hint on Sign in. */
-      buttonHint: 'Opens the sign-in page of your household',
-      /** The link under the button that opens the invite scanner. */
-      invite: 'Got an invite? Scan the QR code.',
+      /** The one button: opens the scanner. */
+      button: 'Scan QR code',
+      /** Under the button. */
+      how: 'The person who runs Thuis can show you a QR code.',
       /** Shown to someone who used Voorraad on this phone (migration.md). */
       legacySafe: 'Your inventory on this phone is safe. You can add it to Thuis after signing in.',
       /** After a 401: the session ended (expired, signed out elsewhere, removed). */
-      sessionEnded: 'You were signed out. Sign in again to continue.',
+      sessionEnded: 'You were signed out. Scan a new QR code to continue.',
       /** While the code is exchanged. */
       signingIn: 'Signing in…',
       /** A transport error during sign-in. */
       unreachable: 'Can’t reach Thuis. Check your connection.',
-      /** A 429 on the token exchange. */
+      /** A 429 on joining. */
       tooManyTries: 'Too many tries. Try again in a minute.',
-      /** The callback's `error=` values (SignInFailure). */
+      /** Why a scanned code did not sign this phone in. */
       failed: {
-        notInvited: 'This account isn’t part of the household yet. Ask the person who runs Thuis for an invite.',
-        inviteInvalid: 'This invite has expired or was already used. Ask for a new one.',
-        accountDisabled: 'This account is turned off. Ask the person who runs Thuis.',
-        accountInUse: 'This passkey belongs to someone else in the household.',
-        wrongAccount: 'You signed in with a different account than the invite was for.',
-        accessDenied: 'Sign-in was cancelled.',
-        expired: 'Sign-in took too long. Try again.',
-        signInFailed: 'Signing in didn’t work. Try again.',
-        temporarilyUnavailable: 'Thuis can’t sign you in right now. Try again in a few minutes.',
+        codeInvalid: 'This QR code has expired or was already used. Ask for a new one.',
+        other: 'Signing in didn’t work. Try again.',
       },
     },
 
-    /** Scanning an invite's QR code (sign-in screen, Account > Join with an invite). */
+    /** Inviting someone (Account > Invite someone) and scanning a Thuis code. */
     invite: {
+      /** The page's title. */
+      title: 'Invite someone',
+      /** The name field's placeholder. */
+      name: 'Name',
+      /** Under the name field. */
+      nameHint: 'What everyone in Thuis sees.',
+      /** The access section's heading. */
+      accessTitle: 'What they can use',
+      /** The picker of a preset (Partner, Kid, House-sitter: the household's own names). */
+      access: 'Access',
+      /** In the access picker and in a space's picker. */
+      noAccess: 'None',
+      /** Under the access section. */
+      accessHint: 'They also get a space of their own.',
+      /** Makes the invite. */
+      showCode: 'Show QR code',
+      /** The heading over the people who are in already. */
+      newPhoneTitle: 'New phone',
+      /** Under those people. */
+      newPhoneHint: 'For someone with a new phone, or who was signed out. Their other devices stay signed in.',
+      /** VoiceOver hint on a person in that list. */
+      newPhoneA11yHint: 'Shows a QR code for their phone',
+      /** A person in that list who was invited and never came in. */
+      notInYet: 'Not in Thuis yet',
+      /** Over the QR code, for someone new. */
+      scanThis: (name: string) => `Let ${name} scan this`,
+      /** Over the QR code, for someone who is in already. */
+      scanThisNewPhone: (name: string) => `Scan this with ${name}’s new phone`,
+      /** Under the QR code. */
+      scanHow: 'Open Thuis on their phone and tap Scan QR code. That is all.',
+      /** Until when the code works. */
+      worksUntil: (time: string) => `Works once, until ${time}.`,
+      /** VoiceOver label of the QR code. */
+      codeA11y: (name: string) => `QR code for ${name}`,
+      /** The person scanned it. */
+      joined: (name: string) => `${name} is in`,
+      /** Leaves the page after that. */
+      done: 'Done',
+      /** The code expired or was replaced. */
+      ended: 'This QR code no longer works',
+      /** Makes another code for the same person. */
+      newCode: 'New QR code',
+      /** Making another code did not work. */
+      codeFailed: 'That didn’t work. Try again.',
+      /** Presets, spaces and people could not be loaded. */
+      loadFailed: 'This couldn’t load.',
       /** The scanner's title pill. */
-      scanTitle: 'Scan the invite',
-      /** Before the camera permission prompt, on the invite scanner. */
-      cameraBody: 'Point it at the QR code of your invite.',
-      /** A QR code that is not an invite to this household's Thuis. */
-      notAnInvite: 'This QR code isn’t a Thuis invite.',
+      scanTitle: 'Scan a Thuis code',
+      /** Before the camera permission prompt, on the scanner. */
+      cameraBody: 'Point it at the Thuis QR code.',
+      /** A QR code that is nothing of this household's Thuis. */
+      notAnInvite: 'This isn’t a Thuis code, or it belongs to another Thuis.',
       /** Someone else is signed in when an invite is opened. */
       switchTitle: 'Sign out first?',
       /** The body of that question. */
-      switchBody: (name: string) => `${name} is signed in on this phone. To join with this invite, ${name} is signed out first.`,
+      switchBody: (name: string) => `${name} is signed in on this phone. To use this invite, ${name} is signed out first.`,
       /** Its confirm button. */
       switchConfirm: 'Sign out and continue',
     },
 
-    /** The passkey prompt after a newcomer's first sign-in, and Account's Passkeys row. */
-    passkey: {
-      title: 'Add a passkey',
-      body: 'Add a passkey so you can sign in again next time.',
-      continue: 'Continue',
-      later: 'Later',
+    /** The admin site's QR code on a computer, scanned with the admin's phone. */
+    browserSignIn: {
+      /** The question before signing the computer in. */
+      title: 'Open the admin site there?',
+      /** The body of that question. The name of a browser: Chrome on Mac. */
+      body: (browser: string) => `This signs in ${browser} as you. Only continue if that is the screen you just scanned.`,
+      /** Its confirm button. */
+      approve: 'Sign in',
+      /** It worked. */
+      done: (browser: string) => `${browser} is signed in.`,
+      /** The code expired, was used, or is not one. */
+      gone: 'This QR code no longer works. Reload the page on your computer and scan the new one.',
+      /** Someone who does not run Thuis scanned it. */
+      adminOnly: 'Only the person who runs Thuis can open the admin site.',
+      /** Scanned while signed out. */
+      signInFirst: 'This QR code is for a computer. Sign in to Thuis on this phone first.',
     },
 
     /** The tab bar. Module tabs use each module's own title (inventory.tabTitle, returns.tabTitle). */
@@ -198,14 +245,18 @@ export const strings = {
       /** Until a date (a membership that ends). */
       until: (date: string) => `Until ${date}`,
       sessions: 'Sessions',
-      passkeys: 'Passkeys',
-      /** Under Passkeys. */
-      passkeysHint: 'Add or manage the passkeys you sign in with',
       privacy: 'Privacy',
       oldBackupCode: 'Your old backup code',
       oldBackupCodeBody: 'Give this code to the person who runs Thuis to bring your old backup over.',
       copy: 'Copy',
-      joinInvite: 'Join with an invite',
+      /** The admin's row that opens the invite page. */
+      invite: 'Invite someone',
+      /** Opens the scanner for an invite or the admin site's code. */
+      scanCode: 'Scan a Thuis code',
+      /** Under it, for the admin. */
+      scanCodeAdminHint: 'Scan the code on your computer to open the admin site there.',
+      /** Under it, for everyone else. */
+      scanCodeHint: 'For a Thuis invite.',
       signOut: 'Sign out',
       signOutTitle: 'Sign out?',
       signOutBody: 'This phone’s copy is removed. Everything stays in Thuis.',
@@ -231,7 +282,7 @@ export const strings = {
       signOut: 'Sign out',
       /** Confirm before signing out another session. */
       signOutTitle: (name: string) => `Sign out ${name}?`,
-      signOutBody: 'It has to sign in again to use Thuis.',
+      signOutBody: 'It needs a new QR code to use Thuis again.',
       /** Under the list. */
       footer: 'Sign out this phone from Account.',
       loadFailed: 'Sessions couldn’t load.',
@@ -260,7 +311,7 @@ export const strings = {
 
     /** Texts for a refusal without a reason this build knows, by its code (api-client.md, "Problems"). */
     problems: {
-      unauthenticated: 'You were signed out. Sign in again to continue.',
+      unauthenticated: 'You were signed out. Scan a new QR code to continue.',
       forbidden: 'You can’t do this here.',
       notFound: 'This was removed.',
       conflict: 'This can’t be done right now.',

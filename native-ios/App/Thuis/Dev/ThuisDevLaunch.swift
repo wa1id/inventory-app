@@ -29,7 +29,7 @@ enum ThuisDevLaunch {
         UserDefaults.standard.string(forKey: "thuisTab").flatMap(ThuisModuleKey.init(rawValue:)).map { .module($0) }
     }
 
-    /// `-thuisShow account|sessions|privacy|scanner`: what opens after sign-in (screenshots).
+    /// `-thuisShow account|invite|sessions|privacy|scanner`: what opens after sign-in (screenshots).
     static var show: String? {
         UserDefaults.standard.string(forKey: "thuisShow")
     }

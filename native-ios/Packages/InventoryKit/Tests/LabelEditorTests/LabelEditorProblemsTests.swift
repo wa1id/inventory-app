@@ -38,7 +38,7 @@ import ThuisAPI
         LabelEditorProblems.register(in: texts)
         LabelEditorProblems.register(in: texts)
         #expect(texts.overlappingReasons.isEmpty)
-        #expect(texts.claimedReasons == LabelEditorReasons.all)
+        #expect(texts.claimedReasons == LabelEditorReasons.all.union(IdentityProblemTexts().reasons))
     }
 
     @Test func recordedRefusalsReadAsTheirTexts() throws {

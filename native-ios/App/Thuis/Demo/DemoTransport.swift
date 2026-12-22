@@ -88,6 +88,16 @@ struct CoreDemoResponder: DemoResponder {
             return DemoTransport.fixture("core-sessions").map { DemoTransport.json(Self.recent($0)) }
         case "events_stream_open":
             return Self.quietStream()
+        case "authz_presets_list":
+            return DemoTransport.fixture("core-presets").map { DemoTransport.json($0) }
+        case "authz_spaces_list":
+            return DemoTransport.fixture("core-spaces").map { DemoTransport.json($0) }
+        case "authz_people_list":
+            return DemoTransport.fixture("core-people").map { DemoTransport.json($0) }
+        case "identity_invites_create":
+            return DemoTransport.json(Self.invite(body: try await Self.data(of: body)), status: .created)
+        case "identity_invites_get":
+            return DemoTransport.json(Self.inviteStatus())
         default:
             return nil
         }
@@ -109,6 +119,34 @@ struct CoreDemoResponder: DemoResponder {
         }
         object["items"] = items
         return (try? JSONSerialization.data(withJSONObject: object)) ?? data
+    }
+
+    private static func data(of body: HTTPBody?) async throws -> Data {
+        guard let body else { return Data() }
+        return try await Data(collecting: body, upTo: 1 << 20)
+    }
+
+    /// A made-up invite; its code works nowhere.
+    static func invite(body: Data) -> Data {
+        let asked = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+        let person = asked?["user_id"] as? String
+        let object: [String: Any] = [
+            "id": "7e000000-0000-4000-8000-000000000001",
+            "user_id": person ?? "7e000000-0000-4000-8000-000000000002",
+            "new_person": person == nil,
+            "url": "https://thuis.example/invite/thuis_i_demo-code-that-works-nowhere-0123456789abcdef",
+            "qr_svg_url": "/api/v1/invites/7e000000-0000-4000-8000-000000000001/qr.svg",
+            "expires_at": Date.ISO8601FormatStyle().format(Date(timeIntervalSinceNow: 15 * 60)),
+        ]
+        return (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
+    }
+
+    /// Nobody scans the demo's code: it stays open.
+    static func inviteStatus() -> Data {
+        Data("""
+        {"id":"7e000000-0000-4000-8000-000000000001","user_id":"7e000000-0000-4000-8000-000000000002",
+         "display_name":"Robin","state":"open","expires_at":"2099-01-01T00:00:00Z"}
+        """.utf8)
     }
 
     /// An event stream that stays open and only says it is alive.

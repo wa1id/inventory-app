@@ -1,0 +1,59 @@
+[
+  {
+    "id": "01a29db5-601c-7404-adf9-5f15f0351edb",
+    "name": "House-sitter",
+    "description": "Looking at the inventory",
+    "permissions": [
+      "inventory.read"
+    ],
+    "active_permissions": [
+      "inventory.read"
+    ],
+    "inactive_permissions": [],
+    "people": 0,
+    "version": 1,
+    "updated_at": "2026-12-22T12:23:59.259560Z"
+  },
+  {
+    "id": "01a29db5-601c-73db-b053-b1f3fc5647a6",
+    "name": "Kid",
+    "description": "Inventory",
+    "permissions": [
+      "inventory.read",
+      "inventory.write"
+    ],
+    "active_permissions": [
+      "inventory.read",
+      "inventory.write"
+    ],
+    "inactive_permissions": [],
+    "people": 0,
+    "version": 1,
+    "updated_at": "2026-12-22T12:23:59.259560Z"
+  },
+  {
+    "id": "01a29db5-601c-7287-ad22-5e944e9a7b63",
+    "name": "Partner",
+    "description": "Inventory, returns and printing labels",
+    "permissions": [
+      "inventory.read",
+      "inventory.write",
+      "printing.print",
+      "returns.print",
+      "returns.read",
+      "returns.write"
+    ],
+    "active_permissions": [
+      "inventory.read",
+      "inventory.write",
+      "printing.print",
+      "returns.print",
+      "returns.read",
+      "returns.write"
+    ],
+    "inactive_permissions": [],
+    "people": 1,
+    "version": 1,
+    "updated_at": "2026-12-22T12:23:59.259560Z"
+  }
+]

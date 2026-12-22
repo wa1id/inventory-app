@@ -36,11 +36,9 @@ pub struct Me {
     pub modules: Vec<ClientEntry>,
     /// Values `?scope=` accepts for them; `all` only for the admin.
     pub scopes: Vec<SpaceScope>,
-    /// The identity provider's account page, where the person adds or
-    /// removes passkeys (Pocket ID's `<issuer>/settings/account`, the same
-    /// page newcomers get as `passkey_setup_url` at sign-in). Open it in a
-    /// browser session (ASWebAuthenticationSession). `null` when the
-    /// server does not sign in through Pocket ID.
+    /// Pocket ID's account page (`<issuer>/settings/account`), where a
+    /// person who signs in with it manages their passkeys. `null` when the
+    /// server does not use Pocket ID. App builds after 20 do not read it.
     pub account_url: Option<String>,
 }
 

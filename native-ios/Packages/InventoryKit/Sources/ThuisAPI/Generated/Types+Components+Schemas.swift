@@ -17,6 +17,54 @@ extension Components {
             case production = "production"
             case sandbox = "sandbox"
         }
+        /// A browser that asks to be signed in.
+        ///
+        /// - Remark: Generated from `#/components/schemas/BrowserSignIn`.
+        public struct BrowserSignIn: Codable, Hashable, Sendable {
+            /// "Chrome on Mac": show it before approving.
+            ///
+            /// - Remark: Generated from `#/components/schemas/BrowserSignIn/browser`.
+            public var browser: Swift.String
+            /// When the code stops working (5 minutes after the page made it).
+            ///
+            /// - Remark: Generated from `#/components/schemas/BrowserSignIn/expires_at`.
+            public var expiresAt: Foundation.Date
+            /// Creates a new `BrowserSignIn`.
+            ///
+            /// - Parameters:
+            ///   - browser: "Chrome on Mac": show it before approving.
+            ///   - expiresAt: When the code stops working (5 minutes after the page made it).
+            public init(
+                browser: Swift.String,
+                expiresAt: Foundation.Date
+            ) {
+                self.browser = browser
+                self.expiresAt = expiresAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case browser
+                case expiresAt = "expires_at"
+            }
+        }
+        /// The code of a console sign-in QR code.
+        ///
+        /// - Remark: Generated from `#/components/schemas/BrowserSignInCode`.
+        public struct BrowserSignInCode: Codable, Hashable, Sendable {
+            /// The last part of the scanned `https://<origin>/sign-in/<code>`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/BrowserSignInCode/code`.
+            public var code: Swift.String
+            /// Creates a new `BrowserSignInCode`.
+            ///
+            /// - Parameters:
+            ///   - code: The last part of the scanned `https://<origin>/sign-in/<code>`.
+            public init(code: Swift.String) {
+                self.code = code
+            }
+            public enum CodingKeys: String, CodingKey {
+                case code
+            }
+        }
         /// One check on the System page.
         ///
         /// - Remark: Generated from `#/components/schemas/CheckReport`.
@@ -165,9 +213,8 @@ extension Components {
                 case title
             }
         }
-        /// `POST /api/v1/invites`: either `user_id` (link an existing person to
-        /// whoever signs in with the invite: how the admin binds their own Pocket
-        /// ID account) or `display_name` and friends (someone new).
+        /// `POST /api/v1/invites`: either `user_id` (an existing person, on a new
+        /// or signed-out phone) or `display_name` and friends (someone new).
         ///
         /// - Remark: Generated from `#/components/schemas/CreateInvite`.
         public struct CreateInvite: Codable, Hashable, Sendable {
@@ -4136,6 +4183,68 @@ extension Components {
             case crate = "crate"
             case other = "other"
         }
+        /// Where an invite is in its life.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InviteState`.
+        @frozen public enum InviteState: String, Codable, Hashable, Sendable, CaseIterable {
+            case open = "open"
+            case used = "used"
+            case revoked = "revoked"
+            case expired = "expired"
+        }
+        /// An invite and how it is going.
+        ///
+        /// - Remark: Generated from `#/components/schemas/InviteStatus`.
+        public struct InviteStatus: Codable, Hashable, Sendable {
+            /// Their name.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InviteStatus/display_name`.
+            public var displayName: Swift.String
+            /// When it stops or stopped working.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InviteStatus/expires_at`.
+            public var expiresAt: Foundation.Date
+            /// Invite id.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InviteStatus/id`.
+            public var id: Swift.String
+            /// `open`, `used` (they are in), `revoked` or `expired`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InviteStatus/state`.
+            public var state: Components.Schemas.InviteState
+            /// The person it is for.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InviteStatus/user_id`.
+            public var userId: Swift.String
+            /// Creates a new `InviteStatus`.
+            ///
+            /// - Parameters:
+            ///   - displayName: Their name.
+            ///   - expiresAt: When it stops or stopped working.
+            ///   - id: Invite id.
+            ///   - state: `open`, `used` (they are in), `revoked` or `expired`.
+            ///   - userId: The person it is for.
+            public init(
+                displayName: Swift.String,
+                expiresAt: Foundation.Date,
+                id: Swift.String,
+                state: Components.Schemas.InviteState,
+                userId: Swift.String
+            ) {
+                self.displayName = displayName
+                self.expiresAt = expiresAt
+                self.id = id
+                self.state = state
+                self.userId = userId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case displayName = "display_name"
+                case expiresAt = "expires_at"
+                case id
+                case state
+                case userId = "user_id"
+            }
+        }
         /// What to print. More types come later (`pdf_crop` for return labels).
         ///
         /// - Remark: Generated from `#/components/schemas/JobSource`.
@@ -4286,6 +4395,43 @@ extension Components {
             case failed = "failed"
             case cancelled = "cancelled"
         }
+        /// `POST /api/v1/auth/invite`.
+        ///
+        /// - Remark: Generated from `#/components/schemas/JoinWithInvite`.
+        public struct JoinWithInvite: Codable, Hashable, Sendable {
+            /// The last part of the scanned `https://<origin>/invite/<code>`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/JoinWithInvite/code`.
+            public var code: Swift.String
+            /// Shown in the session list: "Sam's iPhone" (at most 80 characters).
+            ///
+            /// - Remark: Generated from `#/components/schemas/JoinWithInvite/device_name`.
+            public var deviceName: Swift.String?
+            /// `ios`, `ipados` (at most 40 characters).
+            ///
+            /// - Remark: Generated from `#/components/schemas/JoinWithInvite/platform`.
+            public var platform: Swift.String?
+            /// Creates a new `JoinWithInvite`.
+            ///
+            /// - Parameters:
+            ///   - code: The last part of the scanned `https://<origin>/invite/<code>`.
+            ///   - deviceName: Shown in the session list: "Sam's iPhone" (at most 80 characters).
+            ///   - platform: `ios`, `ipados` (at most 40 characters).
+            public init(
+                code: Swift.String,
+                deviceName: Swift.String? = nil,
+                platform: Swift.String? = nil
+            ) {
+                self.code = code
+                self.deviceName = deviceName
+                self.platform = platform
+            }
+            public enum CodingKeys: String, CodingKey {
+                case code
+                case deviceName = "device_name"
+                case platform
+            }
+        }
         /// A link.
         ///
         /// - Remark: Generated from `#/components/schemas/Link`.
@@ -4386,11 +4532,9 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/Me`.
         public struct Me: Codable, Hashable, Sendable {
-            /// The identity provider's account page, where the person adds or
-            /// removes passkeys (Pocket ID's `<issuer>/settings/account`, the same
-            /// page newcomers get as `passkey_setup_url` at sign-in). Open it in a
-            /// browser session (ASWebAuthenticationSession). `null` when the
-            /// server does not sign in through Pocket ID.
+            /// Pocket ID's account page (`<issuer>/settings/account`), where a
+            /// person who signs in with it manages their passkeys. `null` when the
+            /// server does not use Pocket ID. App builds after 20 do not read it.
             ///
             /// - Remark: Generated from `#/components/schemas/Me/account_url`.
             public var accountUrl: Swift.String?
@@ -4421,7 +4565,7 @@ extension Components {
             /// Creates a new `Me`.
             ///
             /// - Parameters:
-            ///   - accountUrl: The identity provider's account page, where the person adds or
+            ///   - accountUrl: Pocket ID's account page (`<issuer>/settings/account`), where a
             ///   - modules: Modules to show, in tab order.
             ///   - permissions: Effective permissions (for the admin: every registered permission).
             ///   - scopes: Values `?scope=` accepts for them; `all` only for the admin.
@@ -5608,7 +5752,7 @@ extension Components {
                 ///
                 /// - Remark: Generated from `#/components/schemas/Page_InviteInfo/ItemsPayload/id`.
                 public var id: Swift.String
-                /// It brings in someone new (rather than linking an existing person).
+                /// It brings in someone new (rather than signing in an existing person).
                 ///
                 /// - Remark: Generated from `#/components/schemas/Page_InviteInfo/ItemsPayload/new_person`.
                 public var newPerson: Swift.Bool
@@ -5624,7 +5768,7 @@ extension Components {
                 ///   - displayName: Their name.
                 ///   - expiresAt: When it stops working.
                 ///   - id: Invite id.
-                ///   - newPerson: It brings in someone new (rather than linking an existing person).
+                ///   - newPerson: It brings in someone new (rather than signing in an existing person).
                 ///   - userId: The person it is for.
                 public init(
                     createdAt: Foundation.Date,
@@ -8738,11 +8882,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TokenResponse/expires_at`.
             public var expiresAt: Foundation.Date?
-            /// Set for a newcomer who still has to add a passkey: open it in
-            /// ASWebAuthenticationSession.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TokenResponse/passkey_setup_url`.
-            public var passkeySetupUrl: Swift.String?
             /// The session (for "sign out this device").
             ///
             /// - Remark: Generated from `#/components/schemas/TokenResponse/session_id`.
@@ -8763,21 +8902,18 @@ extension Components {
             ///
             /// - Parameters:
             ///   - expiresAt: When it ends unless used again (it slides: 90 days after last use).
-            ///   - passkeySetupUrl: Set for a newcomer who still has to add a passkey: open it in
             ///   - sessionId: The session (for "sign out this device").
             ///   - token: The bearer token. Keep it in the Keychain; it is shown once.
             ///   - tokenType: Always `Bearer`.
             ///   - user: Who signed in.
             public init(
                 expiresAt: Foundation.Date? = nil,
-                passkeySetupUrl: Swift.String? = nil,
                 sessionId: Swift.String,
                 token: Swift.String,
                 tokenType: Swift.String,
                 user: Components.Schemas.TokenUser
             ) {
                 self.expiresAt = expiresAt
-                self.passkeySetupUrl = passkeySetupUrl
                 self.sessionId = sessionId
                 self.token = token
                 self.tokenType = tokenType
@@ -8785,7 +8921,6 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case expiresAt = "expires_at"
-                case passkeySetupUrl = "passkey_setup_url"
                 case sessionId = "session_id"
                 case token
                 case tokenType = "token_type"

@@ -20722,20 +20722,20 @@
         }
       }
     },
-    "thuis.account.joinInvite" : {
-      "comment" : "Native only (native/thuis.ts).",
+    "thuis.account.invite" : {
+      "comment" : "The admin's row that opens the invite page. Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join with an invite"
+            "value" : "Invite someone"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meedoen met een uitnodiging"
+            "value" : "Iemand uitnodigen"
           }
         }
       }
@@ -20772,42 +20772,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geef deze code aan de persoon die Thuis beheert, zodat je oude back-up kan worden overgezet."
-          }
-        }
-      }
-    },
-    "thuis.account.passkeys" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passkeys"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passkeys"
-          }
-        }
-      }
-    },
-    "thuis.account.passkeysHint" : {
-      "comment" : "Under Passkeys. Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add or manage the passkeys you sign in with"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg passkeys toe of beheer de passkeys waarmee je je aanmeldt"
           }
         }
       }
@@ -20880,6 +20844,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen bekijken"
+          }
+        }
+      }
+    },
+    "thuis.account.scanCode" : {
+      "comment" : "Opens the scanner for an invite or the admin site's code. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan a Thuis code"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan een Thuis-code"
+          }
+        }
+      }
+    },
+    "thuis.account.scanCodeAdminHint" : {
+      "comment" : "Under it, for the admin. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the code on your computer to open the admin site there."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan de code op je computer om daar de beheersite te openen."
+          }
+        }
+      }
+    },
+    "thuis.account.scanCodeHint" : {
+      "comment" : "Under it, for everyone else. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a Thuis invite."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor een uitnodiging voor Thuis."
           }
         }
       }
@@ -21088,6 +21106,132 @@
         }
       }
     },
+    "thuis.browserSignIn.adminOnly" : {
+      "comment" : "Someone who does not run Thuis scanned it. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the person who runs Thuis can open the admin site."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de persoon die Thuis beheert, kan de beheersite openen."
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.approve" : {
+      "comment" : "Its confirm button. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden"
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.body" : {
+      "comment" : "The body of that question. The name of a browser: Chrome on Mac. Native only (native/thuis.ts). Arguments: browser (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This signs in %@ as you. Only continue if that is the screen you just scanned."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee meld je %@ aan als jezelf. Ga alleen verder als dat het scherm is dat je net hebt gescand."
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.done" : {
+      "comment" : "It worked. Native only (native/thuis.ts). Arguments: browser (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is signed in."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is aangemeld."
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.gone" : {
+      "comment" : "The code expired, was used, or is not one. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This QR code no longer works. Reload the page on your computer and scan the new one."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze QR-code werkt niet meer. Laad de pagina op je computer opnieuw en scan de nieuwe."
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.signInFirst" : {
+      "comment" : "Scanned while signed out. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This QR code is for a computer. Sign in to Thuis on this phone first."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze QR-code is voor een computer. Meld je eerst op deze telefoon aan bij Thuis."
+          }
+        }
+      }
+    },
+    "thuis.browserSignIn.title" : {
+      "comment" : "The question before signing the computer in. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the admin site there?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De beheersite daar openen?"
+          }
+        }
+      }
+    },
     "thuis.home.markAllRead" : {
       "comment" : "Marks every notification read. Native only (native/thuis.ts).",
       "extractionState" : "manual",
@@ -21238,38 +21382,398 @@
         }
       }
     },
-    "thuis.invite.cameraBody" : {
-      "comment" : "Before the camera permission prompt, on the invite scanner. Native only (native/thuis.ts).",
+    "thuis.invite.access" : {
+      "comment" : "The picker of a preset (Partner, Kid, House-sitter: the household's own names). Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point it at the QR code of your invite."
+            "value" : "Access"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richt de camera op de QR-code van je uitnodiging."
+            "value" : "Toegang"
+          }
+        }
+      }
+    },
+    "thuis.invite.accessHint" : {
+      "comment" : "Under the access section. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They also get a space of their own."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze persoon krijgt ook een eigen ruimte."
+          }
+        }
+      }
+    },
+    "thuis.invite.accessTitle" : {
+      "comment" : "The access section's heading. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What they can use"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat deze persoon kan gebruiken"
+          }
+        }
+      }
+    },
+    "thuis.invite.cameraBody" : {
+      "comment" : "Before the camera permission prompt, on the scanner. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point it at the Thuis QR code."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richt de camera op de QR-code van Thuis."
+          }
+        }
+      }
+    },
+    "thuis.invite.codeA11y" : {
+      "comment" : "VoiceOver label of the QR code. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code for %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-code voor %@"
+          }
+        }
+      }
+    },
+    "thuis.invite.codeFailed" : {
+      "comment" : "Making another code did not work. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is niet gelukt. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "thuis.invite.done" : {
+      "comment" : "Leaves the page after that. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klaar"
+          }
+        }
+      }
+    },
+    "thuis.invite.ended" : {
+      "comment" : "The code expired or was replaced. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This QR code no longer works"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze QR-code werkt niet meer"
+          }
+        }
+      }
+    },
+    "thuis.invite.joined" : {
+      "comment" : "The person scanned it. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is binnen"
+          }
+        }
+      }
+    },
+    "thuis.invite.loadFailed" : {
+      "comment" : "Presets, spaces and people could not be loaded. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This couldn’t load."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit kon niet worden geladen."
+          }
+        }
+      }
+    },
+    "thuis.invite.name" : {
+      "comment" : "The name field's placeholder. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam"
+          }
+        }
+      }
+    },
+    "thuis.invite.nameHint" : {
+      "comment" : "Under the name field. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What everyone in Thuis sees."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat iedereen in Thuis ziet."
+          }
+        }
+      }
+    },
+    "thuis.invite.newCode" : {
+      "comment" : "Makes another code for the same person. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New QR code"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe QR-code"
+          }
+        }
+      }
+    },
+    "thuis.invite.newPhoneA11yHint" : {
+      "comment" : "VoiceOver hint on a person in that list. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a QR code for their phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont een QR-code voor de telefoon van deze persoon"
+          }
+        }
+      }
+    },
+    "thuis.invite.newPhoneHint" : {
+      "comment" : "Under those people. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For someone with a new phone, or who was signed out. Their other devices stay signed in."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor iemand met een nieuwe telefoon, of die is afgemeld. De andere apparaten van die persoon blijven aangemeld."
+          }
+        }
+      }
+    },
+    "thuis.invite.newPhoneTitle" : {
+      "comment" : "The heading over the people who are in already. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe telefoon"
+          }
+        }
+      }
+    },
+    "thuis.invite.noAccess" : {
+      "comment" : "In the access picker and in a space's picker. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen"
           }
         }
       }
     },
     "thuis.invite.notAnInvite" : {
-      "comment" : "A QR code that is not an invite to this household's Thuis. Native only (native/thuis.ts).",
+      "comment" : "A QR code that is nothing of this household's Thuis. Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This QR code isn’t a Thuis invite."
+            "value" : "This isn’t a Thuis code, or it belongs to another Thuis."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze QR-code is geen uitnodiging voor Thuis."
+            "value" : "Dit is geen code van Thuis, of hij hoort bij een andere Thuis."
+          }
+        }
+      }
+    },
+    "thuis.invite.notInYet" : {
+      "comment" : "A person in that list who was invited and never came in. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in Thuis yet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet in Thuis"
+          }
+        }
+      }
+    },
+    "thuis.invite.scanHow" : {
+      "comment" : "Under the QR code. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Thuis on their phone and tap Scan QR code. That is all."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Thuis op die telefoon en tik op QR-code scannen. Dat is alles."
+          }
+        }
+      }
+    },
+    "thuis.invite.scanThis" : {
+      "comment" : "Over the QR code, for someone new. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let %@ scan this"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat %@ dit scannen"
+          }
+        }
+      }
+    },
+    "thuis.invite.scanThisNewPhone" : {
+      "comment" : "Over the QR code, for someone who is in already. Native only (native/thuis.ts). Arguments: name (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan this with %@’s new phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan dit met de nieuwe telefoon van %@"
           }
         }
       }
@@ -21281,13 +21785,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan the invite"
+            "value" : "Scan a Thuis code"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan de uitnodiging"
+            "value" : "Scan een Thuis-code"
+          }
+        }
+      }
+    },
+    "thuis.invite.showCode" : {
+      "comment" : "Makes the invite. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show QR code"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-code tonen"
           }
         }
       }
@@ -21299,13 +21821,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ is signed in on this phone. To join with this invite, %2$@ is signed out first."
+            "value" : "%1$@ is signed in on this phone. To use this invite, %2$@ is signed out first."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ is aangemeld op deze telefoon. Om met deze uitnodiging mee te doen, wordt %1$@ eerst afgemeld."
+            "value" : "%1$@ is aangemeld op deze telefoon. Om deze uitnodiging te gebruiken, wordt %1$@ eerst afgemeld."
           }
         }
       }
@@ -21342,6 +21864,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eerst afmelden?"
+          }
+        }
+      }
+    },
+    "thuis.invite.title" : {
+      "comment" : "The page's title. Native only (native/thuis.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite someone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iemand uitnodigen"
+          }
+        }
+      }
+    },
+    "thuis.invite.worksUntil" : {
+      "comment" : "Until when the code works. Native only (native/thuis.ts). Arguments: time (text).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works once, until %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkt één keer, tot %@."
           }
         }
       }
@@ -21922,78 +22480,6 @@
         }
       }
     },
-    "thuis.passkey.body" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a passkey so you can sign in again next time."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg een passkey toe, zodat je je de volgende keer weer kunt aanmelden."
-          }
-        }
-      }
-    },
-    "thuis.passkey.continue" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doorgaan"
-          }
-        }
-      }
-    },
-    "thuis.passkey.later" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Later"
-          }
-        }
-      }
-    },
-    "thuis.passkey.title" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a passkey"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passkey toevoegen"
-          }
-        }
-      }
-    },
     "thuis.privacy.homeBody" : {
       "comment" : "Native only (native/thuis.ts).",
       "extractionState" : "manual",
@@ -22361,13 +22847,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You were signed out. Sign in again to continue."
+            "value" : "You were signed out. Scan a new QR code to continue."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+            "value" : "Je bent afgemeld. Scan een nieuwe QR-code om verder te gaan."
           }
         }
       }
@@ -22541,13 +23027,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It has to sign in again to use Thuis."
+            "value" : "It needs a new QR code to use Thuis again."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daar moet je je opnieuw aanmelden om Thuis te gebruiken."
+            "value" : "Daar is een nieuwe QR-code nodig om Thuis weer te gebruiken."
           }
         }
       }
@@ -22607,150 +23093,42 @@
       }
     },
     "thuis.signIn.button" : {
-      "comment" : "The one button. Native only (native/thuis.ts).",
+      "comment" : "The one button: opens the scanner. Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in"
+            "value" : "Scan QR code"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanmelden"
+            "value" : "QR-code scannen"
           }
         }
       }
     },
-    "thuis.signIn.buttonHint" : {
-      "comment" : "VoiceOver hint on Sign in. Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens the sign-in page of your household"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opent de aanmeldpagina van je huishouden"
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.accessDenied" : {
+    "thuis.signIn.failed.codeInvalid" : {
       "comment" : "Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign-in was cancelled."
+            "value" : "This QR code has expired or was already used. Ask for a new one."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanmelden is geannuleerd."
+            "value" : "Deze QR-code is verlopen of al gebruikt. Vraag een nieuwe."
           }
         }
       }
     },
-    "thuis.signIn.failed.accountDisabled" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This account is turned off. Ask the person who runs Thuis."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit account staat uit. Vraag het aan de persoon die Thuis beheert."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.accountInUse" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This passkey belongs to someone else in the household."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze passkey hoort bij iemand anders in het huishouden."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.expired" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign-in took too long. Try again."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aanmelden duurde te lang. Probeer het opnieuw."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.inviteInvalid" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This invite has expired or was already used. Ask for a new one."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.notInvited" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit account hoort nog niet bij het huishouden. Vraag de persoon die Thuis beheert om een uitnodiging."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.signInFailed" : {
+    "thuis.signIn.failed.other" : {
       "comment" : "Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
@@ -22768,56 +23146,20 @@
         }
       }
     },
-    "thuis.signIn.failed.temporarilyUnavailable" : {
-      "comment" : "Native only (native/thuis.ts).",
+    "thuis.signIn.how" : {
+      "comment" : "Under the button. Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thuis can’t sign you in right now. Try again in a few minutes."
+            "value" : "The person who runs Thuis can show you a QR code."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thuis kan je nu niet aanmelden. Probeer het over een paar minuten opnieuw."
-          }
-        }
-      }
-    },
-    "thuis.signIn.failed.wrongAccount" : {
-      "comment" : "Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You signed in with a different account than the invite was for."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je hebt je aangemeld met een ander account dan waarvoor de uitnodiging was."
-          }
-        }
-      }
-    },
-    "thuis.signIn.invite" : {
-      "comment" : "The link under the button that opens the invite scanner. Native only (native/thuis.ts).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Got an invite? Scan the QR code."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een uitnodiging gekregen? Scan de QR-code."
+            "value" : "De persoon die Thuis beheert, kan je een QR-code laten zien."
           }
         }
       }
@@ -22847,13 +23189,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You were signed out. Sign in again to continue."
+            "value" : "You were signed out. Scan a new QR code to continue."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je bent afgemeld. Meld je opnieuw aan om verder te gaan."
+            "value" : "Je bent afgemeld. Scan een nieuwe QR-code om verder te gaan."
           }
         }
       }
@@ -22895,7 +23237,7 @@
       }
     },
     "thuis.signIn.tooManyTries" : {
-      "comment" : "A 429 on the token exchange. Native only (native/thuis.ts).",
+      "comment" : "A 429 on joining. Native only (native/thuis.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

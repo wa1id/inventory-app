@@ -10,7 +10,7 @@ must be changed in those files in the same commit as the code.
 |---|---|---|
 | `CFBundleDisplayName`, `CFBundleName` in Info.plist | `Voorraad` | `Thuis` (bundle id, team, product name `Inventory` unchanged) |
 | `App/Resources/InfoPlist.xcstrings` (overrides Info.plist at run time) | `CFBundleDisplayName`, `CFBundleName` = `Voorraad` in en and nl; the camera and photo texts name Voorraad | `Thuis` in en and nl; usage texts name Thuis and say what for: camera "photograph items and return labels, and scan QR labels"; photo library "pick a photo of an item or a return label". check-release reads the **built** `en.lproj`/`nl.lproj/InfoPlist.strings` and asserts these values (no "Voorraad" anywhere) |
-| `CFBundleURLSchemes` | `["inventory", "com.wystudio.inventory"]` | `["inventory", "com.wystudio.inventory", "thuis"]` (`thuis://auth/callback`, `thuis://invite/<code>`, `thuis://returns/...`) |
+| `CFBundleURLSchemes` | `["inventory", "com.wystudio.inventory"]` | `["inventory", "com.wystudio.inventory", "thuis"]` (`thuis://invite/<code>`, `thuis://sign-in/<code>`, `thuis://returns/...`) |
 | `CURRENT_PROJECT_VERSION` | at least 16 (18 now) | **19**, the same in the extension |
 | `MARKETING_VERSION` | 0.2.0 | 0.3.0 (question for the user) |
 | Document types | `CFBundleDocumentTypes`, `LSSupportsOpeningDocumentsInPlace` absent | PDF (`com.adobe.pdf`), PNG, JPEG, HEIC (`public.png`, `public.jpeg`, `public.heic`) with `LSHandlerRank` `Alternate`, role `Viewer`; `LSSupportsOpeningDocumentsInPlace` = `NO` (copies the file in; avoids ITMS-90737) |
@@ -144,8 +144,8 @@ reach Thuis through the admin. In this order:
    the code's text in Dutch).
 3. `check-release.sh` and `archive-and-upload.sh` pass with the changes above, the entitlement
    check included.
-4. Device checks in `RELEASE.md` plus: sign in with the real passkey; open an invite QR from the
-   app; "Open in Thuis" from Files and Mail for a PDF and a photo, signed in and signed out;
+4. Device checks in `RELEASE.md` plus: invite someone and scan the QR code on their phone, with the app's
+   scanner and with the Camera app; sign the admin site in on a computer; "Open in Thuis" from Files and Mail for a PDF and a photo, signed in and signed out;
    share a label from Photos and from Mail to Thuis, position it and print it without leaving
    Mail; print a label on the household printer, and with the printer's computer off; airplane
    mode browsing, a QR scan and a queued Quick Snap sent after; sign out with an unsent draft;

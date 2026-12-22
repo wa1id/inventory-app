@@ -995,32 +995,50 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "thuis.ok": return L10n.Thuis.ok
     case "thuis.signIn.tagline": return L10n.Thuis.SignIn.tagline
     case "thuis.signIn.button": return L10n.Thuis.SignIn.button
-    case "thuis.signIn.buttonHint": return L10n.Thuis.SignIn.buttonHint
-    case "thuis.signIn.invite": return L10n.Thuis.SignIn.invite
+    case "thuis.signIn.how": return L10n.Thuis.SignIn.how
     case "thuis.signIn.legacySafe": return L10n.Thuis.SignIn.legacySafe
     case "thuis.signIn.sessionEnded": return L10n.Thuis.SignIn.sessionEnded
     case "thuis.signIn.signingIn": return L10n.Thuis.SignIn.signingIn
     case "thuis.signIn.unreachable": return L10n.Thuis.SignIn.unreachable
     case "thuis.signIn.tooManyTries": return L10n.Thuis.SignIn.tooManyTries
-    case "thuis.signIn.failed.notInvited": return L10n.Thuis.SignIn.Failed.notInvited
-    case "thuis.signIn.failed.inviteInvalid": return L10n.Thuis.SignIn.Failed.inviteInvalid
-    case "thuis.signIn.failed.accountDisabled": return L10n.Thuis.SignIn.Failed.accountDisabled
-    case "thuis.signIn.failed.accountInUse": return L10n.Thuis.SignIn.Failed.accountInUse
-    case "thuis.signIn.failed.wrongAccount": return L10n.Thuis.SignIn.Failed.wrongAccount
-    case "thuis.signIn.failed.accessDenied": return L10n.Thuis.SignIn.Failed.accessDenied
-    case "thuis.signIn.failed.expired": return L10n.Thuis.SignIn.Failed.expired
-    case "thuis.signIn.failed.signInFailed": return L10n.Thuis.SignIn.Failed.signInFailed
-    case "thuis.signIn.failed.temporarilyUnavailable": return L10n.Thuis.SignIn.Failed.temporarilyUnavailable
+    case "thuis.signIn.failed.codeInvalid": return L10n.Thuis.SignIn.Failed.codeInvalid
+    case "thuis.signIn.failed.other": return L10n.Thuis.SignIn.Failed.other
+    case "thuis.invite.title": return L10n.Thuis.Invite.title
+    case "thuis.invite.name": return L10n.Thuis.Invite.name
+    case "thuis.invite.nameHint": return L10n.Thuis.Invite.nameHint
+    case "thuis.invite.accessTitle": return L10n.Thuis.Invite.accessTitle
+    case "thuis.invite.access": return L10n.Thuis.Invite.access
+    case "thuis.invite.noAccess": return L10n.Thuis.Invite.noAccess
+    case "thuis.invite.accessHint": return L10n.Thuis.Invite.accessHint
+    case "thuis.invite.showCode": return L10n.Thuis.Invite.showCode
+    case "thuis.invite.newPhoneTitle": return L10n.Thuis.Invite.newPhoneTitle
+    case "thuis.invite.newPhoneHint": return L10n.Thuis.Invite.newPhoneHint
+    case "thuis.invite.newPhoneA11yHint": return L10n.Thuis.Invite.newPhoneA11yHint
+    case "thuis.invite.notInYet": return L10n.Thuis.Invite.notInYet
+    case "thuis.invite.scanThis": return L10n.Thuis.Invite.scanThis(name: try args.string(0))
+    case "thuis.invite.scanThisNewPhone": return L10n.Thuis.Invite.scanThisNewPhone(name: try args.string(0))
+    case "thuis.invite.scanHow": return L10n.Thuis.Invite.scanHow
+    case "thuis.invite.worksUntil": return L10n.Thuis.Invite.worksUntil(time: try args.string(0))
+    case "thuis.invite.codeA11y": return L10n.Thuis.Invite.codeA11y(name: try args.string(0))
+    case "thuis.invite.joined": return L10n.Thuis.Invite.joined(name: try args.string(0))
+    case "thuis.invite.done": return L10n.Thuis.Invite.done
+    case "thuis.invite.ended": return L10n.Thuis.Invite.ended
+    case "thuis.invite.newCode": return L10n.Thuis.Invite.newCode
+    case "thuis.invite.codeFailed": return L10n.Thuis.Invite.codeFailed
+    case "thuis.invite.loadFailed": return L10n.Thuis.Invite.loadFailed
     case "thuis.invite.scanTitle": return L10n.Thuis.Invite.scanTitle
     case "thuis.invite.cameraBody": return L10n.Thuis.Invite.cameraBody
     case "thuis.invite.notAnInvite": return L10n.Thuis.Invite.notAnInvite
     case "thuis.invite.switchTitle": return L10n.Thuis.Invite.switchTitle
     case "thuis.invite.switchBody": return L10n.Thuis.Invite.switchBody(name: try args.string(0))
     case "thuis.invite.switchConfirm": return L10n.Thuis.Invite.switchConfirm
-    case "thuis.passkey.title": return L10n.Thuis.Passkey.title
-    case "thuis.passkey.body": return L10n.Thuis.Passkey.body
-    case "thuis.passkey.continue": return L10n.Thuis.Passkey.`continue`
-    case "thuis.passkey.later": return L10n.Thuis.Passkey.later
+    case "thuis.browserSignIn.title": return L10n.Thuis.BrowserSignIn.title
+    case "thuis.browserSignIn.body": return L10n.Thuis.BrowserSignIn.body(browser: try args.string(0))
+    case "thuis.browserSignIn.approve": return L10n.Thuis.BrowserSignIn.approve
+    case "thuis.browserSignIn.done": return L10n.Thuis.BrowserSignIn.done(browser: try args.string(0))
+    case "thuis.browserSignIn.gone": return L10n.Thuis.BrowserSignIn.gone
+    case "thuis.browserSignIn.adminOnly": return L10n.Thuis.BrowserSignIn.adminOnly
+    case "thuis.browserSignIn.signInFirst": return L10n.Thuis.BrowserSignIn.signInFirst
     case "thuis.tabs.home": return L10n.Thuis.Tabs.home
     case "thuis.home.title": return L10n.Thuis.Home.title
     case "thuis.home.notifications": return L10n.Thuis.Home.notifications
@@ -1075,13 +1093,14 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "thuis.account.roles.viewer": return L10n.Thuis.Account.Roles.viewer
     case "thuis.account.until": return L10n.Thuis.Account.until(date: try args.string(0))
     case "thuis.account.sessions": return L10n.Thuis.Account.sessions
-    case "thuis.account.passkeys": return L10n.Thuis.Account.passkeys
-    case "thuis.account.passkeysHint": return L10n.Thuis.Account.passkeysHint
     case "thuis.account.privacy": return L10n.Thuis.Account.privacy
     case "thuis.account.oldBackupCode": return L10n.Thuis.Account.oldBackupCode
     case "thuis.account.oldBackupCodeBody": return L10n.Thuis.Account.oldBackupCodeBody
     case "thuis.account.copy": return L10n.Thuis.Account.copy
-    case "thuis.account.joinInvite": return L10n.Thuis.Account.joinInvite
+    case "thuis.account.invite": return L10n.Thuis.Account.invite
+    case "thuis.account.scanCode": return L10n.Thuis.Account.scanCode
+    case "thuis.account.scanCodeAdminHint": return L10n.Thuis.Account.scanCodeAdminHint
+    case "thuis.account.scanCodeHint": return L10n.Thuis.Account.scanCodeHint
     case "thuis.account.signOut": return L10n.Thuis.Account.signOut
     case "thuis.account.signOutTitle": return L10n.Thuis.Account.signOutTitle
     case "thuis.account.signOutBody": return L10n.Thuis.Account.signOutBody
