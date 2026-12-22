@@ -392,13 +392,15 @@ async fn signed_out_browsers_go_to_sign_in() {
         r.header("hx-redirect"),
         Some("/admin/sign-in?next=%2Fadmin")
     );
-    // Without Pocket ID there is no button to press: the page says how to
-    // get in instead.
+    // A QR code for the phone, and what to do without one. Pocket ID is
+    // not offered when it is not set up.
     let r = h.app.get("/admin/sign-in?next=%2Fadmin%2Fpeople").await;
     assert_eq!(r.status, StatusCode::OK);
     assert_page(&r, "sign-in");
     let body = r.text();
     assert!(!body.contains("href=\"/auth/login"), "{body}");
+    assert!(body.contains("data:image/svg+xml;base64,"), "{body}");
+    assert!(body.contains("hx-post=\"/admin/sign-in/wait\""), "{body}");
     assert!(body.contains("thuis admin login-link"));
     // Signed in already: straight on.
     let r = h
@@ -773,7 +775,7 @@ async fn adding_a_person_shows_a_qr_code_and_cancelling_it_works() {
 }
 
 #[tokio::test]
-async fn link_to_pocket_id_makes_an_invite_for_that_person() {
+async fn a_sign_in_qr_code_for_someone_who_is_in_already() {
     let h = home().await;
     let r = h
         .app
@@ -788,7 +790,7 @@ async fn link_to_pocket_id_makes_an_invite_for_that_person() {
     let body = h.app.console_get(&page, &h.cookie).await.text();
     assert!(body.contains("Invite for Alice"));
     assert!(body.contains("data:image/svg+xml;base64,"));
-    assert!(body.contains("Their account is then linked to Alice"));
+    assert!(body.contains("It is then signed in as Alice"));
     let person = h
         .app
         .console_get(&format!("/admin/people/{}", h.alice.id), &h.cookie)
@@ -1818,7 +1820,7 @@ async fn signing_out_ends_the_session_and_never_shows_an_error() {
 }
 
 #[tokio::test]
-async fn sign_in_with_pocket_id_is_one_button() {
+async fn pocket_id_is_the_other_way_in_while_it_is_set_up() {
     let oidc = thuis_testkit::areas::identity::MockOidc::start().await;
     let app = TestApp::with_modules_and_env(ModuleRegistry::new(), oidc.env()).await;
     let r = app.get("/admin/sign-in?next=%2Fadmin%2Fpeople").await;
@@ -1826,8 +1828,8 @@ async fn sign_in_with_pocket_id_is_one_button() {
     assert_page(&r, "sign-in");
     let body = r.text();
     assert!(body.contains("href=\"/auth/login?return_to=%2Fadmin%2Fpeople\""));
-    assert!(body.contains(">Sign in<"));
-    assert!(!body.contains("thuis admin login-link"));
+    assert!(body.contains(">Sign in with Pocket ID<"));
+    assert!(body.contains("data:image/svg+xml;base64,"), "{body}");
     // Only console paths come back.
     for next in [
         "https%3A%2F%2Fevil.example",

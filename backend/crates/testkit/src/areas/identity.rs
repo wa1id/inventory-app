@@ -15,11 +15,9 @@
 //! ```
 //!
 //! The mock serves discovery, JWKS, `/authorize` (signs in whoever the
-//! test chose, no page), the token endpoint (client secret, PKCE and
-//! redirect URI checked) and Pocket ID's admin API (`/api/admin/users`,
-//! one-time access tokens, `/lc/<token>`), on a real loopback port: Thuis
-//! talks to it over HTTP. Browser-side requests go to its router in
-//! process.
+//! test chose, no page) and the token endpoint (client secret, PKCE and
+//! redirect URI checked), on a real loopback port: Thuis talks to it over
+//! HTTP. Browser-side requests go to its router in process.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -27,7 +25,7 @@ use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::{Path, Query, State};
+use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
@@ -49,8 +47,6 @@ use crate::{TestApp, TestResponse};
 pub const CLIENT_ID: &str = "thuis-test";
 /// Its secret (written to a file for `THUIS_OIDC_CLIENT_SECRET_FILE`).
 pub const CLIENT_SECRET: &str = "mock-client-secret";
-/// The Pocket ID API key the mock accepts.
-pub const API_KEY: &str = "mock-api-key";
 /// Thuis' origin in tests.
 pub const APP_ORIGIN: &str = "http://thuis.test";
 /// The redirect URI the mock accepts (TestApp's origin + `/auth/callback`).
@@ -105,16 +101,13 @@ struct Mock {
     cancel_next: bool,
     next_tweaks: Option<Tweaks>,
     codes: HashMap<String, IssuedCode>,
-    /// Pocket ID accounts made through the admin API: (id, display name).
-    users: Vec<(String, String)>,
-    login_codes: HashMap<String, String>,
     jwks_fetches: usize,
     token_requests: usize,
 }
 
 type Shared = Arc<Mutex<Mock>>;
 
-/// A mock OpenID provider (and Pocket ID admin API) on a loopback port.
+/// A mock OpenID provider on a loopback port.
 pub struct MockOidc {
     /// `http://127.0.0.1:<port>`.
     pub issuer: String,
@@ -159,12 +152,6 @@ impl MockOidc {
             .route("/.well-known/jwks.json", get(jwks))
             .route("/authorize", get(authorize))
             .route("/api/oidc/token", post(token_endpoint))
-            .route("/api/admin/users", post(create_user))
-            .route(
-                "/api/admin/users/{id}/one-time-access-token",
-                post(create_login_code),
-            )
-            .route("/lc/{token}", get(use_login_code))
             .with_state(Arc::clone(&state));
         let served = router.clone();
         let server = tokio::spawn(async move {
@@ -176,7 +163,6 @@ impl MockOidc {
         std::fs::create_dir_all(&dir).expect("mock OIDC secret dir");
         std::fs::write(dir.join("client_secret"), format!("{CLIENT_SECRET}\n"))
             .expect("write client secret");
-        std::fs::write(dir.join("api_key"), API_KEY).expect("write API key");
         Self {
             issuer,
             router,
@@ -190,7 +176,7 @@ impl MockOidc {
         lock(&self.state)
     }
 
-    /// Environment for `TestApp::with_modules_and_env`: OIDC only.
+    /// Environment for `TestApp::with_modules_and_env`.
     pub fn env(&self) -> HashMap<String, String> {
         HashMap::from([
             ("THUIS_OIDC_ISSUER".to_owned(), self.issuer.clone()),
@@ -203,17 +189,6 @@ impl MockOidc {
                     .into_owned(),
             ),
         ])
-    }
-
-    /// [`MockOidc::env`] plus Pocket ID's admin API.
-    pub fn env_with_pocket_id(&self) -> HashMap<String, String> {
-        let mut env = self.env();
-        env.insert("THUIS_POCKET_ID_URL".to_owned(), self.issuer.clone());
-        env.insert(
-            "THUIS_POCKET_ID_API_KEY_FILE".to_owned(),
-            self.dir.join("api_key").to_string_lossy().into_owned(),
-        );
-        env
     }
 
     /// The browser is signed in at Pocket ID as `subject`: `/authorize`
@@ -257,16 +232,6 @@ impl MockOidc {
     /// How often Thuis called the token endpoint.
     pub fn token_requests(&self) -> usize {
         self.lock().token_requests
-    }
-
-    /// Accounts made through the admin API: (id, display name).
-    pub fn users(&self) -> Vec<(String, String)> {
-        self.lock().users.clone()
-    }
-
-    /// One-time codes issued and not used yet.
-    pub fn unused_login_codes(&self) -> usize {
-        self.lock().login_codes.len()
     }
 
     /// Sends a request to the mock in process (a browser visiting it).
@@ -546,84 +511,6 @@ fn sign_id_token(mock: &Mock, issued: &IssuedCode) -> String {
     jsonwebtoken::encode(&header, &claims, &key.key).expect("sign ID token")
 }
 
-fn api_key_ok(headers: &HeaderMap) -> bool {
-    headers.get("x-api-key").and_then(|v| v.to_str().ok()) == Some(API_KEY)
-}
-
-async fn create_user(
-    State(state): State<Shared>,
-    headers: HeaderMap,
-    axum::Json(body): axum::Json<Value>,
-) -> Response {
-    if !api_key_ok(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    let Some(username) = body["username"].as_str().filter(|u| !u.is_empty()) else {
-        return StatusCode::BAD_REQUEST.into_response();
-    };
-    let id = Uuid::now_v7().to_string();
-    let display = body["displayName"].as_str().unwrap_or(username).to_owned();
-    lock(&state).users.push((id.clone(), display.clone()));
-    (
-        StatusCode::CREATED,
-        axum::Json(json!({ "id": id, "username": username, "displayName": display })),
-    )
-        .into_response()
-}
-
-async fn create_login_code(
-    State(state): State<Shared>,
-    headers: HeaderMap,
-    Path(id): Path<String>,
-    axum::Json(body): axum::Json<Value>,
-) -> Response {
-    if !api_key_ok(&headers) {
-        return StatusCode::UNAUTHORIZED.into_response();
-    }
-    if body["ttl"].as_u64().is_none_or(|ttl| ttl < 60) {
-        return StatusCode::BAD_REQUEST.into_response();
-    }
-    let mut mock = lock(&state);
-    if !mock.users.iter().any(|(u, _)| *u == id) {
-        return StatusCode::NOT_FOUND.into_response();
-    }
-    let code: String = token::random()
-        .expect("random")
-        .expose()
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .take(16)
-        .collect();
-    mock.login_codes.insert(code.clone(), id);
-    (StatusCode::CREATED, axum::Json(json!({ "token": code }))).into_response()
-}
-
-#[derive(Debug, Deserialize)]
-struct LoginCodeQuery {
-    redirect: Option<String>,
-}
-
-async fn use_login_code(
-    State(state): State<Shared>,
-    Path(code): Path<String>,
-    Query(q): Query<LoginCodeQuery>,
-) -> Response {
-    let mut mock = lock(&state);
-    let Some(user) = mock.login_codes.remove(&code) else {
-        return (StatusCode::BAD_REQUEST, "unknown login code").into_response();
-    };
-    mock.signed_in = Some(user);
-    let issuer = mock.issuer.clone();
-    let target = match q
-        .redirect
-        .filter(|r| r.starts_with('/') && !r.starts_with("//"))
-    {
-        Some(path) => format!("{issuer}{path}"),
-        None => format!("{issuer}/settings/account"),
-    };
-    Redirect::to(&target).into_response()
-}
-
 /// A PKCE verifier and its S256 challenge, as the app makes them.
 pub fn pkce_pair() -> (String, String) {
     let verifier = token::random().expect("random").expose().to_owned();
@@ -796,10 +683,9 @@ impl<'a> Browser<'a> {
     }
 
     /// Visits `url` and follows redirects through the sign-in: Thuis'
-    /// `/auth/...` and `/invite/...` routes and the mock's `/authorize` and
-    /// `/lc/...`. Returns the first response that is not such a redirect
-    /// (a page, or a redirect elsewhere: the app's `thuis://`, a console
-    /// path, Pocket ID's passkey page).
+    /// `/auth/...` and `/invite/...` routes and the mock's `/authorize`.
+    /// Returns the first response that is not such a redirect (a page, or a
+    /// redirect elsewhere: the app's `thuis://`, a console path).
     pub async fn follow(&mut self, url: &str) -> TestResponse {
         let mut next = url.to_owned();
         for _ in 0..10 {
@@ -813,7 +699,7 @@ impl<'a> Browser<'a> {
                 .to_owned();
             let to_mock = location
                 .strip_prefix(&self.oidc.issuer)
-                .is_some_and(|p| p.starts_with("/authorize") || p.starts_with("/lc/"));
+                .is_some_and(|p| p.starts_with("/authorize"));
             let app_path = location.strip_prefix(APP_ORIGIN).unwrap_or(&location);
             let to_app = app_path.starts_with("/auth/") || app_path.starts_with("/invite/");
             if !(to_mock || to_app) {
@@ -826,8 +712,8 @@ impl<'a> Browser<'a> {
 }
 
 impl crate::TestDb {
-    /// Binds `user` to the OIDC subject `subject` (as a redeemed invite
-    /// would).
+    /// Binds `user` to the OIDC subject `subject`: they can sign in with
+    /// Pocket ID.
     pub async fn bind_subject(&self, user: Uuid, subject: &str) {
         let mut tx = self.system().begin().await.expect("begin");
         sqlx::query!(

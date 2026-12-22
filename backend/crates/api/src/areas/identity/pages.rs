@@ -1,6 +1,7 @@
-//! The few HTML pages a browser sees during sign-in: errors, "too many
-//! attempts", and the login-link confirmation. Plain words, Dutch or
-//! English from `Accept-Language`, no scripts, no outside resources.
+//! The few HTML pages a browser sees outside the console: "Open in Thuis"
+//! (invites, the console's QR code), the login link, and errors. Plain
+//! words, Dutch or English from `Accept-Language`, no scripts, no outside
+//! resources.
 
 use std::time::Duration;
 
@@ -83,10 +84,13 @@ fn quality(raw: &str) -> u16 {
 }
 
 /// Headers every identity page and redirect carries: never cached, never
-/// framed, never sending our URL (which may hold a code) onwards.
+/// framed, never sending our URL (which may hold a code) to another site.
+///
+/// `same-origin`, not `no-referrer`: with `no-referrer` a browser posts a
+/// form with `Origin: null`, and the origin check on our own form fails.
 pub fn harden(headers: &mut HeaderMap) {
     headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
-    headers.insert(REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    headers.insert(REFERRER_POLICY, HeaderValue::from_static("same-origin"));
     headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     headers.insert(
         CONTENT_SECURITY_POLICY,
@@ -150,17 +154,6 @@ const INVITE_INVALID: Text = Text {
     ),
     retry: false,
 };
-const INVITE_IN_USE: Text = Text {
-    title: (
-        "This invite was opened on another device",
-        "Deze uitnodiging is op een ander toestel geopend",
-    ),
-    body: (
-        "Continue on the device where you opened it first. If that was not you, tell the person who invited you: they can make a new invite.",
-        "Ga verder op het toestel waar je ze eerst opende. Was jij dat niet? Laat het weten aan wie je uitnodigde: die kan een nieuwe uitnodiging maken.",
-    ),
-    retry: false,
-};
 const NOT_INVITED: Text = Text {
     title: (
         "This account is not part of this home",
@@ -177,25 +170,6 @@ const DISABLED: Text = Text {
     body: (
         "Ask the person who runs Thuis to switch it back on.",
         "Vraag wie Thuis beheert om het weer aan te zetten.",
-    ),
-    retry: false,
-};
-const IN_USE: Text = Text {
-    title: (
-        "This account already belongs to someone else",
-        "Dit account hoort al bij iemand anders",
-    ),
-    body: (
-        "Sign in with your own account, or ask for a new invite.",
-        "Meld je aan met je eigen account, of vraag een nieuwe uitnodiging.",
-    ),
-    retry: false,
-};
-const WRONG_ACCOUNT: Text = Text {
-    title: ("That is a different account", "Dat is een ander account"),
-    body: (
-        "Use the account that was made for this invite, or ask for a new invite.",
-        "Gebruik het account dat voor deze uitnodiging gemaakt is, of vraag een nieuwe uitnodiging.",
     ),
     retry: false,
 };
@@ -236,6 +210,14 @@ const TOO_MANY: Text = Text {
     ),
     retry: false,
 };
+const BROWSER_SIGN_IN_INVALID: Text = Text {
+    title: ("This QR code does not work", "Deze QR-code werkt niet"),
+    body: (
+        "Scan the code on the sign-in page of the Thuis website again.",
+        "Scan de code op de aanmeldpagina van de Thuis-website opnieuw.",
+    ),
+    retry: false,
+};
 const LINK_INVALID: Text = Text {
     title: ("This link no longer works", "Deze link werkt niet meer"),
     body: (
@@ -253,23 +235,31 @@ const BLOCKED: Text = Text {
     retry: false,
 };
 
-/// The page for a sign-in that did not work.
+/// The page for a Pocket ID sign-in that did not work: "Try again" starts
+/// a new one.
 pub fn failure(lang: Lang, failure: Failure) -> Response {
+    failure_page(lang, failure, "/auth/login")
+}
+
+/// The page for a link that did not work: "Try again" opens the same link
+/// again (an empty address is the page's own), so an invite is not lost.
+pub fn failure_here(lang: Lang, failure: Failure) -> Response {
+    failure_page(lang, failure, "")
+}
+
+fn failure_page(lang: Lang, failure: Failure, again: &str) -> Response {
     let (status, text) = match failure {
         Failure::NotSetUp => (StatusCode::SERVICE_UNAVAILABLE, &NOT_SET_UP),
         Failure::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, &UNAVAILABLE),
         Failure::InviteInvalid => (StatusCode::GONE, &INVITE_INVALID),
-        Failure::InviteInUse => (StatusCode::CONFLICT, &INVITE_IN_USE),
         Failure::NotInvited => (StatusCode::FORBIDDEN, &NOT_INVITED),
         Failure::AccountDisabled => (StatusCode::FORBIDDEN, &DISABLED),
-        Failure::AccountInUse => (StatusCode::CONFLICT, &IN_USE),
-        Failure::WrongAccount => (StatusCode::FORBIDDEN, &WRONG_ACCOUNT),
         Failure::Cancelled => (StatusCode::BAD_REQUEST, &CANCELLED),
         Failure::Expired => (StatusCode::BAD_REQUEST, &EXPIRED),
         Failure::Failed => (StatusCode::BAD_REQUEST, &FAILED),
         Failure::BadRequest => (StatusCode::BAD_REQUEST, &BAD_REQUEST),
     };
-    error_page(lang, status, text)
+    error_page_again(lang, status, text, again)
 }
 
 /// 429 with `Retry-After`.
@@ -284,6 +274,11 @@ pub fn too_many(lang: Lang, wait: Duration) -> Response {
 /// The login link is unknown, used or expired.
 pub fn link_invalid(lang: Lang) -> Response {
     error_page(lang, StatusCode::GONE, &LINK_INVALID)
+}
+
+/// The console QR code in the address is not one of ours.
+pub fn browser_sign_in_invalid(lang: Lang) -> Response {
+    error_page(lang, StatusCode::GONE, &BROWSER_SIGN_IN_INVALID)
 }
 
 /// A form post that did not come from our own page.
@@ -313,30 +308,75 @@ pub fn link_confirm(lang: Lang) -> Response {
     page(lang, StatusCode::OK, title, &content)
 }
 
-/// "You are invited": one button that posts back to the same URL (query
-/// included), so a link preview does not make the newcomer's account or
-/// take the invite for itself.
-pub fn invite_confirm(lang: Lang) -> Response {
-    let title = lang.pick("You are invited to Thuis", "Je bent uitgenodigd voor Thuis");
-    let body = lang.pick(
-        "Continue on the device you will use Thuis on: this makes your account and signs you in here.",
-        "Ga verder op het toestel waarop je Thuis gaat gebruiken: zo maak je je account en meld je je hier aan.",
-    );
-    let button = lang.pick("Continue", "Verder");
+/// After the login link was used: goes on to `to` (a local path) by itself.
+pub fn link_used(lang: Lang, to: &str) -> Response {
+    let title = lang.pick("You are signed in", "Je bent aangemeld");
     let content = format!(
-        "<p>{}</p><form method=\"post\"><button type=\"submit\">{}</button></form>",
+        "<meta http-equiv=\"refresh\" content=\"0;url={to}\">\
+         <p><a class=\"button\" href=\"{to}\">{}</a></p>",
+        escape(lang.pick("Open Thuis", "Thuis openen")),
+        to = escape(to),
+    );
+    page(lang, StatusCode::OK, title, &content)
+}
+
+/// "You are invited": opens the invite in the app. `code` has been checked
+/// to be letters, digits, `-` and `_`.
+pub fn open_invite(lang: Lang, code: &str) -> Response {
+    open_in_app(
+        lang,
+        lang.pick("You are invited to Thuis", "Je bent uitgenodigd voor Thuis"),
+        lang.pick(
+            "Open the invite in the Thuis app and you are in.",
+            "Open de uitnodiging in de Thuis-app en je bent binnen.",
+        ),
+        &format!("thuis://invite/{code}"),
+        lang.pick(
+            "Is Thuis not on this iPhone yet? Ask the person who invited you how to install it, then scan the QR code again.",
+            "Staat Thuis nog niet op deze iPhone? Vraag wie je uitnodigde hoe je de app installeert en scan de QR-code daarna opnieuw.",
+        ),
+    )
+}
+
+/// The console's QR code, opened with the camera: approve it in the app.
+pub fn open_browser_sign_in(lang: Lang, code: &str) -> Response {
+    open_in_app(
+        lang,
+        lang.pick("Sign in on your computer", "Aanmelden op je computer"),
+        lang.pick(
+            "Open the Thuis app to sign in the browser that shows this QR code.",
+            "Open de Thuis-app om de browser met deze QR-code aan te melden.",
+        ),
+        &format!("thuis://sign-in/{code}"),
+        lang.pick(
+            "Only do this for a computer in front of you.",
+            "Doe dit alleen voor een computer waar je zelf voor zit.",
+        ),
+    )
+}
+
+fn open_in_app(lang: Lang, title: &str, body: &str, link: &str, note: &str) -> Response {
+    let content = format!(
+        "<p>{}</p><p><a class=\"button\" href=\"{}\">{}</a></p><p class=\"note\">{}</p>",
         escape(body),
-        escape(button)
+        escape(link),
+        escape(lang.pick("Open in Thuis", "Openen in Thuis")),
+        escape(note),
     );
     page(lang, StatusCode::OK, title, &content)
 }
 
 fn error_page(lang: Lang, status: StatusCode, text: &Text) -> Response {
+    error_page_again(lang, status, text, "/auth/login")
+}
+
+fn error_page_again(lang: Lang, status: StatusCode, text: &Text, again: &str) -> Response {
     let title = lang.pick(text.title.0, text.title.1);
     let mut content = format!("<p>{}</p>", escape(lang.pick(text.body.0, text.body.1)));
     if text.retry {
         content.push_str(&format!(
-            "<p><a href=\"/auth/login\">{}</a></p>",
+            "<p><a href=\"{}\">{}</a></p>",
+            escape(again),
             escape(lang.pick("Try again", "Opnieuw proberen"))
         ));
     }
@@ -365,10 +405,11 @@ fn page(lang: Lang, status: StatusCode, title: &str, content: &str) -> Response 
 const STYLE: &str = "body{font-family:-apple-system,system-ui,sans-serif;margin:0;\
 display:flex;min-height:100vh;align-items:center;justify-content:center;\
 background:#f6f5f2;color:#1d1d1f}main{max-width:26rem;padding:2rem}\
-h1{font-size:1.5rem}button,a{font-size:1.05rem}button{padding:.7rem 1.4rem;\
-border:0;border-radius:.6rem;background:#1d1d1f;color:#fff}\
+h1{font-size:1.5rem}button,a{font-size:1.05rem}button,.button{display:inline-block;\
+padding:.8rem 1.4rem;border:0;border-radius:.6rem;background:#1d1d1f;color:#fff;\
+text-decoration:none}.note{font-size:.9rem;opacity:.75}\
 @media (prefers-color-scheme:dark){body{background:#1d1d1f;color:#f6f5f2}\
-button{background:#f6f5f2;color:#1d1d1f}a{color:#9cf}}";
+a{color:#9cf}button,.button{background:#f6f5f2;color:#1d1d1f}}";
 
 /// HTML-escapes text.
 fn escape(text: &str) -> String {

@@ -61,8 +61,14 @@ pub struct Strings {
     // Sign-in and access.
     pub sign_in_title: &'static str,
     pub sign_in_text: &'static str,
-    pub sign_in: &'static str,
-    pub sign_in_not_set_up: &'static str,
+    pub sign_in_scan: &'static str,
+    pub sign_in_qr_alt: &'static str,
+    pub sign_in_waiting: &'static str,
+    pub sign_in_approved: &'static str,
+    pub sign_in_wait: &'static str,
+    pub sign_in_other: &'static str,
+    pub sign_in_pocket_id: &'static str,
+    pub sign_in_link: &'static str,
     pub signed_out_notice: &'static str,
     pub not_admin_title: &'static str,
     pub not_admin_text: &'static str,
@@ -206,10 +212,10 @@ pub struct Strings {
     pub cannot_deactivate_self: &'static str,
     pub reactivate: &'static str,
     pub reactivate_text: &'static str,
-    pub pocket_title: &'static str,
-    pub pocket_text: &'static str,
+    pub phone_title: &'static str,
+    pub phone_text: &'static str,
     pub reactivate_first: &'static str,
-    pub link_pocket: &'static str,
+    pub phone_button: &'static str,
     pub devices_of_person: &'static str,
     pub my_devices: &'static str,
     pub no_devices: &'static str,
@@ -459,8 +465,14 @@ pub static EN: Strings = Strings {
 
     sign_in_title: "Sign in to Thuis",
     sign_in_text: "The console is where the household admin looks after people, spaces, backups and the printer.",
-    sign_in: "Sign in",
-    sign_in_not_set_up: "Signing in with Pocket ID is not set up on this server yet. To get in, run this on the server and open the link it prints:",
+    sign_in_scan: "Scan this QR code with the iPhone you use Thuis on, then approve in the app.",
+    sign_in_qr_alt: "QR code to sign in with the Thuis app",
+    sign_in_waiting: "Waiting for your phone. This page opens the console by itself.",
+    sign_in_approved: "I approved it on my phone",
+    sign_in_wait: "Reload this page in a minute for a new QR code.",
+    sign_in_other: "No phone with Thuis at hand?",
+    sign_in_pocket_id: "Sign in with Pocket ID",
+    sign_in_link: "Run this on the server and open the link it prints:",
     signed_out_notice: "You are signed out.",
     not_admin_title: "This is for the admin",
     not_admin_text: "The console is only for the household admin. Everything else is in the Thuis app on your iPhone.",
@@ -562,14 +574,10 @@ pub static EN: Strings = Strings {
     qr_alt: "QR code with the invite link",
     works_once_until: |at| format!("Works once, until {at}"),
     invite_scan_new: |name| {
-        format!(
-            "Ask {name} to scan this with the camera of their iPhone. They will set up a passkey and land in Thuis."
-        )
+        format!("Ask {name} to open Thuis on their iPhone and scan this. That is all: they are in.")
     },
     invite_scan_link: |name| {
-        format!(
-            "Ask {name} to scan this with their iPhone and sign in. Their account is then linked to {name} in Thuis."
-        )
+        format!("Scan this in Thuis on the new iPhone. It is then signed in as {name}.")
     },
     invite_link_label: "Or send them this link",
     copy_link: "Copy link",
@@ -610,10 +618,10 @@ pub static EN: Strings = Strings {
     cannot_deactivate_self: "You cannot deactivate yourself. Another admin can.",
     reactivate: "Reactivate",
     reactivate_text: "They are deactivated. Reactivate them to let them sign in again.",
-    pocket_title: "Sign-in QR code",
-    pocket_text: "Make a one-time QR code that connects this person to the Pocket ID account they sign in with, for example when they start using a new account. It works for 15 minutes.",
+    phone_title: "Sign-in QR code",
+    phone_text: "For a new phone, or one that was signed out: make a QR code and scan it in Thuis on that phone. It works once, for 15 minutes.",
     reactivate_first: "Reactivate them first.",
-    link_pocket: "New sign-in QR code",
+    phone_button: "New sign-in QR code",
     devices_of_person: "Devices",
     my_devices: "My devices",
     no_devices: "Not signed in anywhere.",
@@ -841,6 +849,8 @@ fn en_action_name(action: &str) -> Option<&'static str> {
         "identity.invite.created" => "Made an invite",
         "identity.invite.redeemed" => "Used an invite",
         "identity.invite.revoked" => "Cancelled an invite",
+        "identity.browser_sign_in.approved" => "Approved a browser from their phone",
+        "identity.browser_sign_in.used" => "Signed in a browser with their phone",
         "identity.login_link.created" => "Made a sign-in link",
         "identity.login_link.used" => "Signed in with a link",
         "identity.session.revoked" => "Signed out a device",
@@ -946,6 +956,7 @@ mod tests {
         "printing.job_printed",
         "printing.job_updated",
         // Reasons on problems, not audit actions.
+        "identity.browser_sign_in_gone",
         "printing.key_reused",
         "printing.no_printer",
         "printing.not_cancellable",
@@ -1042,7 +1053,8 @@ mod tests {
             EN.test_label_hint,
             EN.sign_in_text,
             EN.not_admin_text,
-            EN.sign_in_not_set_up,
+            EN.sign_in_scan,
+            EN.sign_in_link,
             EN.qr_not_available,
             EN.invite_closed,
             EN.disconnect_text,

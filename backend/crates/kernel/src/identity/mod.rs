@@ -7,19 +7,22 @@
 //!   bearer token or cookie to an [`Actor`](crate::Actor), list, revoke, and
 //!   the Apple push token per device ([`session::push_targets`] for the push
 //!   worker).
-//! * [`flow`]: sign-in with Pocket ID (OIDC code flow with PKCE, state,
-//!   nonce and a browser-binding cookie), for the web console and the iPhone
-//!   app, and the app's one-time code swap.
+//! * [`invites`]: QR invites (15 minutes, single use), which are how a phone
+//!   gets in, and break-glass login links.
+//! * [`browser_sign_in`]: the console's sign-in QR code, approved from the
+//!   admin's phone.
+//! * [`flow`]: joining with an invite, and sign-in with Pocket ID (OIDC code
+//!   flow with PKCE, state, nonce and a browser-binding cookie; optional),
+//!   for the web console and app builds up to 20.
 //! * [`oidc`]: the relying party (discovery, JWKS cache with rotation, ID
-//!   token validation). [`pocket_id`]: Pocket ID's admin API (optional).
-//! * [`invites`]: QR invites (15 minutes, single use) and break-glass login
-//!   links. [`agents`]: agent credentials (print agent, thuis-backup).
+//!   token validation).
+//! * [`agents`]: agent credentials (print agent, thuis-backup).
 //!   [`app_sessions`]: app sessions made on the command line (`thuis admin
 //!   app-session`), for the app's development loop and support.
 //! * [`csrf`]: per-session CSRF tokens and the origin check for cookie
 //!   sessions. [`redirect`]: safe return paths. [`ratelimit`]: per-IP token
 //!   bucket for the public sign-in routes. [`qr`]: QR images.
-//! * [`config`]: `THUIS_OIDC_*`, `THUIS_POCKET_ID_*`, `THUIS_AUTH_RATE_*`.
+//! * [`config`]: `THUIS_OIDC_*`, `THUIS_AUTH_RATE_*`.
 //!
 //! The start hook loads the settings, reads the secret files, registers the
 //! [`Identity`] service (`state.services().require::<Identity>()`) and
@@ -27,12 +30,12 @@
 
 pub mod agents;
 pub mod app_sessions;
+pub mod browser_sign_in;
 pub mod config;
 pub mod csrf;
 pub mod flow;
 pub mod invites;
 pub mod oidc;
-pub mod pocket_id;
 pub mod qr;
 pub mod ratelimit;
 mod record;
@@ -52,7 +55,6 @@ use uuid::Uuid;
 
 use self::config::IdentityConfig;
 use self::oidc::OidcClient;
-use self::pocket_id::PocketIdApi;
 use self::ratelimit::{RateLimiter, TrustedProxies};
 use self::token::Secret;
 use crate::boot::Boot;
@@ -64,19 +66,20 @@ const SWEEP_EVERY: Duration = Duration::from_secs(600);
 /// shows active ones), then deleted.
 const KEEP_ENDED_SESSIONS_DAYS: i32 = 30;
 
-/// The identity service: settings, the OIDC client, Pocket ID's API, the
-/// rate limiter and the codes of open invites (for their QR images).
+/// The identity service: settings, the OIDC client, the rate limiter, the
+/// codes of open invites (for their QR images) and the browsers waiting to
+/// be approved.
 /// Registered at start-up; handlers get it with
 /// `state.services().require::<Identity>()`.
 pub struct Identity {
     origin: String,
     secure_cookies: bool,
     oidc: Option<OidcClient>,
-    pocket_id: Option<PocketIdApi>,
     app_redirect_uris: Vec<String>,
     limiter: RateLimiter,
     trusted_proxies: TrustedProxies,
     open_codes: Mutex<HashMap<Uuid, (Secret, DateTime<Utc>)>>,
+    browser_sign_ins: browser_sign_in::Requests,
 }
 
 impl std::fmt::Debug for Identity {
@@ -84,28 +87,22 @@ impl std::fmt::Debug for Identity {
         f.debug_struct("Identity")
             .field("origin", &self.origin)
             .field("oidc", &self.oidc)
-            .field("pocket_id", &self.pocket_id)
             .finish_non_exhaustive()
     }
 }
 
 impl Identity {
     /// Builds the service (the start hook does this; tests may too).
-    pub fn new(
-        public_origin: &Url,
-        config: &IdentityConfig,
-        oidc: Option<OidcClient>,
-        pocket_id: Option<PocketIdApi>,
-    ) -> Self {
+    pub fn new(public_origin: &Url, config: &IdentityConfig, oidc: Option<OidcClient>) -> Self {
         Self {
             origin: public_origin.as_str().trim_end_matches('/').to_owned(),
             secure_cookies: secure_cookies_for(public_origin),
             oidc,
-            pocket_id,
             app_redirect_uris: config.app_redirect_uris.clone(),
             limiter: RateLimiter::new(config.rate_limit),
             trusted_proxies: config.trusted_proxies.clone(),
             open_codes: Mutex::new(HashMap::new()),
+            browser_sign_ins: browser_sign_in::Requests::default(),
         }
     }
 
@@ -126,17 +123,12 @@ impl Identity {
     }
 
     /// The identity provider's account page, where a person adds or removes
-    /// their passkeys (`<issuer>/settings/account`, the page newcomers get as
-    /// `passkey_setup_url`). `None` when sign-in with Pocket ID is off.
+    /// their passkeys (`<issuer>/settings/account`). `None` when sign-in with
+    /// Pocket ID is off.
     pub fn account_url(&self) -> Option<String> {
         self.oidc
             .as_ref()
-            .map(|oidc| pocket_id::passkey_setup_url(oidc.issuer()))
-    }
-
-    /// Whether invites create the newcomer's Pocket ID account.
-    pub fn creates_pocket_id_accounts(&self) -> bool {
-        self.pocket_id.is_some()
+            .map(|oidc| format!("{}/settings/account", oidc.issuer().trim_end_matches('/')))
     }
 
     /// Our OIDC redirect URI: `<origin>/auth/callback`.
@@ -192,6 +184,7 @@ impl Identity {
         let now = Utc::now();
         self.codes().retain(|_, (_, expires_at)| *expires_at > now);
         self.limiter.prune();
+        self.browser_sign_ins.prune();
     }
 }
 
@@ -228,8 +221,6 @@ async fn read_secret(var: &str, path: &Path) -> Result<Secret> {
 pub(crate) async fn start(boot: &mut Boot<'_>) -> Result<()> {
     let config = IdentityConfig::load(boot.env).map_err(|e| Error::internal(e.to_string()))?;
     let public_origin = &boot.config.http.public_origin;
-    let http = oidc::http_client().map_err(|e| Error::internal(e.to_string()))?;
-
     let oidc = match &config.oidc {
         Some(settings) => {
             let secret = read_secret(
@@ -241,6 +232,7 @@ pub(crate) async fn start(boot: &mut Boot<'_>) -> Result<()> {
                 "{}/auth/callback",
                 public_origin.as_str().trim_end_matches('/')
             );
+            let http = oidc::http_client().map_err(|e| Error::internal(e.to_string()))?;
             tracing::info!(issuer = %settings.issuer, "sign-in with Pocket ID is on");
             Some(OidcClient::new(
                 &settings.issuer,
@@ -248,27 +240,19 @@ pub(crate) async fn start(boot: &mut Boot<'_>) -> Result<()> {
                 secret,
                 settings.discovery_url.clone(),
                 callback,
-                http.clone(),
+                http,
                 Arc::clone(boot.clock),
             ))
         }
         None => {
-            tracing::warn!(
-                "THUIS_OIDC_ISSUER is not set: sign-in with Pocket ID is off (login links still work)"
+            tracing::info!(
+                "THUIS_OIDC_ISSUER is not set: people get in with invites, the console with the app"
             );
             None
         }
     };
-    let pocket_id = match &config.pocket_id {
-        Some(settings) => {
-            let key = read_secret("THUIS_POCKET_ID_API_KEY_FILE", &settings.api_key_file).await?;
-            Some(PocketIdApi::new(&settings.url, key, http))
-        }
-        None => None,
-    };
-
     boot.services
-        .insert(Identity::new(public_origin, &config, oidc, pocket_id));
+        .insert(Identity::new(public_origin, &config, oidc));
     let identity = boot
         .services
         .get::<Identity>()
@@ -325,7 +309,7 @@ mod tests {
     #[test]
     fn cookies_are_secure_except_on_local_http() {
         let config = IdentityConfig::load(&no_env).unwrap();
-        let make = |origin: &str| Identity::new(&Url::parse(origin).unwrap(), &config, None, None);
+        let make = |origin: &str| Identity::new(&Url::parse(origin).unwrap(), &config, None);
         assert!(make("https://thuis.example").secure_cookies());
         assert!(make("http://thuis.test").secure_cookies());
         assert!(!make("http://localhost:8080").secure_cookies());
@@ -339,12 +323,7 @@ mod tests {
     #[test]
     fn invite_codes_are_kept_until_they_expire() {
         let config = IdentityConfig::load(&no_env).unwrap();
-        let identity = Identity::new(
-            &Url::parse("https://t.example").unwrap(),
-            &config,
-            None,
-            None,
-        );
+        let identity = Identity::new(&Url::parse("https://t.example").unwrap(), &config, None);
         let id = Uuid::now_v7();
         let code = token::generate(token::INVITE_PREFIX).unwrap();
         let value = code.expose().to_owned();

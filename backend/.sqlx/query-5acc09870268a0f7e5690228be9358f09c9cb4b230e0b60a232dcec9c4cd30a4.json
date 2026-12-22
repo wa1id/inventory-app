@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.invites SET used_at = now() WHERE code_hash = $1 AND purpose = 'invite' AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now() AND EXISTS (SELECT 1 FROM core.users u WHERE u.id = user_id AND u.kind = 'person' AND u.status <> 'disabled') RETURNING id, user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.invites",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "core.invites",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5acc09870268a0f7e5690228be9358f09c9cb4b230e0b60a232dcec9c4cd30a4"
+}

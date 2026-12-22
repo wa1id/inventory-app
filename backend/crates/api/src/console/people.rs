@@ -1,6 +1,6 @@
 //! People: the list, open invites, adding someone (an invite with a QR
 //! code), and one person's page (details, extra permissions, admin,
-//! deactivate, devices, linking to Pocket ID).
+//! deactivate, devices, a sign-in QR code for a new phone).
 
 use std::collections::BTreeMap;
 
@@ -12,7 +12,9 @@ use thuis_kernel::authz::people::{self, EffectivePermissions, Person, PersonChan
 use thuis_kernel::authz::presets::{self, Preset};
 use thuis_kernel::authz::spaces;
 use thuis_kernel::authz::sync::{self, RegisteredPermission};
-use thuis_kernel::identity::invites::{self, FoundInvite, InviteInfo, Invitee, SpaceGrant};
+use thuis_kernel::identity::invites::{
+    self, FoundInvite, InviteInfo, InviteState, Invitee, SpaceGrant,
+};
 use thuis_kernel::identity::session::{self, Revoked, SessionInfo};
 use thuis_kernel::identity::{Identity, qr};
 use thuis_kernel::people::PersonStatus;
@@ -313,12 +315,12 @@ pub async fn invite(
     let mut tx = cx.db().begin().await?;
     let found = invites::get(&mut tx, invite_id).await?;
     tx.commit().await?;
-    let Some(FoundInvite { info, open }) = found else {
+    let Some(FoundInvite { info, state: now }) = found else {
         return Err(Error::not_found("invite").into());
     };
     let person_page = format!("{BASE}/people/{}", info.user_id);
     let new_invite = format!("{person_page}/link");
-    if !open {
+    if now != InviteState::Open {
         identity.forget_invite_code(invite_id);
         let person = people::get(cx.db(), cx.actor(), info.user_id).await?;
         return Ok(cx.page(
@@ -604,13 +606,13 @@ pub async fn page(
         (devices_section(&cx, &p, &base))
         div.columns {
             @if person.status != PersonStatus::Invited {
-                section.card aria-labelledby="pocket-h" {
-                    h2 #pocket-h { (t.pocket_title) }
-                    p { (t.pocket_text) }
+                section.card aria-labelledby="phone-h" {
+                    h2 #phone-h { (t.phone_title) }
+                    p { (t.phone_text) }
                     @if person.status == PersonStatus::Disabled {
                         p.muted { (t.reactivate_first) }
                     } @else {
-                        (layout::action_button(&cx, &new_invite, t.link_pocket, "button secondary", None, &[]))
+                        (layout::action_button(&cx, &new_invite, t.phone_button, "button secondary", None, &[]))
                     }
                 }
             }
@@ -872,8 +874,8 @@ pub async fn reactivate(cx: Console, Path(raw): Path<String>) -> ConsoleResult<R
     )))
 }
 
-/// `POST /admin/people/{id}/link`: an invite that links this person to
-/// whoever signs in with it (their Pocket ID account).
+/// `POST /admin/people/{id}/link`: an invite that signs this person in on
+/// the phone that scans it.
 pub async fn link(
     State(state): State<AppState>,
     cx: Console,

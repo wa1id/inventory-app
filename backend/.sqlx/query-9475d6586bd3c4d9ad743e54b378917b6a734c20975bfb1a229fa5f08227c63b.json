@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT i.id, i.user_id, u.display_name, u.status, i.created_at, i.expires_at, i.created_by,\n               (i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()\n                AND u.status <> 'disabled') AS \"open!\"\n        FROM core.invites i\n        JOIN core.users u ON u.id = i.user_id\n        WHERE i.id = $1 AND i.purpose = 'invite'\n        ",
+  "query": "\n        SELECT i.id, i.user_id, u.display_name, u.status, i.created_at, i.expires_at, i.created_by,\n               i.used_at IS NOT NULL AS \"used!\",\n               (i.revoked_at IS NOT NULL OR u.status = 'disabled') AS \"revoked!\",\n               i.expires_at <= now() AS \"expired!\"\n        FROM core.invites i\n        JOIN core.users u ON u.id = i.user_id\n        WHERE i.id = $1 AND i.purpose = 'invite'\n        ",
   "describe": {
     "columns": [
       {
@@ -82,7 +82,19 @@
       },
       {
         "ordinal": 7,
-        "name": "open!",
+        "name": "used!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "revoked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "expired!",
         "type_info": "Bool",
         "origin": "Expression"
       }
@@ -100,8 +112,10 @@
       false,
       false,
       true,
+      null,
+      null,
       null
     ]
   },
-  "hash": "cb237b62230d51077a824d459400ad73f25128ba75b05bde5cf51771582e46bc"
+  "hash": "9475d6586bd3c4d9ad743e54b378917b6a734c20975bfb1a229fa5f08227c63b"
 }
