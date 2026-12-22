@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// An app session from `POST /api/v1/auth/token` (docs/thuis/sign-in.md).
+/// An app session from `POST /api/v1/auth/invite` (docs/thuis/sign-in.md).
 ///
 /// The token is the only secret the app holds for Thuis. It lives in the Keychain
 /// (``SessionStore``), never in UserDefaults, the cache, logs or telemetry.
@@ -67,9 +67,6 @@ public enum SignedOutReason: Sendable, Hashable {
     /// The server answered 401 (expired after 90 days unused, or revoked from another device or
     /// the console). The cache is kept until a different person signs in.
     case sessionEnded
-    /// The sign-in callback said `account_disabled`. (A deactivation shows up as a plain 401
-    /// first, `sessionEnded`: the server sends the person no event that tells the two apart.)
-    case accountDisabled
 }
 
 /// The session as the app shell sees it.

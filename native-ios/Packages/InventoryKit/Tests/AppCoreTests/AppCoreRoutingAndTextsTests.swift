@@ -13,12 +13,16 @@ import ThuisAPI
 
     @Test("every URL goes where core.md's routing table says")
     func table() {
-        #expect(route("thuis://auth/callback?code=c&state=s") == .signInCallback(URL(string: "thuis://auth/callback?code=c&state=s")!))
+        #expect(route("thuis://auth/callback?code=c&state=s") == .ignored)
         #expect(route("thuis://invite/AbC-12_x") == .invite(code: "AbC-12_x"))
         #expect(route("http://localhost:18180/invite/AbC-12_x") == .invite(code: "AbC-12_x"))
         #expect(route("https://thuis.wystudio.be/invite/AbC") == .ignored)
         #expect(route("http://localhost:18180/invite/a%20b") == .ignored)
         #expect(route("thuis://invite/") == .ignored)
+        #expect(route("thuis://sign-in/AbC-12_x") == .browserSignIn(code: "AbC-12_x"))
+        #expect(route("http://localhost:18180/sign-in/AbC-12_x") == .browserSignIn(code: "AbC-12_x"))
+        #expect(route("https://thuis.wystudio.be/sign-in/AbC") == .ignored)
+        #expect(route("http://localhost:18180/admin/sign-in") == .ignored)
         #expect(route("inventory://c/Tok3n") == .feature(URL(string: "inventory://c/Tok3n")!))
         #expect(route("thuis://returns/case/9") == .feature(URL(string: "thuis://returns/case/9")!))
         #expect(route("thuis://elsewhere") == .ignored)
@@ -32,13 +36,15 @@ import ThuisAPI
         }
     }
 
-    @Test("a scanned invite must be on this app's origin")
+    @Test("a scanned code must be this server's, or a thuis:// link")
     func scanned() {
-        #expect(ThuisRoute.inviteCode(scanned: " http://localhost:18180/invite/xyz \n", config: config) == "xyz")
-        #expect(ThuisRoute.inviteCode(scanned: "thuis://invite/xyz", config: config) == "xyz")
-        #expect(ThuisRoute.inviteCode(scanned: "https://evil.example/invite/xyz", config: config) == nil)
-        #expect(ThuisRoute.inviteCode(scanned: "inventory://c/abc", config: config) == nil)
-        #expect(ThuisRoute.inviteCode(scanned: "hello", config: config) == nil)
+        #expect(ThuisRoute.scanned(" http://localhost:18180/invite/xyz \n", config: config) == .invite(code: "xyz"))
+        #expect(ThuisRoute.scanned("thuis://invite/xyz", config: config) == .invite(code: "xyz"))
+        #expect(ThuisRoute.scanned("http://localhost:18180/sign-in/xyz", config: config) == .browserSignIn(code: "xyz"))
+        #expect(ThuisRoute.scanned("https://evil.example/invite/xyz", config: config) == nil)
+        #expect(ThuisRoute.scanned("https://evil.example/sign-in/xyz", config: config) == nil)
+        #expect(ThuisRoute.scanned("inventory://c/abc", config: config) == nil)
+        #expect(ThuisRoute.scanned("hello", config: config) == nil)
     }
 }
 
@@ -107,16 +113,30 @@ import ThuisAPI
         try await client.identitySessionsRevoke(path: .init(id: "s1")).value { _ = try $0.noContent }
     }
 
-    @Test("every problem code has core's text; every sign-in failure too")
+    @Test("every problem code has core's text; every sign-in problem too")
     func texts() {
         for code in ProblemCode.allCases { #expect(!CoreProblemTexts.text(for: code).isEmpty) }
         #expect(CoreProblemTexts.text(for: .notFound) == "This was removed.")
-        for failure in SignInFailure.allCases { #expect(!failure.text.isEmpty) }
-        #expect(SignInFailure.notInvited.text == "This account isn’t part of the household yet. Ask the person who runs Thuis for an invite.")
+        for problem in SignInProblem.allCases { #expect(!problem.text.isEmpty) }
+        #expect(SignInProblem.codeInvalid.text == "This QR code has expired or was already used. Ask for a new one.")
         #expect(SignInProblem.tooManyTries.text == "Too many tries. Try again in a minute.")
         let texts = ProblemTexts.thuis(language: "en")
         let problem = ThuisProblem(status: 409, code: .conflict, retryAfter: nil)
         #expect(texts.text(for: problem) == "This can’t be done right now.")
+    }
+
+    /// Fixtures/reasons.txt is what the server sends (scripts/openapi/reasons.mjs): a new
+    /// `identity.*` reason fails here until it has a text.
+    @Test("every reason of core has its own words")
+    func reasons() throws {
+        let url = try #require(Bundle.module.url(forResource: "reasons", withExtension: "txt", subdirectory: "Fixtures"))
+        let sent = Set(try String(contentsOf: url, encoding: .utf8).split(separator: "\n").map(String.init).filter { !$0.hasPrefix("#") })
+        let provider = IdentityProblemTexts()
+        #expect(provider.reasons == sent)
+        for reason in sent {
+            let problem = ThuisProblem(status: 404, code: .notFound, reason: reason, retryAfter: nil)
+            #expect(provider.text(for: problem)?.isEmpty == false, "\(reason)")
+        }
     }
 }
 

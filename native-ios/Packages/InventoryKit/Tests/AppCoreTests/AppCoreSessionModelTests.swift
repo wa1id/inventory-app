@@ -123,61 +123,51 @@ private final class AppCoreLifecycleRecorder: SessionLifecycle {
         #expect(lifecycle.ended.count == 1)
     }
 
-    @Test("the code is exchanged, the session stored with this origin, the passkey page offered once")
-    func completeSignIn() async throws {
-        let token = """
-        {"token":"thuis_s_new","token_type":"Bearer","session_id":"s9","expires_at":"2027-03-14T10:00:00Z",
-         "user":{"id":"01a2763b-2312-7906-9a56-ada759d7a19f","display_name":"Robin","is_admin":false},
-         "passkey_setup_url":"http://localhost:18181/settings/account"}
-        """
-        let transport = AppCoreScriptedTransport(["identity_auth_token": [.ok(token)]])
+    private static let joined = """
+    {"token":"thuis_s_new","token_type":"Bearer","session_id":"s9","expires_at":"2027-03-14T10:00:00Z",
+     "user":{"id":"01a2763b-2312-7906-9a56-ada759d7a19f","display_name":"Robin","is_admin":false}}
+    """
+
+    @Test("a scanned code signs this phone in: one request, the session stored with this origin")
+    func join() async throws {
+        let transport = AppCoreScriptedTransport(["identity_auth_invite": [.ok(Self.joined)]])
         let (model, store, lifecycle, _) = make(transport: transport)
         await model.restore()
-        let request = SignInRequest.make()
-        await model.completeSignIn(code: "c0de", request: request)
+        await model.join(code: "c0de")
         let stored = try #require(try store.load())
         #expect(stored.token == "thuis_s_new")
         #expect(stored.sessionID == "s9")
         #expect(stored.origin == config.origin)
         #expect(model.state == .signedIn(stored))
         #expect(lifecycle.started.map(\.1) == [true])
-        #expect(model.passkeySetupOffer?.absoluteString == "http://localhost:18181/settings/account")
-        model.passkeyOfferHandled()
-        #expect(model.passkeySetupOffer == nil)
-        let sent = try #require(transport.sent("identity_auth_token").first)
+        #expect(transport.sent.count == 1)
+        let sent = try #require(transport.sent("identity_auth_invite").first)
         #expect(sent.headerFields[.authorization] == nil)
+        // Someone is in: another code does nothing until they are signed out.
+        await model.join(code: "other")
+        #expect(transport.sent.count == 1)
     }
 
-    @Test("a 429 on the exchange says too many tries; no answer says unreachable; neither reports a 401")
-    func signInFailures() async throws {
-        let transport = AppCoreScriptedTransport(["identity_auth_token": [
+    @Test("a code that does not work, a 429, no answer: each says what to do, and none is a 401")
+    func joinFailures() async throws {
+        let transport = AppCoreScriptedTransport(["identity_auth_invite": [
+            .problem(.notFound, AppCoreFixtures.problem(status: 404, code: "not_found", reason: "identity.invite_invalid")),
             .problem(.tooManyRequests, AppCoreFixtures.problem(status: 429, code: "too_many_requests")),
             .failure,
-            .problem(.unauthorized, AppCoreFixtures.problem(status: 401, code: "unauthenticated")),
+            .problem(.serviceUnavailable, AppCoreFixtures.problem(status: 503, code: "unavailable")),
         ]])
-        let (model, _, lifecycle, _) = make(transport: transport)
+        let (model, store, lifecycle, _) = make(transport: transport)
         await model.restore()
-        await model.completeSignIn(code: "c", request: .make())
-        #expect(model.signInProblem == .tooManyTries)
-        await model.completeSignIn(code: "c", request: .make())
-        #expect(model.signInProblem == .unreachable)
-        await model.completeSignIn(code: "c", request: .make())
-        #expect(model.signInProblem == .callback(.signInFailed))
+        for expected in [SignInProblem.codeInvalid, .tooManyTries, .unreachable, .failed] {
+            await model.join(code: "c")
+            #expect(model.signInProblem == expected)
+        }
         #expect(model.state == .signedOut(.none))
+        #expect(try store.load() == nil)
+        #expect(lifecycle.started.isEmpty)
         #expect(lifecycle.ended.isEmpty)
-    }
-
-    @Test("account_disabled at sign-in erases the cache; other failures only show their text")
-    func callbackFailures() async throws {
-        let (model, _, lifecycle, _) = make()
-        await model.restore()
-        await model.signInFailed(.inviteInvalid)
-        #expect(model.signInProblem == .callback(.inviteInvalid))
-        #expect(lifecycle.ended.isEmpty)
-        await model.signInFailed(.accountDisabled)
-        #expect(model.state == .signedOut(.accountDisabled))
-        #expect(lifecycle.ended.first?.0 == .accountDisabled)
-        #expect(lifecycle.ended.first?.1 == true)
+        model.clearSignInProblem()
+        #expect(model.signInProblem == nil)
     }
 
     @Test("the dev session is used like a real one")

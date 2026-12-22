@@ -1,5 +1,4 @@
 import AppCore
-import AuthenticationServices
 import InventoryAppModels
 import InventoryStrings
 import SwiftUI
@@ -9,7 +8,6 @@ import SwiftUI
 /// they work signed in and out.
 struct ThuisRootView: View {
     @Environment(ThuisContainer.self) private var container
-    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     var body: some View {
         @Bindable var router = container.router
@@ -33,23 +31,9 @@ struct ThuisRootView: View {
         .sheet(isPresented: $router.showsInviteScanner) {
             InviteScannerSheet()
         }
-        .sheet(isPresented: passkeyOffer) {
-            if let url = container.session.passkeySetupOffer {
-                PasskeyPrompt(url: url)
-            }
-        }
         .task {
-            container.signIn.attach(webAuthenticationSession)
             await container.launch()
         }
-    }
-
-    /// The passkey prompt shows once, signed in, after a newcomer's first sign-in.
-    private var passkeyOffer: Binding<Bool> {
-        Binding(
-            get: { container.session.passkeySetupOffer != nil && container.scope != nil },
-            set: { shown in if !shown { container.session.passkeyOfferHandled() } }
-        )
     }
 }
 
@@ -74,6 +58,19 @@ struct ThuisRouterPrompts: ViewModifier {
                 Button(L10n.Common.cancel, role: .cancel) {}
             } message: { question in
                 Text(question.message)
+            }
+            .alert(
+                L10n.Thuis.BrowserSignIn.title,
+                isPresented: Binding(
+                    get: { active && router.browserQuestion != nil },
+                    set: { if !$0 { router.browserQuestion = nil } }
+                ),
+                presenting: router.browserQuestion
+            ) { request in
+                Button(L10n.Thuis.BrowserSignIn.approve) { router.approveBrowser(request) }
+                Button(L10n.Common.cancel, role: .cancel) {}
+            } message: { request in
+                Text(L10n.Thuis.BrowserSignIn.body(browser: request.browser))
             }
             .alert(
                 router.noticeDetail?.title ?? "",

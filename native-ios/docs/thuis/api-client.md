@@ -51,7 +51,7 @@ areas before the merge.
 1. Drops every operation the server marks with `x-thuis-audience` (browser, agent, console,
    probe: the sign-in and invite pages, the print agent's and `thuis-backup`'s routes, the
    console's own tools, the health probes; backend request 4, done), plus any id in its
-   `DROPPED` list (empty today). The app opens `/auth/login` and `/invite/{code}` by URL.
+   `DROPPED` list (empty today). The app opens none of them.
 2. Drops component schemas nothing kept refers to.
 3. Adds a schema the server refers to without publishing it, from its `MISSING_SCHEMAS` list; it
    warns while it does so and notes when the server publishes it. Empty today: the server
@@ -66,9 +66,8 @@ areas before the merge.
 built in a git checkout, or the `COMMIT` file above an exported copy's `backend/` (the shared dev
 server's, dev-loop.md), marked "(exported)".
 
-Result today: 146 operations, 189 schemas, from the shared dev server's binary built at
-2026-12-15 05:30 from backend `173828c` (`thuis.source`). It has `Me.account_url` (Account's
-Passkeys row, sign-in.md) and `space_id` on `returns_summary_get` (returns.md, "One summary for
+Result today: 134 operations, 167 schemas, from a binary built from backend `b2d36d4`
+(`thuis.source`). It has `space_id` on `returns_summary_get` (returns.md, "One summary for
 one space").
 
 ## Making requests

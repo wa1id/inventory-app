@@ -35,7 +35,7 @@ Everything the other areas stand on, the shell they live in, and the rename. Mer
 | `ThuisConfig` | origin (production, or a Debug-only development origin), device name, language, platform (`ios`/`ipados`), `isDevelopmentOrigin`, `sameOrigin` |
 | `ThuisClientFactory`, `BearerAuthMiddleware`, `ThuisHeadersMiddleware`, `ThuisDateTranscoder` | the one client (api-client.md) |
 | `SessionTokenProvider`, `SessionStore`, `InMemorySessionStore`, `ThuisSession` (with `origin`, `belongs(to:)`), `SessionState`, `SignedOutReason` | the session |
-| `SignInRequest`, `SignInCallback`, `SignInFailure` | PKCE, login and invite URLs, the callback |
+| `SessionModel.join(code:)`, `SignInProblem`, `BrowserSignIn`, `InviteModel` | joining, the admin site on a computer, inviting (sign-in.md) |
 | `ThuisProblem` (with `detail`), `ProblemCode`, `ProblemTextProvider`, `ProblemTexts(language:fallback:)` | problems and their texts |
 | `RowVersion`, `IdempotencyKey`, `FieldChange`, `FileNameHeader` | headers, edits, uploads |
 | `EventStreamMessage`, `StreamClosedReason`, `ThuisEvent`, `EventSubscriber` | live updates |
@@ -48,8 +48,7 @@ App target (core): `ThuisFeatureViews` (`App/Thuis/ThuisFeatureViews.swift`, in 
 To add (core): `KeychainSessionStore` (shared group, sign-in.md; written in AppCore itself, not
 on InventoryStorage, which the extension may not link), `SessionModel` (`@MainActor
 @Observable`, implements `SessionTokenProvider`, owns `SessionState`, sign-in and sign-out, the
-drafts question through `ThuisFeature.unsentCount()`), `SignInCoordinator` (ASWebAuthenticationSession; app
-target, since it needs a window), `MeModel` (`/me`, cached in `core_owner`, refreshed at launch,
+drafts question through `ThuisFeature.unsentCount()`), `MeModel` (`/me`, cached in `core_owner`, refreshed at launch,
 foreground, `space.*`/`person.*` events, 403s) and `SpaceSwitcherModel` (`SpaceSelection`,
 persisted per user in UserDefaults), both behind one `ThuisAccount` object; `EventStream` (actor:
 connect, parse, backoff, dispatch); `ProblemTexts` wiring with core's code texts; output helpers
@@ -131,11 +130,10 @@ default, shown on the capture screen ("Into: Home"), changeable there.
 ## Account (`App/Thuis/Account/`)
 
 Name and spaces with roles; **Sessions** (`identity_sessions_list`, "This phone", sign out
-others); **Passkeys** (sign-in.md); the areas' rows (`accountRows()`: inventory's "Inventory
+others); **Invite someone** (the admin) and **Scan a Thuis code** (sign-in.md); the areas' rows (`accountRows()`: inventory's "Inventory
 settings" and, while open, "Add this phone's inventory"; returns adds none); **Privacy**; "Your
 old backup code" when the legacy Keychain has one (with "Give this code to the person who runs
-Thuis to bring your old backup over."); "Join with an invite"; **Sign out**. No "Invite someone"
-in build 19 (README, "Who builds what").
+Thuis to bring your old backup over."); **Sign out**.
 
 **Privacy** (core writes the copy in `thuis.ts`): what Thuis keeps and where, in plain words:
 your household's things, photos, return labels and amounts are stored on the household's own
@@ -162,8 +160,8 @@ actions) and decides:
 
 | URL | Goes to |
 |---|---|
-| `thuis://auth/callback?...` | the running sign-in (ASWebAuthenticationSession normally takes it first) |
-| `thuis://invite/<code>`, a scanned `https://thuis.wystudio.be/invite/<code>` | the invite flow |
+| `thuis://invite/<code>`, a scanned `https://thuis.wystudio.be/invite/<code>` | joining (sign-in.md); while someone is signed in, the question to sign out first |
+| `thuis://sign-in/<code>`, a scanned `https://thuis.wystudio.be/sign-in/<code>` | the question to sign a computer in to the admin site |
 | `inventory://c/<token>` (printed QR labels) | the inventory feature's `open(_:)` |
 | `thuis://returns/...` | the returns feature's `open(_:)` |
 | a file URL (PDF, PNG, JPEG, HEIC) from "Open in Thuis" | label editor's `LabelImportFlow`, presented over the Returns tab with returns' printer; signed out: kept until sign-in, then opened; signed in without the returns module in `/me`: "Return labels aren't turned on for you. Ask the person who runs Thuis." and the file is deleted from `Documents/Inbox` |
@@ -199,8 +197,8 @@ generated client, the dev loop, and this folder.
 
 ## Strings (`native/thuis.ts`, group `thuis`)
 
-Sign-in, invites, passkeys, account, sessions, privacy, space switcher, offline line, the code
-texts (`thuis.problems.<code>`, including `conflict` and `notFound`), `SignInFailure` texts, the
+Sign-in, invites, the admin site's code, account, sessions, privacy, space switcher, offline line, the code
+texts (`thuis.problems.<code>`, including `conflict` and `notFound`), `SignInProblem` texts, core's reasons (`identity.*`, `IdentityProblemTexts`), the
 notifications list, and the notification kinds `thuis.notifications.<kind>.title/body`. For push
 later the APNs keys must be literally `printing.job_printed.title`; the strings generator gets a
 small addition then (a `MAP_SEGMENTS` style alias that writes those exact keys).
@@ -234,11 +232,10 @@ router through `LegacyInventoryFeature`. Signing out of Thuis never touches its 
 
 **Session.** `SessionModel` is the client's token provider. A 401 counts only for the token in
 use (two failing requests sign out once) and keeps the cache; Sign out tells the server within
-2 s at most (offline still signs out here) and erases the cache; `account_disabled` erases it
-too. A stored session of another origin counts as none and stays in the Keychain. A 401 while a
+2 s at most (offline still signs out here) and erases the cache. A stored session of another origin counts as none and stays in the Keychain. A 401 while a
 scope is starting (an expired session's first `/me`) ends with sign-in, never a half-built shell.
-`passkey_setup_url` from the token answer is offered once after sign-in and not kept; Account's
-Passkeys row reads `/me`'s `account_url` instead.
+An invite or a computer's code that starts the app waits until the launch is over
+(`ThuisRouter.launched`).
 
 **Cache file.** `Library/Application Support/Thuis/cache.sqlite`, excluded from backup, opened
 once per process with core's tables first and each area's schema once (a schema listed twice is
@@ -264,10 +261,7 @@ line ("You're offline. Showing what's on this phone.") when it is in the environ
 **Account.** Sessions lists only the person's own app and browser sessions (`user_id` filter:
 the admin's list holds everyone's; print computers stay in the console), this phone first; this
 phone is signed out with Account's Sign out, not from the list. A session already gone counts as
-signed out. The Passkeys row shows whenever `/me` has `account_url` (`Me.accountPage`; `null` on
-a server without Pocket ID, such as the dev server, and then no row) and opens that page
-(sign-in.md, "Passkeys"). "Join with an invite" while signed in asks to sign out first, counting
-unsent things. The version line reads `Thuis 0.3.0 (19)`.
+signed out. An invite scanned while signed in asks to sign out first, counting unsent things. The version line reads `Thuis 0.3.0 (19)`.
 
 **Texts.** The Home tab is "Home"/"Thuis" and Home's title "Thuis". An unknown notification kind
 shows the server's own English title and body in English and "Er is iets dat je aandacht
@@ -278,7 +272,7 @@ PhotosorVideos (a label shared from Photos is a photo).
 **Debug launch arguments** (all `#if DEBUG`, absent from Release per check-release):
 `-thuisOrigin`, `-thuisDevSession`, `-demo YES` (core's demo person Sam Peeters, admin, spaces
 Sam, Home, Garage and the viewer space Holiday cabin; notifications of several kinds; three
-sessions), `-thuisTab inventory|returns`, `-thuisShow account|sessions|privacy|scanner`,
+sessions), `-thuisTab inventory|returns`, `-thuisShow account|invite|sessions|privacy|scanner`,
 `-legacyShell YES`.
 
 **Release gate.** `check-release.sh` asserts build 19 in full now, so until inventory removes
@@ -288,18 +282,16 @@ touch (`ComponentAnnouncer`, `ShellReadableColumn`, `PhotoViewerScreen`, `AppEnv
 `ShellEnvironment`) also fail its "no warnings in our sources" line with the Mac's current
 toolchain.
 
-**Backend requests from core** (README, "Requests to the backend"): none open. `/me` names the
-account page where passkeys are managed (`account_url`, request 5, done in backend `173828c`).
+**Backend requests from core** (README, "Requests to the backend"): none open.
 
 ## Tests
 
-Unit (the skeleton has many of these): PKCE, URLs and callback parsing, middlewares and the 401
+Unit (the skeleton has many of these): the routes and scanned codes, joining and its failures,
+inviting (defaults, choices, following the code, a new one), the admin site's code, middlewares and the 401
 path, `RowVersion`, `FieldChange`, `FileNameHeader`, `ProblemTexts` (claimed reason, unknown
 reason in en and nl, no reason), `SpaceSelection` scopes and filtering, rights and
 `NewThingSpace`, session origin rules, SSE parsing and reconnect with `ManualClock`, `MeModel`
-from recorded `/me` fixtures (admin and member), the Passkeys row's page from `/me` with and
-without `account_url`, the session state machine (401, revoked event, `access_lost` then 401,
-`account_disabled`, sign-out with drafts, another person signs in erases the cache and keeps the
+from recorded `/me` fixtures (admin and member), the session state machine (401, revoked event, `access_lost` then 401, sign-out with drafts, another person signs in erases the cache and keeps the
 drafts folder). App-hosted: `KeychainSessionStore` in the shared group
 and the build 18 Keychain items still readable; the real `ProblemTexts` registry claims every
 reason in every area's `reasons.txt` exactly once. UI: sign in with `-thuisDevSession`, switch

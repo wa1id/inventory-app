@@ -8,7 +8,7 @@ Returns. This folder is what four builders work from at the same time. It says w
 file, what the shared types are, and the rules for the few files everyone touches.
 
 The design decisions it builds on are fixed (rename only the display name, the server as the
-source of truth, Pocket ID sign-in through ASWebAuthenticationSession, a tab bar from `/me`,
+source of truth, signing in by scanning a QR code, a tab bar from `/me`,
 inventory and returns on the server, plain UI copy in English and Dutch, push and Associated
 Domains later, build number 19). Do not reopen them in code; raise a question instead.
 
@@ -17,8 +17,8 @@ Domains later, build number 19). Do not reopen them in code; raise a question in
 | [README.md](README.md) | Areas, ownership, shared files, how the areas meet, strings, tests, merge order, who builds each feature, what is left out, requests to the backend |
 | [api-client.md](api-client.md) | The generated client: spec, generator, regenerating, headers, versions, edits, idempotency, paging, problems |
 | [cache-and-sync.md](cache-and-sync.md) | The cache, the inventory sync loop, drafts, offline rules, conflicts, live updates |
-| [sign-in.md](sign-in.md) | First run, sign-in, invites, passkeys, the session's whole life, the share extension's session |
-| [dev-loop.md](dev-loop.md) | The shared local server, the simulator against it, signed in without a passkey, demo mode |
+| [sign-in.md](sign-in.md) | First run, joining with a QR code, inviting, the admin site on a computer, the session's whole life, the share extension's session |
+| [dev-loop.md](dev-loop.md) | The shared local server, the simulator against it, signed in without an invite, demo mode |
 | [migration.md](migration.md) | The first launch of build 19 for someone with Voorraad data; nothing may be lost |
 | [release.md](release.md) | What the release checks assert, what build 19 changes, signing, and the cut-over runbook |
 | [core.md](core.md) | Area **core** |
@@ -107,7 +107,7 @@ members), but nothing listed is renamed or removed without telling every area.
   (percent-encoded `X-File-Name`).
 - **Session.** `SessionTokenProvider` (what the client asks), `SessionStore` (Keychain),
   `ThuisSession` (with the `origin` that issued it), `SessionState`, `SignedOutReason`,
-  `SignInRequest` (PKCE, login and invite URLs), `SignInCallback`, `SignInFailure`.
+  `SessionModel.join(code:)`, `SignInProblem`, `BrowserSignIn`, `InviteModel`.
 - **Who, where, and may they.** `ThuisAccount` (`userID`, `me`, `selection`, `isOnline`,
   `refreshMe()`; core implements it), `SpaceSelection` (`.mySpaces`, `.space(id:)`, `.all`, with
   `listScope`, `spaceID`, `inventorySyncScope`, `shows(spaceID:memberOf:)`), `Me.mayWrite(_:in:)`,
@@ -233,7 +233,7 @@ Every feature of build 19 and every gap the review found, with its owner. A row 
 
 | Feature | Owner | Where specified |
 |---|---|---|
-| Sign-in, invites received (QR, `thuis://invite/<code>`), passkey setup, sessions, sign-out | core | sign-in.md |
+| Joining with a QR code (`thuis://invite/<code>`), inviting, approving the admin site on a computer, sessions, sign-out | core | sign-in.md |
 | Tab bar from `/me` with the app's own titles; Home with module cards and notifications | core | core.md |
 | Space switcher with "My spaces", each space, and "All spaces" for the admin | core | core.md |
 | Rights: no write offered where the role is viewer or the permission is missing | core (helpers), each area (its buttons) | core.md "Rights" |
@@ -256,7 +256,6 @@ Every feature of build 19 and every gap the review found, with its owner. A row 
 | Shared dev server with pdfium, a fake print agent, per-builder people, session minting | core | dev-loop.md |
 | `DECISIONS.md` (name now Thuis; U12 replaced by the OpenAPI contract), native README, CONVENTIONS | core | core.md "Docs" |
 | App Store Connect app name Voorraad -> Thuis | the user (App Store Connect), core (runbook step) | release.md |
-| **Left out:** creating invites in the app | - | The admin invites from the console, which has the full form (name, language, preset, spaces and roles) and shows the QR to scan; the app would need presets and space pickers for a rare admin task. Receiving invites stays. |
 | **Left out:** the system status screen (`platform_system_status`) | - | The admin's phone is told through the `system.*` notifications ("your phone tells you"); the full check list stays in the console. |
 | **Left out:** a signed-out, read-only view of the phone's old inventory | - | Nothing on the phone is changed, so nothing is lost by waiting; the runbook invites everyone before build 19 reaches TestFlight, so nobody waits. Keeping the local repository stack alive for this would block retiring it. |
 | **Left out:** fetching photos from the Worker inside the app | - | The Worker needs the app key that build 19 stops shipping. Photos only in the old backup are listed in the import report, and the admin's `import-r2-backup` into the same space fills them by id (migration.md). |
@@ -277,13 +276,11 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
 4. **Agent and console operations out of the app's document**, or a tag the app can filter on.
    **Done** (backend `ca4d36e`): the server marks them with `x-thuis-audience`, and `prepare.mjs`
    drops what is marked (api-client.md, "Regenerating").
-5. **The identity provider's account page on `/me`**. **Done** (backend `173828c`): `/me`
-   carries `account_url` (`null` without Pocket ID), so Account shows "Passkeys" to everyone
-   whenever the server signs in through Pocket ID, not only to newcomers who got
-   `passkey_setup_url` on this phone (sign-in.md, "Passkeys"). `/me` still does not say whether
-   the person has a passkey; the app does without it (Account never nags "Add a passkey").
-6. Later: an "Open in the Thuis app" link on the invite page (`thuis://invite/<code>`), and for
-   push nothing new beyond the existing `PUT /sessions/current/push`.
+5. **The identity provider's account page on `/me`** (`account_url`, backend `173828c`). No longer
+   used: from build 21 on nobody signs in through Pocket ID.
+6. **"Open in Thuis" on the invite page, joining without a browser, and how an invite is going.**
+   **Done**: `POST /auth/invite`, `GET /invites/{id}`, `/auth/browser-sign-in/*` (sign-in.md). Push
+   needs nothing new beyond the existing `PUT /sessions/current/push`.
 7. **`space_id` on `GET /api/v1/returns/summary`**, as on the case list, so the money card of one
    chosen space can show that space's own figures. **Done** (backend
    `173828c`): returns asks with it (returns.md, "One summary for one space").

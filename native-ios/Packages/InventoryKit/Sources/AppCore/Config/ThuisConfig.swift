@@ -10,10 +10,9 @@ public struct ThuisConfig: Sendable, Hashable {
     public static let productionOrigin = URL(string: "https://thuis.wystudio.be")
         ?? URL(fileURLWithPath: "/")
 
-    /// The custom scheme the sign-in callback comes back on: `thuis://auth/callback`.
-    public static let callbackScheme = "thuis"
-    /// The full sign-in callback the server allows for `client=app`.
-    public static let callbackURL = "thuis://auth/callback"
+    /// The app's own scheme: the "Open in Thuis" buttons of the server's pages
+    /// (`thuis://invite/<code>`, `thuis://sign-in/<code>`) and returns' links.
+    public static let scheme = "thuis"
 
     /// The server's origin, without a trailing slash. Paths in the API document start with `/api/v1`.
     public var origin: URL
@@ -22,7 +21,7 @@ public struct ThuisConfig: Sendable, Hashable {
     /// The language the server writes its English fallbacks and module titles in: `nl` or `en`.
     public var language: String
 
-    /// `ios` or `ipados`, for `POST /auth/token`'s `platform` (the session list shows it).
+    /// `ios` or `ipados`, for `POST /auth/invite`'s `platform` (the session list shows it).
     public var platform: String
 
     public init(origin: URL = ThuisConfig.productionOrigin, deviceName: String, language: String, platform: String = "ios") {

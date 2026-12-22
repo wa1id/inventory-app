@@ -21,7 +21,7 @@ The code is written on Linux and compiled on the Mac over SSH. There is no Swift
 **Thuis (build 19).** `docs/thuis/` is the contract; read its README and your area's file before
 `docs/spec/`. In Debug, `-demo YES` runs the Thuis shell against the demo transport (each area's
 `DemoResponder`, dev-loop.md "Demo mode"); `-thuisTab inventory|returns` and
-`-thuisShow account|sessions|privacy|scanner` open a tab or a screen after sign-in for
+`-thuisShow account|invite|sessions|privacy|scanner` open a tab or a screen after sign-in for
 screenshots; `-thuisOrigin http://localhost:18180 -thuisDevSession "$(~/thuis-dev/mint.sh <person>)"`
 signs in to the shared dev server (dev-loop.md). `-legacyShell YES` shows the earlier app alone,
 as build 18 did; today's UI tests launch with it until inventory's tab root replaces that app.

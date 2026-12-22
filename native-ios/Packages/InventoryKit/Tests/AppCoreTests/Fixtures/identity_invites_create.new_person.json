@@ -1,0 +1,8 @@
+{
+  "id": "01a29dc7-c4b4-71ce-ae8a-2980d06eb8a8",
+  "user_id": "01a29dc7-c4b2-765b-9290-1d854f19ff49",
+  "new_person": true,
+  "url": "http://localhost:18190/invite/thuis_i_EA07lYD1KZSiKlxPYxTqrWRORS0Af8BccQ6eQnWnsIk",
+  "qr_svg_url": "/api/v1/invites/01a29dc7-c4b4-71ce-ae8a-2980d06eb8a8/qr.svg",
+  "expires_at": "2026-12-22T12:59:04.657374Z"
+}

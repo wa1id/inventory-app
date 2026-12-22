@@ -22,6 +22,7 @@ final class AppCoreScriptedTransport: ClientTransport {
     struct Sent: Sendable {
         let operationID: String
         let request: HTTPRequest
+        let body: Data
     }
 
     private let state: Mutex<(answers: [String: [AppCoreAnswer]], sent: [Sent])>
@@ -36,13 +37,18 @@ final class AppCoreScriptedTransport: ClientTransport {
         sent.filter { $0.operationID == operationID }.map(\.request)
     }
 
+    func sentBodies(_ operationID: String) -> [Data] {
+        sent.filter { $0.operationID == operationID }.map(\.body)
+    }
+
     func answer(_ operationID: String, with answers: [AppCoreAnswer]) {
         state.withLock { $0.answers[operationID] = answers }
     }
 
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
+        let bytes = if let body { try await Data(collecting: body, upTo: 1 << 20) } else { Data() }
         let answer: AppCoreAnswer? = state.withLock { state in
-            state.sent.append(Sent(operationID: operationID, request: request))
+            state.sent.append(Sent(operationID: operationID, request: request, body: bytes))
             guard var queue = state.answers[operationID], !queue.isEmpty else { return nil }
             let next = queue.count > 1 ? queue.removeFirst() : queue[0]
             state.answers[operationID] = queue

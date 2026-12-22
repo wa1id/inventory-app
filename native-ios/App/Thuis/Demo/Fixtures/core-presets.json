@@ -1,0 +1,57 @@
+[
+  {
+    "id": "9a000000-0000-4000-8000-000000000001",
+    "name": "House-sitter",
+    "description": "Someone who looks after the house for a while.",
+    "permissions": [
+      "inventory.read"
+    ],
+    "active_permissions": [
+      "inventory.read"
+    ],
+    "inactive_permissions": [],
+    "people": 0,
+    "version": 1,
+    "updated_at": "2026-10-01T09:00:00Z"
+  },
+  {
+    "id": "9a000000-0000-4000-8000-000000000002",
+    "name": "Kid",
+    "description": "A child in the household.",
+    "permissions": [
+      "inventory.read",
+      "inventory.write"
+    ],
+    "active_permissions": [
+      "inventory.read",
+      "inventory.write"
+    ],
+    "inactive_permissions": [],
+    "people": 1,
+    "version": 1,
+    "updated_at": "2026-10-01T09:00:00Z"
+  },
+  {
+    "id": "9a000000-0000-4000-8000-000000000003",
+    "name": "Partner",
+    "description": "Someone who lives here and may do everything but run Thuis.",
+    "permissions": [
+      "inventory.read",
+      "inventory.write",
+      "returns.print",
+      "returns.read",
+      "returns.write"
+    ],
+    "active_permissions": [
+      "inventory.read",
+      "inventory.write",
+      "returns.print",
+      "returns.read",
+      "returns.write"
+    ],
+    "inactive_permissions": [],
+    "people": 1,
+    "version": 1,
+    "updated_at": "2026-10-01T09:00:00Z"
+  }
+]

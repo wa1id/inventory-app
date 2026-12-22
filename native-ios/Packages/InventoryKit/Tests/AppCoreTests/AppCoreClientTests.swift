@@ -87,34 +87,6 @@ private let meJSON = """
     }
 }
 
-@Suite struct AppCoreSignInTests {
-    @Test func challengeIsS256OfTheVerifier() {
-        // Computed independently (Python hashlib) for this verifier.
-        let request = SignInRequest(codeVerifier: "dBjftJeZ4CVP-mJ92K9qgL-_yEJy1ojRGDnBmTjSj7DQ", state: "st")
-        #expect(request.codeChallenge == "LGKgtenE608LwwWS7sC3lWY1yrp-7RCnyURlKsz-S8Q")
-    }
-
-    @Test func loginURLAsksForTheAppFlow() throws {
-        let request = SignInRequest(codeVerifier: "v", state: "st")
-        let url = try #require(request.loginURL(origin: ThuisConfig.productionOrigin))
-        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        #expect(url.path() == "/auth/login")
-        #expect(items.first { $0.name == "client" }?.value == "app")
-        #expect(items.first { $0.name == "redirect_uri" }?.value == "thuis://auth/callback")
-        #expect(items.first { $0.name == "state" }?.value == "st")
-    }
-
-    @Test func callbackNeedsTheSameState() throws {
-        let request = SignInRequest(codeVerifier: "v", state: "st")
-        let good = try #require(URL(string: "thuis://auth/callback?code=abc&state=st"))
-        let forged = try #require(URL(string: "thuis://auth/callback?code=abc&state=other"))
-        let refused = try #require(URL(string: "thuis://auth/callback?error=not_invited&state=st"))
-        #expect(SignInCallback(url: good, expecting: request) == .code("abc"))
-        #expect(SignInCallback(url: forged, expecting: request) == nil)
-        #expect(SignInCallback(url: refused, expecting: request) == .failed(.notInvited))
-    }
-}
-
 @Suite struct AppCoreHeaderTests {
     @Test func rowVersionsReadETags() {
         #expect(RowVersion(etag: "\"3\"")?.value == 3)

@@ -5,6 +5,7 @@ import Observation
 
 /// A page pushed inside Account.
 enum AccountPage: Hashable {
+    case invite
     case sessions
     case privacy
 }
@@ -47,6 +48,8 @@ final class ThuisRouter {
     var showsAccount = false
     var showsInviteScanner = false
     var signOutQuestion: SignOutQuestion?
+    /// A computer that wants to open the admin site: asked before it is signed in.
+    var browserQuestion: BrowserSignIn?
     var noticeDetail: NoticeDetail?
     var labelImport: LabelImportRequest?
     /// A one-line message the shell shows (returns not turned on, not an invite).
@@ -56,6 +59,8 @@ final class ThuisRouter {
     @ObservationIgnored private let config: ThuisConfig
     /// What arrived while signed out: handled after sign-in, in order.
     @ObservationIgnored private var waiting: [Waiting] = []
+    /// A code that started the app, until the launch is over (``launched(_:)``).
+    @ObservationIgnored private var waitingCode: ThuisRoute?
     /// The Inbox copy the import sheet was opened with: it goes however the sheet closes.
     @ObservationIgnored private var importFile: URL?
     /// When this process started: Inbox copies from before it belong to no flow.
@@ -77,10 +82,8 @@ final class ThuisRouter {
 
     func open(_ url: URL) {
         switch ThuisRoute(url: url, config: config) {
-        case .signInCallback(let callback):
-            Task { await container?.signIn.handle(callback) }
-        case .invite(let code):
-            openInvite(code)
+        case .invite, .browserSignIn:
+            openCode(ThuisRoute(url: url, config: config))
         case .labelFile(let file):
             if scope == nil { waiting.append(.file(file)) } else { importLabel(file) }
         case .feature(let link):
@@ -90,14 +93,71 @@ final class ThuisRouter {
         }
     }
 
-    /// A QR code scanned on the sign-in screen or in Account: an invite, or "not an invite".
+    /// A QR code scanned on the sign-in screen or in Account: an invite, a computer's sign-in, or
+    /// neither.
     func scanned(_ payload: String) {
         showsInviteScanner = false
-        if let code = ThuisRoute.inviteCode(scanned: payload, config: config) {
-            openInvite(code)
+        if let route = ThuisRoute.scanned(payload, config: config) {
+            openCode(route)
         } else {
             message = L10n.Thuis.Invite.notAnInvite
         }
+    }
+
+    /// An invite or a computer's sign-in. A link that started the app waits until the Keychain is
+    /// read: who is signed in decides what happens.
+    private func openCode(_ route: ThuisRoute) {
+        guard let container, container.session.state != .loading else {
+            waitingCode = route
+            return
+        }
+        switch route {
+        case .invite(let code): openInvite(code)
+        case .browserSignIn(let code): Task { await openBrowserSignIn(code) }
+        case .labelFile, .feature, .ignored: break
+        }
+    }
+
+    /// The launch is over, signed in or out: a code that started the app is handled now.
+    func launched(_ container: ThuisContainer) {
+        guard let route = waitingCode else { return }
+        waitingCode = nil
+        openCode(route)
+    }
+
+    private func openBrowserSignIn(_ code: String) async {
+        guard let container else { return }
+        guard let scope else {
+            message = L10n.Thuis.BrowserSignIn.signInFirst
+            return
+        }
+        guard scope.account.me?.user.isAdmin == true else {
+            message = L10n.Thuis.BrowserSignIn.adminOnly
+            return
+        }
+        do {
+            browserQuestion = try await BrowserSignIn.look(code: code, client: container.client)
+        } catch {
+            message = Self.text(for: error, in: scope)
+        }
+    }
+
+    /// The admin said yes: the computer opens the admin site within seconds.
+    func approveBrowser(_ request: BrowserSignIn) {
+        browserQuestion = nil
+        guard let container, let scope else { return }
+        Task {
+            do {
+                try await request.approve(client: container.client)
+                message = L10n.Thuis.BrowserSignIn.done(browser: request.browser)
+            } catch {
+                message = Self.text(for: error, in: scope)
+            }
+        }
+    }
+
+    private static func text(for error: any Error, in scope: SignedInScope) -> String {
+        (error as? ThuisProblem).map { scope.problemTexts.text(for: $0) } ?? L10n.Thuis.SignIn.unreachable
     }
 
     private func openInvite(_ code: String) {
@@ -114,7 +174,7 @@ final class ThuisRouter {
                 invite: code
             )
         } else {
-            Task { await container.signIn.start(invite: code) }
+            Task { await container.session.join(code: code) }
         }
     }
 
@@ -260,7 +320,7 @@ final class ThuisRouter {
         showsAccount = false
         Task {
             await container.session.signOut()
-            if let invite = question.invite { await container.signIn.start(invite: invite) }
+            if let invite = question.invite { await container.session.join(code: invite) }
         }
     }
 
@@ -276,6 +336,7 @@ final class ThuisRouter {
         showsAccount = false
         accountPath = []
         signOutQuestion = nil
+        browserQuestion = nil
         noticeDetail = nil
     }
 
@@ -286,6 +347,7 @@ final class ThuisRouter {
         if let tab = ThuisDevLaunch.tab { selectedTab = tab }
         switch ThuisDevLaunch.show {
         case "account": showsAccount = true
+        case "invite": accountPath = [.invite]; showsAccount = true
         case "sessions": accountPath = [.sessions]; showsAccount = true
         case "privacy": accountPath = [.privacy]; showsAccount = true
         case "scanner": showsInviteScanner = true

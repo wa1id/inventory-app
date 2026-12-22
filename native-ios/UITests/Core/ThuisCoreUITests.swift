@@ -65,6 +65,48 @@ final class ThuisCoreUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    /// The whole way in against a real server (docs/thuis/dev-loop.md, "The real flow"): an admin's
+    /// invite signs this phone in, the phone signs a computer in to the admin site, then shows
+    /// someone new a QR code. `THUIS_DEV_INVITE` is an invite's code for an admin,
+    /// `THUIS_DEV_SIGN_IN` (optional) the code of the admin site's QR code.
+    func testInviteSignsInThenApprovesAComputerAndInvites() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let invite = environment["THUIS_DEV_INVITE"], !invite.isEmpty else {
+            throw XCTSkip("THUIS_DEV_INVITE is not set (docs/thuis/dev-loop.md)")
+        }
+        app.launchArguments = ["-thuisOrigin", environment["THUIS_DEV_ORIGIN"] ?? "http://localhost:18180", "-AppleLanguages", "(en)"]
+        app.launch()
+        XCTAssertTrue(element("sign-in").waitForExistence(timeout: 30), "not on the sign-in screen")
+        app.open(try XCTUnwrap(URL(string: "thuis://invite/\(invite)")))
+        XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 30), "the invite did not sign this phone in")
+        attachScreenshot("joined")
+
+        if let code = environment["THUIS_DEV_SIGN_IN"], !code.isEmpty {
+            app.open(try XCTUnwrap(URL(string: "thuis://sign-in/\(code)")))
+            let question = app.alerts["Open the admin site there?"]
+            XCTAssertTrue(question.waitForExistence(timeout: 15))
+            attachScreenshot("computer asks")
+            question.buttons["Sign in"].tap()
+            let done = app.alerts.matching(NSPredicate(format: "label ENDSWITH 'is signed in.'")).firstMatch
+            XCTAssertTrue(done.waitForExistence(timeout: 15))
+            done.buttons["OK"].tap()
+        }
+
+        app.buttons.matching(identifier: "account-button").firstMatch.tap()
+        XCTAssertTrue(element("account-invite").waitForExistence(timeout: 10))
+        element("account-invite").tap()
+        let name = element("invite-name")
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("Kim")
+        let create = element("invite-create")
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: create)
+        waitForExpectations(timeout: 15)
+        create.tap()
+        XCTAssertTrue(element("invite-qr").waitForExistence(timeout: 15))
+        attachScreenshot("invite code")
+    }
+
     /// The shell against the demo transport: Home's notifications, Account, Sessions, back.
     func testDemoShellOpensAccountAndSessions() throws {
         app.launchArguments = ["-demo", "YES", "-AppleLanguages", "(en)"]
@@ -85,5 +127,26 @@ final class ThuisCoreUITests: XCTestCase {
         XCTAssertTrue(signOut.waitForExistence(timeout: 10))
         element("account-close").tap()
         XCTAssertTrue(element("thuis-home").waitForExistence(timeout: 10))
+    }
+
+    /// Inviting against the demo transport: a name, then the QR code; and what the page offers for
+    /// someone who is in already.
+    func testDemoInviteShowsAQRCode() throws {
+        app.launchArguments = ["-demo", "YES", "-thuisShow", "invite", "-AppleLanguages", "(en)"]
+        app.launch()
+
+        let name = element("invite-name")
+        XCTAssertTrue(name.waitForExistence(timeout: 30))
+        XCTAssertFalse(element("invite-create").isEnabled, "a code without a name")
+        attachScreenshot("invite form")
+        name.tap()
+        name.typeText("Robin")
+        let create = element("invite-create")
+        expectation(for: NSPredicate(format: "enabled == true"), evaluatedWith: create)
+        waitForExpectations(timeout: 10)
+        create.tap()
+        XCTAssertTrue(element("invite-qr").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Let Robin scan this"].exists)
+        attachScreenshot("invite code")
     }
 }

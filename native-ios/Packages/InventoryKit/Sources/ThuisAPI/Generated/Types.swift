@@ -9,13 +9,34 @@
 public import Foundation
 /// A type that performs HTTP operations defined by the OpenAPI document.
 public protocol APIProtocol: Sendable {
+    /// Sign that browser in to the console as the admin who approves (from
+    /// their app). Works once per code.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/browser-sign-in/approve`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/browser-sign-in/approve/post(identity_browser_sign_in_approve)`.
+    func identityBrowserSignInApprove(_ input: Operations.IdentityBrowserSignInApprove.Input) async throws -> Operations.IdentityBrowserSignInApprove.Output
+    /// Which browser a scanned console QR code is for (the admin's app). Show
+    /// it and ask before approving. Changes nothing.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/browser-sign-in/look`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/browser-sign-in/look/post(identity_browser_sign_in_look)`.
+    func identityBrowserSignInLook(_ input: Operations.IdentityBrowserSignInLook.Input) async throws -> Operations.IdentityBrowserSignInLook.Output
+    /// Join with an invite: signs this phone in as the invite's person.
+    ///
+    /// This is all a newcomer needs, and how anyone gets a new or signed-out
+    /// phone back in. The invite is used up; a 404 (`identity.invite_invalid`)
+    /// means it is unknown, used, revoked or expired: ask for a new one.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/invite`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/invite/post(identity_auth_invite)`.
+    func identityAuthInvite(_ input: Operations.IdentityAuthInvite.Input) async throws -> Operations.IdentityAuthInvite.Output
     /// Sign out: ends the session this request came with (and removes the
     /// cookie for the web console).
     ///
     /// - Remark: HTTP `POST /api/v1/auth/logout`.
     /// - Remark: Generated from `#/paths//api/v1/auth/logout/post(identity_auth_logout)`.
     func identityAuthLogout(_ input: Operations.IdentityAuthLogout.Input) async throws -> Operations.IdentityAuthLogout.Output
-    /// Swap the app's one-time code for an app session.
+    /// Swap the app's one-time code for an app session (app builds up to 20).
     ///
     /// The code (from the redirect to the app, 60 seconds, one use) is used up
     /// by the first attempt, right or wrong. Answers 401 for an unknown, used
@@ -319,13 +340,19 @@ public protocol APIProtocol: Sendable {
     /// - Remark: Generated from `#/paths//api/v1/invites/get(identity_invites_list)`.
     func identityInvitesList(_ input: Operations.IdentityInvitesList.Input) async throws -> Operations.IdentityInvitesList.Output
     /// Make an invite (admin). For someone new this creates the person now
-    /// (status `invited`, with their preset and spaces); they can sign in only
-    /// through the invite. A new invite for an existing person replaces their
-    /// open ones.
+    /// (status `invited`, with their preset and spaces); they get in by
+    /// scanning the invite. For an existing person it signs in the phone that
+    /// scans it, and replaces their open invites.
     ///
     /// - Remark: HTTP `POST /api/v1/invites`.
     /// - Remark: Generated from `#/paths//api/v1/invites/post(identity_invites_create)`.
     func identityInvitesCreate(_ input: Operations.IdentityInvitesCreate.Input) async throws -> Operations.IdentityInvitesCreate.Output
+    /// One invite, open or not (admin): ask it while the QR code is on screen
+    /// to see when the person got in.
+    ///
+    /// - Remark: HTTP `GET /api/v1/invites/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/invites/{id}/get(identity_invites_get)`.
+    func identityInvitesGet(_ input: Operations.IdentityInvitesGet.Input) async throws -> Operations.IdentityInvitesGet.Output
     /// Revoke an open invite (admin). Someone new it created stays, as
     /// `invited`: invite them again, or remove them.
     ///
@@ -753,6 +780,51 @@ public protocol APIProtocol: Sendable {
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// Sign that browser in to the console as the admin who approves (from
+    /// their app). Works once per code.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/browser-sign-in/approve`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/browser-sign-in/approve/post(identity_browser_sign_in_approve)`.
+    public func identityBrowserSignInApprove(
+        headers: Operations.IdentityBrowserSignInApprove.Input.Headers = .init(),
+        body: Operations.IdentityBrowserSignInApprove.Input.Body
+    ) async throws -> Operations.IdentityBrowserSignInApprove.Output {
+        try await identityBrowserSignInApprove(Operations.IdentityBrowserSignInApprove.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Which browser a scanned console QR code is for (the admin's app). Show
+    /// it and ask before approving. Changes nothing.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/browser-sign-in/look`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/browser-sign-in/look/post(identity_browser_sign_in_look)`.
+    public func identityBrowserSignInLook(
+        headers: Operations.IdentityBrowserSignInLook.Input.Headers = .init(),
+        body: Operations.IdentityBrowserSignInLook.Input.Body
+    ) async throws -> Operations.IdentityBrowserSignInLook.Output {
+        try await identityBrowserSignInLook(Operations.IdentityBrowserSignInLook.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Join with an invite: signs this phone in as the invite's person.
+    ///
+    /// This is all a newcomer needs, and how anyone gets a new or signed-out
+    /// phone back in. The invite is used up; a 404 (`identity.invite_invalid`)
+    /// means it is unknown, used, revoked or expired: ask for a new one.
+    ///
+    /// - Remark: HTTP `POST /api/v1/auth/invite`.
+    /// - Remark: Generated from `#/paths//api/v1/auth/invite/post(identity_auth_invite)`.
+    public func identityAuthInvite(
+        headers: Operations.IdentityAuthInvite.Input.Headers = .init(),
+        body: Operations.IdentityAuthInvite.Input.Body
+    ) async throws -> Operations.IdentityAuthInvite.Output {
+        try await identityAuthInvite(Operations.IdentityAuthInvite.Input(
+            headers: headers,
+            body: body
+        ))
+    }
     /// Sign out: ends the session this request came with (and removes the
     /// cookie for the web console).
     ///
@@ -761,7 +833,7 @@ extension APIProtocol {
     public func identityAuthLogout(headers: Operations.IdentityAuthLogout.Input.Headers = .init()) async throws -> Operations.IdentityAuthLogout.Output {
         try await identityAuthLogout(Operations.IdentityAuthLogout.Input(headers: headers))
     }
-    /// Swap the app's one-time code for an app session.
+    /// Swap the app's one-time code for an app session (app builds up to 20).
     ///
     /// The code (from the redirect to the app, 60 seconds, one use) is used up
     /// by the first attempt, right or wrong. Answers 401 for an unknown, used
@@ -1507,9 +1579,9 @@ extension APIProtocol {
         ))
     }
     /// Make an invite (admin). For someone new this creates the person now
-    /// (status `invited`, with their preset and spaces); they can sign in only
-    /// through the invite. A new invite for an existing person replaces their
-    /// open ones.
+    /// (status `invited`, with their preset and spaces); they get in by
+    /// scanning the invite. For an existing person it signs in the phone that
+    /// scans it, and replaces their open invites.
     ///
     /// - Remark: HTTP `POST /api/v1/invites`.
     /// - Remark: Generated from `#/paths//api/v1/invites/post(identity_invites_create)`.
@@ -1520,6 +1592,20 @@ extension APIProtocol {
         try await identityInvitesCreate(Operations.IdentityInvitesCreate.Input(
             headers: headers,
             body: body
+        ))
+    }
+    /// One invite, open or not (admin): ask it while the QR code is on screen
+    /// to see when the person got in.
+    ///
+    /// - Remark: HTTP `GET /api/v1/invites/{id}`.
+    /// - Remark: Generated from `#/paths//api/v1/invites/{id}/get(identity_invites_get)`.
+    public func identityInvitesGet(
+        path: Operations.IdentityInvitesGet.Input.Path,
+        headers: Operations.IdentityInvitesGet.Input.Headers = .init()
+    ) async throws -> Operations.IdentityInvitesGet.Output {
+        try await identityInvitesGet(Operations.IdentityInvitesGet.Input(
+            path: path,
+            headers: headers
         ))
     }
     /// Revoke an open invite (admin). Someone new it created stays, as

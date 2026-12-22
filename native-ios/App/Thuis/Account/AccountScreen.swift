@@ -5,8 +5,8 @@ import SwiftUI
 import ThuisAPI
 
 /// Account as a sheet from the account button (core.md, "Account"): the person and their spaces,
-/// Sessions, Passkeys, the areas' rows, Privacy, the old backup code, Join with an invite, Sign
-/// out.
+/// Invite someone (the admin), Scan a Thuis code, Sessions, Privacy, the areas' rows, the old
+/// backup code, Sign out.
 struct AccountSheet: View {
     @Environment(ThuisContainer.self) private var container
 
@@ -16,6 +16,7 @@ struct AccountSheet: View {
             AccountScreen()
                 .navigationDestination(for: AccountPage.self) { page in
                     switch page {
+                    case .invite: InviteScreen()
                     case .sessions: SessionsScreen()
                     case .privacy: ThuisPrivacyScreen()
                     }
@@ -61,24 +62,26 @@ struct AccountScreen: View {
                 }
             }
             Section {
+                if me?.user.isAdmin == true {
+                    NavigationLink(value: AccountPage.invite) {
+                        Label(L10n.Thuis.Account.invite, systemImage: "person.badge.plus")
+                    }
+                    .accessibilityIdentifier("account-invite")
+                }
+                Button {
+                    showsScanner = true
+                } label: {
+                    Label(L10n.Thuis.Account.scanCode, systemImage: "qrcode.viewfinder")
+                }
+                .accessibilityIdentifier("account-scan-code")
+            } footer: {
+                Text(me?.user.isAdmin == true ? L10n.Thuis.Account.scanCodeAdminHint : L10n.Thuis.Account.scanCodeHint)
+            }
+            Section {
                 NavigationLink(value: AccountPage.sessions) {
                     Label(L10n.Thuis.Account.sessions, systemImage: "iphone.and.arrow.forward")
                 }
                 .accessibilityIdentifier("account-sessions")
-                // Whenever /me names the identity provider's account page (sign-in.md, "Passkeys").
-                if let passkeys = me?.accountPage {
-                    Button {
-                        Task { await container.signIn.openPasskeys(passkeys) }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Label(L10n.Thuis.Account.passkeys, systemImage: "person.badge.key")
-                            Text(L10n.Thuis.Account.passkeysHint)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .accessibilityIdentifier("account-passkeys")
-                }
                 NavigationLink(value: AccountPage.privacy) {
                     Label(L10n.Thuis.Account.privacy, systemImage: "hand.raised")
                 }
@@ -112,12 +115,6 @@ struct AccountScreen: View {
                 }
             }
             Section {
-                Button {
-                    showsScanner = true
-                } label: {
-                    Label(L10n.Thuis.Account.joinInvite, systemImage: "qrcode.viewfinder")
-                }
-                .accessibilityIdentifier("account-join-invite")
                 Button(role: .destructive) {
                     container.router.askToSignOut()
                 } label: {

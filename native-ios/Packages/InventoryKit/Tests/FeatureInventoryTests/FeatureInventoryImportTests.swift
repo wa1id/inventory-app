@@ -338,7 +338,7 @@ import ThuisAPI
         let texts = ProblemTexts.thuis(language: "en")
         texts.register(provider)
         #expect(texts.overlappingReasons.isEmpty)
-        #expect(texts.claimedReasons == InventoryReasons.all)
+        #expect(texts.claimedReasons == InventoryReasons.all.union(IdentityProblemTexts().reasons))
     }
 
     @Test func refusalsDescribeThemselves() {

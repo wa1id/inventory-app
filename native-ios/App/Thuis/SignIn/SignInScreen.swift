@@ -3,8 +3,8 @@ import InventoryAppModels
 import InventoryStrings
 import SwiftUI
 
-/// The sign-in screen (sign-in.md, "First run"): the name, one button, the invite scanner, and
-/// why the person is here (signed out, a failure, the old inventory that is safe).
+/// The sign-in screen (sign-in.md, "First run"): the name, one button that scans the QR code the
+/// admin shows, and why the person is here (signed out, a failure, the old inventory that is safe).
 struct SignInScreen: View {
     let reason: SignedOutReason
     @Environment(ThuisContainer.self) private var container
@@ -12,7 +12,6 @@ struct SignInScreen: View {
 
     var body: some View {
         let session = container.session
-        let busy = session.isSigningIn || container.signIn.isRunning
         ScrollView {
             VStack(spacing: 28) {
                 Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? 24 : 80)
@@ -41,12 +40,17 @@ struct SignInScreen: View {
                 }
                 VStack(spacing: 14) {
                     Button {
-                        Task { await container.signIn.start() }
+                        session.clearSignInProblem()
+                        container.router.showsInviteScanner = true
                     } label: {
                         // The tint is ink: near black in light mode, near white in dark mode,
                         // so the words take the page colour (as the UI kit's primary button).
                         HStack(spacing: 8) {
-                            if session.isSigningIn { ProgressView().tint(Color(.systemBackground)) }
+                            if session.isSigningIn {
+                                ProgressView().tint(Color(.systemBackground))
+                            } else {
+                                Image(systemName: "qrcode.viewfinder").accessibilityHidden(true)
+                            }
                             Text(session.isSigningIn ? L10n.Thuis.SignIn.signingIn : L10n.Thuis.SignIn.button)
                         }
                         .foregroundStyle(Color(.systemBackground))
@@ -55,15 +59,13 @@ struct SignInScreen: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
-                    .disabled(busy)
-                    .accessibilityHint(L10n.Thuis.SignIn.buttonHint)
+                    .disabled(session.isSigningIn)
                     .accessibilityIdentifier("sign-in")
 
-                    Button(L10n.Thuis.SignIn.invite) {
-                        container.router.showsInviteScanner = true
-                    }
-                    .disabled(busy)
-                    .accessibilityIdentifier("sign-in-invite")
+                    Text(L10n.Thuis.SignIn.how)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
                 if container.hasLegacyInventory {
                     Text(L10n.Thuis.SignIn.legacySafe)
@@ -88,14 +90,14 @@ struct SignInScreen: View {
         if let problem = container.session.signInProblem { return problem.text }
         switch reason {
         case .sessionEnded: return L10n.Thuis.SignIn.sessionEnded
-        case .accountDisabled: return SignInFailure.accountDisabled.text
         case .none: return nil
         }
     }
 }
 
-/// The invite scanner (sign-in screen, Account > Join with an invite): the shared QR scanner;
-/// whatever it reads goes to the router, which knows an invite from anything else.
+/// The scanner for Thuis codes (sign-in screen, Account > Scan a Thuis code): the shared QR
+/// scanner; whatever it reads goes to the router, which knows an invite and a computer's sign-in
+/// from anything else.
 struct InviteScannerSheet: View {
     @Environment(ThuisContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
@@ -116,47 +118,5 @@ struct InviteScannerSheet: View {
                 }
             }
             .accessibilityIdentifier("invite-scanner")
-    }
-}
-
-/// After a newcomer's first sign-in: add a passkey now or later (sign-in.md, step 6).
-struct PasskeyPrompt: View {
-    let url: URL
-    @Environment(ThuisContainer.self) private var container
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "person.badge.key")
-                .font(.system(size: 44))
-                .foregroundStyle(Color.accentColor)
-                .accessibilityHidden(true)
-            Text(L10n.Thuis.Passkey.title)
-                .font(.title2.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-            Text(L10n.Thuis.Passkey.body)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            VStack(spacing: 10) {
-                Button {
-                    let signIn = container.signIn
-                    dismiss()
-                    Task { await signIn.openPasskeys(url) }
-                } label: {
-                    Text(L10n.Thuis.Passkey.continue)
-                        .foregroundStyle(Color(.systemBackground))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityIdentifier("passkey-continue")
-                Button(L10n.Thuis.Passkey.later) { dismiss() }
-                    .controlSize(.large)
-                    .accessibilityIdentifier("passkey-later")
-            }
-        }
-        .padding(28)
-        .presentationDetents([.medium, .large])
     }
 }
