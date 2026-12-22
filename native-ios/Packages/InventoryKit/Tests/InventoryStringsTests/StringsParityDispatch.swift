@@ -936,6 +936,8 @@ func callStringsAccessor(_ path: String, _ args: [ParityArg]) throws -> String? 
     case "returns.print.sentMinutesAgo": return L10n.Returns.Print.sentMinutesAgo(count: try args.int(0))
     case "returns.print.computerOff": return L10n.Returns.Print.computerOff
     case "returns.print.printerOff": return L10n.Returns.Print.printerOff
+    case "returns.print.offTitle": return L10n.Returns.Print.offTitle
+    case "returns.print.printAnyway": return L10n.Returns.Print.printAnyway
     case "returns.print.notSetUp": return L10n.Returns.Print.notSetUp
     case "returns.print.lastPrint": return L10n.Returns.Print.lastPrint
     case "returns.print.states.submitting": return L10n.Returns.Print.States.submitting

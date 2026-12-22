@@ -67,9 +67,14 @@ for a viewer).
 import flow in the app and the share extension:
 
 - Before Print: `statusLine()` reads `printing_status_get` and words a printer that is not ready
-  (`computer_off`: "The printer's computer is off. It will print when it's back.",
-  `printer_off`, `not_set_up`); shown under the button. Print stays enabled (the job waits two
-  minutes for the printer).
+  (`computer_off`: "The printer's computer is off. If it isn't back within 2 minutes, the label
+  won't print.", `printer_off`, `not_set_up`); shown under the button and read again every 15
+  seconds while the screen is open (`LabelPrinterCheck.interval`). Print stays enabled.
+- A tap on Print reads the state once more. While it is `computer_off` or `printer_off` nothing is
+  sent: `.printerOff`, "Print anyway?" with the same sentence; on yes, `printAnyway(caseID:)`
+  sends it. The server never prints a label late: a job no print computer claims within two
+  minutes expires, and one for a printer that is off fails at once (backend `CONVENTIONS.md`,
+  printing). A state that cannot be read does not hold the print up.
 - `print(caseID:)`: `returns_case_print` with `{copies: 1, confirm: false}` and a fresh
   `Idempotency-Key`, the same key for a retry of a transport failure of the same tap, and for a
   503 `returns.print_in_progress`. 202: `{print, printer, replayed}`: "Sent to the printer." and,
@@ -164,7 +169,8 @@ and undo it, delete and undo (from Home's card). Screenshots: list (Waiting and 
   `after`), the six demo returns and their changes in memory (note, amount, the refund mark,
   delete and restore). The summary with `space_id` is the recording for the demo space (where
   every demo return is) and zeros for any other space. Debug launch arguments for screenshots
-  and UI tests: `-returnsCase <id>`, `-returnsShow ask-again|edit|import|all`.
+  and UI tests: `-returnsCase <id>`, `-returnsShow ask-again|edit|import|all`; in demo mode
+  `-demoPrinter computer_off|printer_off|not_set_up` and `-demoPrintedRecently YES`.
 - **Print again in the import flow.** Label editor's preview step answered "no" when its alert
   closed, before the "Print" button's task ran, so "Print again?" never printed; the alert's
   binding no longer answers (its buttons do).

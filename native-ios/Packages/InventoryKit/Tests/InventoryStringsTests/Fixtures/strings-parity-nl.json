@@ -55978,7 +55978,7 @@
    "cases": [
     {
      "args": [],
-     "expected": "De computer van de printer staat uit. Het label wordt afgedrukt zodra hij terug is."
+     "expected": "De computer van de printer staat uit. Is hij niet binnen 2 minuten terug, dan wordt het label niet afgedrukt."
     }
    ]
   },
@@ -55988,7 +55988,27 @@
    "cases": [
     {
      "args": [],
-     "expected": "De printer staat uit. Het label wordt afgedrukt zodra hij aangaat."
+     "expected": "De printer staat uit. Het label wordt alleen afgedrukt als hij aan staat."
+    }
+   ]
+  },
+  {
+   "path": "returns.print.offTitle",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toch afdrukken?"
+    }
+   ]
+  },
+  {
+   "path": "returns.print.printAnyway",
+   "kind": "text",
+   "cases": [
+    {
+     "args": [],
+     "expected": "Toch afdrukken"
     }
    ]
   },

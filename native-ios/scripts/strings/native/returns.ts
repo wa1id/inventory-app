@@ -112,8 +112,12 @@ export const strings = {
         count === 1
           ? 'This label was sent to the printer 1 minute ago and hasn’t come out yet. Send it again?'
           : `This label was sent to the printer ${count} minutes ago and hasn’t come out yet. Send it again?`,
-      computerOff: 'The printer’s computer is off. It will print when it’s back.',
-      printerOff: 'The printer is off. It will print when it’s turned on.',
+      /** Under Print, and the question's text when Print is tapped anyway. A label waits 2 minutes. */
+      computerOff: 'The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print.',
+      printerOff: 'The printer is off. The label won’t print unless it’s on.',
+      /** Print tapped while the printer or its computer is off. */
+      offTitle: 'Print anyway?',
+      printAnyway: 'Print anyway',
       notSetUp: 'No label printer is set up yet.',
       lastPrint: 'Last print',
       states: {

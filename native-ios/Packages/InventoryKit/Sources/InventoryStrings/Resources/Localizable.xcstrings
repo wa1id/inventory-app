@@ -15734,19 +15734,19 @@
       }
     },
     "returns.print.computerOff" : {
-      "comment" : "Native only (native/returns.ts).",
+      "comment" : "Under Print, and the question's text when Print is tapped anyway. A label waits 2 minutes. Native only (native/returns.ts).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The printer’s computer is off. It will print when it’s back."
+            "value" : "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De computer van de printer staat uit. Het label wordt afgedrukt zodra hij terug is."
+            "value" : "De computer van de printer staat uit. Is hij niet binnen 2 minuten terug, dan wordt het label niet afgedrukt."
           }
         }
       }
@@ -15787,6 +15787,24 @@
         }
       }
     },
+    "returns.print.offTitle" : {
+      "comment" : "Print tapped while the printer or its computer is off. Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print anyway?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toch afdrukken?"
+          }
+        }
+      }
+    },
     "returns.print.print" : {
       "comment" : "Native only (native/returns.ts).",
       "extractionState" : "manual",
@@ -15819,6 +15837,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opnieuw afdrukken"
+          }
+        }
+      }
+    },
+    "returns.print.printAnyway" : {
+      "comment" : "Native only (native/returns.ts).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print anyway"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toch afdrukken"
           }
         }
       }
@@ -15890,13 +15926,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The printer is off. It will print when it’s turned on."
+            "value" : "The printer is off. The label won’t print unless it’s on."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De printer staat uit. Het label wordt afgedrukt zodra hij aangaat."
+            "value" : "De printer staat uit. Het label wordt alleen afgedrukt als hij aan staat."
           }
         }
       }

@@ -55,6 +55,65 @@ final class ReturnsUITests: XCTestCase {
         attachScreenshot("printed")
     }
 
+    /// The printer's computer is off: said before Print, asked at the tap; Cancel sends nothing,
+    /// "Print anyway" sends, and the recent print's question ("Send it again?") still follows.
+    func testDemoPrintWhenThePrinterIsOff() throws {
+        app.launchArguments = ["-demo", "YES", "-thuisTab", "returns", "-returnsCase", zalando, "-demoPrinter", "computer_off", "-demoPrintedRecently", "YES", "-AppleLanguages", "(en)"]
+        app.launch()
+        let print = element("returns-print")
+        XCTAssertTrue(print.waitForExistence(timeout: 30), "a return with a label offers Print")
+        XCTAssertTrue(element("returns-printer-state").waitForExistence(timeout: 20), "the printer's state shows before Print")
+
+        print.tap()
+        let question = app.alerts["Print anyway?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 20), "Print asks while the printer is off")
+        attachScreenshot("printer-off")
+        question.buttons["Cancel"].tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(element("returns-print-message").exists, "Cancel sends nothing")
+
+        print.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 20))
+        // By identifier: an alert lists such a button twice, one inside the other.
+        element("returns-print-anyway").tap()
+        let again = app.alerts["Send it again?"]
+        XCTAssertTrue(again.waitForExistence(timeout: 20), "the recent print is still asked about")
+        element("returns-print-again-confirm").tap()
+        XCTAssertTrue(element("returns-print-message").waitForExistence(timeout: 20))
+        attachScreenshot("printed-anyway")
+    }
+
+    /// The same questions at the end of an import, which shows both in one alert.
+    func testDemoImportPrintWhenThePrinterIsOff() throws {
+        app.launchArguments = ["-demo", "YES", "-thuisTab", "returns", "-returnsShow", "import", "-demoPrinter", "printer_off", "-demoPrintedRecently", "YES", "-AppleLanguages", "(en)"]
+        app.launch()
+        let next = element("label-next")
+        let space = element("label-space-1a2b3c4d-0000-4000-8000-000000000002")
+        if space.waitForExistence(timeout: 30) { space.tap() }
+        XCTAssertTrue(next.waitForExistence(timeout: 60), "the editor did not open")
+        XCTAssertTrue(element("label-editor-frame").waitForExistence(timeout: 30))
+        next.tap()
+
+        let print = element("label-print")
+        XCTAssertTrue(print.waitForExistence(timeout: 60), "no Print after Next")
+        XCTAssertTrue(element("label-print-status").waitForExistence(timeout: 20), "the printer's state shows before Print")
+        print.tap()
+        let question = app.alerts["Print anyway?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 20), "Print asks while the printer is off")
+        attachScreenshot("import-printer-off")
+        question.buttons["Cancel"].tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(element("label-print-sent").exists, "Cancel sends nothing")
+
+        print.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: 20))
+        element("label-print-anyway").tap()
+        XCTAssertTrue(app.alerts["Send it again?"].waitForExistence(timeout: 20), "the recent print is still asked about")
+        element("label-print-again").tap()
+        XCTAssertTrue(element("label-print-sent").waitForExistence(timeout: 20))
+        attachScreenshot("import-printed-anyway")
+    }
+
     func testDemoRefundReceivedAndUndo() throws {
         app.launchArguments = ["-demo", "YES", "-thuisTab", "returns", "-returnsCase", headphones, "-AppleLanguages", "(en)"]
         app.launch()

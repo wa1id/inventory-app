@@ -4015,13 +4015,21 @@ public enum L10n {
                 L10nRuntime.plural("returns.print.sentMinutesAgo", one: "This label was sent to the printer %lld minute ago and hasn’t come out yet. Send it again?", other: "This label was sent to the printer %lld minutes ago and hasn’t come out yet. Send it again?", count)
             }
 
-            /// Native only (native/returns.ts).
-            /// "The printer’s computer is off. It will print when it’s back."
-            public static var computerOff: String { L10nRuntime.text("returns.print.computerOff", "The printer’s computer is off. It will print when it’s back.") }
+            /// Under Print, and the question's text when Print is tapped anyway. A label waits 2 minutes. Native only (native/returns.ts).
+            /// "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print."
+            public static var computerOff: String { L10nRuntime.text("returns.print.computerOff", "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print.") }
 
             /// Native only (native/returns.ts).
-            /// "The printer is off. It will print when it’s turned on."
-            public static var printerOff: String { L10nRuntime.text("returns.print.printerOff", "The printer is off. It will print when it’s turned on.") }
+            /// "The printer is off. The label won’t print unless it’s on."
+            public static var printerOff: String { L10nRuntime.text("returns.print.printerOff", "The printer is off. The label won’t print unless it’s on.") }
+
+            /// Print tapped while the printer or its computer is off. Native only (native/returns.ts).
+            /// "Print anyway?"
+            public static var offTitle: String { L10nRuntime.text("returns.print.offTitle", "Print anyway?") }
+
+            /// Native only (native/returns.ts).
+            /// "Print anyway"
+            public static var printAnyway: String { L10nRuntime.text("returns.print.printAnyway", "Print anyway") }
 
             /// Native only (native/returns.ts).
             /// "No label printer is set up yet."

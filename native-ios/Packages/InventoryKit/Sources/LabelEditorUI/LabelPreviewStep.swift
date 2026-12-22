@@ -28,12 +28,22 @@ struct LabelPreviewStep: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .accessibilityIdentifier("label-preview")
-        .alert(askAgainQuestion, isPresented: askingAgain) {
-            Button(L10n.LabelEditor.Print.print) { Task { await flow.printLabelAgain() } }
-                .accessibilityIdentifier("label-print-again")
-            Button(L10n.Common.cancel, role: .cancel) { flow.dontPrintAgain() }
+        .task {
+            while (try? await Task.sleep(for: LabelPrinterCheck.interval)) != nil {
+                await flow.refreshPrinterState()
+            }
+        }
+        .alert(question?.title ?? "", isPresented: asking) {
+            if question?.printerOff == true {
+                Button(L10n.Returns.Print.printAnyway) { Task { await flow.printLabelAnyway() } }
+                    .accessibilityIdentifier("label-print-anyway")
+            } else {
+                Button(L10n.LabelEditor.Print.print) { Task { await flow.printLabelAgain() } }
+                    .accessibilityIdentifier("label-print-again")
+            }
+            Button(L10n.Common.cancel, role: .cancel) { flow.dontPrint() }
         } message: {
-            Text(askAgainDetail)
+            Text(question?.detail ?? "")
         }
     }
 
@@ -99,7 +109,7 @@ struct LabelPreviewStep: View {
             case .failed(let message):
                 LabelNotice(text: message, systemImage: "exclamationmark.circle.fill", tint: .red)
                     .accessibilityIdentifier("label-print-failed")
-            case .idle, .sending, .asking:
+            case .idle, .sending, .askingOff, .asking:
                 EmptyView()
             }
             if flow.offersPrint, !isSent {
@@ -151,22 +161,23 @@ struct LabelPreviewStep: View {
         if case .sent = flow.printing { true } else { false }
     }
 
-    private var askingAgain: Binding<Bool> {
+    private var asking: Binding<Bool> {
         // The alert sets this false before its button's action runs, and "Print" starts a task
         // that runs later still: answering "no" here turned every "Print" into a cancel. The
         // buttons answer (an alert has no other way to close).
         Binding(
-            get: { if case .asking = flow.printing { true } else { false } },
+            get: { question != nil },
             set: { _ in }
         )
     }
 
-    private var askAgainQuestion: String {
-        if case .asking(let question, _) = flow.printing { question } else { "" }
-    }
-
-    private var askAgainDetail: String {
-        if case .asking(_, let detail) = flow.printing { detail } else { "" }
+    /// "Print anyway?" (the printer is off) or "Print again?" (printed a moment ago).
+    private var question: (title: String, detail: String, printerOff: Bool)? {
+        switch flow.printing {
+        case .askingOff(let question, let detail): (question, detail, true)
+        case .asking(let question, let detail): (question, detail, false)
+        case .idle, .sending, .sent, .failed: nil
+        }
     }
 }
 

@@ -13,6 +13,9 @@ import ThuisAPI
 /// - 409 `/problems/recently-printed`: the question, with the console's sentence; yes sends
 ///   `confirm: true` with a **new** key.
 /// - The printer's state is read before Print and worded; Print stays enabled whatever it is.
+/// - A tap on Print reads it once more: while the printer or its computer is off nothing is sent
+///   until the person says "Print anyway" (a label nobody takes within two minutes is dropped, and
+///   one for a printer that is off fails at once: the server never prints it later).
 @MainActor
 public final class ReturnsPrinter: LabelPrinting {
     let client: Client
@@ -42,16 +45,27 @@ public final class ReturnsPrinter: LabelPrinting {
     // MARK: LabelPrinting
 
     public func statusLine() async -> String? {
-        guard let status = try? await client.printingStatusGet().value({ try $0.ok.body.json }) else { return nil }
-        return Self.words(for: status.state)
+        await state().flatMap { Self.words(for: $0) }
     }
 
     public func print(caseID: String) async -> LabelPrintOutcome {
+        if let state = await state(), let off = Self.offQuestion(for: state) {
+            return .printerOff(question: off.question, detail: off.detail)
+        }
+        return await send(caseID: caseID, confirm: false)
+    }
+
+    public func printAnyway(caseID: String) async -> LabelPrintOutcome {
         await send(caseID: caseID, confirm: false)
     }
 
     public func printAgain(caseID: String) async -> LabelPrintOutcome {
         await send(caseID: caseID, confirm: true)
+    }
+
+    /// The printer's state now; nil when it cannot be read (the print itself then says why).
+    private func state() async -> Components.Schemas.PrinterState? {
+        try? await client.printingStatusGet().value({ try $0.ok.body.json }).state
     }
 
     // MARK: Words
@@ -64,6 +78,15 @@ public final class ReturnsPrinter: LabelPrinting {
         case .computerOff: return T.computerOff
         case .printerOff: return T.printerOff
         case .notSetUp: return T.notSetUp
+        }
+    }
+
+    /// "Print anyway?" with the state under it, while the printer or its computer is off. Nil when
+    /// it is ready, and when none is set up: the server refuses that print in its own words.
+    nonisolated public static func offQuestion(for state: Components.Schemas.PrinterState) -> (question: String, detail: String)? {
+        switch state {
+        case .ready, .notSetUp: nil
+        case .computerOff, .printerOff: words(for: state).map { (L10n.Returns.Print.offTitle, $0) }
         }
     }
 

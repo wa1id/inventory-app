@@ -113,7 +113,8 @@ chooses the frame.
 After the preview, the flow shows **Print** when `ReturnsCase.actions` contains `print` (the
 case's actions come with the import and the label responses' case), with
 `LabelPrinting.statusLine()` under it, and **Done**. Print calls `print(caseID:)` and shows the
-outcome: `.sent` (the message, then Done closes), `.askAgain` (a confirmation with the question
+outcome: `.sent` (the message, then Done closes), `.printerOff` ("Print anyway?"; yes calls
+`printAnyway(caseID:)`), `.askAgain` (a confirmation with the question
 and detail; yes calls `printAgain(caseID:)`), `.failed` (the message; Print stays). The flow never
 builds a print request itself; the host passes returns' `ReturnsPrinter`.
 

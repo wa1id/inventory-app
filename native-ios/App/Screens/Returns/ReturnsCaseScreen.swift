@@ -35,6 +35,7 @@ struct ReturnsCaseScreen: View {
     // Print
     @State private var printerLine: String?
     @State private var printMessage: (text: String, failed: Bool)?
+    @State private var askOff: (question: String, detail: String)?
     @State private var askAgain: (question: String, detail: String)?
     @State private var printing = false
 
@@ -98,7 +99,10 @@ struct ReturnsCaseScreen: View {
         }
         .task(id: view?.value.actions.contains(.print) == true) {
             guard view?.value.actions.contains(.print) == true else { return }
-            printerLine = await feature.printer.statusLine()
+            // Again and again while the screen is open: a printer goes off, and comes back.
+            repeat {
+                printerLine = await feature.printer.statusLine()
+            } while (try? await Task.sleep(for: LabelPrinterCheck.interval)) != nil
         }
         .onDisappear { store.caseScreen(caseID, visible: false) }
         .sheet(item: $sheet) { sheet in
@@ -110,9 +114,16 @@ struct ReturnsCaseScreen: View {
         } message: {
             Text(L10n.Returns.Detail.deleteText)
         }
+        .alert(askOff?.question ?? "", isPresented: Binding(get: { askOff != nil }, set: { if !$0 { askOff = nil } }), presenting: askOff) { _ in
+            Button(L10n.Returns.Print.printAnyway) { Task { await print(.anyway) } }
+                .accessibilityIdentifier("returns-print-anyway")
+            Button(L10n.Common.cancel, role: .cancel) {}
+        } message: { question in
+            Text(question.detail)
+        }
         .alert(askAgain?.question ?? "", isPresented: Binding(get: { askAgain != nil }, set: { if !$0 { askAgain = nil } }), presenting: askAgain) { question in
             Button(question.question == L10n.Returns.Print.againPrintedTitle ? L10n.Returns.Print.printAgain : L10n.Returns.Print.sendAgain) {
-                Task { await print(again: true) }
+                Task { await print(.again) }
             }
             .accessibilityIdentifier("returns-print-again-confirm")
             Button(L10n.Common.cancel, role: .cancel) {}
@@ -195,7 +206,7 @@ struct ReturnsCaseScreen: View {
                             isLoading: printing,
                             fullWidth: true,
                             identifier: "returns-print"
-                        ) { Task { await print(again: false) } }
+                        ) { Task { await print(.tap) } }
                         if let printerLine {
                             Label(printerLine, systemImage: "exclamationmark.triangle")
                                 .font(.footnote)
@@ -359,13 +370,25 @@ struct ReturnsCaseScreen: View {
         sheet = ReturnsOpenSheet(kind: kind, opened: c)
     }
 
-    func print(again: Bool) async {
+    /// Print itself, or a yes to one of its questions.
+    private enum PrintRequest {
+        case tap, anyway, again
+    }
+
+    private func print(_ request: PrintRequest) async {
         printing = true
         defer { printing = false }
         printMessage = nil
-        let outcome = again ? await feature.printer.printAgain(caseID: caseID) : await feature.printer.print(caseID: caseID)
+        let outcome = switch request {
+        case .tap: await feature.printer.print(caseID: caseID)
+        case .anyway: await feature.printer.printAnyway(caseID: caseID)
+        case .again: await feature.printer.printAgain(caseID: caseID)
+        }
         switch outcome {
         case .sent(let message): printMessage = (message, false)
+        case .printerOff(let question, let detail):
+            printerLine = detail
+            askOff = (question, detail)
         case .askAgain(let question, let detail): askAgain = (question, detail)
         case .failed(let message): printMessage = (message, true)
         }

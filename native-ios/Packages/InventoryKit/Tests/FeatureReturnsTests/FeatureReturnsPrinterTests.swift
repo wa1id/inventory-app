@@ -92,8 +92,8 @@ struct FeatureReturnsPrinterTests {
         transport.answer("printing_status_get", with: try .fixture("printing_status_get.ready"), try status("computer_off"), try status("printer_off"), try status("not_set_up"))
         let printer = printer(transport)
         #expect(await printer.statusLine() == nil)
-        #expect(await printer.statusLine() == "The printer’s computer is off. It will print when it’s back.")
-        #expect(await printer.statusLine() == "The printer is off. It will print when it’s turned on.")
+        #expect(await printer.statusLine() == "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print.")
+        #expect(await printer.statusLine() == "The printer is off. The label won’t print unless it’s on.")
         #expect(await printer.statusLine() == "No label printer is set up yet.")
 
         let off = FeatureReturnsReplayTransport()
@@ -103,13 +103,59 @@ struct FeatureReturnsPrinterTests {
             printerStatus["ready"] = false
             object["printer"] = printerStatus
         }, status: .accepted))
-        #expect(await self.printer(off).print(caseID: caseID) == .sent(message: "Sent to the printer. The printer’s computer is off. It will print when it’s back."))
+        #expect(await self.printer(off).print(caseID: caseID) == .sent(message: "Sent to the printer. The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print."))
+    }
+
+    @Test("while the printer or its computer is off, Print asks first and sends nothing", arguments: [
+        ("computer_off", "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print."),
+        ("printer_off", "The printer is off. The label won’t print unless it’s on."),
+    ])
+    func offAsksFirst(state: String, words: String) async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("printing_status_get", with: try status(state))
+        transport.answer("returns_case_print", with: try .fixture("returns_case_print.accepted", status: .accepted))
+        let printer = printer(transport)
+        var sentTo: [String] = []
+        printer.onSent = { sentTo.append($0) }
+
+        #expect(await printer.print(caseID: caseID) == .printerOff(question: "Print anyway?", detail: words))
+        #expect(transport.sent("returns_case_print").isEmpty)
+        #expect(sentTo.isEmpty)
+
+        // Yes: sent without asking about the printer again, and not as a "print again".
+        #expect(await printer.printAnyway(caseID: caseID) == .sent(message: "Sent to the printer."))
+        #expect(transport.sent("printing_status_get").count == 1)
+        let sent = transport.sent("returns_case_print")
+        #expect(sent.map { $0.header("Idempotency-Key") } == ["key-1"])
+        #expect(sent[0].json["confirm"] as? Bool == false)
+        #expect(sentTo == [caseID])
+    }
+
+    @Test("the state is read at the tap: a printer that came back prints without a question")
+    func backOnAtTheTap() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("printing_status_get", with: try status("computer_off"), try .fixture("printing_status_get.ready"))
+        transport.answer("returns_case_print", with: try .fixture("returns_case_print.accepted", status: .accepted))
+        let printer = printer(transport)
+        #expect(await printer.statusLine() == "The printer’s computer is off. If it isn’t back within 2 minutes, the label won’t print.")
+        #expect(await printer.print(caseID: caseID) == .sent(message: "Sent to the printer."))
+    }
+
+    @Test("print anyway can still be asked about a recent print")
+    func anywayThenRecentlyPrinted() async throws {
+        let transport = FeatureReturnsReplayTransport()
+        transport.answer("printing_status_get", with: try status("computer_off"))
+        transport.answer("returns_case_print", with: try .fixture("returns_case_print.recently_printed", status: .conflict), try .fixture("returns_case_print.confirmed", status: .accepted))
+        let printer = printer(transport)
+        #expect(await printer.printAnyway(caseID: caseID) == .askAgain(question: "Print again?", detail: "This label was printed less than a minute ago. Print it again?"))
+        #expect(await printer.printAgain(caseID: caseID) == .sent(message: "Sent to the printer."))
     }
 
     @Test("refusals are worded: no printer, key reused")
     func refusals() async throws {
         let noPrinter = FeatureReturnsAnswer.json(Data(#"{"type":"/problems/conflict","title":"Conflict","status":409,"detail":"No printer has been set up yet.","code":"conflict","reason":"printing.no_printer","params":{}}"#.utf8), status: .conflict)
         let transport = FeatureReturnsReplayTransport()
+        transport.answer("printing_status_get", with: try status("not_set_up"))
         transport.answer("returns_case_print", with: noPrinter, try .fixture("returns_case_print.print_key_reused", status: .unprocessableContent))
         let printer = printer(transport)
         #expect(await printer.print(caseID: caseID) == .failed(message: "No label printer is set up yet."))
