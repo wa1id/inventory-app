@@ -7,15 +7,15 @@
 #
 # Start-up order:
 #   thuis-db (healthy)
-#     -> thuis-predump   one-shot: dumps every database to /backups/predump
+#     -> thuis-predump   one-shot: dumps the database to /backups/predump
 #     -> thuis-migrate   one-shot: `thuis migrate` as thuis_owner, only after the predump succeeded
 #     -> thuis-api       `thuis serve` without owner credentials
-#   pocket-id and thuis-backup start once thuis-db is healthy.
+#   thuis-backup starts once thuis-db is healthy.
 #
 # Networks: thuis-db is on `internal` only (no route out, no tunnel).
-# thuis-api and pocket-id also join cloudflared's network (`tunnel`), which
-# is how the tunnel reaches http://thuis-api:8080 and http://pocket-id:1411.
-# thuis-backup gets `egress` for R2. No ports are published anywhere.
+# thuis-api also joins cloudflared's network (`tunnel`), which is how the
+# tunnel reaches http://thuis-api:8080. thuis-backup gets `egress` for R2.
+# No ports are published anywhere.
 #
 # Every container runs as the TrueNAS apps user (THUIS_UID:THUIS_GID,
 # 568:568) with every capability dropped and no-new-privileges; the ones
@@ -36,7 +36,6 @@ x-backup-env: &backup-env
   PGPORT: "5432"
   PGUSER: thuis_backup
   THUIS_DB_NAME: ${THUIS_DB_NAME:-thuis}
-  THUIS_BACKUP_DATABASES: ${THUIS_DB_NAME:-thuis} ${POCKET_ID_DB_NAME:-pocketid}
   THUIS_BACKUP_PGPASSWORD_FILE: /run/secrets/thuis_backup_password
   THUIS_AGENT_TOKEN_FILE: /run/secrets/backup_agent_token
   THUIS_REPORT_URL: ${THUIS_REPORT_URL:-http://thuis-api:8080/api/v1/system/backup-reports}
@@ -103,14 +102,11 @@ services:
       THUIS_OWNER_PASSWORD_FILE: /run/secrets/thuis_owner_password
       THUIS_APP_PASSWORD_FILE: /run/secrets/thuis_app_password
       THUIS_BACKUP_PASSWORD_FILE: /run/secrets/thuis_backup_password
-      POCKET_ID_DB_NAME: ${POCKET_ID_DB_NAME:-pocketid}
-      POCKET_ID_DB_PASSWORD_FILE: /run/secrets/pocket_id_db_password
     secrets:
       - postgres_password
       - thuis_owner_password
       - thuis_app_password
       - thuis_backup_password
-      - pocket_id_db_password
     volumes:
       # postgres:18 keeps its data in /var/lib/postgresql/18/docker.
       - ${THUIS_HOST_POSTGRES_DIR:-/mnt/apps/appdata/thuis-app/postgres}:/var/lib/postgresql
@@ -222,16 +218,6 @@ services:
       THUIS_LOG_FORMAT: json
       THUIS_FILES_MAX_MB: ${THUIS_FILES_MAX_MB:-50}
       THUIS_TRUSTED_PROXIES: ${THUIS_TRUSTED_PROXIES:-private}
-      # Sign-in with Pocket ID (identity). Empty until THUIS_OIDC_CLIENT_ID
-      # is set in thuis.env: the server then starts without sign-in (login
-      # links still work). An empty value counts as unset.
-      THUIS_OIDC_ISSUER: ${THUIS_OIDC_CLIENT_ID:+${POCKET_ID_APP_URL:-https://auth.wystudio.be}}
-      THUIS_OIDC_CLIENT_ID: ${THUIS_OIDC_CLIENT_ID:-}
-      THUIS_OIDC_CLIENT_SECRET_FILE: ${THUIS_OIDC_CLIENT_ID:+/run/secrets/oidc_client_secret}
-      THUIS_OIDC_INTERNAL_URL: ${THUIS_OIDC_CLIENT_ID:+http://pocket-id:1411}
-      # Invites create the newcomer's Pocket ID account (THUIS_POCKET_ID_API=on).
-      THUIS_POCKET_ID_URL: ${THUIS_POCKET_ID_API:+http://pocket-id:1411}
-      THUIS_POCKET_ID_API_KEY_FILE: ${THUIS_POCKET_ID_API:+/run/secrets/pocket_id_api_key}
       # Apple push (events): all four, or none (notifications are not pushed).
       THUIS_APNS_KEY_FILE: ${THUIS_APNS_KEY_ID:+/run/secrets/apns_key}
       THUIS_APNS_KEY_ID: ${THUIS_APNS_KEY_ID:-}
@@ -245,8 +231,6 @@ services:
     secrets:
       - thuis_database_url
       - master_key
-      - oidc_client_secret
-      - pocket_id_api_key
       - apns_key
       - anthropic_api_key
     volumes:
@@ -276,53 +260,6 @@ services:
         limits:
           memory: 1536M
           pids: 256
-    logging: *logging
-
-  pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
-    user: "${THUIS_UID:-568}:${THUIS_GID:-568}"
-    restart: unless-stopped
-    environment:
-      # The pocketid role on thuis-db (Pocket ID reads *_FILE variables).
-      DB_CONNECTION_STRING_FILE: /run/secrets/pocket_id_database_url
-      APP_URL: ${POCKET_ID_APP_URL:-https://auth.wystudio.be}
-      # Requests arrive through cloudflared; nothing else can reach this port.
-      TRUST_PROXY: "true"
-      ENCRYPTION_KEY_FILE: /run/secrets/pocket_id_encryption_key
-      ANALYTICS_DISABLED: "true"
-      LOG_JSON: "true"
-    secrets:
-      - pocket_id_database_url
-      - pocket_id_encryption_key
-    volumes:
-      # Uploads (logos, profile pictures). Accounts, passkeys and clients are
-      # in the pocketid database, so they are in the dumps.
-      - ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/pocket-id:/app/data
-    read_only: true
-    tmpfs:
-      - /tmp:size=32m
-      - /app/cache:size=64m,uid=${THUIS_UID:-568},gid=${THUIS_GID:-568}
-    networks:
-      - internal
-      - tunnel
-    depends_on:
-      thuis-db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "/app/pocket-id", "healthcheck"]
-      interval: 60s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
-      start_interval: 2s
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    deploy:
-      resources:
-        limits:
-          memory: 256M
     logging: *logging
 
   thuis-backup:
@@ -385,8 +322,8 @@ networks:
 
 # Files in config/secrets (0700 folder, 0600 files, owned by 568:568);
 # deploy/truenas/make-secrets.sh creates them. Never backed up: keep the
-# restic password, the master key and the Pocket ID key in your password
-# manager and on the recovery sheet.
+# restic password and the master key in your password manager and on the
+# recovery sheet.
 secrets:
   postgres_password:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/postgres_password
@@ -396,27 +333,17 @@ secrets:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/thuis_app_password
   thuis_backup_password:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/thuis_backup_password
-  pocket_id_db_password:
-    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/pocket_id_db_password
   # Connection URLs, rewritten from the passwords by make-secrets.sh.
   thuis_database_url:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/thuis_database_url
   thuis_migration_database_url:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/thuis_migration_database_url
-  pocket_id_database_url:
-    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/pocket_id_database_url
-  pocket_id_encryption_key:
-    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/pocket_id_encryption_key
   master_key:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/master_key
   restic_password:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/restic_password
   backup_agent_token:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/backup_agent_token
-  oidc_client_secret:
-    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/oidc_client_secret
-  pocket_id_api_key:
-    file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/pocket_id_api_key
   apns_key:
     file: ${THUIS_HOST_CONFIG_DIR:-/mnt/apps/appdata/thuis-app/config}/secrets/apns_key.p8
   # Empty: photo suggestions off. Not on the recovery sheet (a new key can

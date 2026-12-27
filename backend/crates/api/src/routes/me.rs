@@ -1,12 +1,11 @@
-//! `GET /api/v1/me`: the signed-in person, their spaces, their permissions,
-//! the modules they may see and the identity provider's account page. The
-//! apps build their shell (tab bar, space switcher, Account) from this.
+//! `GET /api/v1/me`: the signed-in person, their spaces, their permissions
+//! and the modules they may see. The apps build their shell (tab bar, space
+//! switcher, Account) from this.
 
 use std::collections::BTreeSet;
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
-use thuis_kernel::identity::Identity;
 use thuis_kernel::{ClientEntry, ManifestContext, SessionKind, SpaceKind, SpaceRole, SpaceScope};
 use utoipa::ToSchema;
 use utoipa_axum::router::OpenApiRouter;
@@ -36,10 +35,6 @@ pub struct Me {
     pub modules: Vec<ClientEntry>,
     /// Values `?scope=` accepts for them; `all` only for the admin.
     pub scopes: Vec<SpaceScope>,
-    /// Pocket ID's account page (`<issuer>/settings/account`), where a
-    /// person who signs in with it manages their passkeys. `null` when the
-    /// server does not use Pocket ID. App builds after 20 do not read it.
-    pub account_url: Option<String>,
 }
 
 /// The person.
@@ -152,11 +147,6 @@ pub async fn me(
         vec![SpaceScope::Mine, SpaceScope::Shared]
     };
 
-    let account_url = state
-        .services()
-        .get::<Identity>()
-        .and_then(|identity| identity.account_url());
-
     Ok(Json(Me {
         user: MeUser {
             id: actor.user_id(),
@@ -172,6 +162,5 @@ pub async fn me(
         permissions: permissions.into_iter().collect(),
         modules,
         scopes,
-        account_url,
     }))
 }

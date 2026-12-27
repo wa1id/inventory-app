@@ -22,8 +22,8 @@ pub const LOGIN_LINK_PREFIX: &str = "thuis_l_";
 /// which the admin's phone approves (see
 /// [`browser_sign_in`](super::browser_sign_in)).
 pub const BROWSER_SIGN_IN_PREFIX: &str = "thuis_w_";
-/// Prefix of the one-time code the server hands the iPhone app after
-/// sign-in (`thuis://auth/callback?code=<code>`).
+/// Prefix of the one-time code the server hands app builds up to 20 after
+/// they opened an invite (`thuis://auth/callback?code=<code>`).
 pub const APP_CODE_PREFIX: &str = "thuis_a_";
 /// Prefix of CSRF tokens (derived from the session token, see
 /// [`csrf`](super::csrf)).
@@ -74,7 +74,7 @@ pub fn hash(value: &str) -> [u8; 32] {
 }
 
 /// A random value without prefix: base64url(32 random bytes), 43 characters.
-/// Valid as an OIDC `state`, `nonce` and PKCE `code_verifier`.
+/// Valid as a PKCE `code_verifier`.
 pub fn random() -> Result<Secret> {
     generate("")
 }

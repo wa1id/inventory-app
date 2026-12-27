@@ -10,16 +10,16 @@
 # 2. Starts the stack through the same include stub TrueNAS uses
 #    (truenas-app.yaml), plus compose.local.yaml, as project thuis-ops-test.
 # 3. Checks: database init, the predump and migrate one-shots, /readyz,
-#    Pocket ID, dump, offsite, check and restore-test against the local
-#    repository, retention, the reports (contract checked by the report
-#    sink), keeping reports while the API is away, and restoring both
-#    databases from a local dump the way deploy/README.md says.
+#    dump, offsite, check and restore-test against the local repository,
+#    retention, the reports (contract checked by the report sink), keeping
+#    reports while the API is away, and restoring the database from a local
+#    dump the way deploy/README.md says.
 # 4. Takes everything down again (`down -v`, the network, the temp folder),
 #    unless --keep.
 #
 # Needs the images built first (thuis-ops-test/thuis:local and
 # thuis-ops-test/thuis-backup:local, see deploy/README.md), Docker Compose
-# 2.24+, curl and jq. Uses 127.0.0.1:18180 (API) and :18181 (Pocket ID).
+# 2.24+, curl and jq. Uses 127.0.0.1:18180 (API).
 set -euo pipefail
 
 KEEP=0
@@ -30,7 +30,6 @@ DEPLOY="$(cd "$HERE/.." && pwd)"
 PROJECT=thuis-ops-test
 NETWORK=thuis-ops-test-tunnel
 API_PORT="${THUIS_LOCAL_API_PORT:-18180}"
-POCKET_ID_PORT="${THUIS_LOCAL_POCKET_ID_PORT:-18181}"
 THUIS_IMAGE="${THUIS_IMAGE:-thuis-ops-test/thuis:local}"
 THUIS_BACKUP_IMAGE="${THUIS_BACKUP_IMAGE:-thuis-ops-test/thuis-backup:local}"
 ROOT="${THUIS_LOCAL_TEST_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/thuis-ops-test.XXXXXX")}"
@@ -68,7 +67,7 @@ cleanup() {
 trap cleanup EXIT
 
 say "laying out $ROOT"
-mkdir -p "$ROOT"/{config/pocket-id,config/postgres-initdb,postgres,files,backups,restic,sink}
+mkdir -p "$ROOT"/{config/postgres-initdb,postgres,files,backups,restic,sink}
 install -m 0644 "$DEPLOY/truenas/compose.yaml" "$ROOT/config/compose.yaml"
 install -m 0644 "$DEPLOY/postgres/initdb/01-roles.sql" "$ROOT/config/postgres-initdb/"
 install -m 0755 "$DEPLOY/postgres/initdb/02-database.sh" "$DEPLOY/postgres/initdb/03-service-roles.sh" \
@@ -77,7 +76,6 @@ sed -e "s|^THUIS_IMAGE=.*|THUIS_IMAGE=$THUIS_IMAGE|" \
     -e "s|^THUIS_BACKUP_IMAGE=.*|THUIS_BACKUP_IMAGE=$THUIS_BACKUP_IMAGE|" \
     -e "s|^RESTIC_REPOSITORY=.*|RESTIC_REPOSITORY=/restic-repo|" \
     -e "s|^THUIS_PUBLIC_ORIGIN=.*|THUIS_PUBLIC_ORIGIN=http://127.0.0.1:$API_PORT|" \
-    -e "s|^POCKET_ID_APP_URL=.*|POCKET_ID_APP_URL=http://localhost:$POCKET_ID_PORT|" \
     -e "s|^THUIS_HOST_CONFIG_DIR=.*|THUIS_HOST_CONFIG_DIR=$ROOT/config|" \
     -e "s|^THUIS_HOST_POSTGRES_DIR=.*|THUIS_HOST_POSTGRES_DIR=$ROOT/postgres|" \
     -e "s|^THUIS_HOST_FILES_DIR=.*|THUIS_HOST_FILES_DIR=$ROOT/files|" \
@@ -92,7 +90,6 @@ THUIS_LOCAL_RESTIC_DIR=$ROOT/restic
 THUIS_LOCAL_SINK_DIR=$ROOT/sink
 THUIS_LOCAL_AGENT_TOKEN=$TOKEN
 THUIS_LOCAL_API_PORT=$API_PORT
-THUIS_LOCAL_POCKET_ID_PORT=$POCKET_ID_PORT
 EOF
 # The TrueNAS stub, pointed at the temporary config folder.
 sed "s|/mnt/apps/appdata/thuis-app/config|$ROOT/config|g" \
@@ -119,10 +116,10 @@ compose ps -a --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
 
 say "database init: roles, databases, grants"
 compose exec -T thuis-db psql -U postgres -d postgres -Atc \
-    "SELECT rolname, rolcanlogin, rolbypassrls, rolsuper FROM pg_roles WHERE rolname IN ('thuis_owner','thuis_app','thuis_backup','pocketid') ORDER BY 1" |
+    "SELECT rolname, rolcanlogin, rolbypassrls, rolsuper FROM pg_roles WHERE rolname IN ('thuis_owner','thuis_app','thuis_backup') ORDER BY 1" |
     sed 's/^/    /'
 compose exec -T thuis-db psql -U postgres -d postgres -Atc \
-    "SELECT datname, pg_get_userbyid(datdba) FROM pg_database WHERE datname IN ('thuis','pocketid') ORDER BY 1" |
+    "SELECT datname, pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'thuis'" |
     sed 's/^/    /'
 
 say "one-shots"
@@ -151,7 +148,7 @@ if grep -q '^THUIS_MIGRATION_DATABASE_URL' <<<"$api_env"; then
 fi
 echo "    thuis-api env has no owner URL: ok"
 # Connection URLs (with passwords) are secret files, never variables.
-for svc in thuis-migrate thuis-api pocket-id; do
+for svc in thuis-migrate thuis-api; do
     svc_env="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$(compose ps -a -q "$svc")")"
     if grep -q 'postgres://' <<<"$svc_env"; then
         fail "$svc has a database URL in its environment"
@@ -161,19 +158,6 @@ echo "    no database URL in any environment: ok"
 
 say "some data: an admin user"
 compose exec -T thuis-api thuis admin create-user --name "Ops Test" --admin --locale en | sed 's/^/    /'
-
-say "pocket id"
-pid_health=""
-for _ in $(seq 1 30); do
-    pid_health="$(docker inspect -f '{{.State.Health.Status}}' "$(compose ps -q pocket-id)")"
-    [[ "$pid_health" == "healthy" ]] && break
-    sleep 2
-done
-echo "    docker health: $pid_health"
-curl -fsS -o /dev/null -w '    /.well-known/openid-configuration: %{http_code}\n' \
-    "http://127.0.0.1:$POCKET_ID_PORT/.well-known/openid-configuration" || fail "pocket id does not answer"
-compose exec -T thuis-db psql -U postgres -d pocketid -Atc \
-    "SELECT count(*) || ' tables in pocketid' FROM pg_tables WHERE schemaname = 'public'" | sed 's/^/    /'
 
 backup() {
     say "thuis-backup $*"
@@ -244,7 +228,7 @@ echo "    kept reports after the next run: $kept"
 [[ "$kept" -eq 0 ]] || fail "the kept report was not sent"
 
 # Recipe B of deploy/README.md, as written there (docker cp, the init
-# scripts, pg_restore), for both databases, then a normal start.
+# scripts, pg_restore), then a normal start.
 count_rows() {
     compose exec -T thuis-db psql -U postgres -d "$1" -Atc "
         SELECT coalesce(string_agg(format('%s=%s', tablename,
@@ -254,11 +238,9 @@ count_rows() {
 }
 say "restore from a local dump (README recipe B)"
 before_thuis="$(count_rows thuis)"
-before_pocketid="$(count_rows pocketid)"
 dump_thuis="$(cd "$ROOT/backups/dumps" && find . -maxdepth 1 -name 'thuis-*.dump' -printf '%f\n' | sort | tail -n 1)"
-dump_pocketid="$(cd "$ROOT/backups/dumps" && find . -maxdepth 1 -name 'pocketid-*.dump' -printf '%f\n' | sort | tail -n 1)"
-echo "    restoring $dump_thuis and $dump_pocketid"
-compose stop thuis-api pocket-id 2>&1 | sed 's/^/    /'
+echo "    restoring $dump_thuis"
+compose stop thuis-api 2>&1 | sed 's/^/    /'
 db="$(compose ps -q thuis-db)"
 docker cp "$ROOT/backups/dumps/$dump_thuis" "$db:/tmp/restore.dump"
 compose exec -T thuis-db sh -c '
@@ -267,32 +249,19 @@ compose exec -T thuis-db sh -c '
   /docker-entrypoint-initdb.d/03-service-roles.sh &&
   pg_restore -U postgres --exit-on-error -d thuis /tmp/restore.dump &&
   rm /tmp/restore.dump' | sed 's/^/    /'
-docker cp "$ROOT/backups/dumps/$dump_pocketid" "$db:/tmp/restore.dump"
-compose exec -T thuis-db sh -c '
-  psql -U postgres -c "DROP DATABASE pocketid WITH (FORCE)" &&
-  /docker-entrypoint-initdb.d/03-service-roles.sh &&
-  pg_restore -U postgres --exit-on-error -d pocketid /tmp/restore.dump &&
-  rm /tmp/restore.dump' | sed 's/^/    /'
 [[ "$(count_rows thuis)" == "$before_thuis" ]] || fail "thuis rows differ after the restore"
-[[ "$(count_rows pocketid)" == "$before_pocketid" ]] || fail "pocketid rows differ after the restore"
-echo "    rows match in both databases"
-# A dump made while Pocket ID ran still names that instance; a restored
-# Pocket ID waits (restarting) until that entry is about two minutes old.
+echo "    rows match"
 compose up -d 2>&1 | tail -n 3 | sed 's/^/    /'
-for name in thuis-api pocket-id; do
-    health=""
-    for _ in $(seq 1 60); do
-        health="$(docker inspect -f '{{.State.Health.Status}}' "$(compose ps -q "$name")")"
-        [[ "$health" == "healthy" ]] && break
-        sleep 5
-    done
-    echo "    $name after the restore: $health"
-    [[ "$health" == "healthy" ]] || fail "$name is not healthy after the restore"
+health=""
+for _ in $(seq 1 60); do
+    health="$(docker inspect -f '{{.State.Health.Status}}' "$(compose ps -q thuis-api)")"
+    [[ "$health" == "healthy" ]] && break
+    sleep 5
 done
+echo "    thuis-api after the restore: $health"
+[[ "$health" == "healthy" ]] || fail "thuis-api is not healthy after the restore"
 curl -fsS "http://127.0.0.1:$API_PORT/readyz" | sed 's/^/    readyz after the restore: /'
 echo
-curl -fsS -o /dev/null -w '    pocket id after the restore: %{http_code}\n' \
-    "http://127.0.0.1:$POCKET_ID_PORT/.well-known/openid-configuration" || fail "pocket id does not answer"
 compose exec -T thuis-backup sh -c 'thuis-backup dump >/dev/null && echo "    a dump after the restore: ok"' ||
     fail "dump after the restore failed"
 

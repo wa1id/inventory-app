@@ -392,8 +392,7 @@ async fn signed_out_browsers_go_to_sign_in() {
         r.header("hx-redirect"),
         Some("/admin/sign-in?next=%2Fadmin")
     );
-    // A QR code for the phone, and what to do without one. Pocket ID is
-    // not offered when it is not set up.
+    // A QR code for the phone, and what to do without one.
     let r = h.app.get("/admin/sign-in?next=%2Fadmin%2Fpeople").await;
     assert_eq!(r.status, StatusCode::OK);
     assert_page(&r, "sign-in");
@@ -1820,26 +1819,27 @@ async fn signing_out_ends_the_session_and_never_shows_an_error() {
 }
 
 #[tokio::test]
-async fn pocket_id_is_the_other_way_in_while_it_is_set_up() {
-    let oidc = thuis_testkit::areas::identity::MockOidc::start().await;
-    let app = TestApp::with_modules_and_env(ModuleRegistry::new(), oidc.env()).await;
+async fn the_sign_in_page_goes_on_to_console_paths_only() {
+    let app = TestApp::new().await;
     let r = app.get("/admin/sign-in?next=%2Fadmin%2Fpeople").await;
     assert_eq!(r.status, StatusCode::OK);
     assert_page(&r, "sign-in");
     let body = r.text();
-    assert!(body.contains("href=\"/auth/login?return_to=%2Fadmin%2Fpeople\""));
-    assert!(body.contains(">Sign in with Pocket ID<"));
+    assert!(
+        body.contains("name=\"next\" value=\"/admin/people\""),
+        "{body}"
+    );
     assert!(body.contains("data:image/svg+xml;base64,"), "{body}");
-    // Only console paths come back.
     for next in [
         "https%3A%2F%2Fevil.example",
-        "%2Fadmin%2F..%2Fauth%2Flogin",
+        "%2Fadmin%2F..%2Fauth%2Flink",
         "%2Fadmin%2F%2e%2e%2Fapi",
     ] {
         let r = app.get(&format!("/admin/sign-in?next={next}")).await;
         assert!(
-            r.text().contains("href=\"/auth/login?return_to=%2Fadmin\""),
-            "{next}"
+            r.text().contains("name=\"next\" value=\"/admin\""),
+            "{next}: {}",
+            r.text()
         );
     }
 }
@@ -1891,10 +1891,6 @@ async fn invites_that_ended_offer_a_new_one() {
     let person = person.text();
     assert!(person.contains("Their invite is no longer open"));
     assert!(person.contains(&format!("action=\"/admin/people/{sam}/link\"")));
-    assert!(
-        !person.contains("pocket-h"),
-        "one way to invite them, not two"
-    );
     // A new one, straight to its QR code.
     let r = h
         .app

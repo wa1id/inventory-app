@@ -4,7 +4,7 @@
 /// Longest return path we keep.
 pub const MAX_RETURN_TO: usize = 512;
 
-/// Where a web sign-in ends when no (valid) return path was given.
+/// Where a web sign-in (a login link) ends.
 pub const DEFAULT_RETURN_TO: &str = "/";
 
 /// `raw` if it is a safe local path, else `None`.
@@ -43,12 +43,6 @@ pub fn safe_return_to(raw: &str) -> Option<String> {
     Some(raw.to_owned())
 }
 
-/// [`safe_return_to`], or [`DEFAULT_RETURN_TO`].
-pub fn return_to_or_default(raw: Option<&str>) -> String {
-    raw.and_then(safe_return_to)
-        .unwrap_or_else(|| DEFAULT_RETURN_TO.to_owned())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,13 +72,11 @@ mod tests {
             "/%2F/evil.example",
             "/%5c/evil.example",
             "/a\\b",
-            "/auth/login",
+            "/auth/link/x",
             "/invite/x",
         ] {
             assert_eq!(safe_return_to(bad), None, "{bad:?}");
         }
         assert_eq!(safe_return_to(&format!("/{}", "a".repeat(600))), None);
-        assert_eq!(return_to_or_default(Some("//evil")), "/");
-        assert_eq!(return_to_or_default(None), "/");
     }
 }

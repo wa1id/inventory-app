@@ -1,5 +1,5 @@
-//! Identity tables as `thuis_app`: sign-ins in progress and app codes are
-//! kernel only; invites and sessions keep their guarantees whoever writes.
+//! Identity tables as `thuis_app`: app codes are kernel only; invites and
+//! sessions keep their guarantees whoever writes.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
@@ -51,17 +51,8 @@ fn denied(result: Result<u64, sqlx::Error>) {
     }
 }
 
-fn flow() -> Q {
-    sqlx::query(
-        "INSERT INTO core.auth_flows (state_hash, browser_hash, nonce_hash, pkce_verifier, \
-         client, return_to, expires_at) \
-         VALUES (sha256(gen_random_uuid()::text::bytea), sha256('b'), sha256('n'), \
-                 repeat('v', 43), 'web', '/', now() + interval '10 minutes')",
-    )
-}
-
 #[tokio::test]
-async fn sign_ins_and_app_codes_are_kernel_only() {
+async fn app_codes_are_kernel_only() {
     let db = TestDb::new().await;
     let walid = db.admin("Walid").await;
     let sam = db.user("Sam").await;
@@ -69,7 +60,6 @@ async fn sign_ins_and_app_codes_are_kernel_only() {
     let as_sam = db.scoped(sam.id, false);
 
     // The kernel writes them...
-    assert_eq!(run_system(&db.system(), flow()).await.unwrap(), 1);
     assert_eq!(
         run_system(
             &db.system(),
@@ -87,17 +77,19 @@ async fn sign_ins_and_app_codes_are_kernel_only() {
     );
     // ...nobody else sees, writes, uses up or deletes them, not even the admin.
     for who in [&as_admin, &as_sam] {
-        assert_eq!(count(who, "core.auth_flows").await, 0);
         assert_eq!(count(who, "core.app_auth_codes").await, 0);
-        denied(run(who, flow()).await);
-        assert_eq!(
+        denied(
             run(
                 who,
-                sqlx::query("UPDATE core.auth_flows SET used_at = now()")
+                sqlx::query(
+                    "INSERT INTO core.app_auth_codes (code_hash, user_id, code_challenge, \
+                     redirect_uri, expires_at) \
+                     VALUES (sha256('d'), $1, repeat('d', 43), 'thuis://auth/callback', \
+                             now() + interval '1 minute')",
+                )
+                .bind(sam.id),
             )
-            .await
-            .unwrap(),
-            0
+            .await,
         );
         assert_eq!(
             run(

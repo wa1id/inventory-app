@@ -1,6 +1,6 @@
-//! A small type map for shared kernel services (an event hub, an OIDC client,
-//! a file store). Areas insert theirs during [`boot`](crate::boot); request
-//! handlers read them from the API state with [`Services::get`].
+//! A small type map for shared kernel services (an event hub, the identity
+//! service, a file store). Areas insert theirs during [`boot`](crate::boot);
+//! request handlers read them from the API state with [`Services::get`].
 //!
 //! This keeps each area's state in the area's own files: nobody adds fields to
 //! a shared struct.

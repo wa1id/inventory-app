@@ -1,17 +1,13 @@
 # Local test of deploy/truenas/compose.yaml, without the NAS, Cloudflare or
 # R2: run-local-test.sh uses it as an override, under the project name
-# thuis-ops-test. Ports only on 127.0.0.1 (18180 API, 18181 Pocket ID), a
-# local restic repository instead of R2, and a report sink that checks the
+# thuis-ops-test. Ports only on 127.0.0.1 (18180 API), a local restic
+# repository instead of R2, and a report sink that checks the
 # backup-report contract instead of the real endpoint.
 
 services:
   thuis-api:
     ports:
       - "127.0.0.1:${THUIS_LOCAL_API_PORT:-18180}:8080"
-
-  pocket-id:
-    ports:
-      - "127.0.0.1:${THUIS_LOCAL_POCKET_ID_PORT:-18181}:1411"
 
   thuis-backup:
     volumes:

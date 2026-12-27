@@ -45,9 +45,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config/secrets"
 for name in postgres_password thuis_owner_password thuis_app_password thuis_backup_password \
-    pocket_id_db_password pocket_id_encryption_key master_key restic_password backup_agent_token \
-    oidc_client_secret pocket_id_api_key apns_key.p8 anthropic_api_key \
-    thuis_database_url thuis_migration_database_url pocket_id_database_url r2.env; do
+    master_key restic_password backup_agent_token apns_key.p8 anthropic_api_key \
+    thuis_database_url thuis_migration_database_url r2.env; do
     : >"$tmp/config/secrets/$name"
 done
 sed "s|^THUIS_HOST_CONFIG_DIR=.*|THUIS_HOST_CONFIG_DIR=$tmp/config|" deploy/truenas/.env.example >"$tmp/config/thuis.env"
@@ -56,7 +55,7 @@ sed "s|/mnt/apps/appdata/thuis-app/config|$tmp/config|g" deploy/truenas/truenas-
 if docker compose -p thuis-app -f "$tmp/app.yaml" config --quiet; then
     services="$(docker compose -p thuis-app -f "$tmp/app.yaml" config --services | sort | tr '\n' ' ')"
     echo "  services: $services"
-    [[ "$services" == "pocket-id thuis-api thuis-backup thuis-db thuis-migrate thuis-predump " ]] ||
+    [[ "$services" == "thuis-api thuis-backup thuis-db thuis-migrate thuis-predump " ]] ||
         problem "unexpected services: $services"
 else
     problem "docker compose config"

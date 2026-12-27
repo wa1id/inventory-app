@@ -107,7 +107,7 @@ footer{font-size:14px;color:var(--muted)}
 
 <figure>
 <div class="dia wide">
-<svg viewBox="0 0 1000 500" role="img" aria-label="System overview: the Thuis app and web console reach thuis-api on the NAS through the Cloudflare tunnel; a print agent on your computer also connects out through the tunnel and prints on the Zebra over USB; thuis-api uses Postgres, files on ZFS and Pocket ID and sends Apple push; thuis-backup sends encrypted backups off-site.">
+<svg viewBox="0 0 1000 500" role="img" aria-label="System overview: the Thuis app and web console reach thuis-api on the NAS through the Cloudflare tunnel; a print agent on your computer also connects out through the tunnel and prints on the Zebra over USB; thuis-api uses Postgres and files on ZFS and sends Apple push; thuis-backup sends encrypted backups off-site.">
 <defs>
 <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
 <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
@@ -121,7 +121,7 @@ footer{font-size:14px;color:var(--muted)}
 </g>
 <rect x="2" y="206" width="186" height="206" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
 <text x="14" y="226" opacity=".7">This computer</text>
-<text x="24" y="84" font-weight="600">Thuis on iPhone, iPad</text><text x="24" y="102" opacity=".7">SwiftUI, passkeys</text>
+<text x="24" y="84" font-weight="600">Thuis on iPhone, iPad</text><text x="24" y="102" opacity=".7">SwiftUI, QR sign-in</text>
 <text x="24" y="164" font-weight="600">Web console</text><text x="24" y="182" opacity=".7">admin, upload, print</text>
 <text x="24" y="260" font-weight="600">Print agent</text><text x="24" y="278" opacity=".7">Rust, systemd service</text>
 <text x="24" y="364" font-weight="600">Zebra GK420d</text><text x="24" y="382" opacity=".7">USB, CUPS raw queue</text>
@@ -130,20 +130,17 @@ footer{font-size:14px;color:var(--muted)}
 <rect x="244" y="60" width="142" height="236" rx="8" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <text x="256" y="84" font-weight="600">Tunnel</text>
 <text x="256" y="106" opacity=".75">thuis.wystudio.be</text>
-<text x="256" y="124" opacity=".75">auth.wystudio.be</text>
-<text x="256" y="150" opacity=".75">rate limits</text>
-<text x="256" y="168" opacity=".75">Access on /admin</text>
+<text x="256" y="132" opacity=".75">rate limits</text>
+<text x="256" y="150" opacity=".75">Access on /admin</text>
 <rect x="450" y="20" width="320" height="460" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 4"/>
 <text x="464" y="44" opacity=".7">NAS · TrueNAS app thuis-app</text>
 <g fill="none" stroke="currentColor" stroke-width="1.4">
 <rect x="470" y="60" width="120" height="44" rx="8"/>
-<rect x="630" y="60" width="120" height="44" rx="8"/>
 <rect x="470" y="330" width="130" height="56" rx="8"/>
 <rect x="620" y="330" width="130" height="56" rx="8"/>
 <rect x="470" y="416" width="280" height="50" rx="8"/>
 </g>
 <text x="484" y="87" font-weight="600">cloudflared</text>
-<text x="644" y="87" font-weight="600">Pocket ID</text>
 <rect x="470" y="150" width="280" height="140" rx="8" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
 <text x="486" y="176" font-weight="600" font-size="15">thuis-api</text><text x="562" y="176" opacity=".75">Rust · axum · one binary</text>
 <text x="486" y="204" opacity=".85">Core: sign-in, spaces, permissions,</text>
@@ -165,9 +162,7 @@ footer{font-size:14px;color:var(--muted)}
 <line x1="180" y1="168" x2="242" y2="168"/>
 <line x1="180" y1="264" x2="242" y2="264"/>
 <line x1="95" y1="292" x2="95" y2="338"/>
-<line x1="590" y1="82" x2="628" y2="82"/>
 <line x1="530" y1="104" x2="530" y2="148"/>
-<line x1="690" y1="104" x2="690" y2="148"/>
 <line x1="535" y1="290" x2="535" y2="328"/>
 <line x1="685" y1="290" x2="685" y2="328"/>
 <line x1="535" y1="386" x2="535" y2="414"/>
@@ -180,8 +175,7 @@ footer{font-size:14px;color:var(--muted)}
 <text x="190" y="80">HTTPS</text><text x="190" y="160">HTTPS</text><text x="190" y="256">HTTPS</text>
 <text x="103" y="320">raw ZPL</text>
 <text x="398" y="74">outbound</text>
-<text x="594" y="74">auth</text>
-<text x="538" y="130">api</text><text x="698" y="130">OIDC</text>
+<text x="538" y="130">api</text>
 <text x="543" y="314">SQL + RLS</text><text x="693" y="314">blobs</text>
 <text x="543" y="404">dump</text><text x="693" y="404">read</text>
 <text x="760" y="210">notify</text>
@@ -208,7 +202,7 @@ footer{font-size:14px;color:var(--muted)}
 <li><b>Everyone is on iPhone.</b><span>The iPhone app is the only client people use. The web console stays a tool for you: admin, and uploading and printing labels from this computer.</span></li>
 <li><b>Off-site backups go to Cloudflare R2.</b><span>Only Thuis's own data: dumps, files and config, nothing else from the NAS. A new bucket just for restic, with its own API token that can only reach that bucket.</span></li>
 <li><b>Members don't need to see your access.</b><span>There's no access log for members. You see every space, and the normal audit log records changes, not who looked.</span></li>
-<li><b>Hostnames:</b><span><code>thuis.wystudio.be</code> for the app and console, <code>auth.wystudio.be</code> for sign-in. <code>inventory.wystudio.be</code> is retired after the cut-over.</span></li>
+<li><b>Hostnames:</b><span><code>thuis.wystudio.be</code> for the app, the console and sign-in. <code>inventory.wystudio.be</code> is retired after the cut-over, and <code>auth.wystudio.be</code> went with Pocket ID.</span></li>
 </ul>
 <p class="settled"><b>Also settled:</b> the app is called Thuis, and the TrueNAS app is thuis-app. Returns means printing on the Zebra GK420d and tracking refunds; QR-code returns are out. Labels are imported on the phone or in the console, not by email. There's no outside health monitoring. Paperless comes later.</p>
 </div>
@@ -291,7 +285,7 @@ footer{font-size:14px;color:var(--muted)}
 <tr><td>Database access</td><td>sqlx on Postgres 18</td><td>Queries checked against the schema when it compiles; no ORM layer</td></tr>
 <tr><td>Search</td><td>Full-text search in Dutch and English, plus <code>unaccent</code> and <code>pg_trgm</code></td><td>Trigrams carry the spelling correction the app already does on Home</td></tr>
 <tr><td>API contract</td><td>OpenAPI 3.1 from utoipa</td><td>Swift client from Apple's swift-openapi-generator; types for the console</td></tr>
-<tr><td>Sign-in</td><td>Pocket ID (OIDC, passkeys only), QR invites</td><td>No passwords anywhere; the same login can later cover Paperless</td></tr>
+<tr><td>Sign-in</td><td>QR codes: an invite for a phone, a code the admin's phone approves for the console</td><td>No passwords, accounts or identity provider to run</td></tr>
 <tr><td>Jobs</td><td>Postgres table, <code>FOR UPDATE SKIP LOCKED</code></td><td>Retries, schedules and dedupe in the same process, without Redis</td></tr>
 <tr><td>Live updates</td><td>SSE while a screen is open, Apple push otherwise</td><td>Updates only flow one way, so WebSockets aren't needed</td></tr>
 <tr><td>Labels</td><td>pdfium-render at 203 dpi, ZPL <code>^GF</code>, sent raw through CUPS by the print agent</td><td>The GK420d speaks ZPL, not IPP; raw ZPL is exact and bypasses any driver</td></tr>
@@ -311,7 +305,7 @@ footer{font-size:14px;color:var(--muted)}
 <p><b>Roles in a space.</b> Each member of a space is an owner, editor or viewer.</p>
 <p><b>Permissions.</b> Each person has a preset (Partner, Kid, House-sitter) plus any extra permissions you add, such as <code>returns.print</code>. A module someone has no permission for doesn't appear in their app.</p>
 <p><b>Admin.</b> That's you. You pass every check. Your screens show your own space and the shared ones; a switch (<code>?scope=mine|shared|all</code>) shows everyone's.</p>
-<p><b>Joining.</b> You add a person in the console, and it shows a QR code that works once, for 15 minutes. They scan it, sign in through Pocket ID and create a passkey with Face ID. Check that your Pocket ID version can issue one-time login links.</p>
+<p><b>Joining.</b> You invite a person in the app (Account &gt; Invite someone) or in the console, and it shows a QR code that works once, for 15 minutes. They scan it with Thuis and are signed in: there is no account, password or passkey. A new phone gets a new code the same way.</p>
 </div>
 <div>
 <p class="rule">Allowed = admin, or (permission held and space role high enough). Reading needs viewer, changing needs editor, and sharing or deleting a space needs owner.</p>
@@ -333,8 +327,8 @@ footer{font-size:14px;color:var(--muted)}
 <div class="grid2">
 <div>
 <h3>Core tables</h3>
-<div class="code"><button type="button" data-copy>Copy</button><pre>core.users            id, display_name, oidc_sub, is_admin,
-                      preset, status, locale
+<div class="code"><button type="button" data-copy>Copy</button><pre>core.users            id, display_name, is_admin, preset,
+                      status, locale
 core.invites          user_id, code_hash, expires_at, used_at
 core.sessions         user_id, device_name, platform,
                       token_hash, apns_token, last_seen_at,
@@ -438,7 +432,7 @@ returns.templates  name, page_w, page_h, page,
 <ul>
 <li><b>Packages.</b> InventoryKit grows into <code>AppCore</code> (session, generated API client, cache, events) plus one package per feature: <code>FeatureInventory</code>, <code>FeatureReturns</code>. <code>LabelEditor</code> is its own package, so the app and the share extension use the same editor. Strings stay shared, in English and Dutch.</li>
 <li><b>Server-driven shell.</b> <code>GET /api/v1/me</code> returns the person, their spaces, their permissions and each module's entry points, and the tab bar is built from that. A space switcher sits at the top; as admin you also get “All”.</li>
-<li><b>Sign-in.</b> Scanning an invite QR, or tapping Sign in, opens Pocket ID in <code>ASWebAuthenticationSession</code>. A passkey with Face ID confirms. The server swaps the returned code for a session token, kept in the Keychain. Sessions are listed and can be revoked, as devices can be today.</li>
+<li><b>Sign-in.</b> Scanning an invite QR signs the phone in: the server answers with a session token, kept in the Keychain. Sessions are listed and can be revoked, as devices can be today.</li>
 </ul>
 </div>
 <div>
@@ -598,13 +592,13 @@ returns.templates  name, page_w, page_h, page,
 
 <section class="band alt" id="deploy">
 <div class="wrap">
-<h2>On the NAS: the TrueNAS app thuis-app, four containers</h2>
+<h2>On the NAS: the TrueNAS app thuis-app, three containers</h2>
 <div class="grid2">
 <div>
 <ul>
-<li><b>One custom app,</b> <code>thuis-app</code>, installed from YAML: <code>thuis-api</code>, <code>thuis-db</code> (<code>postgres:18</code>), <code>pocket-id</code> and <code>thuis-backup</code>. Every image is pinned to an exact tag, never <code>latest</code>.</li>
+<li><b>One custom app,</b> <code>thuis-app</code>, installed from YAML: <code>thuis-api</code>, <code>thuis-db</code> (<code>postgres:18</code>) and <code>thuis-backup</code>. Every image is pinned to an exact tag, never <code>latest</code>.</li>
 <li><b>Its own Postgres,</b> not Nextcloud's, so each one can be upgraded, restored and tuned on its own.</li>
-<li><b>No ports at all.</b> I checked: the TrueNAS cloudflared app runs on its own Docker network, <code>ix-cloudflared_default</code>, not the host's. A <code>127.0.0.1</code> binding, as in today's <code>compose.yaml</code>, can't be reached from the tunnel. Instead, <code>thuis-api</code> and <code>pocket-id</code> join that network, and the tunnel points at <code>http://thuis-api:8080</code> and <code>http://pocket-id:1411</code>. Check after a cloudflared app update that the network name hasn't changed.</li>
+<li><b>No ports at all.</b> I checked: the TrueNAS cloudflared app runs on its own Docker network, <code>ix-cloudflared_default</code>, not the host's. A <code>127.0.0.1</code> binding, as in today's <code>compose.yaml</code>, can't be reached from the tunnel. Instead, <code>thuis-api</code> joins that network, and the tunnel points at <code>http://thuis-api:8080</code>. Check after a cloudflared app update that the network name hasn't changed.</li>
 <li><b>Cloudflare Access only on <code>/admin</code>,</b> as a second lock on the console. A native app can't do the Access login cleanly, so the API stays without it. A rate-limit rule covers <code>/api</code>.</li>
 <li><b>Releases.</b> GitHub Actions runs the tests against a real Postgres and pushes the image to GHCR; you bump the tag in the app YAML. On start-up the server asks thuis-backup for a dump, runs migrations under a lock, then serves. To roll back, set the previous tag and restore that dump.</li>
 </ul>
@@ -615,7 +609,7 @@ returns.templates  name, page_w, page_h, page,
 <thead><tr><th>Dataset</th><th>Holds</th><th>Settings</th></tr></thead>
 <tbody>
 <tr><td><code>apps/appdata/thuis-app/postgres</code></td><td>Database</td><td>recordsize=16K, lz4, atime=off</td></tr>
-<tr><td><code>apps/appdata/thuis-app/config</code></td><td>Env files, master key (0600), Pocket ID data</td><td>Default</td></tr>
+<tr><td><code>apps/appdata/thuis-app/config</code></td><td>Env files, secrets, master key (0600)</td><td>Default</td></tr>
 <tr><td><code>tank/private/thuis-app/files</code></td><td>Label PDFs, photos, rendered labels</td><td>recordsize=1M, lz4</td></tr>
 <tr><td><code>tank/private/thuis-app/backups</code></td><td>Dumps</td><td>recordsize=1M, lz4</td></tr>
 </tbody></table></div>
@@ -625,7 +619,6 @@ returns.templates  name, page_w, page_h, page,
 <div class="bar"><span>Apps running today</span><span class="t"><i style="width:83%"></i></span><span class="v">2.5 GB</span></div>
 <div class="bar new"><span>thuis-db (limit 1 GB)</span><span class="t"><i style="width:12%"></i></span><span class="v">about 350 MB</span></div>
 <div class="bar new"><span>thuis-api (limit 512 MB)</span><span class="t"><i style="width:2%"></i></span><span class="v">about 60 MB</span></div>
-<div class="bar new"><span>pocket-id (limit 256 MB)</span><span class="t"><i style="width:2%"></i></span><span class="v">about 50 MB</span></div>
 <div class="bar new"><span>thuis-backup at night</span><span class="t"><i style="width:13%"></i></span><span class="v">about 400 MB</span></div>
 </div>
 <p class="note">Bars are drawn on a 3 GB scale. The 2.5 GB was measured on 13 December; the rest are estimates. thuis-backup idles at a few MB. The ZFS cache, about 8 GB now, gives memory back when it's needed.</p>
@@ -655,16 +648,11 @@ services:
       - /mnt/tank/private/thuis-app/backups:/backups
       - /mnt/tank/private/thuis-app/files:/files:ro
     deploy: { resources: { limits: { memory: 768M } } }
-  pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:&lt;pinned&gt;
-    volumes: ["/mnt/apps/appdata/thuis-app/config/pocket-id:/app/data"]
-    networks: [default, tunnel]
-    deploy: { resources: { limits: { memory: 256M } } }
 networks:
   tunnel:
     name: ix-cloudflared_default
     external: true</pre></div>
-<p class="note">A sketch to show the shape. Check the Pocket ID image path and port when installing.</p>
+<p class="note">A sketch to show the shape. The real one is <code>backend/deploy/truenas/compose.yaml</code>.</p>
 </div>
 </section>
 
@@ -682,7 +670,7 @@ networks:
 <g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="30" y="60" width="250" height="56" rx="8"/><rect x="30" y="150" width="250" height="56" rx="8"/><rect x="375" y="60" width="250" height="56" rx="8"/><rect x="375" y="150" width="250" height="56" rx="8"/><rect x="720" y="190" width="250" height="56" rx="8"/></g>
 <rect x="720" y="60" width="250" height="100" rx="8" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/>
 <text x="44" y="84" font-weight="600">Postgres data</text><text x="44" y="102" opacity=".7">live database</text>
-<text x="44" y="174" font-weight="600">Config, Pocket ID</text><text x="44" y="192" opacity=".7">replicated daily (exists)</text>
+<text x="44" y="174" font-weight="600">Config, secrets</text><text x="44" y="192" opacity=".7">replicated daily (exists)</text>
 <text x="389" y="84" font-weight="600">Dumps</text><text x="389" y="102" opacity=".7">every 6 hours, checksummed</text>
 <text x="389" y="174" font-weight="600">Files</text><text x="389" y="192" opacity=".7">labels, photos</text>
 <text x="734" y="84" font-weight="600">restic repository</text><text x="734" y="104" opacity=".75">encrypted before upload</text><text x="734" y="124" opacity=".75">7 daily · 4 weekly</text><text x="734" y="142" opacity=".75">12 monthly</text>
@@ -718,8 +706,8 @@ networks:
 <tbody>
 <tr><td>Bad update or deleted data</td><td>Roll the dataset back to an hourly snapshot, or restore one table from a dump into a side schema and copy back what's needed.</td></tr>
 <tr><td>NAS dies</td><td>On any Linux box with Docker: restic restore, start the same compose file, <code>pg_restore</code>, point the tunnel at the new box. Target: about 2 hours.</td></tr>
-<tr><td>Lost admin passkey</td><td>Run <code>ssh nas</code>, then <code>thuis admin login-link</code>, which prints a one-time link, as the invite-code command does today. Register a second passkey on a hardware key on day one.</td></tr>
-<tr><td>Phone stolen</td><td>Revoke its session in the console. Passkeys on it stay behind Face ID.</td></tr>
+<tr><td>Lost admin phone</td><td>Run <code>ssh nas</code>, then <code>thuis admin login-link</code>, which prints a one-time link for a browser. It opens the console, where a new sign-in QR code signs in the new phone.</td></tr>
+<tr><td>Phone stolen</td><td>Revoke its session in the console. The session is all the phone holds: there is no password or passkey to reuse.</td></tr>
 </tbody></table></div>
 </div>
 </section>
@@ -732,7 +720,7 @@ networks:
 <tbody>
 <tr><td>Name</td><td>Voorraad</td><td>Thuis. Bundle id <code>com.wystudio.inventory</code> and the <code>inventory://</code> scheme stay, so it updates in place and printed QR labels keep working.</td></tr>
 <tr><td>Source of truth</td><td>Each phone's SQLite, or the Node household server</td><td>thuis-api and Postgres</td></tr>
-<tr><td>Accounts</td><td>None: recovery code, household code, device tokens</td><td>People with passkeys, a session per device</td></tr>
+<tr><td>Accounts</td><td>None: recovery code, household code, device tokens</td><td>People who join by QR code, a session per device</td></tr>
 <tr><td>Sharing</td><td>One shared inventory, all devices equal</td><td>Spaces, roles, permissions, an admin</td></tr>
 <tr><td>Backups</td><td>Phone snapshots to R2 through the Worker</td><td>Server backups and off-site restic; the R2 account is reused</td></tr>
 <tr><td>Recognition</td><td>Vercel, shared key in the app bundle</td><td>Behind <code>/api/v1/recognize</code>, key on the server</td></tr>
@@ -751,7 +739,7 @@ networks:
 <div class="wrap">
 <h2>Roadmap: the core first, then one module at a time</h2>
 <div class="phases">
-<div class="now"><h3>Phase 0 · Prepare</h3><ul><li>R2 bucket and restic repository, for Thuis data only</li><li>Datasets, Pocket ID, hostnames</li><li>Test label from this computer to the Zebra (printed on 13 December)</li></ul><p><b>Done when:</b> a restic backup to R2 has been restored once.</p></div>
+<div class="now"><h3>Phase 0 · Prepare</h3><ul><li>R2 bucket and restic repository, for Thuis data only</li><li>Datasets, hostnames</li><li>Test label from this computer to the Zebra (printed on 13 December)</li></ul><p><b>Done when:</b> a restic backup to R2 has been restored once.</p></div>
 <div><h3>Phase 1 · Core</h3><ul><li>Workspace, Postgres, migrations, RLS</li><li>Sign-in, QR invites, people, presets, spaces, audit</li><li>Jobs, events, files, printing, OpenAPI</li><li>thuis-backup, System page, failure pushes</li><li>Console, CI to GHCR</li></ul><p><b>Done when:</b> you and one member sign in on iPhone, you grant a permission, and a restore test passes.</p></div>
 <div><h3>Phase 2 · Inventory moves in</h3><ul><li>Inventory module and import</li><li>The app, renamed Thuis, on the new API with a read cache</li><li>Photos to files, recognition behind the API</li></ul><p><b>Done when:</b> all inventory is on the server, and the Node household server and the Worker are off.</p></div>
 <div><h3>Phase 3 · Returns</h3><ul><li>Open in Thuis, share extension, import</li><li>Label editor, saved positions per layout</li><li>Render, ZPL, print agent</li><li>Cases, the refund still to come</li></ul><p><b>Done when:</b> a real A4 label goes from Mail to a scannable 4×6 label off the Zebra, and its refund is tracked until it's paid.</p></div>
@@ -769,7 +757,7 @@ networks:
 <tr><td>Shape</td><td>Modular monolith, one binary</td><td>Microservices</td><td>One person, one NAS; modules still have hard boundaries</td></tr>
 <tr><td>Language</td><td>Rust: axum, tokio, sqlx</td><td>TypeScript (today's servers), Go</td><td>Your choice; small RAM footprint, one static binary, checked SQL</td></tr>
 <tr><td>Database</td><td>Postgres 18, its own instance</td><td>SQLite with Litestream; sharing Nextcloud's Postgres</td><td>RLS, Dutch full-text search, trigram search, job queue, uuidv7; independent of Nextcloud</td></tr>
-<tr><td>Sign-in</td><td>Pocket ID passkeys, QR invites</td><td>Passkeys built into the API; passwords; Authentik</td><td>No password handling in your code; family single sign-on later. The built-in option stays the fallback.</td></tr>
+<tr><td>Sign-in</td><td>QR codes only: invites for phones, a code the admin's phone approves for the console</td><td>Pocket ID passkeys (used up to app build 20, then retired); passkeys built into the API; passwords; Authentik</td><td>Nothing to sign up for or remember, no password handling in your code, and no identity provider to run</td></tr>
 <tr><td>Permissions</td><td>Presets plus extra permissions, space roles, RLS with read and write policies</td><td>Cedar, OpenFGA, Casbin; deny overrides</td><td>About five people; simple to reason about and to test</td></tr>
 <tr><td>Label import</td><td>Open in Thuis, share sheet, files, photos, console</td><td>Email forwarding</td><td>You always position the crop anyway; email can be added later</td></tr>
 <tr><td>Cropping</td><td>Crop stored as data, rendered on the server</td><td>Rendering on the phone</td><td>One renderer for phone and console; barcodes come from vectors; reprints and templates for free</td></tr>

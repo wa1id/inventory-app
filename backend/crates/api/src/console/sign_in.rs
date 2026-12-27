@@ -100,10 +100,6 @@ pub async fn page(
         Err(err) => return ConsoleError::from(err).into_bare(),
     };
     let t = &EN;
-    let pocket_id = format!(
-        "/auth/login?{}",
-        serde_urlencoded::to_string([("return_to", next.as_str())]).unwrap_or_default()
-    );
     let signed_out = q.done.as_deref() == Some("signed-out");
     let mut response = layout::bare_document(
         t,
@@ -115,9 +111,6 @@ pub async fn page(
             (region)
             details #sign-in-other {
                 summary { (t.sign_in_other) }
-                @if identity.sign_in_enabled() {
-                    p { a href=(pocket_id) { (t.sign_in_pocket_id) } }
-                }
                 p { (t.sign_in_link) }
                 p { code { "thuis admin login-link" } }
             }

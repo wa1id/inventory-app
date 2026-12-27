@@ -1,14 +1,13 @@
 //! Getting in end to end: joining with an invite (single use, expiry, the
-//! race, app builds that open it in a web sheet), the console's QR code
-//! approved from the phone, login links, the web console and the app against
-//! a mock Pocket ID, CSRF, sessions, push tokens, agent credentials, rate
-//! limits.
+//! race, app builds that open it in a web sheet and swap a code), the
+//! console's QR code approved from the phone, login links, CSRF, sessions,
+//! push tokens, agent credentials, rate limits. Pocket ID is gone: its
+//! routes do not answer, and its old settings change nothing.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::collections::HashMap;
 
-use chrono::Duration;
 use http::{Method, Request, StatusCode, header};
 use serde_json::{Value, json};
 use thuis_api::extract::SESSION_COOKIE;
@@ -18,7 +17,7 @@ use thuis_kernel::identity::session::{self, ApnsEnvironment};
 use thuis_kernel::identity::{self, agents};
 use thuis_kernel::{ModuleRegistry, SessionKind};
 use thuis_testkit::areas::identity::{
-    APP_ORIGIN, Browser, MockOidc, Tweaks, app_login_query, pkce_pair, query_param,
+    APP_ORIGIN, Browser, app_invite_query, pkce_pair, query_param,
 };
 use thuis_testkit::{TestApp, TestResponse};
 use uuid::Uuid;
@@ -92,16 +91,26 @@ async fn with_cookie(
     app.request(builder.body(body).unwrap()).await
 }
 
-/// Runs the app flow up to the redirect back to the app.
-async fn app_redirect(browser: &mut Browser<'_>, challenge: &str, state: &str) -> String {
-    let done = browser
-        .follow(&format!(
-            "/auth/login?{}",
-            app_login_query(challenge, state)
-        ))
+/// Makes an invite for a new person and opens it as app builds up to 20
+/// do, in their web sheet. Returns the redirect back to the app.
+async fn web_sheet(
+    app: &TestApp,
+    admin_token: &str,
+    name: &str,
+    challenge: &str,
+    state: &str,
+) -> String {
+    let made = invite(app, admin_token, json!({ "display_name": name })).await;
+    let path = made["url"]
+        .as_str()
+        .unwrap()
+        .strip_prefix(APP_ORIGIN)
+        .unwrap();
+    let opened = app
+        .get(&format!("{path}?{}", app_invite_query(challenge, state)))
         .await;
-    assert_eq!(done.status, StatusCode::SEE_OTHER, "{}", done.text());
-    let to = location(&done).to_owned();
+    assert_eq!(opened.status, StatusCode::SEE_OTHER, "{}", opened.text());
+    let to = location(&opened).to_owned();
     assert!(to.starts_with("thuis://auth/callback?"), "{to}");
     to
 }
@@ -122,348 +131,62 @@ async fn swap(app: &TestApp, code: &str, verifier: &str) -> TestResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Web console
+// Pocket ID is gone
 // ---------------------------------------------------------------------------
 
+/// Its routes do not answer, a deployment that still sets its variables
+/// starts as before, and the console offers only the QR code and the login
+/// link.
 #[tokio::test]
-async fn web_sign_in_sets_a_session_cookie_and_returns_to_the_page() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    let mut browser = Browser::new(&app, &oidc);
-    let start = browser.get("/auth/login?return_to=/inventory/items").await;
-    assert_eq!(start.status, StatusCode::SEE_OTHER);
-    let to_provider = location(&start);
-    assert!(to_provider.starts_with(&format!("{}/authorize?", oidc.issuer)));
-    for param in ["state", "nonce", "code_challenge"] {
-        assert!(query_param(to_provider, param).is_some(), "{param}");
-    }
-    assert_eq!(
-        query_param(to_provider, "code_challenge_method").as_deref(),
-        Some("S256")
-    );
-    let binding = set_cookies(&start);
-    assert_eq!(binding.len(), 1);
-    // `__Host-` on a secure origin: only this host can set it, so a
-    // sibling subdomain cannot plant one; that requires `Path=/`.
-    assert!(binding[0].starts_with("__Host-thuis_auth_"), "{binding:?}");
-    assert!(binding[0].contains("Path=/;"));
-    assert!(binding[0].contains("HttpOnly"));
-    assert!(binding[0].contains("Secure"));
-    assert!(!binding[0].contains("Domain"));
-
-    let done = browser.follow(to_provider).await;
-    assert_eq!(done.status, StatusCode::SEE_OTHER, "{}", done.text());
-    assert_eq!(location(&done), "/inventory/items");
-    let cookies = set_cookies(&done);
-    let session = cookies
-        .iter()
-        .find(|c| c.starts_with("__Host-thuis_session="))
-        .expect("session cookie");
-    for attr in [
-        "HttpOnly",
-        "SameSite=Lax",
-        "Path=/",
-        "Secure",
-        "Max-Age=604800",
-    ] {
-        assert!(session.contains(attr), "{session} lacks {attr}");
-    }
-    // The binding cookie is removed.
-    assert!(
-        cookies
-            .iter()
-            .any(|c| c.starts_with("__Host-thuis_auth_") && c.contains("Max-Age=0"))
-    );
-    assert!(
-        !browser
-            .cookie_names()
-            .iter()
-            .any(|n| n.starts_with("__Host-thuis_auth_"))
-    );
-
-    let token = browser.cookie(SESSION_COOKIE).unwrap().to_owned();
-    let me = app.get_with_cookie("/api/v1/me", &token).await;
-    assert_eq!(me.status, StatusCode::OK);
-    assert_eq!(me.value()["user"]["id"], walid.id.to_string());
-    assert_eq!(me.value()["session"]["kind"], "web");
-
-    // Web sessions slide 12 hours and end after 7 days at the latest.
-    let mut conn = app.db.superuser_connection().await;
-    let row: (Option<i32>, bool) = sqlx::query_as(
-        "SELECT idle_timeout_seconds, \
-                max_expires_at BETWEEN now() + interval '7 days' - interval '1 minute' \
-                                   AND now() + interval '7 days' \
-         FROM core.sessions WHERE user_id = $1 AND kind = 'web'",
-    )
-    .bind(walid.id)
-    .fetch_one(&mut conn)
-    .await
-    .unwrap();
-    assert_eq!(row, (Some(12 * 3600), true));
-}
-
-#[tokio::test]
-async fn return_paths_never_leave_the_site() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    for (i, evil) in [
-        "https://evil.example/",
-        "//evil.example",
-        "/\\evil.example",
-        "/%2F%2Fevil.example",
-        "javascript:alert(1)",
-        "/auth/callback",
-        "/invite/x",
-        "%2F%2Fevil.example",
-        "/ok\r\nSet-Cookie:x=1",
+async fn pocket_id_is_gone_and_its_settings_change_nothing() {
+    let leftovers: HashMap<String, String> = [
+        ("THUIS_OIDC_ISSUER", "https://auth.example"),
+        ("THUIS_OIDC_CLIENT_ID", "thuis"),
+        (
+            "THUIS_OIDC_CLIENT_SECRET_FILE",
+            "/run/secrets/oidc_client_secret",
+        ),
+        ("THUIS_OIDC_INTERNAL_URL", "http://pocket-id:1411"),
+        ("THUIS_POCKET_ID_URL", "http://pocket-id:1411"),
     ]
-    .iter()
-    .enumerate()
-    {
-        let mut browser = Browser::new(&app, &oidc);
-        browser.client_ip = format!("198.51.100.{}", 10 + i);
-        let encoded: String = url::form_urlencoded::byte_serialize(evil.as_bytes()).collect();
-        let done = browser
-            .follow(&format!("/auth/login?return_to={encoded}"))
-            .await;
+    .into_iter()
+    .map(|(k, v)| (k.to_owned(), v.to_owned()))
+    .collect();
+    let app = app_with(leftovers).await;
+    for path in [
+        "/auth/login",
+        "/auth/login?return_to=%2Fadmin",
+        "/auth/callback?code=x&state=y",
+    ] {
+        let gone = app.get(path).await;
         assert_eq!(
-            done.status,
-            StatusCode::SEE_OTHER,
-            "{evil}: {}",
-            done.text()
+            gone.status,
+            StatusCode::NOT_FOUND,
+            "{path}: {}",
+            gone.text()
         );
-        assert_eq!(location(&done), "/", "{evil}");
     }
-}
 
-#[tokio::test]
-async fn a_callback_only_works_in_the_browser_that_started_it_and_only_once() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let page = app.get("/admin/sign-in").await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.text());
+    let html = page.text();
+    assert!(html.contains("data:image/svg+xml;base64,"), "{html}");
+    assert!(html.contains("thuis admin login-link"), "{html}");
+    assert!(!html.contains("Pocket ID"), "{html}");
+    assert!(!html.contains("/auth/login"), "{html}");
+
+    // Nobody's /me names an account page elsewhere any more.
     let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    // The attacker starts a sign-in and sends the callback URL to a victim.
-    let mut attacker = Browser::new(&app, &oidc);
-    let start = attacker.get("/auth/login").await;
-    let callback = attacker.get(location(&start)).await;
-    let callback_url = location(&callback).to_owned();
-    assert!(callback_url.starts_with("http://thuis.test/auth/callback?"));
-
-    let mut victim = Browser::new(&app, &oidc);
-    let refused = victim.get(&callback_url).await;
-    assert_page(
-        &refused,
-        StatusCode::BAD_REQUEST,
-        "This sign-in has expired",
-    );
-    assert!(victim.cookie(SESSION_COOKIE).is_none());
-
-    // The sign-in is used up either way.
-    let replay = attacker.get(&callback_url).await;
-    assert_page(&replay, StatusCode::BAD_REQUEST, "expired");
-    assert!(attacker.cookie(SESSION_COOKIE).is_none());
-
-    // Two sign-ins in two tabs of one browser do not clash.
-    let mut browser = Browser::new(&app, &oidc);
-    let first = browser.get("/auth/login?return_to=/a").await;
-    let second = browser.get("/auth/login?return_to=/b").await;
-    let first_cb = browser.get(location(&first)).await;
-    let second_cb = browser.get(location(&second)).await;
-    let b = browser.get(location(&second_cb)).await;
-    assert_eq!(location(&b), "/b");
-    let a = browser.get(location(&first_cb)).await;
-    assert_eq!(location(&a), "/a");
-}
-
-#[tokio::test]
-async fn unknown_and_switched_off_people_cannot_sign_in() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let sam = app.db.user("Sam").await;
-    app.db.bind_subject(sam.id, "sub-sam").await;
-
-    oidc.sign_in_as("sub-stranger");
-    let mut browser = Browser::new(&app, &oidc);
-    let refused = browser.follow("/auth/login").await;
-    assert_page(
-        &refused,
-        StatusCode::FORBIDDEN,
-        "This account is not part of this home",
-    );
-
-    // The app hears it as an error code on its redirect.
-    let (_, challenge) = pkce_pair();
-    let done = browser
-        .follow(&format!(
-            "/auth/login?{}",
-            app_login_query(&challenge, "s1")
-        ))
+    let me = app
+        .get_as("/api/v1/me", &app.db.session(walid.id).await)
         .await;
-    let to = location(&done);
-    assert_eq!(query_param(to, "error").as_deref(), Some("not_invited"));
-    assert_eq!(query_param(to, "state").as_deref(), Some("s1"));
-    assert!(query_param(to, "code").is_none());
-
-    // Switched off: sign-in refused, existing sessions stop working.
-    let token = app.db.session(sam.id).await;
-    app.db.set_status(sam.id, "disabled").await;
-    oidc.sign_in_as("sub-sam");
-    let refused = browser.follow("/auth/login").await;
-    assert_page(&refused, StatusCode::FORBIDDEN, "switched off");
-    assert_eq!(
-        app.get_as("/api/v1/me", &token).await.status,
-        StatusCode::UNAUTHORIZED
-    );
-}
-
-#[tokio::test]
-async fn id_tokens_that_do_not_check_out_are_refused() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    let cases = [
-        (
-            "wrong nonce",
-            Tweaks {
-                nonce: Some("not-the-nonce".into()),
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "no nonce",
-            Tweaks {
-                omit_nonce: true,
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "wrong audience",
-            Tweaks {
-                audience: Some(json!("someone-else")),
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "several audiences without azp",
-            Tweaks {
-                audience: Some(json!(["thuis-test", "someone-else"])),
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "foreign azp",
-            Tweaks {
-                azp: Some("someone-else".into()),
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "wrong issuer",
-            Tweaks {
-                issuer: Some("https://evil.example".into()),
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "expired",
-            Tweaks {
-                expired: true,
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "unknown key",
-            Tweaks {
-                unknown_key: true,
-                ..Tweaks::default()
-            },
-        ),
-        (
-            "HS256 with the client secret",
-            Tweaks {
-                hmac: true,
-                ..Tweaks::default()
-            },
-        ),
-    ];
-    for (i, (name, tweaks)) in cases.into_iter().enumerate() {
-        oidc.tweak_next_token(tweaks);
-        let mut browser = Browser::new(&app, &oidc);
-        browser.client_ip = format!("203.0.113.{i}");
-        let done = browser.follow("/auth/login").await;
-        assert_page(&done, StatusCode::BAD_REQUEST, "Sign-in did not work");
-        assert!(browser.cookie(SESSION_COOKIE).is_none(), "{name}");
-    }
-
-    // An honest token still works afterwards, and audiences with azp do.
-    oidc.tweak_next_token(Tweaks {
-        audience: Some(json!(["thuis-test", "other"])),
-        azp: Some("thuis-test".into()),
-        ..Tweaks::default()
-    });
-    let mut browser = Browser::new(&app, &oidc);
-    browser.client_ip = "203.0.113.200".into();
-    let done = browser.follow("/auth/login").await;
-    assert_eq!(location(&done), "/");
-    assert!(browser.cookie(SESSION_COOKIE).is_some());
-}
-
-#[tokio::test]
-async fn a_pkce_mismatch_at_the_provider_fails_the_sign_in() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    let mut browser = Browser::new(&app, &oidc);
-    let start = browser.get("/auth/login").await;
-    // Someone swapped the verifier: the provider refuses the code.
-    let mut conn = app.db.superuser_connection().await;
-    sqlx::query("UPDATE core.auth_flows SET pkce_verifier = repeat('x', 43)")
-        .execute(&mut conn)
-        .await
-        .unwrap();
-    let done = browser.follow(location(&start)).await;
-    assert_page(&done, StatusCode::BAD_REQUEST, "Sign-in did not work");
-    assert_eq!(oidc.token_requests(), 1);
-}
-
-#[tokio::test]
-async fn cancelling_at_pocket_id() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let mut browser = Browser::new(&app, &oidc);
-
-    oidc.cancel_next();
-    let done = browser.follow("/auth/login").await;
-    assert_page(&done, StatusCode::BAD_REQUEST, "Sign-in was cancelled");
-    assert!(done.text().contains("href=\"/auth/login\""));
-
-    oidc.cancel_next();
-    let (_, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "abc").await;
-    assert_eq!(query_param(&to, "error").as_deref(), Some("access_denied"));
-    assert_eq!(query_param(&to, "state").as_deref(), Some("abc"));
+    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
+    assert!(me.value().get("account_url").is_none(), "{}", me.text());
 }
 
 #[tokio::test]
 async fn pages_speak_dutch_when_asked() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let app = TestApp::new().await;
     let request = Request::builder()
         .uri("/invite/thuis_i_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
         .header("accept-language", "nl-BE,nl;q=0.9,en;q=0.5")
@@ -474,44 +197,28 @@ async fn pages_speak_dutch_when_asked() {
     assert!(page.text().contains("<html lang=\"nl\">"));
 }
 
+// ---------------------------------------------------------------------------
+// App builds up to 20: the code swap
+// ---------------------------------------------------------------------------
+
 #[tokio::test]
-async fn sign_in_without_oidc_settings_says_so() {
+async fn the_code_swap_makes_a_bearer_session() {
     let app = TestApp::new().await;
-    let page = app.get("/auth/login").await;
-    assert_page(
-        &page,
-        StatusCode::SERVICE_UNAVAILABLE,
-        "Sign-in is not set up yet",
-    );
-}
+    let walid = app.db.admin("Walid").await;
+    let admin_token = app.db.session(walid.id).await;
 
-// ---------------------------------------------------------------------------
-// iPhone app
-// ---------------------------------------------------------------------------
-
-#[tokio::test]
-async fn app_sign_in_swaps_a_one_time_code_for_a_bearer_session() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let sam = app.db.user("Sam").await;
-    app.db.bind_subject(sam.id, "sub-sam").await;
-    oidc.sign_in_as("sub-sam");
-
-    let mut browser = Browser::new(&app, &oidc);
     let (verifier, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "st-1").await;
+    let to = web_sheet(&app, &admin_token, "Sam", &challenge, "st-1").await;
     assert_eq!(query_param(&to, "state").as_deref(), Some("st-1"));
     let code = query_param(&to, "code").unwrap();
     assert!(code.starts_with("thuis_a_"));
-    // No cookie session for the app flow.
-    assert!(browser.cookie(SESSION_COOKIE).is_none());
 
     let swapped = swap(&app, &code, &verifier).await;
     assert_eq!(swapped.status, StatusCode::OK, "{}", swapped.text());
     assert_eq!(swapped.header("cache-control"), Some("no-store"));
     let body = swapped.value();
     assert_eq!(body["token_type"], "Bearer");
-    assert_eq!(body["user"]["id"], sam.id.to_string());
+    assert_eq!(body["user"]["display_name"], "Sam");
     assert_eq!(body["user"]["is_admin"], false);
     let token = body["token"].as_str().unwrap();
     assert!(token.starts_with("thuis_s_"));
@@ -537,15 +244,12 @@ async fn app_sign_in_swaps_a_one_time_code_for_a_bearer_session() {
 
 #[tokio::test]
 async fn the_app_code_needs_the_matching_verifier_and_is_used_up_by_a_wrong_one() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let sam = app.db.user("Sam").await;
-    app.db.bind_subject(sam.id, "sub-sam").await;
-    oidc.sign_in_as("sub-sam");
-    let mut browser = Browser::new(&app, &oidc);
+    let app = TestApp::new().await;
+    let walid = app.db.admin("Walid").await;
+    let admin_token = app.db.session(walid.id).await;
 
     let (verifier, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "s").await;
+    let to = web_sheet(&app, &admin_token, "Sam", &challenge, "s").await;
     let code = query_param(&to, "code").unwrap();
     let (other_verifier, _) = pkce_pair();
     let wrong = swap(&app, &code, &other_verifier).await;
@@ -558,7 +262,7 @@ async fn the_app_code_needs_the_matching_verifier_and_is_used_up_by_a_wrong_one(
 
     // Expired after 60 seconds.
     let (verifier, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "s").await;
+    let to = web_sheet(&app, &admin_token, "Kim", &challenge, "s").await;
     let code = query_param(&to, "code").unwrap();
     let mut conn = app.db.superuser_connection().await;
     sqlx::query("UPDATE core.app_auth_codes SET expires_at = now() - interval '1 second'")
@@ -571,28 +275,35 @@ async fn the_app_code_needs_the_matching_verifier_and_is_used_up_by_a_wrong_one(
 
 #[tokio::test]
 async fn app_parameters_are_checked_before_anything_else() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let mut browser = Browser::new(&app, &oidc);
+    let app = TestApp::new().await;
+    let walid = app.db.admin("Walid").await;
+    let admin_token = app.db.session(walid.id).await;
+    let made = invite(&app, &admin_token, json!({ "display_name": "Sam" })).await;
+    let path = made["url"]
+        .as_str()
+        .unwrap()
+        .strip_prefix(APP_ORIGIN)
+        .unwrap()
+        .to_owned();
     let (_, challenge) = pkce_pair();
 
     for query in [
-        // A redirect URI that is not allowed: never redirected to.
+        // A redirect URI that is not the app's: never redirected to.
         format!(
             "client=app&redirect_uri=https%3A%2F%2Fevil.example%2Fcb&code_challenge={challenge}"
         ),
         format!(
             "client=app&redirect_uri=thuis%3A%2F%2Fauth%2Fcallback%2Fx&code_challenge={challenge}"
         ),
+        format!("client=app&code_challenge={challenge}"),
         // No or bad challenge, or another method.
         "client=app&redirect_uri=thuis%3A%2F%2Fauth%2Fcallback".to_owned(),
         "client=app&redirect_uri=thuis%3A%2F%2Fauth%2Fcallback&code_challenge=short".to_owned(),
         format!(
             "client=app&redirect_uri=thuis%3A%2F%2Fauth%2Fcallback&code_challenge={challenge}&code_challenge_method=plain"
         ),
-        "client=desktop".to_owned(),
     ] {
-        let page = browser.get(&format!("/auth/login?{query}")).await;
+        let page = app.get(&format!("{path}?{query}")).await;
         assert_page(
             &page,
             StatusCode::BAD_REQUEST,
@@ -600,55 +311,8 @@ async fn app_parameters_are_checked_before_anything_else() {
         );
         assert!(page.header("location").is_none());
     }
-}
-
-/// Account's "Passkeys" in app builds up to 20: `/me` names Pocket ID's
-/// account page for everyone when it is set up, and `null` when it is not.
-#[tokio::test]
-async fn me_names_the_account_page_when_pocket_id_signs_in() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let account = format!("{}/settings/account", oidc.issuer);
-
-    // Someone who signed in through the app long ago (no passkey offer).
-    let sam = app.db.user("Sam").await;
-    app.db.bind_subject(sam.id, "sub-sam").await;
-    oidc.sign_in_as("sub-sam");
-    let mut browser = Browser::new(&app, &oidc);
-    let (verifier, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "st").await;
-    let swapped = swap(&app, &query_param(&to, "code").unwrap(), &verifier)
-        .await
-        .value();
-    let me = app
-        .get_as("/api/v1/me", swapped["token"].as_str().unwrap())
-        .await;
-    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
-    assert_eq!(me.value()["account_url"], account);
-
-    // The admin's console session (cookie) and someone not linked to Pocket
-    // ID yet: the same page.
-    let walid = app.db.admin("Walid").await;
-    let web = app.db.session_of_kind(walid.id, SessionKind::Web).await;
-    let me = app.get_with_cookie("/api/v1/me", &web).await;
-    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
-    assert_eq!(me.value()["account_url"], account);
-    let kim = app.db.user("Kim").await;
-    let me = app
-        .get_as("/api/v1/me", &app.db.session(kim.id).await)
-        .await;
-    assert_eq!(me.value()["account_url"], account);
-
-    // Without OIDC settings: present, and null.
-    let plain = TestApp::new().await;
-    let kim = plain.db.user("Kim").await;
-    let me = plain
-        .get_as("/api/v1/me", &plain.db.session(kim.id).await)
-        .await;
-    assert_eq!(me.status, StatusCode::OK, "{}", me.text());
-    let me = me.value();
-    assert!(me.as_object().unwrap().contains_key("account_url"), "{me}");
-    assert!(me["account_url"].is_null(), "{me}");
+    // None of that used the invite up.
+    assert_eq!(invite_state(&app, &admin_token, &made).await, "open");
 }
 
 // ---------------------------------------------------------------------------
@@ -826,11 +490,10 @@ async fn an_invite_brings_in_a_new_person_once() {
 }
 
 /// App builds up to 20 open an invite in a web sheet and then swap a code:
-/// they get in the same way, also when the server has Pocket ID.
+/// they get in the same way.
 #[tokio::test]
 async fn older_apps_join_through_their_web_sheet() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
     let admin_token = app.db.session(walid.id).await;
     let made = invite(&app, &admin_token, json!({ "display_name": "Sam" })).await;
@@ -845,9 +508,9 @@ async fn older_apps_join_through_their_web_sheet() {
         .await;
     assert_page(&bad, StatusCode::BAD_REQUEST, "not right");
 
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
     let (verifier, challenge) = pkce_pair();
-    let open = format!("{url}?{}", app_login_query(&challenge, "st"));
+    let open = format!("{url}?{}", app_invite_query(&challenge, "st"));
     let done = browser.get(&open).await;
     assert_eq!(done.status, StatusCode::SEE_OTHER, "{}", done.text());
     let to = location(&done).to_owned();
@@ -1086,11 +749,10 @@ async fn phone(app: &TestApp, token: &str, what: &str, code: &str) -> TestRespon
 
 #[tokio::test]
 async fn the_admin_signs_a_browser_in_from_their_phone() {
-    let oidc = MockOidc::start().await;
     let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
     let phone_token = app.db.session(walid.id).await;
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
     let (id, code) = ask(&app, &mut browser).await;
 
     // Nothing yet.
@@ -1125,7 +787,7 @@ async fn the_admin_signs_a_browser_in_from_their_phone() {
 
     // Another browser that knows the id gets a QR code of its own, no
     // session; a post from another site gets nothing.
-    let mut other = Browser::new(&app, &oidc);
+    let mut other = Browser::new(&app);
     let _ = ask(&app, &mut other).await;
     let r = wait(&mut other, id, true).await;
     assert_eq!(r.status, StatusCode::OK);
@@ -1172,11 +834,10 @@ async fn the_admin_signs_a_browser_in_from_their_phone() {
 
 #[tokio::test]
 async fn only_the_admins_app_approves_a_browser() {
-    let oidc = MockOidc::start().await;
     let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
     let sam = app.db.user("Sam").await;
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
     let (id, code) = ask(&app, &mut browser).await;
 
     // Not someone else in the house, not nobody, and not a console session
@@ -1217,11 +878,10 @@ async fn only_the_admins_app_approves_a_browser() {
 
 #[tokio::test]
 async fn the_sign_in_page_works_without_javascript_and_keeps_two_tabs_apart() {
-    let oidc = MockOidc::start().await;
     let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
     let phone_token = app.db.session(walid.id).await;
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
     let (first, first_code) = ask(&app, &mut browser).await;
     let cookie = browser.cookie(BROWSER_COOKIE).unwrap().to_owned();
     // A second tab: the same browser, another code; the first still works.
@@ -1241,7 +901,7 @@ async fn the_sign_in_page_works_without_javascript_and_keeps_two_tabs_apart() {
     assert!(browser.cookie(SESSION_COOKIE).is_some());
 
     // A browser that keeps no cookies is told to reload, once.
-    let mut forgetful = Browser::new(&app, &oidc);
+    let mut forgetful = Browser::new(&app);
     let r = wait(&mut forgetful, second, true).await;
     assert_eq!(r.status, StatusCode::OK);
     assert!(r.text().contains("Reload this page"), "{}", r.text());
@@ -1254,8 +914,7 @@ async fn the_sign_in_page_works_without_javascript_and_keeps_two_tabs_apart() {
 
 #[tokio::test]
 async fn a_login_link_opens_one_console_session() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
 
     let mut tx = app.db.system().begin().await.unwrap();
@@ -1267,7 +926,7 @@ async fn a_login_link_opens_one_console_session() {
     let path = link.url.strip_prefix(APP_ORIGIN).unwrap().to_owned();
     assert!(path.starts_with("/auth/link/thuis_l_"));
 
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
     // A link preview (GET) does not use it up.
     for _ in 0..2 {
         let page = browser.get(&path).await;
@@ -1293,9 +952,40 @@ async fn a_login_link_opens_one_console_session() {
         "{}",
         used.text()
     );
+    // `__Host-` on a secure origin: only this host can set it, so a
+    // sibling subdomain cannot plant one; that requires `Path=/`.
+    let session = set_cookies(&used)
+        .into_iter()
+        .find(|c| c.starts_with("__Host-thuis_session="))
+        .expect("session cookie");
+    for attr in [
+        "HttpOnly",
+        "SameSite=Lax",
+        "Path=/",
+        "Secure",
+        "Max-Age=604800",
+    ] {
+        assert!(session.contains(attr), "{session} lacks {attr}");
+    }
+    assert!(!session.contains("Domain"), "{session}");
     let token = browser.cookie(SESSION_COOKIE).unwrap().to_owned();
     let me = app.get_with_cookie("/api/v1/me", &token).await;
     assert_eq!(me.value()["user"]["id"], walid.id.to_string());
+    assert_eq!(me.value()["session"]["kind"], "web");
+
+    // Web sessions slide 12 hours and end after 7 days at the latest.
+    let mut conn = app.db.superuser_connection().await;
+    let row: (Option<i32>, bool) = sqlx::query_as(
+        "SELECT idle_timeout_seconds, \
+                max_expires_at BETWEEN now() + interval '7 days' - interval '1 minute' \
+                                   AND now() + interval '7 days' \
+         FROM core.sessions WHERE user_id = $1 AND kind = 'web'",
+    )
+    .bind(walid.id)
+    .fetch_one(&mut conn)
+    .await
+    .unwrap();
+    assert_eq!(row, (Some(12 * 3600), true));
 
     let again = browser
         .post_form(&path, "", &[("origin", APP_ORIGIN)])
@@ -1428,8 +1118,7 @@ async fn cookie_writes_need_our_origin_and_the_csrf_token() {
 
 #[tokio::test]
 async fn the_sign_out_form_works_without_javascript() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
     let token = app.db.session_of_kind(walid.id, SessionKind::Web).await;
     let csrf = identity::csrf::token_for(&token);
@@ -1684,7 +1373,7 @@ async fn app_sessions_register_their_push_token() {
 }
 
 // ---------------------------------------------------------------------------
-// Agents, rate limits, keys, housekeeping
+// Agents, rate limits, housekeeping
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
@@ -1769,26 +1458,22 @@ async fn agent_tokens_hold_only_their_scopes() {
     tx.commit().await.unwrap();
 }
 
-/// `thuis admin app-session`: the session `POST /api/v1/auth/token` makes,
-/// for an active person whether or not they ever signed in with Pocket ID.
+/// `thuis admin app-session`: the session `POST /api/v1/auth/invite`
+/// makes, for an active person whether or not they ever scanned an invite.
 #[tokio::test]
 async fn app_sessions_from_the_command_line_are_the_ones_sign_in_makes() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
+    let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
+    let admin_token = app.db.session(walid.id).await;
     let sam = app.db.user("Sam").await;
-    app.db.bind_subject(sam.id, "sub-sam").await;
     // Made with `thuis admin create-user`: active, never signed in.
     let dev = app.db.user("Dev Returns").await;
 
-    // Sam signs in on the iPhone, as a reference.
-    oidc.sign_in_as("sub-sam");
-    let mut browser = Browser::new(&app, &oidc);
-    let (verifier, challenge) = pkce_pair();
-    let to = app_redirect(&mut browser, &challenge, "st").await;
-    let swapped = swap(&app, &query_param(&to, "code").unwrap(), &verifier).await;
-    assert_eq!(swapped.status, StatusCode::OK, "{}", swapped.text());
-    let signed_in: Uuid = swapped.value()["session_id"]
+    // Sam scans an invite on the iPhone, as a reference.
+    let made = invite(&app, &admin_token, json!({ "user_id": sam.id })).await;
+    let joined = join(&app, made["url"].as_str().unwrap()).await;
+    assert_eq!(joined.status, StatusCode::OK, "{}", joined.text());
+    let signed_in: Uuid = joined.value()["session_id"]
         .as_str()
         .unwrap()
         .parse()
@@ -1944,19 +1629,20 @@ async fn app_sessions_from_the_command_line_are_the_ones_sign_in_makes() {
 
 #[tokio::test]
 async fn public_sign_in_routes_are_rate_limited_per_address() {
-    let oidc = MockOidc::start().await;
-    let mut env = oidc.env();
-    env.insert("THUIS_AUTH_RATE_BURST".into(), "3".into());
-    env.insert("THUIS_AUTH_RATE_PER_MINUTE".into(), "1".into());
+    let env: HashMap<String, String> = [
+        ("THUIS_AUTH_RATE_BURST", "3"),
+        ("THUIS_AUTH_RATE_PER_MINUTE", "1"),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_owned(), v.to_owned()))
+    .collect();
     let app = app_with(env).await;
-    let mut browser = Browser::new(&app, &oidc);
+    let mut browser = Browser::new(&app);
+    let link = "/auth/link/thuis_l_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     for _ in 0..3 {
-        assert_eq!(
-            browser.get("/auth/login").await.status,
-            StatusCode::SEE_OTHER
-        );
+        assert_eq!(browser.get(link).await.status, StatusCode::GONE);
     }
-    let limited = browser.get("/auth/login").await;
+    let limited = browser.get(link).await;
     assert_page(&limited, StatusCode::TOO_MANY_REQUESTS, "Too many attempts");
     assert!(
         limited
@@ -1971,71 +1657,49 @@ async fn public_sign_in_routes_are_rate_limited_per_address() {
         .get("/invite/thuis_i_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
         .await;
     assert_eq!(guess.status, StatusCode::TOO_MANY_REQUESTS);
-    // The JSON route answers with a problem.
-    let request = Request::builder()
-        .method(Method::POST)
-        .uri("/api/v1/auth/token")
-        .header("cf-connecting-ip", &browser.client_ip)
-        .header(header::CONTENT_TYPE, "application/json")
-        .body(axum::body::Body::from(
-            json!({ "code": "x", "code_verifier": "y".repeat(43) }).to_string(),
-        ))
-        .unwrap();
-    let limited = app.request(request).await;
-    assert_problem(&limited, StatusCode::TOO_MANY_REQUESTS, "too_many_requests");
-    assert!(limited.header("retry-after").is_some());
+    // The JSON routes answer with a problem.
+    for (path, body) in [
+        (
+            "/api/v1/auth/token",
+            json!({ "code": "x", "code_verifier": "y".repeat(43) }),
+        ),
+        ("/api/v1/auth/invite", json!({ "code": "x" })),
+    ] {
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(path)
+            .header("cf-connecting-ip", &browser.client_ip)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(axum::body::Body::from(body.to_string()))
+            .unwrap();
+        let limited = app.request(request).await;
+        assert_problem(&limited, StatusCode::TOO_MANY_REQUESTS, "too_many_requests");
+        assert!(limited.header("retry-after").is_some());
+    }
 
     // Another address is not affected.
     browser.client_ip = "198.51.100.99".into();
-    assert_eq!(
-        browser.get("/auth/login").await.status,
-        StatusCode::SEE_OTHER
-    );
+    assert_eq!(browser.get(link).await.status, StatusCode::GONE);
 }
 
 #[tokio::test]
-async fn signing_keys_rotate_and_rsa_keys_work() {
-    let oidc = MockOidc::start().await;
-    // Pocket ID signs with RS256 by default.
-    oidc.use_rsa_key("rsa-1");
-    let app = app_with(oidc.env()).await;
+async fn the_sweeper_removes_old_app_codes() {
+    let app = TestApp::new().await;
     let walid = app.db.admin("Walid").await;
-    app.db.bind_subject(walid.id, "sub-walid").await;
-    oidc.sign_in_as("sub-walid");
-
-    let mut browser = Browser::new(&app, &oidc);
-    assert_eq!(location(&browser.follow("/auth/login").await), "/");
-    assert_eq!(oidc.jwks_fetches(), 1);
-    // Cached.
-    assert_eq!(location(&browser.follow("/auth/login").await), "/");
-    assert_eq!(oidc.jwks_fetches(), 1);
-
-    // Pocket ID rotates its key: the unknown key id triggers one refetch
-    // (at most every 30 seconds).
-    oidc.rotate_key("key-2");
-    let refused = browser.follow("/auth/login").await;
-    assert_page(&refused, StatusCode::BAD_REQUEST, "did not work");
-    assert_eq!(oidc.jwks_fetches(), 1, "refetched too soon");
-    app.clock.advance(Duration::seconds(31));
-    assert_eq!(location(&browser.follow("/auth/login").await), "/");
-    assert_eq!(oidc.jwks_fetches(), 2);
-}
-
-#[tokio::test]
-async fn the_sweeper_removes_finished_sign_ins() {
-    let oidc = MockOidc::start().await;
-    let app = app_with(oidc.env()).await;
-    let mut browser = Browser::new(&app, &oidc);
-    let _ = browser.get("/auth/login").await;
-    let _ = browser.get("/auth/login").await;
+    let admin_token = app.db.session(walid.id).await;
+    let (_, challenge) = pkce_pair();
+    let _ = web_sheet(&app, &admin_token, "Sam", &challenge, "s").await;
+    let _ = web_sheet(&app, &admin_token, "Kim", &challenge, "s").await;
     let mut conn = app.db.superuser_connection().await;
-    sqlx::query("UPDATE core.auth_flows SET expires_at = now() - interval '2 hours'")
+    let removed = identity::sweep(app.db.database()).await.unwrap();
+    assert_eq!(removed, 0, "fresh codes stay");
+    sqlx::query("UPDATE core.app_auth_codes SET expires_at = now() - interval '2 hours'")
         .execute(&mut conn)
         .await
         .unwrap();
     let removed = identity::sweep(app.db.database()).await.unwrap();
     assert_eq!(removed, 2);
-    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM core.auth_flows")
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM core.app_auth_codes")
         .fetch_one(&mut conn)
         .await
         .unwrap();

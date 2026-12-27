@@ -71,7 +71,7 @@ pub enum AdminCommand {
         user: Option<Uuid>,
     },
     /// Make an app session for a person, as signing in on the iPhone does
-    /// (`POST /api/v1/auth/token`), and print only its token, once. For the
+    /// (`POST /api/v1/auth/invite`), and print only its token, once. For the
     /// app's development loop and support: the person must be active.
     AppSession {
         /// Whose session.
