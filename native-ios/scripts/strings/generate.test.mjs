@@ -60,7 +60,7 @@ test('a key that already exists in strings.ts fails', () => {
   withNativeFiles({ 'account.ts': `export const strings = { backup: { title: 'Another title' } };\n` }, (dir) => {
     const { status, out } = run(['--validate', '--native-dir', dir]);
     assert.equal(status, 1);
-    assert.match(out, /native\/account\.ts: backup\.title already exists in src\/i18n\/strings\.ts/);
+    assert.match(out, /native\/account\.ts: backup\.title already exists in i18n\/strings\.ts/);
   });
 });
 
@@ -68,7 +68,7 @@ test('a group that replaces a strings.ts entry fails', () => {
   withNativeFiles({ 'account.ts': `export const strings = { backup: { title: { nested: 'x' } } };\n` }, (dir) => {
     const { status, out } = run(['--validate', '--native-dir', dir]);
     assert.equal(status, 1);
-    assert.match(out, /backup\.title already exists in src\/i18n\/strings\.ts/);
+    assert.match(out, /backup\.title already exists in i18n\/strings\.ts/);
   });
 });
 

@@ -17,7 +17,8 @@ fails if one comes back. Everything here ships inside the app and is public by d
 ## The app keys (`Secrets.xcconfig`)
 
 Build 19 ships no app keys and reads none: photo suggestions go through the Thuis server
-(`/api/v1/recognize`). `write-secrets.sh` and the file it writes are left for a build 18 checkout.
+(`/api/v1/recognize`). `scripts/release/write-secrets.sh`, which wrote the file from the Expo
+project's EAS environment, left the repository with the Expo app; a build 18 checkout still has it.
 
 ## Debug-only Info.plist keys
 

@@ -41,7 +41,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-http-types.git", exact: "1.8.0"),
     ],
     targets: [
-        // User-facing copy: Localizable.xcstrings generated from src/i18n/strings.ts,
+        // User-facing copy: Localizable.xcstrings generated from scripts/strings/i18n/strings.ts,
         // plus typed accessors. Every other module reads copy through here.
         .target(
             name: "InventoryStrings",

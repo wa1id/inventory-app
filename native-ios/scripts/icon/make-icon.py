@@ -3,12 +3,11 @@
 
 The brand mark (an ink box with a strip of yellow label tape, `BrandMark`) drawn as a storage
 box with a lid, on tape yellow. Three 1024 px PNGs without an alpha channel: the icon, its dark
-appearance and the grey one the system tints. `icon.png` is also copied to the repo's
-assets/icon.png, which the React Native build uses.
+appearance and the grey one the system tints.
 
     python3 native-ios/scripts/icon/make-icon.py      # needs inkscape and ImageMagick (magick)
 """
-import os, shutil, subprocess, tempfile
+import os, subprocess, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NATIVE = os.path.dirname(os.path.dirname(HERE))
@@ -57,5 +56,3 @@ with tempfile.TemporaryDirectory() as work:
         # No alpha channel: App Store Connect refuses an icon with one.
         subprocess.run(['magick', raster, '-background', 'black', '-alpha', 'remove', '-alpha', 'off', '-define', 'png:color-type=2', '-strip', os.path.join(ICONSET, f'{name}.png')], check=True)
         print(f'wrote {os.path.relpath(os.path.join(ICONSET, name + ".png"), os.path.dirname(NATIVE))}')
-shutil.copyfile(os.path.join(ICONSET, 'icon.png'), os.path.join(os.path.dirname(NATIVE), 'assets/icon.png'))
-print('wrote assets/icon.png')

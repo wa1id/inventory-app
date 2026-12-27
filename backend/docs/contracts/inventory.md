@@ -291,7 +291,8 @@ deleted, moved or get a QR label (409); items move in and out freely.
 ## From today's SQLite to these tables
 
 Today's schema (`src/db/migrations.ts`, the same in the household server
-and the native app, versions 1-7):
+and the native app, versions 1-7; the earlier app and the household server
+are in commit `65c185d`, the last before they left the repository):
 
 | Today | Thuis | Notes |
 |---|---|---|
@@ -1200,7 +1201,8 @@ writes no audit rows.
   migrations), drop zone, tags, QR bindings; re-running changes nothing;
   newer and older rows; an id in another space; a deleted row; photo
   content PUT idempotency; the recovery-code decoder against vectors from
-  `worker/src`; the Worker mock for (c); the code never appears in logs.
+  `worker/src` (commit `65c185d`); the Worker mock for (c); the code never
+  appears in logs.
 * Recognize: mock Messages API (success, refusal, invalid JSON, 429, 529,
   500, slow), rate limits, disabled without a key, `shows_in_apps` hides
   it from `/api/v1/me`.

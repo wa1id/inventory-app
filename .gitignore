@@ -1,39 +1,24 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# backend/ and native-ios/ have their own .gitignore files too.
 
-# dependencies
+# dependencies (native-ios/scripts/strings)
 # No trailing slash: a bare `node_modules/` matches only directories, which let
 # a `node_modules` symlink get committed once and break `npm ci` on checkout.
 node_modules
 
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
+# signing keys and certificates
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
-
-# Metro
-.metro-health-check*
+*.pem
 
 # debug
 npm-debug.*
-yarn-debug.*
-yarn-error.*
 
 # macOS
 .DS_Store
-*.pem
-
-# test output
-coverage/
 
 # local git worktrees
 .claude/worktrees/
@@ -41,13 +26,5 @@ coverage/
 # local env files
 .env*.local
 
-# local household DB when running home-server outside Compose
-home-server/data/
-
 # typescript
 *.tsbuildinfo
-
-# generated native folders
-/ios
-/android
-.env.local

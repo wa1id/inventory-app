@@ -41,7 +41,7 @@ Status: **done** (checked and evidenced), **device** (can only be checked on a r
 | What | Command | Where |
 |---|---|---|
 | Release build for a device, unsigned, without the app keys; build settings, Info.plist, privacy manifest, asset catalog and binary checks | `native-ios/scripts/release/check-release.sh` | Linux: takes a Mac build slot, syncs, runs on the Mac, copies `.build-logs/release-build.log` back |
-| String Catalog strictness (catalog up to date, L10n members, no hard-coded copy) | `node native-ios/scripts/strings/check.mjs` (`--unused` also lists the keys no native code reads) | Linux (needs the repo's `node_modules`; in a worktree, `ln -s /home/walid/inventory-app/node_modules node_modules`) |
+| String Catalog strictness (catalog up to date, L10n members, no hard-coded copy) | `node native-ios/scripts/strings/check.mjs` (`--unused` also lists the keys no native code reads) | Linux (run `(cd native-ios/scripts/strings && npm ci)` once first) |
 | The generator's and the check's own tests | `node --test 'native-ios/scripts/strings/*.test.mjs'` | Linux |
 | The bundle the tests run in (Info.plist, privacy manifest, brand colours, Quick Snap) | `native-ios/scripts/mac.sh apptest -only-testing:InventoryTests/ReleaseBundleTests` | Mac simulator (Debug) |
 | Archive and upload | `native-ios/scripts/release/archive-and-upload.sh` (§13) | Linux, then on the Mac |
@@ -175,7 +175,8 @@ There is no lazy native-module loading, no Caches-then-move photo encoding, no `
 
 **Superseded in build 19:** no app keys. Nothing reads `Secrets.xcconfig` and
 `archive-and-upload.sh` no longer refuses without them (docs/thuis/release.md, "Secrets"; keep the
-sync key safe until the cut-over's step 5 is done). Build 18's text:
+sync key safe until the cut-over's step 5 is done). `write-secrets.sh` read the Expo project's EAS
+environment, so it left the repository with the Expo app; it is in commit `65c185d`. Build 18's text:
 
 `native-ios/scripts/release/write-secrets.sh` writes the file on this Linux machine from the EAS production environment:
 
@@ -220,7 +221,7 @@ If signing fails:
 1. **The catalog is current.** It runs `generate.mjs --check`: 754 keys, 742 paths, 1 native file, 4046 parity cases.
 2. **Every `L10n` member used in `App/` exists.** It covers direct chains, backtick-escaped members (`` L10n.Onboarding.`continue` ``) and `typealias`/`.self` aliases, each scoped from its declaration. It resolves them against the accessor manifest `generate.mjs --manifest` writes; String API may follow a leaf.
 3. **No hard-coded copy in `App/`.** It reports a string literal with letters in `Text`, `Label`, `Button`, `Toggle`, `TextField`, `Picker`, `Section`, `Menu`, `Link`, `NavigationLink`, `ContentUnavailableView`, `Tab` and the other titled controls. It also covers `.navigationTitle`, `.accessibilityLabel/Hint/Value`, `.accessibilityAction(named:)`, `.help`, `.alert`, `.confirmationDialog` and `.badge`, a `prompt:`, and our components' copy arguments (`label:`, `title:`, `message:`, `hint:`, `placeholder:`, …). It reads the whole argument, so copy on either side of `? :`, behind a `??` default or in a `+` concatenation is reported too, and a modifier counts wherever it is chained (`content.accessibilityHint("…")`); a literal inside a nested call or closure belongs to that call. `String(localized:)`, `LocalizedStringKey`, `LocalizedStringResource`, `NSLocalizedString` and `L10nRuntime` are reported anywhere outside InventoryStrings, package included. `#if DEBUG` code, `#Preview` bodies (the binary check shows Release drops them), `Text(verbatim:)`, reverse-DNS labels and a line ending in `// l10n-ok: <reason>` are exempt. The current result: **105 App files, no hard-coded copy, no unknown member, no exemption comment needed**. The earlier survey found literals only inside previews.
-4. **Catalog keys no native code reads** (`--unused`; they stay in the catalog while RN still reads `strings.ts`): 7 of 754.
+4. **Catalog keys no native code reads** (`--unused`; they stay in the catalog while `strings.ts` keeps every key RN had): 7 of 754.
 
 | Key | Why native does not read it |
 |---|---|
@@ -235,8 +236,9 @@ None are read only by DEBUG code.
 
 Build 19 (Thuis) leaves many more `strings.ts` keys unread: build 18's Settings, Privacy,
 Household and Backup screens, the join forms, the connection banner and the removed-phone layer
-are gone (docs/thuis/inventory.md, "Retired"), and their keys stay in the catalog while React
-Native still reads `strings.ts`. The native-only copy those screens had (`native/account.ts`)
+are gone (docs/thuis/inventory.md, "Retired"), and their keys stay in the catalog while
+`strings.ts` (now `scripts/strings/i18n/strings.ts`; the React Native app that read it has left the
+repository) keeps them. The native-only copy those screens had (`native/account.ts`)
 was deleted through the generator.
 
 The app ships in English and Dutch (build 18). The catalog's `nl` values come from `scripts/strings/locales/nl.ts`, which the generator holds to the English tree key by key; `StringsParityTests` runs every accessor against the compiled `nl.lproj`. The Info.plist copy (the name, the usage strings, "Quick Snap") is in Info.plist in English and in `App/Resources/InfoPlist.xcstrings` in both languages; `CFBundleLocalizations` lists `en` and `nl`. `ReleaseBundleTests` ties the shortcut title to `L10n.Tabs.quickSnapAction`.

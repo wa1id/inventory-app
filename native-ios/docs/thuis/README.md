@@ -146,7 +146,7 @@ Every user-visible string goes through `scripts/strings` (CONVENTIONS: copy come
 in English and Dutch, in the same commit. New copy goes in the area's native file
 (`native/<area>.ts`, one top-level group per area: `thuis`, `inventory`, `returns`,
 `labelEditor`) and its Dutch between the area's markers in `locales/nl.ts`; never in
-`src/i18n/strings.ts` (the React Native app's file, outside `native-ios/`). Inventory may keep
+`i18n/strings.ts` (the React Native app's copy, moved there when that app left the repository). Inventory may keep
 adding to its existing native files (`home`, `item`, `places`, `account`).
 
 Wording: plain words, the admin console's English as the reference for returns and the label
