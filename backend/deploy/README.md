@@ -14,15 +14,14 @@ One TrueNAS custom app, `thuis-app`, with these containers:
 
 | Container | What it does | Memory limit |
 |---|---|---|
-| `thuis-db` | PostgreSQL 18: the Thuis database and Pocket ID's | 1 GB |
-| `thuis-predump` | Runs once at every start: a backup of both databases before anything changes | 512 MB |
+| `thuis-db` | PostgreSQL 18: the Thuis database | 1 GB |
+| `thuis-predump` | Runs once at every start: a backup of the database before anything changes | 512 MB |
 | `thuis-migrate` | Runs once after that: updates the database structure for the new version | 256 MB |
 | `thuis-api` | The Thuis server (app, console, API); it also renders return-label PDFs in short-lived child processes (`thuis render-worker`, at most 2 at once, each limited to 512 MB of address space and 20 seconds, first to go if memory runs out) | 512 MB |
-| `pocket-id` | Sign-in with passkeys (auth.wystudio.be) | 256 MB |
 | `thuis-backup` | Backups on a schedule: dumps, the off-site copy to R2, checks and the weekly restore test | 768 MB |
 
 Nothing listens on the LAN or the internet. Cloudflare's tunnel reaches
-`thuis-api` and `pocket-id` through the cloudflared app's Docker network.
+`thuis-api` through the cloudflared app's Docker network.
 The database is on a private network with no way out.
 
 Where the data lives:
@@ -30,7 +29,7 @@ Where the data lives:
 | Dataset | Mounted as | Holds | Settings |
 |---|---|---|---|
 | `apps/appdata/thuis-app/postgres` | `thuis-db` | the live database | recordsize=16K, lz4, atime=off |
-| `apps/appdata/thuis-app/config` | several | `compose.yaml`, `thuis.env`, the database init scripts, Pocket ID uploads, `secrets/` | default |
+| `apps/appdata/thuis-app/config` | several | `compose.yaml`, `thuis.env`, the database init scripts, `secrets/` | default |
 | `tank/private/thuis-app/files` | `thuis-api` | photos, label PDFs, rendered labels | recordsize=1M, lz4 |
 | `tank/private/thuis-app/backups` | `thuis-backup` | database dumps | recordsize=1M, lz4 |
 
@@ -40,7 +39,7 @@ The backup schedule (times are Brussels time):
 |---|---|---|
 | ZFS snapshot of `apps/appdata/thuis-app` | every hour (TrueNAS task) | 48 hours |
 | ZFS snapshot of `tank/private` | daily (exists) | 30 days |
-| Database dump of `thuis` and `pocketid` | 00:05, 06:05, 12:05, 18:05 | everything from the last 48 hours, the newest of each of the last 30 days, the newest of each of the last 12 months |
+| Database dump of `thuis` | 00:05, 06:05, 12:05, 18:05 | everything from the last 48 hours, the newest of each of the last 30 days, the newest of each of the last 12 months |
 | Dump before every update | at every start of the app | 30 days, at least the newest 3 |
 | Off-site copy to R2 (dumps, files, config without secrets) | 03:15 nightly | 7 daily, 4 weekly, 12 monthly |
 | Off-site check (reads back 5% of the data) | Saturdays 05:15 | result only |
@@ -118,7 +117,7 @@ Then on the NAS:
 C=/mnt/apps/appdata/thuis-app/config
 sudo install -o 568 -g 568 -m 0644 /tmp/compose.yaml $C/compose.yaml
 sudo install -o 568 -g 568 -m 0644 /tmp/.env.example $C/thuis.env
-sudo install -d -o 568 -g 568 -m 0755 $C/postgres-initdb $C/pocket-id
+sudo install -d -o 568 -g 568 -m 0755 $C/postgres-initdb
 sudo install -o 568 -g 568 -m 0644 /tmp/01-roles.sql $C/postgres-initdb/
 sudo install -o 568 -g 568 -m 0755 /tmp/02-database.sh /tmp/03-service-roles.sh $C/postgres-initdb/
 ```
@@ -133,15 +132,14 @@ sudo bash /tmp/make-secrets.sh /mnt/apps/appdata/thuis-app/config
 ```
 
 This creates `config/secrets/` (only the apps user can read it) with random
-passwords for every database role, the restic password, the Thuis master key
-and the Pocket ID key, plus the three database connection URLs made from
-those passwords (`thuis_database_url`, `thuis_migration_database_url`,
-`pocket_id_database_url`). The containers get the URLs as Docker secrets
+passwords for every database role, the restic password and the Thuis master
+key, plus the two database connection URLs made from those passwords
+(`thuis_database_url`, `thuis_migration_database_url`). The containers get the URLs as Docker secrets
 (files under `/run/secrets`), never as environment variables, so they do not
 show in `docker inspect`. It prints no secret and never overwrites one; it
 gives every file in the folder to 568:568, mode 0600.
 
-**Now copy these four into your password manager and onto the printed
+**Now copy these three into your password manager and onto the printed
 recovery sheet.** They are never backed up, and without them the off-site
 copy cannot be read and encrypted settings are lost:
 
@@ -149,14 +147,13 @@ copy cannot be read and encrypted settings are lost:
 S=/mnt/apps/appdata/thuis-app/config/secrets
 sudo cat $S/restic_password; echo
 sudo cat $S/master_key
-sudo cat $S/pocket_id_encryption_key; echo
 sudo cat $S/postgres_password; echo
 clear
 ```
 
 Two files stay empty for now: `r2.env` (step 7) and `backup_agent_token`
-(step 10). So do `oidc_client_secret`, `pocket_id_api_key`, `apns_key.p8`
-(step 12) and `anthropic_api_key` (step 13) until you set those up.
+(step 10). So do `apns_key.p8` (step 12) and `anthropic_api_key` (step 13)
+until you set those up.
 
 ### 5. Access to the images **[you, GitHub + NAS]**
 
@@ -175,7 +172,6 @@ then Public hostnames > Add:
 | Hostname | Service |
 |---|---|
 | `thuis.wystudio.be` | `HTTP` `thuis-api:8080` |
-| `auth.wystudio.be` | `HTTP` `pocket-id:1411` |
 
 Then:
 
@@ -236,10 +232,10 @@ workflow (its summary shows them) into `thuis.env`, then Save/Start the app.
 What happens:
 
 1. `thuis-db` starts and, the very first time, creates the roles and the
-   `thuis` and `pocketid` databases from `postgres-initdb/`.
+   `thuis` database from `postgres-initdb/`.
 2. `thuis-predump` makes a dump (and keeps its report until the API is up).
 3. `thuis-migrate` creates the tables.
-4. `thuis-api` and `pocket-id` start; `thuis-backup` starts its schedule.
+4. `thuis-api` starts; `thuis-backup` starts its schedule.
 
 Check: all containers are running or "Exited (0)" for the two one-shots, and
 `https://thuis.wystudio.be/readyz` says `"ready"`. Logs:
@@ -309,47 +305,13 @@ for the new phone:
 sudo docker exec ix-thuis-app-thuis-api-1 thuis admin login-link
 ```
 
-#### Pocket ID (optional, on its way out)
+#### Push notifications (optional)
 
-Nothing below is needed for a new install: invites do not use Pocket ID.
-It still signs in people who were linked to it earlier.
-
-1. Open `https://auth.wystudio.be/signup/setup` (Pocket ID 3; plain
-   `/setup` is the sign-in page) and create your admin account with a
-   passkey. A synced passkey (iCloud Keychain, Proton Pass) works on the
-   computer and the iPhone alike. On "Which features do you want to
-   enable?", leave everything off. Locked out later? On the NAS,
-   `sudo docker exec ix-thuis-app-pocket-id-1 /app/pocket-id one-time-access-token <username>`
-   prints a one-time sign-in link, from which you add a new passkey.
-2. Administration > Clients > Add client:
-   * Name: `Thuis`; client type **Confidential** (the Thuis server keeps
-     the secret).
-   * Callback URL: `https://thuis.wystudio.be/auth/callback` (one callback
-     for the web console and the iPhone app; the app gets a one-time code
-     from it and swaps it with PKCE).
-   * Create client. The secret is shown once, on the Credentials tab: copy
-     it now (step 3).
-   * Security: **PKCE on**. Advanced: **Allow device code sign-in off**
-     (Thuis does not use it). Save.
-   * Access tab: **All users** (a new client starts with "No one can sign
-     in"). Who gets into Thuis is decided by Thuis's invites, not here.
-3. **[you, NAS]** Put the client id in `config/thuis.env`
-   (`THUIS_OIDC_CLIENT_ID=...`) and the client secret in
-   `config/secrets/oidc_client_secret` (no newline needed):
-
-   ```sh
-   read -rsp 'Client secret: ' t; echo; printf '%s' "$t" | sudo tee $S/oidc_client_secret >/dev/null; unset t
-   ```
-
-   compose then sets `THUIS_OIDC_ISSUER` (= `POCKET_ID_APP_URL`),
-   `THUIS_OIDC_CLIENT_SECRET_FILE` and `THUIS_OIDC_INTERNAL_URL`
-   (`http://pocket-id:1411`, so the server reads Pocket ID's discovery
-   document over the internal network). Restart the app.
-4. Optional, for push notifications on the iPhone: an APNs key (.p8) from
-   the Apple developer account into `config/secrets/apns_key.p8`, and
-   `THUIS_APNS_KEY_ID`, `THUIS_APNS_TEAM_ID` and `THUIS_APNS_TOPIC` (the
-   app's bundle id) in `thuis.env`. Without them notifications are kept in
-   the app and not pushed.
+For push notifications on the iPhone: an APNs key (.p8) from the Apple
+developer account into `config/secrets/apns_key.p8`, and
+`THUIS_APNS_KEY_ID`, `THUIS_APNS_TEAM_ID` and `THUIS_APNS_TOPIC` (the app's
+bundle id) in `thuis.env`. Without them notifications are kept in the app
+and not pushed.
 
 ### 13. Photo suggestions (optional) **[you, Anthropic Console + NAS]**
 
@@ -403,10 +365,9 @@ Fix the cause (usually disk space or the database password) and start again.
 When a release changes `compose.yaml`, `.env.example` or `make-secrets.sh`,
 copy them to the NAS again (step 3) and run `make-secrets.sh` (step 4)
 before step 2. The release that moved the database URLs into secret files
-needs this: `make-secrets.sh` writes `thuis_database_url`,
-`thuis_migration_database_url` and `pocket_id_database_url` and removes the
-old `*.env` connection files, and the new `compose.yaml` does not start
-without them. The same release renamed the console's session cookie to
+needs this: `make-secrets.sh` writes `thuis_database_url` and
+`thuis_migration_database_url` and removes the old `*.env` connection
+files, and the new `compose.yaml` does not start without them. The same release renamed the console's session cookie to
 `__Host-thuis_session`: everyone signs in to the web console once more.
 
 **Rolling back.** Database changes only go forward, and an older version
@@ -430,8 +391,7 @@ upgrade.
 
 3. Start only the database and restore that dump into it, as in recipe B
    below (`sudo docker start ix-thuis-app-thuis-db-1`, then the `docker cp`
-   and `docker exec` lines with `D` set to the predump's path). Pocket ID's
-   database was not migrated by Thuis; leave it.
+   and `docker exec` lines with `D` set to the predump's path).
 4. Set the previous two image lines in `thuis.env`, and start the app.
    `thuis-migrate` finds nothing to do, and `/readyz` is `ready`.
 
@@ -440,9 +400,9 @@ Whatever was done in the app between the upgrade and the rollback is lost
 (`sudo docker exec ix-thuis-app-thuis-backup-1 thuis-backup dump`) and copy
 the rows you need out of it later, as at the end of recipe B.
 
-Postgres itself and Pocket ID are pinned by version and digest in
-`compose.yaml`. Update them by changing that file (from the repository),
-one at a time, after reading their release notes.
+Postgres itself is pinned by version and digest in `compose.yaml`. Update
+it by changing that file (from the repository), after reading its release
+notes.
 
 The `thuis` image carries **pdfium `chromium/8179`** (from
 [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries), linux x64)
@@ -453,6 +413,57 @@ code change with tests (CONVENTIONS.md, render notes), not a NAS task.
 The server renders PDFs in child processes with memory, CPU and time
 limits, and a Landlock sandbox (no file or network access) when the kernel
 and Docker allow it (Linux 5.13 or newer); nothing to set up.
+
+### Pocket ID is gone (once, with the release that removed it)
+
+Thuis no longer runs Pocket ID: nobody has signed in through it since app
+build 21. Invites, the console's QR code and `thuis admin login-link` are
+the ways in. Its container, database, secrets and hostname are left over on
+the NAS and in Cloudflare until you remove them, in this order:
+
+1. **[you, NAS]** Upgrade as above, copying the new `compose.yaml`,
+   `.env.example` (only for reference: your `thuis.env` stays),
+   `make-secrets.sh` and `postgres-initdb/` scripts first (step 3). Also
+   delete these lines from `thuis.env`; nothing reads them any more:
+   `POCKET_ID_APP_URL`, `THUIS_OIDC_CLIENT_ID`, `THUIS_POCKET_ID_API`,
+   `POCKET_ID_DB_NAME`. The new compose file has no `pocket-id` container
+   and no longer dumps Pocket ID's database. `thuis-migrate` applies 1102,
+   which drops the Pocket ID columns in Thuis's own database (the predump
+   just before keeps them). If `thuis-api` logs "... is set but not used:
+   sign-in with Pocket ID is gone", the old compose file is still in use.
+2. **[you, NAS]** Check that the old container is gone:
+   `sudo docker ps -a | grep pocket-id`. If it is still listed, remove it:
+   `sudo docker rm -f ix-thuis-app-pocket-id-1`.
+3. **[you, NAS]** Drop Pocket ID's database and role. Only after step 1:
+   the old compose file still dumps this database, and its dump job would
+   fail.
+
+   ```sh
+   sudo docker exec ix-thuis-app-thuis-db-1 psql -U postgres \
+     -c 'DROP DATABASE IF EXISTS pocketid WITH (FORCE)' -c 'DROP ROLE IF EXISTS pocketid'
+   ```
+
+4. **[you, NAS]** Remove its files: its data folder and its secrets.
+
+   ```sh
+   C=/mnt/apps/appdata/thuis-app/config
+   sudo rm -rf $C/pocket-id
+   sudo rm -f $C/secrets/{pocket_id_db_password,pocket_id_database_url,pocket_id_encryption_key} \
+     $C/secrets/{oidc_client_secret,pocket_id_api_key,pocket-id.env}
+   ```
+
+   Take the Pocket ID key off the recovery sheet and out of the password
+   manager. The last `pocketid-*.dump` files stay in
+   `/mnt/tank/private/thuis-app/backups/dumps` and `.../predump` (retention
+   always keeps the newest); delete them when you no longer want them, and
+   the off-site copy forgets them as its snapshots age out (12 months).
+5. **[you, Cloudflare]** In the tunnel the cloudflared app uses (in Zero
+   Trust: Networks, Tunnels), delete the public hostname `auth.wystudio.be`.
+   Then, in the DNS records of `wystudio.be`, delete the `auth` CNAME
+   (to `<tunnel id>.cfargotunnel.com`) if it is still there, and an Access
+   application for `auth.wystudio.be` if you made one.
+6. **[you, iPhone + computer]** Passkeys saved for `auth.wystudio.be`
+   (iCloud Keychain, Proton Pass) can be deleted.
 
 ## Restoring
 
@@ -476,13 +487,13 @@ Start the app again.
 ### B. From a local dump (30 minutes) **[you, NAS]**
 
 Find the dump: `sudo docker exec ix-thuis-app-thuis-backup-1 thuis-backup list`.
-Stop the API, Pocket ID and the backup scheduler (it must not dump, or
+Stop the API and the backup scheduler (it must not dump, or
 thin out dumps, halfway through), put the dump into the database container,
 and restore it into a fresh database:
 
 ```sh
 D=/mnt/tank/private/thuis-app/backups/dumps/thuis-20261213T120500Z.dump   # the dump you chose
-sudo docker stop ix-thuis-app-thuis-api-1 ix-thuis-app-pocket-id-1 ix-thuis-app-thuis-backup-1
+sudo docker stop ix-thuis-app-thuis-api-1 ix-thuis-app-thuis-backup-1
 sudo docker cp "$D" ix-thuis-app-thuis-db-1:/tmp/restore.dump
 sudo docker exec ix-thuis-app-thuis-db-1 sh -c '
   psql -U postgres -c "DROP DATABASE thuis WITH (FORCE)" &&
@@ -493,17 +504,9 @@ sudo docker exec ix-thuis-app-thuis-db-1 sh -c '
 ```
 
 The init scripts recreate the empty database with its owner and grants.
-For Pocket ID, do the same with the `pocketid-...` dump and database name
-(`DROP DATABASE pocketid`, then `03-service-roles.sh`, then
-`pg_restore -U postgres --exit-on-error -d pocketid`). Then start the app
-again (Stop, Start; that starts the backup scheduler again too): the
-predump and migrate run as at every start.
-
-If the dump is only a few minutes old, Pocket ID restarts a few times with
-"there's already one instance of Pocket ID running": the dump still names
-the instance that was running when it was made. That clears by itself about
-two minutes after the dump's time; nothing to do. (`deploy/local/run-local-test.sh`
-runs this recipe, for both databases, on every run.)
+Then start the app again (Stop, Start; that starts the backup scheduler
+again too): the predump and migrate run as at every start.
+(`deploy/local/run-local-test.sh` runs this recipe on every run.)
 
 To get back only a few rows, restore the dump into a second database next to
 the live one instead (`createdb -U postgres -O thuis_owner thuis_restore`,
@@ -513,7 +516,7 @@ drop it.
 ### C. The NAS is gone: from R2 onto another machine (about 2 hours)
 
 You need: a Linux machine with Docker; from your password manager the
-restic password, the R2 keys, the master key and the Pocket ID key; and the
+restic password, the R2 keys and the master key; and the
 repository's address (`s3:https://<account id>.r2.cloudflarestorage.com/thuis-backups`).
 
 1. **Folders and keys (15 min).** On the new machine, make four folders, for
@@ -541,9 +544,8 @@ repository's address (`s3:https://<account id>.r2.cloudflarestorage.com/thuis-ba
    /srv/thuis`. In `config/thuis.env`, set the four `THUIS_HOST_*` folders to
    the new paths.
 4. **Secrets (10 min).** Recreate `config/secrets/` and, **before** running
-   `make-secrets.sh`, write the old `restic_password`, `master_key` (the
-   64 hex characters you saved, plus a newline) and
-   `pocket_id_encryption_key` into it. Fill in `r2.env`. Then run
+   `make-secrets.sh`, write the old `restic_password` and `master_key` (the
+   64 hex characters you saved, plus a newline) into it. Fill in `r2.env`. Then run
    `sudo bash make-secrets.sh /srv/thuis/config`: it keeps those files,
    makes new database passwords and URLs, and gives every file to 568:568
    with mode 0600 (files you wrote with `sudo` are root's until then, and
@@ -558,9 +560,9 @@ repository's address (`s3:https://<account id>.r2.cloudflarestorage.com/thuis-ba
    sudo docker compose -p thuis-app --env-file thuis.env -f compose.yaml up -d thuis-db
    ```
 
-   Restore the newest `thuis-*.dump` and `pocketid-*.dump` from
-   `/srv/thuis/backups/dumps` into it as in recipe B, with two differences:
-   the init scripts already made the empty databases, so skip the
+   Restore the newest `thuis-*.dump` from `/srv/thuis/backups/dumps` into
+   it as in recipe B, with two differences: the init scripts already made
+   the empty database, so skip the
    `DROP DATABASE` and the two init scripts; and outside TrueNAS the
    containers are called `thuis-app-<service>-1` (no `ix-` in front), so
    the database container is `thuis-app-thuis-db-1`:
@@ -573,7 +575,6 @@ repository's address (`s3:https://<account id>.r2.cloudflarestorage.com/thuis-ba
      rm /tmp/restore.dump'
    ```
 
-   Then the same for the `pocketid-...` dump with `-d pocketid`.
 6. **Everything (10 min).** `sudo docker compose -p thuis-app --env-file
    thuis.env -f compose.yaml up -d`. The predump and migrate run first, then
    the API. Check `/readyz` on the machine
@@ -621,7 +622,7 @@ docker build -f deploy/backup/Dockerfile --build-arg THUIS_IMAGE=thuis-ops-test/
   -t thuis-ops-test/thuis-backup:local .
 ```
 
-Run the whole stack locally (ports 18180 and 18181 on 127.0.0.1, temporary
+Run the whole stack locally (port 18180 on 127.0.0.1, temporary
 folders, a local restic repository instead of R2, a stand-in for the report
 endpoint) and check it end to end, then take it down:
 
@@ -644,6 +645,6 @@ Files:
 `thuis-backup` settings (environment, with defaults): `THUIS_KEEP_RECENT_HOURS`
 (48), `THUIS_KEEP_DAILY` (30), `THUIS_KEEP_MONTHLY` (12),
 `THUIS_KEEP_PREDUMP_DAYS` (30), `THUIS_CHECK_SUBSET` (5%),
-`THUIS_BACKUP_DATABASES` (`thuis pocketid` in compose), `THUIS_REPORT_URL`,
+`THUIS_BACKUP_DATABASES` (the Thuis database), `THUIS_REPORT_URL`,
 `THUIS_AGENT_TOKEN_FILE`, `THUIS_BACKUP_PGPASSWORD_FILE`, `RESTIC_REPOSITORY`,
 `RESTIC_PASSWORD_FILE`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.

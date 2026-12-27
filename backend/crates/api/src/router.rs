@@ -26,8 +26,8 @@ pub fn api_routes(modules: &ModuleRegistry<AppState>) -> OpenApiRouter<AppState>
         .merge(modules.routes());
     OpenApiRouter::with_openapi(ApiDoc::openapi())
         .merge(routes::health::routes())
-        // Sign-in pages and redirects (/auth/login, /auth/callback,
-        // /invite/{code}, /auth/link/{code}) live at the root.
+        // Sign-in pages and redirects (/invite/{code}, /sign-in/{code},
+        // /auth/link/{code}) live at the root.
         .merge(areas::identity::browser_routes())
         .nest("/api/v1", v1)
 }

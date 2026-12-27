@@ -243,7 +243,7 @@ below.
 
 ### Rules
 
-* File name: `<version>_<area>_<what>.sql`, e.g. `1100_identity_oidc.sql`.
+* File name: `<version>_<area>_<what>.sql`, e.g. `1100_identity_sign_in.sql`.
   Number versions from the start of your range: 1100, 1101, ...
 * **Never edit a migration that has been applied anywhere**: sqlx refuses a
   changed checksum. While iterating on your own new migration, use your own
@@ -444,7 +444,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON returns.cases TO thuis_app;
   `agent` (print agent, `thuis-backup`: agent tokens only), `console` (the
   web console only: the job queue, the audit log, the sign-out form, the
   CSRF token), `browser` (pages of the sign-in flow a browser opens:
-  `/auth/login`, `/auth/callback`, invites, login links), `probe`
+  invites, the console's QR code, login links), `probe`
   (`/healthz`, `/readyz`). An operation without it is for the apps (and
   the console). Operation ids stay as they are; a client generator drops
   every operation with the extension. Admin-only operations the iPhone app
@@ -705,7 +705,7 @@ area's code.
 
 | Area | Kernel code | HTTP (mounted under `/api/v1`) | Migrations | Test fixtures | Tag |
 |---|---|---|---|---|---|
-| **identity**: invites (QR, 15 min, single use: scanning one in the app signs you in), the console's QR sign-in approved from the app, sessions (list, revoke, sign-out), OIDC sign-in with Pocket ID (on its way out), admin login link, agent pairing | `crates/kernel/src/identity/` (`token.rs` and `session.rs` exist: create with scopes, authenticate) | `crates/api/src/areas/identity.rs`: `/auth`, `/sessions`, `/invites`; also owns `crates/api/src/extract/auth.rs` (cookie handling, CSRF, `AgentAuth`) | 1100-1199 | `crates/testkit/src/areas/identity.rs` | `identity` |
+| **identity**: invites (QR, 15 min, single use: scanning one in the app signs you in), the console's QR sign-in approved from the app, sessions (list, revoke, sign-out), admin login link, agent pairing | `crates/kernel/src/identity/` (`token.rs` and `session.rs` exist: create with scopes, authenticate) | `crates/api/src/areas/identity.rs`: `/auth`, `/sessions`, `/invites`; also owns `crates/api/src/extract/auth.rs` (cookie handling, CSRF, `AgentAuth`) | 1100-1199 | `crates/testkit/src/areas/identity.rs` | `identity` |
 | **authz**: permission sync (registry → `core.permissions` in the start hook), presets (Partner, Kid, House-sitter), grants, spaces and membership APIs (owner manages members), people admin API | `crates/kernel/src/authz/`, `crates/kernel/src/people.rs`, `access.rs` (add, don't break `decide`) | `crates/api/src/areas/authz.rs`: `/people`, `/permissions`, `/presets`, `/spaces` | 1200-1299 | `crates/testkit/src/areas/authz.rs` | `authz` |
 | **events + jobs + SSE + notifications**: outbox writer and dispatcher (`core.events`), LISTEN/NOTIFY, job queue and workers (`core.jobs`, `SKIP LOCKED`, retries, unique keys), SSE stream, notifications, soft-delete purge job | `crates/kernel/src/events/`, `jobs/`, `notifications/` (owns `JobSpec` and `Subscription` used by the `Module` trait; both `#[non_exhaustive]`, extend freely) | `crates/api/src/areas/events.rs`: `/events` (SSE), `/notifications` | 1300-1399 | `crates/testkit/src/areas/events.rs` | `events` |
 | **files + links + audit + status**: file storage (content-addressed under `THUIS_FILES_DIR`, upload/download, `core.files`), entity links, audit log writer, system status, backup-status ingest from thuis-backup, settings, secrets at rest (XChaCha20 helper, `THUIS_MASTER_KEY_FILE`) | `crates/kernel/src/files/`, `links/`, `audit/`, `status/`, `settings/`, `secrets/` | `crates/api/src/areas/platform.rs` and `platform/`: `/files`, `/links`, `/audit`, `/system`, `/settings` | 1400-1499 | `crates/testkit/src/areas/platform.rs` | `platform` |
@@ -834,18 +834,12 @@ Area notes the foundation already depends on:
     restart the page simply shows a new code. The page and its polling are
     under `/admin`, so whatever guards `/admin` in front of Thuis guards
     them too; the QR code's own address is not, because the phone opens it.
-  * **Pocket ID** (OIDC code flow with PKCE S256, `state`, `nonce` and a
-    browser-binding cookie `__Host-thuis_auth_<tag>`; optional, on its way
-    out): people linked earlier (`core.users.oidc_sub`) can still sign in
-    with `GET /auth/login[?return_to=/path]` → `GET /auth/callback`, on the
-    console's sign-in page under "No phone with Thuis at hand?" and in app
-    builds up to 20. Nothing links anyone new, and an unknown subject is
-    `not_invited`. `return_to` takes local paths only
-    (`redirect::safe_return_to`). `GET /api/v1/me` names its account page
-    (`account_url`) for those builds. The columns its admin API used
-    (`core.invites.provider_user_id`, `login_code_browser_hash`,
-    `core.auth_flows.invite_id`, `core.app_auth_codes.passkey_setup`) are
-    unused and go with it.
+  * **No identity provider.** Sign-in with Pocket ID (OIDC) is gone:
+    `/auth/login`, `/auth/callback` and `account_url` on `/me` with it, and
+    migration 1102 dropped what only it used (`core.auth_flows`,
+    `core.users.oidc_sub`, `core.app_auth_codes.passkey_setup`,
+    `core.invites.provider_user_id`, `login_code_browser_hash`). Its old
+    settings (`config::RETIRED`) are ignored with a warning at start-up.
   * **The session cookie**: `__Host-thuis_session` (HttpOnly, SameSite=Lax,
     Path=/, Secure; `thuis_session`, not Secure, when the origin is
     `http://localhost`/loopback).
@@ -902,9 +896,8 @@ Area notes the foundation already depends on:
     environment}]`; call `session::forget_push_token(tx, token)` when APNs
     answers `Unregistered`/`BadDeviceToken`. Sign-out and revoke clear the
     token.
-  * **Rate limit**: the public sign-in routes (`/auth/login`,
-    `/auth/callback`, `/invite/*`, `/sign-in/*`, `/auth/link/*`, `POST
-    /api/v1/auth/invite`, `POST /api/v1/auth/token`) and making a console
+  * **Rate limit**: the public sign-in routes (`/invite/*`, `/auth/link/*`,
+    `POST /api/v1/auth/invite`, `POST /api/v1/auth/token`) and making a console
     QR code share a per-client token bucket (default burst
     30, 30/minute). The client is the TCP peer (`serve` passes
     `ConnectInfo`), or `CF-Connecting-IP` (else the first
@@ -926,22 +919,13 @@ Area notes the foundation already depends on:
 
     | Variable | Default | Meaning |
     |---|---|---|
-    | `THUIS_OIDC_ISSUER` | unset = no Pocket ID (invites, QR codes and login links do not need it) | `https://auth.wystudio.be` (https, or http on loopback) |
-    | `THUIS_OIDC_CLIENT_ID` | with the issuer | the OIDC client in Pocket ID |
-    | `THUIS_OIDC_CLIENT_SECRET_FILE` | with the issuer | file holding its secret |
-    | `THUIS_OIDC_INTERNAL_URL` | the issuer | where the server fetches discovery (e.g. `http://pocket-id:1411`); the issuer must still match |
-    | `THUIS_OIDC_APP_REDIRECT_URIS` | `thuis://auth/callback` | comma-separated, exact match |
     | `THUIS_AUTH_RATE_BURST` | 30 | sign-in requests per address at once |
     | `THUIS_AUTH_RATE_PER_MINUTE` | 30 | refill per minute |
     | `THUIS_TRUSTED_PROXIES` | `private` | peers whose `CF-Connecting-IP`/`X-Forwarded-For` is believed: `private`, `none`, or `10.0.0.0/8,fd00::/8,...` |
 
-    In Pocket ID, register the client with callback URL
-    `<THUIS_PUBLIC_ORIGIN>/auth/callback`, PKCE on, not public. The image
-    needs `ca-certificates` (TLS roots come from the system).
-  * Tests: `thuis_testkit::areas::identity::{MockOidc, Browser, Tweaks,
-    pkce_pair, app_login_query}` run the real flows against a local mock
-    provider (`TestApp::with_modules_and_env(registry, oidc.env())`);
-    `TestDb::bind_subject`, `TestDb::set_status`.
+  * Tests: `thuis_testkit::areas::identity::{Browser, pkce_pair,
+    app_invite_query, query_param}` (a browser that keeps Thuis' cookies,
+    and the web sheet of app builds up to 20); `TestDb::set_status`.
 * **authz**
   * **Checking access in a module.** Inside the `ScopedTx` that does the
     work, call `thuis_kernel::authz::require(&mut tx, &actor,
@@ -1407,12 +1391,12 @@ How to use the platform from another area or a module:
     `deploy/postgres/initdb/01-roles.sql`). Builds use `SQLX_OFFLINE=true`.
     Each Dockerfile has its own `Dockerfile.dockerignore` next to it.
   * Start order in `deploy/truenas/compose.yaml`: `thuis-db` healthy →
-    `thuis-predump` (a dump of every database; it must succeed) →
+    `thuis-predump` (a dump of the database; it must succeed) →
     `thuis-migrate` (`thuis migrate`, the only container with the owner's
     URL) → `thuis-api` (`thuis serve`, app URL only). `serve` with both
     URLs still works for dev. The URLs reach the containers as Docker
-    secrets (`THUIS_DATABASE_URL_FILE`, `THUIS_MIGRATION_DATABASE_URL_FILE`;
-    Pocket ID's `DB_CONNECTION_STRING_FILE`), never as variables.
+    secrets (`THUIS_DATABASE_URL_FILE`, `THUIS_MIGRATION_DATABASE_URL_FILE`),
+    never as variables.
   * Migrations only go forward, and an older binary refuses a newer
     database: `migrate::status` reports applied versions inside the plan's
     ranges that the binary does not know as `newer` (not current, so
@@ -1423,25 +1407,22 @@ How to use the platform from another area or a module:
   * Secrets in `config/secrets/` (`make-secrets.sh`, which also gives every
     file there to 568:568, mode 0600, when run as root): the database
     connection URLs (`thuis_database_url`, `thuis_migration_database_url`,
-    `pocket_id_database_url`, rewritten from the passwords each run),
-    `master_key` (64 hex
+    rewritten from the passwords each run), `master_key` (64 hex
     characters, `THUIS_MASTER_KEY_FILE`), and the empty placeholders
-    `oidc_client_secret`, `pocket_id_api_key` and `apns_key.p8` for the
-    owner to fill. Compose passes the identity and APNs variables only when
-    their switch in `thuis.env` is set (`${THUIS_OIDC_CLIENT_ID:+...}`,
-    `THUIS_POCKET_ID_API`, `THUIS_APNS_KEY_ID`), so an empty placeholder
-    never turns a feature on.
+    `apns_key.p8` and `anthropic_api_key` for the owner to fill. Compose
+    passes the APNs variables only when their switch in `thuis.env` is set
+    (`${THUIS_APNS_KEY_ID:+...}`), so an empty placeholder never turns a
+    feature on.
   * Every container runs as 568:568 (the TrueNAS apps user), read-only root
     file system, `cap_drop: ALL`, `no-new-privileges`, with a memory limit.
     `thuis-db` sits on an `internal` network without egress; only
-    `thuis-api` and `pocket-id` join the cloudflared tunnel network, only
-    `thuis-backup` the `egress` network (for R2).
-  * Database roles beyond `thuis_owner`/`thuis_app`, created by
+    `thuis-api` joins the cloudflared tunnel network, only `thuis-backup`
+    the `egress` network (for R2).
+  * The database role beyond `thuis_owner`/`thuis_app`, created by
     `deploy/postgres/initdb/03-service-roles.sh` in production only:
     `thuis_backup` (`BYPASSRLS` + `pg_read_all_data`, for `pg_dump`, since
-    FORCE RLS also binds the owner) and `pocketid` with its own `pocketid`
-    database (Pocket ID's accounts and passkeys are in the same dumps and
-    restore tests). The init scripts read passwords from `*_FILE` secrets.
+    FORCE RLS also binds the owner). The init scripts read passwords from
+    `*_FILE` secrets.
   * `thuis healthcheck [--live]` (`bins/thuis/src/healthcheck.rs`) probes
     `/readyz` (`--live`: `/healthz`) on `THUIS_BIND`, exit 0 or 1. The
     distroless image has no shell or curl; this is its `HEALTHCHECK`.
@@ -1817,8 +1798,7 @@ already checks: a refusal comes back as a kernel `Error`, and
      "The console on a computer") and refreshes itself like the regions
      above (`#sign-in-live`, but a POST: it can sign the browser in, so it
      checks our `Origin`). Under "No phone with Thuis at hand?" it says to
-     run `thuis admin login-link` on the server and, while Pocket ID is set
-     up, links to `/auth/login?return_to=<path>`. `next` must stay in the
+     run `thuis admin login-link` on the server. `next` must stay in the
      console: `sign_in::next_path` refuses dot segments (also `%2e`) and
      encoded slashes.
   2. Not the household admin → the plain "This is for the admin" page,

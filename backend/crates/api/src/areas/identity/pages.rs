@@ -124,17 +124,6 @@ struct Text {
     retry: bool,
 }
 
-const NOT_SET_UP: Text = Text {
-    title: (
-        "Sign-in is not set up yet",
-        "Aanmelden is nog niet ingesteld",
-    ),
-    body: (
-        "Ask the person who runs Thuis to finish setting it up.",
-        "Vraag wie Thuis beheert om het verder in te stellen.",
-    ),
-    retry: false,
-};
 const UNAVAILABLE: Text = Text {
     title: (
         "Sign-in is not available right now",
@@ -153,38 +142,6 @@ const INVITE_INVALID: Text = Text {
         "Een uitnodiging werkt één keer, 15 minuten lang. Vraag een nieuwe.",
     ),
     retry: false,
-};
-const NOT_INVITED: Text = Text {
-    title: (
-        "This account is not part of this home",
-        "Dit account hoort niet bij dit huis",
-    ),
-    body: (
-        "Ask for an invite and scan its QR code.",
-        "Vraag een uitnodiging en scan de QR-code.",
-    ),
-    retry: false,
-};
-const DISABLED: Text = Text {
-    title: ("Your account is switched off", "Je account staat uit"),
-    body: (
-        "Ask the person who runs Thuis to switch it back on.",
-        "Vraag wie Thuis beheert om het weer aan te zetten.",
-    ),
-    retry: false,
-};
-const CANCELLED: Text = Text {
-    title: ("Sign-in was cancelled", "Aanmelden is geannuleerd"),
-    body: ("You can try again.", "Je kunt het opnieuw proberen."),
-    retry: true,
-};
-const EXPIRED: Text = Text {
-    title: ("This sign-in has expired", "Deze aanmelding is verlopen"),
-    body: (
-        "It took too long, or it was opened in another browser. Start again.",
-        "Het duurde te lang, of het werd in een andere browser geopend. Begin opnieuw.",
-    ),
-    retry: true,
 };
 const FAILED: Text = Text {
     title: ("Sign-in did not work", "Aanmelden is niet gelukt"),
@@ -235,31 +192,15 @@ const BLOCKED: Text = Text {
     retry: false,
 };
 
-/// The page for a Pocket ID sign-in that did not work: "Try again" starts
-/// a new one.
-pub fn failure(lang: Lang, failure: Failure) -> Response {
-    failure_page(lang, failure, "/auth/login")
-}
-
 /// The page for a link that did not work: "Try again" opens the same link
 /// again (an empty address is the page's own), so an invite is not lost.
 pub fn failure_here(lang: Lang, failure: Failure) -> Response {
-    failure_page(lang, failure, "")
-}
-
-fn failure_page(lang: Lang, failure: Failure, again: &str) -> Response {
     let (status, text) = match failure {
-        Failure::NotSetUp => (StatusCode::SERVICE_UNAVAILABLE, &NOT_SET_UP),
         Failure::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, &UNAVAILABLE),
         Failure::InviteInvalid => (StatusCode::GONE, &INVITE_INVALID),
-        Failure::NotInvited => (StatusCode::FORBIDDEN, &NOT_INVITED),
-        Failure::AccountDisabled => (StatusCode::FORBIDDEN, &DISABLED),
-        Failure::Cancelled => (StatusCode::BAD_REQUEST, &CANCELLED),
-        Failure::Expired => (StatusCode::BAD_REQUEST, &EXPIRED),
-        Failure::Failed => (StatusCode::BAD_REQUEST, &FAILED),
         Failure::BadRequest => (StatusCode::BAD_REQUEST, &BAD_REQUEST),
     };
-    error_page_again(lang, status, text, again)
+    error_page(lang, status, text)
 }
 
 /// 429 with `Retry-After`.
@@ -366,17 +307,14 @@ fn open_in_app(lang: Lang, title: &str, body: &str, link: &str, note: &str) -> R
     page(lang, StatusCode::OK, title, &content)
 }
 
+/// An error page. "Try again", when the error may pass, opens the same
+/// address again (an empty `href` is the page's own).
 fn error_page(lang: Lang, status: StatusCode, text: &Text) -> Response {
-    error_page_again(lang, status, text, "/auth/login")
-}
-
-fn error_page_again(lang: Lang, status: StatusCode, text: &Text, again: &str) -> Response {
     let title = lang.pick(text.title.0, text.title.1);
     let mut content = format!("<p>{}</p>", escape(lang.pick(text.body.0, text.body.1)));
     if text.retry {
         content.push_str(&format!(
-            "<p><a href=\"{}\">{}</a></p>",
-            escape(again),
+            "<p><a href=\"\">{}</a></p>",
             escape(lang.pick("Try again", "Opnieuw proberen"))
         ));
     }

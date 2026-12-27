@@ -100,9 +100,9 @@ pub mod audience {
     /// A machine credential (`AgentAuth`): the print agent and
     /// thuis-backup.
     pub const AGENT: &str = "agent";
-    /// A page or form a browser opens by its URL (sign-in, invites, login
-    /// links). The app opens `/auth/login` and `/invite/{code}` in
-    /// ASWebAuthenticationSession; it never calls them as an API.
+    /// A page or form a browser opens by its URL (invites, the console's QR
+    /// code, login links). App builds up to 20 open `/invite/{code}` in
+    /// ASWebAuthenticationSession; no app calls them as an API.
     pub const BROWSER: &str = "browser";
     /// The admin web console's own tools: the cookie session's CSRF token
     /// and sign-out form, background jobs, the audit log.

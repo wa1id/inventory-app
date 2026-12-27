@@ -11,21 +11,24 @@
 # * Never overwrites a secret that exists, so running it again is safe. To
 #   change one, delete its file first (and change it in Postgres, see the
 #   README) and run this again.
-# * Regenerates the three connection URL files from the password files
-#   every time: thuis_database_url, thuis_migration_database_url,
-#   pocket_id_database_url (mounted as Docker secrets, so no password is in
-#   a container's environment). Removes the .env files older versions made.
+# * Regenerates the two connection URL files from the password files every
+#   time: thuis_database_url and thuis_migration_database_url (mounted as
+#   Docker secrets, so no password is in a container's environment). Removes
+#   the .env files older versions made.
 # * When run as root, gives every file in the folder (also those it keeps,
 #   and those you wrote yourself, such as the ones restored after a
 #   disaster) to THUIS_UID:THUIS_GID with mode 0600, so the containers can
 #   read them.
-# * Leaves r2.env, backup_agent_token, oidc_client_secret, pocket_id_api_key,
-#   apns_key.p8 and anthropic_api_key for you to fill in (it creates them
-#   empty, because the app does not start while a secret file is missing;
-#   an empty anthropic_api_key means photo suggestions are off).
+# * Leaves r2.env, backup_agent_token, apns_key.p8 and anthropic_api_key for
+#   you to fill in (it creates them empty, because the app does not start
+#   while a secret file is missing; an empty anthropic_api_key means photo
+#   suggestions are off).
+# * Never deletes the files of Pocket ID, which Thuis no longer runs
+#   (pocket_id_*, oidc_client_secret, pocket-id.env): deploy/README.md,
+#   "Pocket ID is gone", says when they can go.
 #
-# THUIS_DB_NAME, POCKET_ID_DB_NAME, THUIS_UID and THUIS_GID are read from
-# <config>/thuis.env when it exists.
+# THUIS_DB_NAME, THUIS_UID and THUIS_GID are read from <config>/thuis.env
+# when it exists.
 set -euo pipefail
 
 CONFIG_DIR="${1:-/mnt/apps/appdata/thuis-app/config}"
@@ -42,7 +45,6 @@ setting() {
 }
 
 DB_NAME="$(setting THUIS_DB_NAME thuis)"
-POCKET_DB_NAME="$(setting POCKET_ID_DB_NAME pocketid)"
 OWNER_UID="$(setting THUIS_UID 568)"
 OWNER_GID="$(setting THUIS_GID 568)"
 
@@ -84,8 +86,6 @@ new_secret() {
     fi
     case "$kind" in
         password) password 40 | put "$name" ;;
-        # Pocket ID reads ENCRYPTION_KEY_FILE byte for byte: no newline.
-        base64-32) head -c 32 /dev/urandom | base64 -w0 | put "$name" ;;
         # THUIS_MASTER_KEY_FILE (crates/kernel/src/secrets): one key per
         # line, 64 hex characters. Text, so it fits on the recovery sheet,
         # and a new key can go on a new first line later (rotation).
@@ -98,8 +98,6 @@ new_secret postgres_password password
 new_secret thuis_owner_password password
 new_secret thuis_app_password password
 new_secret thuis_backup_password password
-new_secret pocket_id_db_password password
-new_secret pocket_id_encryption_key base64-32
 new_secret master_key hex-32
 new_secret restic_password password
 
@@ -109,10 +107,8 @@ printf 'postgres://thuis_app:%s@thuis-db:5432/%s' \
     "$(pw thuis_app_password)" "$DB_NAME" | put thuis_database_url
 printf 'postgres://thuis_owner:%s@thuis-db:5432/%s' \
     "$(pw thuis_owner_password)" "$DB_NAME" | put thuis_migration_database_url
-printf 'postgres://pocketid:%s@thuis-db:5432/%s?sslmode=disable' \
-    "$(pw pocket_id_db_password)" "$POCKET_DB_NAME" | put pocket_id_database_url
-echo "refreshed thuis_database_url thuis_migration_database_url pocket_id_database_url"
-for old in thuis-app-db.env thuis-owner-db.env pocket-id.env; do
+echo "refreshed thuis_database_url thuis_migration_database_url"
+for old in thuis-app-db.env thuis-owner-db.env; do
     if [[ -e "$SECRETS/$old" ]]; then
         rm -f "$SECRETS/$old"
         echo "removed   $old (replaced by the URL files above)"
@@ -128,10 +124,10 @@ if [[ ! -e "$SECRETS/backup_agent_token" ]]; then
     : | put backup_agent_token
     echo "created   backup_agent_token (empty: fill it in after the first start)"
 fi
-# Sign-in (identity) and push (events): filled in from Pocket ID and Apple,
-# used only once the matching thuis.env lines are set. Photo suggestions
-# (recognize): on as soon as anthropic_api_key holds a key.
-for name in oidc_client_secret pocket_id_api_key apns_key.p8 anthropic_api_key; do
+# Push (events): filled in from Apple, used only once the matching thuis.env
+# lines are set. Photo suggestions (recognize): on as soon as
+# anthropic_api_key holds a key.
+for name in apns_key.p8 anthropic_api_key; do
     if [[ ! -e "$SECRETS/$name" ]]; then
         : | put "$name"
         echo "created   $name (empty: fill it in when you set it up)"
@@ -150,5 +146,5 @@ fi
 
 echo
 echo "Done: $SECRETS"
-echo "Write the restic password, the master key and the Pocket ID key into your"
-echo "password manager now (see the README); they are never backed up."
+echo "Write the restic password and the master key into your password manager"
+echo "now (see the README); they are never backed up."

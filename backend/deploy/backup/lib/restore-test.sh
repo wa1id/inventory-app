@@ -113,7 +113,7 @@ SELECT format('CREATE DATABASE %I OWNER thuis_owner', :'db') \gexec
 SQL
         run pg_restore --exit-on-error --no-password --dbname="$db" "$work/$name"
     else
-        # Other databases (Pocket ID) only prove that their dump restores.
+        # Any other database only proves that its dump restores.
         run local_psql -v db="$db" <<'SQL'
 SELECT format('CREATE DATABASE %I', :'db') \gexec
 SQL

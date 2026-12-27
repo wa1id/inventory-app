@@ -1,29 +1,20 @@
-//! Getting in: with an invite (`POST /api/v1/auth/invite`, no other service
-//! involved), or with Pocket ID: start (`/auth/login`), finish
-//! (`/auth/callback`), and the iPhone app's code swap
-//! (`POST /api/v1/auth/token`).
+//! Getting in with an invite: `POST /api/v1/auth/invite` ([`Identity::join`],
+//! the app from build 21 on, no other service involved), or the web sheet
+//! of app builds up to 20 and their code swap (`POST /api/v1/auth/token`).
 //!
-//! App builds up to 20 open an invite in a web sheet (`/invite/<code>
-//! ?client=app`) and expect the code swap: [`Identity::join_by_redirect`]
-//! uses the invite up right there and sends them back with that code.
+//! Builds up to 20 open an invite in a web sheet (`/invite/<code>
+//! ?client=app`): [`Identity::join_by_redirect`] uses the invite up right
+//! there and sends them back with a one-time code.
 //!
 //! ```text
-//! browser/app ── /auth/login ──────────────► thuis: flow row (state, nonce, PKCE, browser cookie)
-//!             ◄── 303 Pocket ID /authorize ─
-//!             ── passkey at Pocket ID ─────►
-//!             ── /auth/callback?code&state ► thuis: consume flow, swap code, check ID token,
-//!                                                   find the person
-//! web:        ◄── 303 return_to + thuis_session cookie
-//! app:        ◄── 303 thuis://auth/callback?code=<60 s, one use>&state=<app state>
-//! app         ── POST /api/v1/auth/token {code, code_verifier} ──► app session (bearer)
+//! app ≤ 20 ── /invite/<code>?client=app&redirect_uri&code_challenge&state ──► thuis: use the invite up
+//!          ◄── 303 thuis://auth/callback?code=<60 s, one use>&state=<app state>
+//!          ── POST /api/v1/auth/token {code, code_verifier} ──► app session (bearer)
 //! ```
 //!
-//! * The flow row is single use and lives 10 minutes. The callback must come
-//!   from the browser that started it (a random cookie, hashed in the row),
-//!   so nobody can sign someone else's browser into their own account.
-//! * The app's code is bound to the app's PKCE challenge and redirect URI:
-//!   another app claiming the `thuis://` scheme cannot redeem it.
-//! * Unknown OIDC subjects are refused.
+//! The app's code is bound to the app's PKCE challenge: another app
+//! claiming the `thuis://` scheme cannot redeem it. Drop the web sheet,
+//! `/auth/token` and `core.app_auth_codes` once nobody has such a build.
 
 use thuis_db::{SystemDb, SystemTx};
 use url::Url;
@@ -31,82 +22,34 @@ use uuid::Uuid;
 
 use super::Identity;
 use super::invites;
-use super::oidc::{OidcClient, OidcError};
-use super::session::{self, CreatedSession, Lifetime, NewSession};
+use super::session::{self, CreatedSession};
 use super::token::{self, APP_CODE_PREFIX, constant_time_eq};
-use crate::actor::SessionKind;
 use crate::error::{Error, Result};
 
-/// How long a sign-in may take between start and callback.
-pub const FLOW_MINUTES: i32 = 10;
+/// The only redirect URI app builds up to 20 use.
+pub const APP_REDIRECT_URI: &str = "thuis://auth/callback";
 /// How long the app's one-time code works.
 pub const APP_CODE_SECONDS: i32 = 60;
 
-/// Who is signing in, and where they go afterwards.
+/// Where an app build up to 20 wants to hear back: checked parameters of
+/// `/invite/<code>?client=app`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Client {
-    /// The web console: a cookie session, then `return_to` (a checked local
-    /// path).
-    Web {
-        /// Where to go afterwards.
-        return_to: String,
-    },
-    /// The iPhone app (ASWebAuthenticationSession).
-    App {
-        /// One of `THUIS_OIDC_APP_REDIRECT_URIS`.
-        redirect_uri: String,
-        /// The app's PKCE S256 challenge.
-        code_challenge: String,
-        /// Echoed back to the app, if given.
-        state: Option<String>,
-    },
+pub struct AppRedirect {
+    /// The app's PKCE S256 challenge.
+    pub code_challenge: String,
+    /// Echoed back to the app, if given.
+    pub state: Option<String>,
 }
 
-/// A started sign-in: send the browser to `location` and set the browser
-/// binding cookie (named after `state_tag`, so sign-ins in two tabs do not
-/// clash) to `browser_binding`.
-#[derive(Debug)]
-pub struct Started {
-    /// Pocket ID's authorize URL.
-    pub location: String,
-    /// The value of the short-lived cookie that ties the callback to this
-    /// browser.
-    pub browser_binding: token::Secret,
-    /// [`state_tag`] of this sign-in's `state`.
-    pub state_tag: String,
-}
-
-/// A short, non-secret tag derived from a sign-in's `state` (16 hex
-/// characters of its SHA-256): the start and the callback both know it, so
-/// it names the browser-binding cookie.
-pub fn state_tag(state: &str) -> String {
-    token::hash(state)
-        .iter()
-        .take(8)
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
-/// Why a sign-in did not work. [`Failure::code`] is what the app receives
-/// as `error=` on its redirect URI; the web shows a page.
+/// Why getting in through the web sheet did not work. [`Failure::code`] is
+/// what the app receives as `error=` on its redirect URI; a browser gets a
+/// page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Failure {
-    /// Sign-in with Pocket ID is not configured.
-    NotSetUp,
-    /// Pocket ID (or the database) is unreachable; try again later.
+    /// The database is unreachable; try again later.
     Unavailable,
     /// The invite is unknown, used, revoked or expired.
     InviteInvalid,
-    /// This Pocket ID account belongs to nobody in the household.
-    NotInvited,
-    /// The person is switched off.
-    AccountDisabled,
-    /// The person cancelled at Pocket ID.
-    Cancelled,
-    /// The sign-in is unknown, used, too old, or from another browser.
-    Expired,
-    /// Pocket ID's answer did not check out.
-    Failed,
     /// The app sent unusable parameters (redirect URI, PKCE challenge).
     BadRequest,
 }
@@ -115,47 +58,11 @@ impl Failure {
     /// Stable code for clients.
     pub fn code(self) -> &'static str {
         match self {
-            Self::NotSetUp => "not_set_up",
             Self::Unavailable => "temporarily_unavailable",
             Self::InviteInvalid => "invite_invalid",
-            Self::NotInvited => "not_invited",
-            Self::AccountDisabled => "account_disabled",
-            Self::Cancelled => "access_denied",
-            Self::Expired => "expired",
-            Self::Failed => "sign_in_failed",
             Self::BadRequest => "invalid_request",
         }
     }
-}
-
-/// The callback's query parameters.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct Callback<'a> {
-    /// `state`.
-    pub state: Option<&'a str>,
-    /// `code`.
-    pub code: Option<&'a str>,
-    /// `error` (the person cancelled, or Pocket ID refused).
-    pub error: Option<&'a str>,
-    /// `iss` (RFC 9207), checked when present.
-    pub iss: Option<&'a str>,
-}
-
-/// A finished sign-in.
-#[derive(Debug)]
-pub enum Finished {
-    /// Set the session cookie, then go to `location`.
-    Web {
-        /// The new web session.
-        session: CreatedSession,
-        /// A local path.
-        location: String,
-    },
-    /// Go back to the app (with a code, or with `error=`).
-    App {
-        /// `thuis://auth/callback?...`.
-        location: String,
-    },
 }
 
 /// The app's code swap.
@@ -195,48 +102,25 @@ pub struct JoinRequest<'a> {
     pub platform: Option<&'a str>,
 }
 
-struct Flow {
-    browser_hash: Vec<u8>,
-    nonce_hash: Vec<u8>,
-    pkce_verifier: String,
-    client: String,
-    return_to: Option<String>,
-    app_redirect_uri: Option<String>,
-    app_code_challenge: Option<String>,
-    app_state: Option<String>,
-}
-
 fn fail(err: impl std::fmt::Display) -> Failure {
-    tracing::error!(error = %err, "sign-in failed on the server");
+    tracing::error!(error = %err, "joining failed on the server");
     Failure::Unavailable
 }
 
-fn oidc_fail(err: OidcError) -> Failure {
-    match err {
-        OidcError::Unavailable(_) => {
-            tracing::warn!(error = %err, "sign-in: Pocket ID unavailable");
-            Failure::Unavailable
-        }
-        OidcError::Rejected(_) | OidcError::InvalidToken(_) => {
-            tracing::warn!(error = %err, "sign-in refused");
-            Failure::Failed
-        }
-    }
-}
-
 impl Identity {
-    /// Checks the app's parameters: an allowed redirect URI (exact match), a
-    /// well-formed S256 challenge, a short printable state.
-    pub fn app_client(
+    /// Checks the parameters of an app build up to 20: the redirect URI
+    /// (exactly [`APP_REDIRECT_URI`]), a well-formed S256 challenge, a
+    /// short printable state.
+    pub fn app_redirect(
         &self,
         redirect_uri: Option<&str>,
         code_challenge: Option<&str>,
         code_challenge_method: Option<&str>,
         state: Option<&str>,
-    ) -> Result<Client, Failure> {
-        let redirect_uri = redirect_uri
-            .filter(|uri| self.app_redirect_uris.iter().any(|allowed| allowed == uri))
-            .ok_or(Failure::BadRequest)?;
+    ) -> Result<AppRedirect, Failure> {
+        if redirect_uri != Some(APP_REDIRECT_URI) {
+            return Err(Failure::BadRequest);
+        }
         let code_challenge = code_challenge
             .filter(|c| token::is_pkce_value(c))
             .ok_or(Failure::BadRequest)?;
@@ -248,8 +132,7 @@ impl Identity {
         {
             return Err(Failure::BadRequest);
         }
-        Ok(Client::App {
-            redirect_uri: redirect_uri.to_owned(),
+        Ok(AppRedirect {
             code_challenge: code_challenge.to_owned(),
             state: state.map(str::to_owned),
         })
@@ -287,201 +170,22 @@ impl Identity {
     /// Uses an invite for an app build that opens it in a web sheet (up to
     /// build 20) and returns where to send the sheet: the app's redirect
     /// URI with a one-time code for `POST /api/v1/auth/token`, or with
-    /// `error=`. `client` comes from [`Identity::app_client`].
+    /// `error=`. `app` comes from [`Identity::app_redirect`].
     pub async fn join_by_redirect(
         &self,
         db: &SystemDb,
-        client: &Client,
+        app: &AppRedirect,
         invite_code: &str,
     ) -> Result<String, Failure> {
-        let Client::App {
-            redirect_uri,
-            code_challenge,
-            state,
-        } = client
-        else {
-            return Err(Failure::BadRequest);
-        };
-        let back = |params: &[(&str, &str)]| app_location(redirect_uri, params, state.as_deref());
+        let back = |params: &[(&str, &str)]| app_location(params, app.state.as_deref());
         let mut tx = db.begin().await.map_err(fail)?;
         let Some(joined) = invites::redeem(&mut tx, invite_code).await.map_err(fail)? else {
             return Ok(back(&[("error", Failure::InviteInvalid.code())]));
         };
-        let code = app_code(&mut tx, joined.user_id, code_challenge, redirect_uri).await?;
+        let code = app_code(&mut tx, joined.user_id, &app.code_challenge).await?;
         tx.commit().await.map_err(fail)?;
         self.forget_invite_code(joined.invite_id);
         Ok(back(&[("code", code.expose())]))
-    }
-
-    /// Starts a sign-in with Pocket ID.
-    pub async fn start_sign_in(&self, db: &SystemDb, client: Client) -> Result<Started, Failure> {
-        let oidc = self.oidc.as_ref().ok_or(Failure::NotSetUp)?;
-        let state = token::random().map_err(fail)?;
-        let nonce = token::random().map_err(fail)?;
-        let verifier = token::random().map_err(fail)?;
-        let binding = token::random().map_err(fail)?;
-        let challenge = token::pkce_challenge(verifier.expose());
-        let authorize = oidc
-            .authorize_url(state.expose(), nonce.expose(), &challenge)
-            .await
-            .map_err(oidc_fail)?;
-
-        let (kind, return_to, app_redirect, app_challenge, app_state) = match &client {
-            Client::Web { return_to } => ("web", Some(return_to.as_str()), None, None, None),
-            Client::App {
-                redirect_uri,
-                code_challenge,
-                state,
-            } => (
-                "app",
-                None,
-                Some(redirect_uri.as_str()),
-                Some(code_challenge.as_str()),
-                state.as_deref(),
-            ),
-        };
-        let mut tx = db.begin().await.map_err(fail)?;
-        sqlx::query!(
-            "INSERT INTO core.auth_flows \
-                 (state_hash, browser_hash, nonce_hash, pkce_verifier, client, return_to, \
-                  app_redirect_uri, app_code_challenge, app_state, expires_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, \
-                     now() + $10::int * interval '1 minute')",
-            &state.hash()[..],
-            &binding.hash()[..],
-            &nonce.hash()[..],
-            verifier.expose(),
-            kind,
-            return_to,
-            app_redirect,
-            app_challenge,
-            app_state,
-            FLOW_MINUTES,
-        )
-        .execute(&mut *tx)
-        .await
-        .map_err(fail)?;
-        tx.commit().await.map_err(fail)?;
-        Ok(Started {
-            location: authorize.to_string(),
-            browser_binding: binding,
-            state_tag: state_tag(state.expose()),
-        })
-    }
-
-    /// Finishes a sign-in at the callback. `browser_binding` is the cookie
-    /// set by [`Identity::start_sign_in`]. For the app, failures after the
-    /// sign-in is known come back as a redirect to the app with `error=`.
-    pub async fn finish_sign_in(
-        &self,
-        db: &SystemDb,
-        callback: &Callback<'_>,
-        browser_binding: Option<&str>,
-    ) -> Result<Finished, Failure> {
-        let oidc = self.oidc.as_ref().ok_or(Failure::NotSetUp)?;
-        let state = callback
-            .state
-            .filter(|s| !s.is_empty() && s.len() <= 200)
-            .ok_or(Failure::Expired)?;
-
-        // Single use: the flow is consumed before anything else happens.
-        let mut tx = db.begin().await.map_err(fail)?;
-        let flow = sqlx::query_as!(
-            Flow,
-            "UPDATE core.auth_flows SET used_at = now() \
-             WHERE state_hash = $1 AND used_at IS NULL AND expires_at > now() \
-             RETURNING browser_hash, nonce_hash, pkce_verifier, client, return_to, \
-                       app_redirect_uri, app_code_challenge, app_state",
-            &token::hash(state)[..],
-        )
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(fail)?;
-        tx.commit().await.map_err(fail)?;
-        let flow = flow.ok_or(Failure::Expired)?;
-
-        let same_browser =
-            browser_binding.is_some_and(|b| constant_time_eq(&token::hash(b), &flow.browser_hash));
-        if !same_browser {
-            tracing::info!("sign-in callback arrived in another browser; refused");
-            return Err(Failure::Expired);
-        }
-
-        match self.complete(db, oidc, &flow, callback).await {
-            Ok(done) => Ok(done),
-            Err(failure) => match app_target(&flow) {
-                Some((uri, state)) => Ok(Finished::App {
-                    location: app_location(uri, &[("error", failure.code())], state),
-                }),
-                None => Err(failure),
-            },
-        }
-    }
-
-    async fn complete(
-        &self,
-        db: &SystemDb,
-        oidc: &OidcClient,
-        flow: &Flow,
-        callback: &Callback<'_>,
-    ) -> Result<Finished, Failure> {
-        if let Some(error) = callback.error {
-            return Err(if error == "access_denied" {
-                Failure::Cancelled
-            } else {
-                tracing::warn!(error = %error.chars().take(60).collect::<String>(), "Pocket ID returned an error");
-                Failure::Failed
-            });
-        }
-        if let Some(iss) = callback.iss
-            && iss.trim_end_matches('/') != oidc.issuer()
-        {
-            return Err(Failure::Failed);
-        }
-        let code = callback
-            .code
-            .filter(|c| !c.is_empty() && c.len() <= 2048)
-            .ok_or(Failure::Failed)?;
-        let identity = oidc
-            .redeem(code, &flow.pkce_verifier, &flow.nonce_hash)
-            .await
-            .map_err(oidc_fail)?;
-
-        let mut tx = db.begin().await.map_err(fail)?;
-        let user_id = find_by_subject(&mut tx, &identity.subject).await?;
-
-        let finished = match app_target(flow) {
-            None => {
-                let session = session::create_with_lifetime(
-                    &mut tx,
-                    &NewSession {
-                        user_id,
-                        kind: SessionKind::Web,
-                        device_name: None,
-                        platform: Some("web"),
-                        expires_at: None,
-                        scopes: &[],
-                    },
-                    Lifetime::web(),
-                )
-                .await
-                .map_err(fail)?;
-                let location = flow
-                    .return_to
-                    .clone()
-                    .unwrap_or_else(|| super::redirect::DEFAULT_RETURN_TO.to_owned());
-                Finished::Web { session, location }
-            }
-            Some((redirect_uri, app_state)) => {
-                let challenge = flow.app_code_challenge.as_deref().ok_or(Failure::Failed)?;
-                let code = app_code(&mut tx, user_id, challenge, redirect_uri).await?;
-                Finished::App {
-                    location: app_location(redirect_uri, &[("code", code.expose())], app_state),
-                }
-            }
-        };
-        tx.commit().await.map_err(fail)?;
-        Ok(finished)
     }
 
     /// Swaps the app's one-time code for an app session. The code is used
@@ -547,7 +251,6 @@ async fn app_code(
     tx: &mut SystemTx,
     user_id: Uuid,
     challenge: &str,
-    redirect_uri: &str,
 ) -> Result<token::Secret, Failure> {
     let code = token::generate(APP_CODE_PREFIX).map_err(fail)?;
     sqlx::query!(
@@ -557,7 +260,7 @@ async fn app_code(
         &code.hash()[..],
         user_id,
         challenge,
-        redirect_uri,
+        APP_REDIRECT_URI,
         APP_CODE_SECONDS,
     )
     .execute(&mut **tx)
@@ -566,31 +269,10 @@ async fn app_code(
     Ok(code)
 }
 
-async fn find_by_subject(tx: &mut SystemTx, subject: &str) -> Result<Uuid, Failure> {
-    let user = sqlx::query!(
-        "SELECT id, status, kind FROM core.users WHERE oidc_sub = $1",
-        subject
-    )
-    .fetch_optional(&mut **tx)
-    .await
-    .map_err(fail)?
-    .ok_or(Failure::NotInvited)?;
-    if user.kind != "person" || user.status != "active" {
-        return Err(Failure::AccountDisabled);
-    }
-    Ok(user.id)
-}
-
-fn app_target(flow: &Flow) -> Option<(&str, Option<&str>)> {
-    (flow.client == "app")
-        .then_some(flow.app_redirect_uri.as_deref())
-        .flatten()
-        .map(|uri| (uri, flow.app_state.as_deref()))
-}
-
-/// `redirect_uri` with `params` and the app's `state` added to its query.
-fn app_location(redirect_uri: &str, params: &[(&str, &str)], state: Option<&str>) -> String {
-    match Url::parse(redirect_uri) {
+/// [`APP_REDIRECT_URI`] with `params` and the app's `state` added to its
+/// query.
+fn app_location(params: &[(&str, &str)], state: Option<&str>) -> String {
+    match Url::parse(APP_REDIRECT_URI) {
         Ok(mut url) => {
             {
                 let mut query = url.query_pairs_mut();
@@ -603,8 +285,8 @@ fn app_location(redirect_uri: &str, params: &[(&str, &str)], state: Option<&str>
             }
             url.to_string()
         }
-        // Allow-listed URIs always parse (checked at start-up).
-        Err(_) => redirect_uri.to_owned(),
+        // A constant that parses (see the tests).
+        Err(_) => APP_REDIRECT_URI.to_owned(),
     }
 }
 
@@ -615,21 +297,12 @@ mod tests {
     #[test]
     fn app_locations_carry_code_and_state() {
         assert_eq!(
-            app_location("thuis://auth/callback", &[("code", "abc")], Some("s 1")),
+            app_location(&[("code", "abc")], Some("s 1")),
             "thuis://auth/callback?code=abc&state=s+1"
         );
         assert_eq!(
-            app_location("thuis://auth/callback", &[("error", "expired")], None),
-            "thuis://auth/callback?error=expired"
+            app_location(&[("error", "invite_invalid")], None),
+            "thuis://auth/callback?error=invite_invalid"
         );
-    }
-
-    #[test]
-    fn state_tags_are_short_hex() {
-        let tag = state_tag("abc");
-        assert_eq!(tag.len(), 16);
-        assert!(tag.bytes().all(|b| b.is_ascii_hexdigit()));
-        assert_eq!(tag, state_tag("abc"));
-        assert_ne!(tag, state_tag("abd"));
     }
 }

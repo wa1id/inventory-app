@@ -44,7 +44,7 @@ pub mod ranges {
 
     /// The base schema (all core tables, policies, grants).
     pub const BASE: RangeInclusive<i64> = 1000..=1099;
-    /// Invites, sessions, OIDC sign-in, login links.
+    /// Invites, sessions, the console's QR sign-in, login links.
     pub const IDENTITY: RangeInclusive<i64> = 1100..=1199;
     /// Permissions, presets, spaces and memberships, people admin.
     pub const AUTHZ: RangeInclusive<i64> = 1200..=1299;

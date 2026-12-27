@@ -52,7 +52,7 @@ impl TestApp {
     }
 
     /// Like [`TestApp::with_modules`], with extra environment variables for
-    /// area start hooks (`boot.env`), such as OIDC settings.
+    /// area start hooks (`boot.env`), such as rate limits.
     pub async fn with_modules_and_env(
         modules: ModuleRegistry<AppState>,
         env: HashMap<String, String>,

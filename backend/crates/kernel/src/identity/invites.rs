@@ -11,9 +11,6 @@
 //!
 //! A login link opens a web (console) session: it is for when the admin has
 //! no signed-in phone left.
-//!
-//! `core.invites.provider_user_id` and `login_code_browser_hash` are from
-//! when invites went through Pocket ID; nothing writes them any more.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};

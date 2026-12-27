@@ -1,5 +1,5 @@
 //! Identity routes: joining with an invite, the console's sign-in QR code,
-//! login links, sign-in with Pocket ID, sessions, sign-out, CSRF token.
+//! login links, sessions, sign-out, CSRF token.
 //!
 //! **Owner: identity workstream.** Two mount points:
 //!
@@ -7,8 +7,8 @@
 //!   `/auth/browser-sign-in/...`, `/auth/logout`, `/auth/csrf`,
 //!   `/sessions...`, `/invites...` (JSON, problem errors).
 //! * [`browser_routes`], at the root: `/invite/{code}`, `/sign-in/{code}`,
-//!   `/auth/link/{code}`, `/auth/login`, `/auth/callback`, `POST
-//!   /auth/logout` (redirects and small HTML pages).
+//!   `/auth/link/{code}`, `POST /auth/logout` (redirects and small HTML
+//!   pages).
 //!
 //! The public sign-in routes are rate limited per client address: the TCP
 //! peer, or `CF-Connecting-IP` when the peer is a trusted proxy
@@ -41,8 +41,6 @@ use utoipa_axum::routes;
 
 use crate::{ApiError, AppState, Problem};
 
-pub use sign_in::BINDING_COOKIE_PREFIX;
-
 /// This area's routes (relative to `/api/v1`).
 pub fn routes() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -63,8 +61,6 @@ pub fn routes() -> OpenApiRouter<AppState> {
 /// The browser routes, mounted at the root (outside `/api/v1`).
 pub fn browser_routes() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .routes(routes!(sign_in::login))
-        .routes(routes!(sign_in::callback))
         .routes(routes!(sign_in::open_invite))
         .routes(routes!(sign_in::open_browser_sign_in))
         .routes(routes!(sign_in::show_login_link, sign_in::use_login_link))
@@ -156,7 +152,7 @@ mod tests {
     use super::*;
 
     fn parts(cf: Option<&'static str>, peer: Option<&str>) -> Parts {
-        let mut builder = Request::builder().uri("/auth/login");
+        let mut builder = Request::builder().uri("/invite/x");
         if let Some(cf) = cf {
             builder = builder.header("cf-connecting-ip", cf);
         }

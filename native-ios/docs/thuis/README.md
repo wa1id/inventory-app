@@ -277,7 +277,8 @@ Nothing under `backend/` changes from this work. These are asked of whoever owns
    **Done** (backend `ca4d36e`): the server marks them with `x-thuis-audience`, and `prepare.mjs`
    drops what is marked (api-client.md, "Regenerating").
 5. **The identity provider's account page on `/me`** (`account_url`, backend `173828c`). No longer
-   used: from build 21 on nobody signs in through Pocket ID.
+   used: from build 21 on nobody signs in through Pocket ID, and the server has since dropped it
+   with Pocket ID. The generated client's optional `accountUrl` goes at the next regeneration.
 6. **"Open in Thuis" on the invite page, joining without a browser, and how an invite is going.**
    **Done**: `POST /auth/invite`, `GET /invites/{id}`, `/auth/browser-sign-in/*` (sign-in.md). Push
    needs nothing new beyond the existing `PUT /sessions/current/push`.

@@ -67,7 +67,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json", "fm
 clap = { version = "4.6.10", features = ["derive", "env"] }
 
 # The print agent (bins/thuis-print-agent): its TOML config. It shares
-# reqwest (HTTPS with rustls only, http2) with identity below.
+# reqwest (below: HTTPS with rustls only, http2) with the modules.
 toml = "1.2.3"
 
 # Secrets and tokens
@@ -75,13 +75,11 @@ sha2 = "0.11.3"
 base64 = "0.23.1"
 getrandom = "0.4.4"
 
-# Sign-in (identity): OIDC with Pocket ID, invite QR codes. reqwest and
-# jsonwebtoken share one crypto library (aws-lc-rs); TLS roots come from the
-# system (ca-certificates in the image).
-aws-lc-rs = "1.20.0"
-jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
+# HTTPS clients (photo suggestions, picture imports, the print agent); TLS
+# roots come from the system (ca-certificates in the image). QR codes
+# (identity: invites, the console's sign-in).
 qrcode = { version = "0.15.0", default-features = false, features = ["std", "svg"] }
-reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "form", "http2"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "http2"] }
 serde_urlencoded = "0.7.1"
 
 # Platform: secrets at rest (XChaCha20-Poly1305), streaming file bodies,

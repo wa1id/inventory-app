@@ -11,22 +11,20 @@
 //!   gets in, and break-glass login links.
 //! * [`browser_sign_in`]: the console's sign-in QR code, approved from the
 //!   admin's phone.
-//! * [`flow`]: joining with an invite, and sign-in with Pocket ID (OIDC code
-//!   flow with PKCE, state, nonce and a browser-binding cookie; optional),
-//!   for the web console and app builds up to 20.
-//! * [`oidc`]: the relying party (discovery, JWKS cache with rotation, ID
-//!   token validation).
+//! * [`flow`]: joining with an invite, and the web sheet and code swap of
+//!   app builds up to 20.
 //! * [`agents`]: agent credentials (print agent, thuis-backup).
 //!   [`app_sessions`]: app sessions made on the command line (`thuis admin
 //!   app-session`), for the app's development loop and support.
 //! * [`csrf`]: per-session CSRF tokens and the origin check for cookie
 //!   sessions. [`redirect`]: safe return paths. [`ratelimit`]: per-IP token
 //!   bucket for the public sign-in routes. [`qr`]: QR images.
-//! * [`config`]: `THUIS_OIDC_*`, `THUIS_AUTH_RATE_*`.
+//! * [`config`]: `THUIS_AUTH_RATE_*`, `THUIS_TRUSTED_PROXIES`.
 //!
-//! The start hook loads the settings, reads the secret files, registers the
-//! [`Identity`] service (`state.services().require::<Identity>()`) and
-//! spawns the sweeper (expired sign-ins and codes, old sessions).
+//! Nothing here talks to another service: there is no identity provider.
+//! The start hook loads the settings, registers the [`Identity`] service
+//! (`state.services().require::<Identity>()`) and spawns the sweeper (used
+//! and expired app codes, old sessions).
 
 pub mod agents;
 pub mod app_sessions;
@@ -35,7 +33,6 @@ pub mod config;
 pub mod csrf;
 pub mod flow;
 pub mod invites;
-pub mod oidc;
 pub mod qr;
 pub mod ratelimit;
 mod record;
@@ -44,8 +41,7 @@ pub mod session;
 pub mod token;
 
 use std::collections::HashMap;
-use std::path::Path;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
@@ -54,7 +50,6 @@ use url::Url;
 use uuid::Uuid;
 
 use self::config::IdentityConfig;
-use self::oidc::OidcClient;
 use self::ratelimit::{RateLimiter, TrustedProxies};
 use self::token::Secret;
 use crate::boot::Boot;
@@ -66,16 +61,13 @@ const SWEEP_EVERY: Duration = Duration::from_secs(600);
 /// shows active ones), then deleted.
 const KEEP_ENDED_SESSIONS_DAYS: i32 = 30;
 
-/// The identity service: settings, the OIDC client, the rate limiter, the
-/// codes of open invites (for their QR images) and the browsers waiting to
-/// be approved.
+/// The identity service: settings, the rate limiter, the codes of open
+/// invites (for their QR images) and the browsers waiting to be approved.
 /// Registered at start-up; handlers get it with
 /// `state.services().require::<Identity>()`.
 pub struct Identity {
     origin: String,
     secure_cookies: bool,
-    oidc: Option<OidcClient>,
-    app_redirect_uris: Vec<String>,
     limiter: RateLimiter,
     trusted_proxies: TrustedProxies,
     open_codes: Mutex<HashMap<Uuid, (Secret, DateTime<Utc>)>>,
@@ -86,19 +78,16 @@ impl std::fmt::Debug for Identity {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Identity")
             .field("origin", &self.origin)
-            .field("oidc", &self.oidc)
             .finish_non_exhaustive()
     }
 }
 
 impl Identity {
     /// Builds the service (the start hook does this; tests may too).
-    pub fn new(public_origin: &Url, config: &IdentityConfig, oidc: Option<OidcClient>) -> Self {
+    pub fn new(public_origin: &Url, config: &IdentityConfig) -> Self {
         Self {
             origin: public_origin.as_str().trim_end_matches('/').to_owned(),
             secure_cookies: secure_cookies_for(public_origin),
-            oidc,
-            app_redirect_uris: config.app_redirect_uris.clone(),
             limiter: RateLimiter::new(config.rate_limit),
             trusted_proxies: config.trusted_proxies.clone(),
             open_codes: Mutex::new(HashMap::new()),
@@ -115,25 +104,6 @@ impl Identity {
     /// `http://localhost`, `http://127.0.0.1` or `http://[::1]`).
     pub fn secure_cookies(&self) -> bool {
         self.secure_cookies
-    }
-
-    /// Whether sign-in with Pocket ID is configured.
-    pub fn sign_in_enabled(&self) -> bool {
-        self.oidc.is_some()
-    }
-
-    /// The identity provider's account page, where a person adds or removes
-    /// their passkeys (`<issuer>/settings/account`). `None` when sign-in with
-    /// Pocket ID is off.
-    pub fn account_url(&self) -> Option<String> {
-        self.oidc
-            .as_ref()
-            .map(|oidc| format!("{}/settings/account", oidc.issuer().trim_end_matches('/')))
-    }
-
-    /// Our OIDC redirect URI: `<origin>/auth/callback`.
-    pub fn callback_url(&self) -> String {
-        format!("{}/auth/callback", self.origin)
     }
 
     /// The rate-limit key of a request from TCP `peer` that says it is for
@@ -205,54 +175,17 @@ fn is_local_http(origin: &Url) -> bool {
         }
 }
 
-async fn read_secret(var: &str, path: &Path) -> Result<Secret> {
-    let raw = tokio::fs::read_to_string(path)
-        .await
-        .map_err(|e| Error::internal(format!("cannot read the file named by {var}: {e}")))?;
-    let value = raw.trim();
-    if value.is_empty() {
-        return Err(Error::internal(format!("the file named by {var} is empty")));
-    }
-    Ok(Secret::from_string(value.to_owned()))
-}
-
-/// Start-up hook: load the settings, read the secrets, register
-/// [`Identity`], spawn the sweeper.
+/// Start-up hook: load the settings, register [`Identity`], spawn the
+/// sweeper.
 pub(crate) async fn start(boot: &mut Boot<'_>) -> Result<()> {
     let config = IdentityConfig::load(boot.env).map_err(|e| Error::internal(e.to_string()))?;
+    for var in &config.retired_set {
+        tracing::warn!(
+            "{var} is set but not used: sign-in with Pocket ID is gone; take it out of the deployment"
+        );
+    }
     let public_origin = &boot.config.http.public_origin;
-    let oidc = match &config.oidc {
-        Some(settings) => {
-            let secret = read_secret(
-                "THUIS_OIDC_CLIENT_SECRET_FILE",
-                &settings.client_secret_file,
-            )
-            .await?;
-            let callback = format!(
-                "{}/auth/callback",
-                public_origin.as_str().trim_end_matches('/')
-            );
-            let http = oidc::http_client().map_err(|e| Error::internal(e.to_string()))?;
-            tracing::info!(issuer = %settings.issuer, "sign-in with Pocket ID is on");
-            Some(OidcClient::new(
-                &settings.issuer,
-                &settings.client_id,
-                secret,
-                settings.discovery_url.clone(),
-                callback,
-                http,
-                Arc::clone(boot.clock),
-            ))
-        }
-        None => {
-            tracing::info!(
-                "THUIS_OIDC_ISSUER is not set: people get in with invites, the console with the app"
-            );
-            None
-        }
-    };
-    boot.services
-        .insert(Identity::new(public_origin, &config, oidc));
+    boot.services.insert(Identity::new(public_origin, &config));
     let identity = boot
         .services
         .get::<Identity>()
@@ -278,15 +211,10 @@ pub(crate) async fn start(boot: &mut Boot<'_>) -> Result<()> {
     Ok(())
 }
 
-/// Deletes finished or expired sign-ins and app codes, and sessions that
-/// ended long ago. Returns the number of rows removed.
+/// Deletes expired app codes and sessions that ended long ago. Returns the
+/// number of rows removed.
 pub async fn sweep(db: &Database) -> Result<u64> {
     let mut tx = db.system().begin().await?;
-    let flows =
-        sqlx::query!("DELETE FROM core.auth_flows WHERE expires_at < now() - interval '1 hour'")
-            .execute(&mut *tx)
-            .await?
-            .rows_affected();
     let codes = sqlx::query!(
         "DELETE FROM core.app_auth_codes WHERE expires_at < now() - interval '1 hour'"
     )
@@ -295,7 +223,7 @@ pub async fn sweep(db: &Database) -> Result<u64> {
     .rows_affected();
     let sessions = session::purge_ended(&mut tx, KEEP_ENDED_SESSIONS_DAYS).await?;
     tx.commit().await?;
-    Ok(flows + codes + sessions)
+    Ok(codes + sessions)
 }
 
 #[cfg(test)]
@@ -309,21 +237,21 @@ mod tests {
     #[test]
     fn cookies_are_secure_except_on_local_http() {
         let config = IdentityConfig::load(&no_env).unwrap();
-        let make = |origin: &str| Identity::new(&Url::parse(origin).unwrap(), &config, None);
+        let make = |origin: &str| Identity::new(&Url::parse(origin).unwrap(), &config);
         assert!(make("https://thuis.example").secure_cookies());
         assert!(make("http://thuis.test").secure_cookies());
         assert!(!make("http://localhost:8080").secure_cookies());
         assert!(!make("http://127.0.0.1:8080").secure_cookies());
         assert_eq!(
-            make("https://thuis.example/").callback_url(),
-            "https://thuis.example/auth/callback"
+            make("https://thuis.example/").origin(),
+            "https://thuis.example"
         );
     }
 
     #[test]
     fn invite_codes_are_kept_until_they_expire() {
         let config = IdentityConfig::load(&no_env).unwrap();
-        let identity = Identity::new(&Url::parse("https://t.example").unwrap(), &config, None);
+        let identity = Identity::new(&Url::parse("https://t.example").unwrap(), &config);
         let id = Uuid::now_v7();
         let code = token::generate(token::INVITE_PREFIX).unwrap();
         let value = code.expose().to_owned();

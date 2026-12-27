@@ -497,12 +497,12 @@ mod tests {
             "__Host-thuis_session=thuis_s_abc; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax; Secure"
         );
         assert_eq!(
-            host_cookie("thuis_auth_x", "/auth/callback", true),
-            ("__Host-thuis_auth_x".to_owned(), "/")
+            host_cookie("thuis_browser", "/admin/sign-in", true),
+            ("__Host-thuis_browser".to_owned(), "/")
         );
         assert_eq!(
-            host_cookie("thuis_auth_x", "/auth/callback", false),
-            ("thuis_auth_x".to_owned(), "/auth/callback")
+            host_cookie("thuis_browser", "/admin/sign-in", false),
+            ("thuis_browser".to_owned(), "/admin/sign-in")
         );
         let local = clear_session_cookie(false);
         assert_eq!(
@@ -511,8 +511,8 @@ mod tests {
         );
         assert_eq!(
             cookie(
-                &headers(&[("cookie", "thuis_auth_x=1; other=2")]),
-                "thuis_auth_x"
+                &headers(&[("cookie", "thuis_browser=1; other=2")]),
+                "thuis_browser"
             ),
             Some("1")
         );
@@ -527,6 +527,6 @@ mod tests {
             loggable_path("/api/v1/invites/abc/qr.svg"),
             "/api/v1/invites/abc/qr.svg"
         );
-        assert_eq!(loggable_path("/auth/callback"), "/auth/callback");
+        assert_eq!(loggable_path("/auth/logout"), "/auth/logout");
     }
 }

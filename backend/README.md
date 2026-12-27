@@ -140,7 +140,7 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_DATABASE_URL_FILE` | instead of the above | absolute path of a file holding that URL (a Docker secret; the NAS deployment uses this, so no password is in a container's environment). Setting both is an error |
 | `THUIS_MIGRATION_DATABASE_URL` | unset | connection as `thuis_owner`; `migrate` needs it, `serve` migrates first when it is set |
 | `THUIS_MIGRATION_DATABASE_URL_FILE` | instead of the above | a file holding that URL, as above |
-| `THUIS_PUBLIC_ORIGIN` | required | the public origin (`https://thuis.wystudio.be`): links, cookies, CSRF `Origin` check, OIDC callback |
+| `THUIS_PUBLIC_ORIGIN` | required | the public origin (`https://thuis.wystudio.be`): links, cookies, CSRF `Origin` check |
 | `THUIS_FILES_DIR` | required | absolute directory for stored files (blobs and temp files) |
 | `THUIS_BIND` | `127.0.0.1:8080` | listen address (`0.0.0.0:8080` in Docker); `thuis healthcheck` probes it |
 | `THUIS_DB_MAX_CONNECTIONS` | 10 | database pool size, 1-100 |
@@ -148,11 +148,6 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_LOG_FORMAT` | `json` | `json` or `pretty` |
 | `THUIS_FILES_MAX_MB` | 50 | largest accepted upload, in MiB, 1-1024 |
 | `THUIS_MASTER_KEY_FILE` | unset (no secrets at rest) | file with the encryption key: 32 bytes, or 64 hex characters per line (first line encrypts, later ones only decrypt) |
-| `THUIS_OIDC_ISSUER` | unset = no Pocket ID (invites, QR codes and login links do not need it) | the Pocket ID issuer URL |
-| `THUIS_OIDC_CLIENT_ID` | with the issuer | the OIDC client id Pocket ID gave Thuis |
-| `THUIS_OIDC_CLIENT_SECRET_FILE` | with the issuer | file holding that client's secret |
-| `THUIS_OIDC_INTERNAL_URL` | the issuer | where the server fetches discovery and keys (`http://pocket-id:1411`); the issuer must still match |
-| `THUIS_OIDC_APP_REDIRECT_URIS` | `thuis://auth/callback` | comma-separated redirect URIs the iPhone app may use, matched exactly |
 | `THUIS_AUTH_RATE_BURST` | 30 | public sign-in requests one address may make at once |
 | `THUIS_AUTH_RATE_PER_MINUTE` | 30 | how fast that allowance refills |
 | `THUIS_TRUSTED_PROXIES` | `private` | whose `CF-Connecting-IP` / `X-Forwarded-For` is believed for that limit: `private` (peers on loopback and private networks, such as cloudflared on the Docker network), `none`, or a comma-separated list of addresses and CIDRs. A request from anyone else counts under its own address. IPv6 clients count per /64 |
@@ -168,8 +163,10 @@ point to files (`/run/secrets/...` in compose). Production values are in
 | `THUIS_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | where the Messages API is; `https` except for `localhost`/`127.0.0.1` (tests) |
 | `THUIS_PDFIUM_LIBRARY` | `/usr/local/lib/libpdfium.so` (the image has it there) | absolute path of `libpdfium.so`, the library the label renderer's worker loads (returns labels). Missing: the server starts, PDF labels answer 503 "This label can't be opened right now. Try a picture of it, or try again later.", PNG and JPEG labels and everything else work |
 
-The three OIDC client settings come together, and so do the four
-`THUIS_APNS_*`; a partial set is a start-up error. A recognition setting
+The four `THUIS_APNS_*` come together; a partial set is a start-up error.
+The settings of sign-in with Pocket ID, which is gone (`THUIS_OIDC_*`,
+`THUIS_POCKET_ID_*`), are ignored: `serve` logs a warning for each one
+still set, so it can come out of the deployment. A recognition setting
 that is set but unusable (a key file that cannot be read, a relative path,
 a bad model or URL), or a relative `THUIS_PDFIUM_LIBRARY`, stops `thuis
 serve` naming the variable; `migrate`, `verify` and `openapi` never read
@@ -212,7 +209,7 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | Variable | Default | What it does |
 |---|---|---|
 | `THUIS_DB_NAME` | `thuis` | the Thuis database (the restore test runs `thuis verify` on it) |
-| `THUIS_BACKUP_DATABASES` | `$THUIS_DB_NAME` (`thuis pocketid` in compose) | every database to dump |
+| `THUIS_BACKUP_DATABASES` | `$THUIS_DB_NAME` | every database to dump |
 | `THUIS_BACKUP_PGPASSWORD_FILE` | `/run/secrets/thuis_backup_password` | password of the `thuis_backup` role |
 | `THUIS_REPORT_URL` | `http://thuis-api:8080/api/v1/system/backup-reports` | where each run is reported |
 | `THUIS_AGENT_TOKEN_FILE` | `/run/secrets/backup_agent_token` | agent token with `system.backup_report` |
@@ -230,8 +227,6 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | Variable | Default | What it does |
 |---|---|---|
 | `THUIS_IMAGE`, `THUIS_BACKUP_IMAGE` | required | the `sha-<commit>` images to run (never `latest`) |
-| `THUIS_OIDC_CLIENT_ID` | empty = no Pocket ID | set: compose passes the OIDC settings and the secret file |
-| `THUIS_POCKET_ID_API` | empty | no longer used (the server ignores what compose passes for it) |
 | `THUIS_APNS_KEY_ID`, `THUIS_APNS_TEAM_ID`, `THUIS_APNS_TOPIC` | empty = no push | set: compose passes them and the `.p8` key file |
 | `THUIS_HOST_CONFIG_DIR`, `THUIS_HOST_POSTGRES_DIR`, `THUIS_HOST_FILES_DIR`, `THUIS_HOST_BACKUPS_DIR` | the TrueNAS datasets | folders on the NAS |
 | `THUIS_UID`, `THUIS_GID` | 568 | the user every container runs as (TrueNAS apps) |
@@ -247,7 +242,7 @@ its `print-agent.toml`, see `deploy/print-agent/README.md`):
 | `THUIS_TEST_THREADS` | one per CPU | `scripts/ci.sh`: parallel tests |
 | `THUIS_DEV_DB_NAME` | `thuis_dev` | `scripts/dev-db.sh`: the database to use in the dev container |
 | `THUIS_DEV_DB_PORT`, `THUIS_DEV_DB_CONTAINER`, `THUIS_DEV_DB_IMAGE` | 55433, `thuis-dev-db`, `postgres:18` | `scripts/dev-db.sh`: the dev container |
-| `THUIS_LOCAL_API_PORT`, `THUIS_LOCAL_POCKET_ID_PORT`, `THUIS_LOCAL_TEST_DIR` | 18180, 18181, a temp dir | `deploy/local/run-local-test.sh` |
+| `THUIS_LOCAL_API_PORT`, `THUIS_LOCAL_TEST_DIR` | 18180, a temp dir | `deploy/local/run-local-test.sh` |
 | `THUIS_TEST_PDFIUM_LIBRARY` | `scripts/fetch-pdfium.sh`'s cache | the `libpdfium.so` the render tests use (`scripts/ci.sh` sets it) |
 | `THUIS_TEST_PDFIUM_REQUIRED` | unset | `1`: a missing libpdfium fails the render tests instead of skipping them (CI) |
 | `THUIS_PDFIUM_CACHE` | `~/.cache/thuis/pdfium` | `scripts/fetch-pdfium.sh`: where the pinned pdfium build goes |
@@ -265,14 +260,12 @@ document (`agent`, `console`, `browser`, `probe`; CONVENTIONS.md §6).
 | GET | `/` | redirects to `/admin` |
 | GET, POST | `/admin`, `/admin/...` | the admin web console (HTML for the household admin's web session; CONVENTIONS.md §13): overview, people and invites, spaces, presets, system, printing, returns (module pages), my account |
 | GET, POST | `/admin/returns`, `/admin/returns/...` | the returns module's console pages: money waiting and the returns, newest first (`?show=waiting\|all`, `space=`), upload a label (drop or pick a file), a return with its exact label, Print, the refund (mark it received, undo) and the note and amount, "Position the label" (`/{id}/label`, the 4 × 6 frame editor), saved positions (`/positions`) |
-| GET | `/admin/sign-in` | the console's sign-in page: a QR code the admin approves in their app, then the page asked for; other ways in under "No phone with Thuis at hand?" |
+| GET | `/admin/sign-in` | the console's sign-in page: a QR code the admin approves in their app, then the page asked for; the login link under "No phone with Thuis at hand?" |
 | POST | `/admin/sign-in/wait` | how that is going, asked by the page every two seconds: nothing yet, signed in, or a new QR code |
 | GET | `/sign-in/{code}` | what that QR code holds: a page with "Open in Thuis" |
 | POST | `/admin/sign-out` | ends this browser's console session (`_csrf` form field) and goes to the sign-in page; a session that already ended just clears the cookie |
 | GET | `/admin/assets/{file}` | the console's CSS, scripts (`console.js`, the returns frame editor `label-editor.js`) and vendored htmx (hashed names, cached for a year) |
-| GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values, and `account_url`, the identity provider's account page where passkeys are added and removed (Pocket ID's `<issuer>/settings/account`; `null` without `THUIS_OIDC_ISSUER`) |
-| GET | `/auth/login` | start signing in with Pocket ID (web console; `client=app` + PKCE for the iPhone app) |
-| GET | `/auth/callback` | finish signing in: cookie session (web) or a one-time code for the app |
+| GET | `/api/v1/me` | the signed-in person: user, session, spaces with roles, permissions, visible modules, allowed `?scope=` values |
 | GET | `/invite/{code}` | an invite's QR code or link: a page with "Open in Thuis" that uses nothing up. With `client=app` (app builds up to 20) it redeems the invite and goes back to the app with a one-time code |
 | GET, POST | `/auth/link/{code}` | break-glass login link (`thuis admin login-link`): confirm page, then a console session |
 | POST | `/auth/logout` | sign out from a plain HTML form (`_csrf`) |

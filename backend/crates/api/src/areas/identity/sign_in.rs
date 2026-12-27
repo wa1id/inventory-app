@@ -1,7 +1,6 @@
 //! Getting in: the browser routes at the root (`/invite/{code}`,
-//! `/sign-in/{code}`, `/auth/link/{code}`, `/auth/login`, `/auth/callback`,
-//! `POST /auth/logout`) and the JSON ones under `/api/v1/auth` (`invite`,
-//! `token`, `logout`, `csrf`).
+//! `/sign-in/{code}`, `/auth/link/{code}`, `POST /auth/logout`) and the
+//! JSON ones under `/api/v1/auth` (`invite`, `token`, `logout`, `csrf`).
 
 use axum::extract::State;
 use axum::http::header::{CACHE_CONTROL, ORIGIN, PRAGMA, REFERER, SET_COOKIE};
@@ -10,50 +9,30 @@ use axum::response::{IntoResponse, Response};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use thuis_kernel::Error;
-use thuis_kernel::identity::flow::{
-    self, AppCodeRequest, AppSignIn, Callback, Client, FLOW_MINUTES, Failure, Finished, JoinRequest,
-};
+use thuis_kernel::identity::flow::{AppCodeRequest, AppSignIn, Failure, JoinRequest};
 use thuis_kernel::identity::token::{BROWSER_SIGN_IN_PREFIX, INVITE_PREFIX, LOGIN_LINK_PREFIX};
-use thuis_kernel::identity::{Identity, csrf, invites, redirect, session};
+use thuis_kernel::identity::{csrf, invites, redirect, session};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::pages;
 use super::{Caller, service};
 use crate::extract::{
-    Auth, CredentialSource, CsrfForm, Db, Json, Query, Transport, clear_session_cookie, cookie,
-    credential, host_cookie, secure_cookies, session_cookie, set_cookie,
+    Auth, CredentialSource, CsrfForm, Db, Json, Query, Transport, clear_session_cookie, credential,
+    secure_cookies, session_cookie,
 };
 use crate::openapi::tags;
 use crate::{ApiResult, AppState, Problem};
 
-/// Prefix of the cookie that ties a sign-in's callback to the browser that
-/// started it; the rest of the name is the sign-in's state tag. On a secure
-/// origin the name also starts with `__Host-` (and the cookie has
-/// `Path=/`), see [`host_cookie`].
-pub const BINDING_COOKIE_PREFIX: &str = "thuis_auth_";
-/// On a local `http://` origin the binding cookie is only sent to the
-/// callback.
-const BINDING_COOKIE_PATH: &str = "/auth/callback";
-/// The binding cookie's name and path for the sign-in with this state tag.
-fn binding_cookie(state_tag: &str, secure: bool) -> (String, &'static str) {
-    host_cookie(
-        &format!("{BINDING_COOKIE_PREFIX}{state_tag}"),
-        BINDING_COOKIE_PATH,
-        secure,
-    )
-}
-
-/// `GET /auth/login` and `GET /invite/{code}`.
+/// `GET /invite/{code}`: what app builds up to 20 add when they open an
+/// invite in their web sheet. A browser sends none of it.
 #[derive(Debug, Default, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
-pub struct LoginQuery {
-    /// `app` for the iPhone app (ASWebAuthenticationSession); leave out for
-    /// the web console.
+pub struct InviteQuery {
+    /// `app` for app builds up to 20 (ASWebAuthenticationSession); leave
+    /// out in a browser.
     pub client: Option<String>,
-    /// Web: the local path to go to afterwards (default `/`).
-    pub return_to: Option<String>,
-    /// App: an allowed redirect URI (`thuis://auth/callback`).
+    /// App: `thuis://auth/callback` (the only one allowed).
     pub redirect_uri: Option<String>,
     /// App: PKCE S256 challenge of the app's verifier.
     pub code_challenge: Option<String>,
@@ -63,83 +42,6 @@ pub struct LoginQuery {
     pub state: Option<String>,
 }
 
-/// `GET /auth/callback` (from Pocket ID).
-#[derive(Debug, Default, Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
-pub struct CallbackQuery {
-    /// Authorization code.
-    pub code: Option<String>,
-    /// The sign-in's state.
-    pub state: Option<String>,
-    /// Set when the person cancelled or Pocket ID refused.
-    pub error: Option<String>,
-    /// The issuer (RFC 9207), checked when present.
-    pub iss: Option<String>,
-}
-
-fn client_for(identity: &Identity, q: &LoginQuery) -> Result<Client, Failure> {
-    match q.client.as_deref() {
-        Some("app") => identity.app_client(
-            q.redirect_uri.as_deref(),
-            q.code_challenge.as_deref(),
-            q.code_challenge_method.as_deref(),
-            q.state.as_deref(),
-        ),
-        None | Some("web") => Ok(Client::Web {
-            return_to: redirect::return_to_or_default(q.return_to.as_deref()),
-        }),
-        Some(_) => Err(Failure::BadRequest),
-    }
-}
-
-/// Start signing in with Pocket ID.
-///
-/// The web console lands here (optionally with `return_to`); app builds up
-/// to 20 open it in ASWebAuthenticationSession with `client=app`, their
-/// redirect URI and a PKCE challenge. Answers with a redirect to Pocket ID and a
-/// short-lived cookie that ties the callback to this browser.
-#[utoipa::path(get, path = "/auth/login", tag = tags::IDENTITY,
-    operation_id = "identity_auth_login",
-    extensions(("x-thuis-audience" = json!("browser"))),
-    params(LoginQuery),
-    responses(
-        (status = 303, description = "To Pocket ID"),
-        (status = 400, description = "Unusable app parameters (HTML page)", content_type = "text/html"),
-        (status = 429, description = "Too many attempts from this address (HTML page)", content_type = "text/html"),
-        (status = 503, description = "Sign-in is not set up or Pocket ID is unreachable (HTML page)", content_type = "text/html"),
-    ))]
-pub async fn login(
-    State(state): State<AppState>,
-    caller: Caller,
-    Query(q): Query<LoginQuery>,
-) -> Response {
-    let Ok(identity) = service(&state) else {
-        return pages::server_error(caller.lang);
-    };
-    if let Err(wait) = identity.rate_limit(&caller.key) {
-        return pages::too_many(caller.lang, wait);
-    }
-    let client = match client_for(&identity, &q) {
-        Ok(client) => client,
-        Err(failure) => return pages::failure(caller.lang, failure),
-    };
-    let secure = identity.secure_cookies();
-    match identity.start_sign_in(&state.db().system(), client).await {
-        Ok(started) => {
-            let (name, path) = binding_cookie(&started.state_tag, secure);
-            let cookie = set_cookie(
-                &name,
-                started.browser_binding.expose(),
-                path,
-                i64::from(FLOW_MINUTES) * 60,
-                secure,
-            );
-            pages::redirect(&started.location, &[cookie])
-        }
-        Err(failure) => pages::failure(caller.lang, failure),
-    }
-}
-
 /// Open an invite (the URL in its QR code).
 ///
 /// A browser (the iPhone's camera opens one) gets a page with one "Open in
@@ -147,13 +49,13 @@ pub async fn login(
 /// `POST /api/v1/auth/invite`. The page itself uses nothing up.
 ///
 /// App builds up to 20 open this URL themselves, in a web sheet with
-/// `client=app` and the parameters of `/auth/login`: the invite is used
-/// right here and the answer goes to the app's redirect URI with a one-time
-/// `code` for `POST /api/v1/auth/token`, or `error=invite_invalid`.
+/// `client=app`, their redirect URI and a PKCE challenge: the invite is
+/// used right here and the answer goes to the app's redirect URI with a
+/// one-time `code` for `POST /api/v1/auth/token`, or `error=invite_invalid`.
 #[utoipa::path(get, path = "/invite/{code}", tag = tags::IDENTITY,
     operation_id = "identity_invite_open",
     extensions(("x-thuis-audience" = json!("browser"))),
-    params(("code" = String, Path, description = "The invite code"), LoginQuery),
+    params(("code" = String, Path, description = "The invite code"), InviteQuery),
     responses(
         (status = 200, description = "The page that opens the app", content_type = "text/html"),
         (status = 303, description = "`client=app`: back to the app"),
@@ -166,7 +68,7 @@ pub async fn open_invite(
     State(state): State<AppState>,
     caller: Caller,
     axum::extract::Path(code): axum::extract::Path<String>,
-    Query(q): Query<LoginQuery>,
+    Query(q): Query<InviteQuery>,
 ) -> Response {
     let Ok(identity) = service(&state) else {
         return pages::server_error(caller.lang);
@@ -180,8 +82,14 @@ pub async fn open_invite(
     }
     let db = state.db().system();
     if q.client.as_deref() == Some("app") {
-        let joined = match client_for(&identity, &q) {
-            Ok(client) => identity.join_by_redirect(&db, &client, &code).await,
+        let app = identity.app_redirect(
+            q.redirect_uri.as_deref(),
+            q.code_challenge.as_deref(),
+            q.code_challenge_method.as_deref(),
+            q.state.as_deref(),
+        );
+        let joined = match app {
+            Ok(app) => identity.join_by_redirect(&db, &app, &code).await,
             Err(failure) => Err(failure),
         };
         return match joined {
@@ -225,72 +133,6 @@ pub async fn open_browser_sign_in(
         pages::open_browser_sign_in(caller.lang, &code)
     } else {
         pages::browser_sign_in_invalid(caller.lang)
-    }
-}
-
-/// Finish signing in (Pocket ID sends the browser here).
-///
-/// Web: sets the session cookie and goes to the page asked for. App:
-/// redirects to the app's redirect URI with a one-time `code` (60 seconds)
-/// and its `state`, or with `error=<code>`: `not_invited`,
-/// `account_disabled`, `access_denied`, `expired`, `sign_in_failed`,
-/// `temporarily_unavailable`.
-#[utoipa::path(get, path = "/auth/callback", tag = tags::IDENTITY,
-    operation_id = "identity_auth_callback",
-    extensions(("x-thuis-audience" = json!("browser"))),
-    params(CallbackQuery),
-    responses(
-        (status = 303, description = "Signed in (web: with the session cookie), or back to the app"),
-        (status = 400, description = "Expired, cancelled or failed (HTML page)", content_type = "text/html"),
-        (status = 403, description = "Not invited or switched off (HTML page)", content_type = "text/html"),
-        (status = 429, description = "Too many attempts from this address (HTML page)", content_type = "text/html"),
-    ))]
-pub async fn callback(
-    State(state): State<AppState>,
-    caller: Caller,
-    headers: HeaderMap,
-    Query(q): Query<CallbackQuery>,
-) -> Response {
-    let Ok(identity) = service(&state) else {
-        return pages::server_error(caller.lang);
-    };
-    if let Err(wait) = identity.rate_limit(&caller.key) {
-        return pages::too_many(caller.lang, wait);
-    }
-    let secure = identity.secure_cookies();
-    let binding_cookie = q
-        .state
-        .as_deref()
-        .map(|s| binding_cookie(&flow::state_tag(s), secure));
-    let binding = binding_cookie
-        .as_ref()
-        .and_then(|(name, _)| cookie(&headers, name));
-    let clear_binding = binding_cookie
-        .as_ref()
-        .map(|(name, path)| set_cookie(name, "", path, 0, secure));
-    let callback = Callback {
-        state: q.state.as_deref(),
-        code: q.code.as_deref(),
-        error: q.error.as_deref(),
-        iss: q.iss.as_deref(),
-    };
-    let mut cookies: Vec<HeaderValue> = clear_binding.into_iter().collect();
-    match identity
-        .finish_sign_in(&state.db().system(), &callback, binding)
-        .await
-    {
-        Ok(Finished::Web { session, location }) => {
-            cookies.push(session_cookie(session.token.expose(), secure));
-            pages::redirect(&location, &cookies)
-        }
-        Ok(Finished::App { location }) => pages::redirect(&location, &cookies),
-        Err(failure) => {
-            let mut response = pages::failure(caller.lang, failure);
-            for c in cookies {
-                response.headers_mut().append(SET_COOKIE, c);
-            }
-            response
-        }
     }
 }
 
@@ -439,7 +281,7 @@ pub async fn logout_form(
 pub struct TokenRequest {
     /// The one-time code from the redirect.
     pub code: String,
-    /// The PKCE verifier whose challenge the app sent to `/auth/login`.
+    /// The PKCE verifier whose challenge the app sent with the invite.
     pub code_verifier: String,
     /// Shown in the session list: "Sam's iPhone" (at most 80 characters).
     pub device_name: Option<String>,
