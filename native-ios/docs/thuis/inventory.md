@@ -178,7 +178,7 @@ Deleted in build 19, with their tests, previews, gallery entries, fixtures and c
   (`AppContainer.preview(repositoryOverlay:)`) and an in-app recogniser
   (`AppContainer.preview(recognizer:)`) instead.
 - **Strings**: `native/account.ts` (the Backup screen's copy). Build 18 keys in `strings.ts` stay
-  in the catalog, unread by native code, while React Native still reads them.
+  in the catalog, unread by native code (the React Native app that read them has left the repository).
 
 ## Strings
 
@@ -186,7 +186,7 @@ New copy in `native/inventory.ts` (group `inventory`): import offer and report, 
 for internet", "This item may have been added already", the sign-out count), offline refusals,
 412 "changed on another device", the refusals table above, sync and recognition problem texts.
 Renamed copy for Locations (Locaties) in `native/places.ts`/`home.ts` and their Dutch. Build 18 copy in
-`src/i18n/strings.ts` is the React Native app's: where a build 18 string must change for Thuis,
+`scripts/strings/i18n/strings.ts` is the React Native app's: where a build 18 string must change for Thuis,
 add a new native key and move the call site to it (the generator refuses a native key that
 overrides one from `strings.ts`); never edit `strings.ts`.
 

@@ -2,11 +2,14 @@
  * Builds `household-v7.db`: a household SQLite written by today's own code
  * (src/db/migrations.ts and src/repositories), for the import tests.
  *
- * Run from the app's home-server directory (it has tsx):
+ * The app and its home-server left the repository after commit 65c185d, so
+ * run this from the home-server directory (it has tsx) of a checkout of that
+ * commit. Starting at the root of this checkout:
  *
- *   cd home-server && node --import tsx \
- *     ../backend/modules/inventory/tests/fixtures/make_household.mts \
- *     .. ../backend/modules/inventory/tests/fixtures/household-v7.db
+ *   repo=$PWD && git worktree add ../inventory-rn 65c185d
+ *   cd ../inventory-rn/home-server && npm ci && node --import tsx \
+ *     "$repo/backend/modules/inventory/tests/fixtures/make_household.mts" \
+ *     .. "$repo/backend/modules/inventory/tests/fixtures/household-v7.db"
  *
  * Arguments: the app's root and the output file. Ids are random each run;
  * the tests read them from the file, never hard-code them. Beside it,

@@ -1,4 +1,4 @@
-# Thuis backend CI (the Expo app's ci.yml and release.yml are separate).
+# Thuis backend CI (the iOS app is built and tested on a Mac: native-ios/scripts/mac.sh).
 # backend/deploy/ci/check-deploy.sh checks that every action here is pinned.
 # The source of this file is backend/deploy/ci/backend.yml; it is copied to
 # .github/workflows/backend.yml (the copy GitHub runs).

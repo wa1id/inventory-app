@@ -1,21 +1,23 @@
 # strings: the String Catalog generator
 
-`generate.mjs` turns the React Native copy in `src/i18n/strings.ts` (and the
-relative-time wording in `src/i18n/format.ts`), plus the native-only copy in
-`native/<area>.ts`, into the native app's String Catalog and its typed
-accessors. `strings.ts` stays the source of truth while Android and web still
-use it (DECISIONS U9), so re-run the script whenever it or a native file
-changes and commit the outputs.
+`generate.mjs` turns the copy in `i18n/strings.ts` (and the relative-time
+wording in `i18n/format.ts`), plus the native-only copy in `native/<area>.ts`,
+into the native app's String Catalog and its typed accessors. `i18n/strings.ts`
+and `i18n/format.ts` are the React Native app's `src/i18n` files, moved here
+when that app was removed from the repository; `strings.ts` still holds every
+key the React Native app had (DECISIONS U9). Re-run the script whenever one of
+these files changes and commit the outputs.
 
 ```sh
-# In a git worktree, link the main checkout's dependencies first (gitignored):
-ln -s /home/walid/inventory-app/node_modules node_modules
+# Once per checkout (node_modules is gitignored): the TypeScript compiler, the only dependency.
+(cd native-ios/scripts/strings && npm ci)
 
 node native-ios/scripts/strings/generate.mjs              # write the outputs
 node native-ios/scripts/strings/generate.mjs --check      # exit 1 if any output is stale
 node native-ios/scripts/strings/generate.mjs --validate   # build and verify everything, write nothing
 node native-ios/scripts/strings/check.mjs                 # the strictness check (below); --unused lists unread keys
-node --test 'native-ios/scripts/strings/*.test.mjs'       # the generator's and the check's own tests
+node --test 'native-ios/scripts/strings/*.test.mjs'       # the generator's, the check's and format.ts's tests
+(cd native-ios/scripts/strings && npm run typecheck)       # tsc over i18n/, native/ and locales/
 ```
 
 ## Translations (`locales/<code>.ts`)
@@ -70,7 +72,8 @@ Run it before committing anything that touches copy or `App/`. It fails when:
 Exempt: `#if DEBUG` code (galleries, demos), `#Preview` bodies (Release builds drop them),
 `Text(verbatim:)` data, reverse-DNS labels such as queue names, and a line that ends with
 `// l10n-ok: <reason>`. `--unused` also lists the catalog keys no native code reads. They stay in
-the catalog while RN still reads `strings.ts`; `docs/RELEASE.md` §14 explains each one.
+the catalog while `strings.ts` keeps every key the React Native app had; `docs/RELEASE.md` §14
+explains each one.
 
 ## Native-only copy (`native/<area>.ts`)
 
@@ -79,7 +82,8 @@ anything RN never showed) never goes into `strings.ts`. Each
 screen area writes it in its own file, named after the area: `home.ts`,
 `account.ts`, `labels.ts`, `places.ts`, `item.ts`, `add.ts` or `capture.ts`.
 A file is shaped like `strings.ts`, may import `plural` and `sentenceList`
-from `@/i18n/format`, and is merged into the same tree at its own paths:
+from `@/i18n/format` (that is `i18n/format.ts`), and is merged into the same tree at its own
+paths:
 
 ```ts
 // native/home.ts
@@ -114,9 +118,9 @@ export const strings = {
 Areas each edit only their own file and regenerate. When branches merge, the
 generated outputs may conflict; resolve them by re-running the script.
 
-It needs only Node and the repo's `typescript` package. It transpiles both TS
-files in memory (`ts.transpileModule`), runs them, and reads parameter names,
-types and doc comments from the syntax tree.
+It needs only Node and the `typescript` package from this folder's `package.json` (`npm ci`
+here). It transpiles the TS files in memory (`ts.transpileModule`), runs them, and reads
+parameter names, types and doc comments from the syntax tree.
 
 ## Outputs (all generated; do not edit)
 

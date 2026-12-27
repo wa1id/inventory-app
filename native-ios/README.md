@@ -8,6 +8,9 @@ Thuis server's cache; the earlier app's household client, backup, photo sync, Ve
 and pairing are gone, and its database is only read, once, to offer an import
 (`docs/thuis/inventory.md`, "Retired"). See `docs/thuis/README.md`.
 
+The earlier React Native app and its servers are no longer in the repository; `docs/CONVENTIONS.md`
+says where to read them. Its copy lives on in `scripts/strings/i18n/` (`scripts/strings/README.md`).
+
 - `App/` holds the SwiftUI app target. `App/Thuis/` is core's shell: the session and sign-in,
   the tab bar from `/me`, the space switcher, Account, notifications, routing, the demo transport
   and the Debug dev launch. Each area has its own folder under `App/Screens/`.

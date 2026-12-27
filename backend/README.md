@@ -198,6 +198,11 @@ thuis admin inventory import-r2-backup --space personal:<person id or name> \
     [--app-key-file <file>] [--created-by ..] [--dry-run] [--json]
 ```
 
+The earlier app, its household server and the Cloudflare Worker are no
+longer in this repository (their source is in commit `65c185d`). Removing
+the source stopped nothing that is deployed: `--worker` and
+`--photos-worker` still read from the running Worker.
+
 **`thuis-print-agent`** (on the printer's computer; most settings are in
 its `print-agent.toml`, see `deploy/print-agent/README.md`):
 

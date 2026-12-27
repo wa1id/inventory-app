@@ -1,0 +1,11 @@
+{
+  "name": "thuis-strings",
+  "private": true,
+  "description": "The String Catalog generator's one dependency: the TypeScript compiler it transpiles strings.ts, format.ts and the native copy with. See README.md.",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

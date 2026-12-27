@@ -1396,11 +1396,11 @@ How to use the platform from another area or a module:
   * How to: **add an inventory field**: migration (3001+), the row
     struct in `model.rs`, `rows.rs` queries, the sync query in `sync.rs`
     (all columns are sent), the import bundle if today's app has it.
-    **Regenerate the fixtures**: `cd home-server && node --import tsx
-    ../backend/modules/inventory/tests/fixtures/make_household.mts ..
-    ../backend/modules/inventory/tests/fixtures/household-v7.db` (today's
-    own migrations and repositories write the file; ids change each run,
-    the tests read them from the file).
+    **Regenerate the fixtures**: today's own migrations and repositories
+    write the file, and they left the repository after commit `65c185d`,
+    so run `make_household.mts` from the `home-server/` of a checkout of
+    that commit (its header has the commands). Ids change each run; the
+    tests read them from the file.
 * **ops** (details and the runbook: `deploy/README.md`)
   * The Docker build context is `backend/`
     (`crates/db/src/bootstrap.rs` uses `include_str!` on

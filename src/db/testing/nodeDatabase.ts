@@ -1,1 +1,0 @@
-export { openNodeDatabase } from '../nodeDatabase';

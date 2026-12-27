@@ -22,7 +22,8 @@
  *    `// l10n-ok: <reason>`.
  * 4. With --unused: the catalog keys that no native code reads (App/ and the
  *    package sources, generated L10n.swift aside). They stay in the catalog
- *    while RN still reads strings.ts; the list is for docs/RELEASE.md.
+ *    while strings.ts keeps every key the React Native app had; the list is
+ *    for docs/RELEASE.md.
  */
 import fs from 'node:fs';
 import os from 'node:os';
